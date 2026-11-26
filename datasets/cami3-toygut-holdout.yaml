@@ -1,0 +1,14 @@
+id: cami3-toygut-holdout
+title: CAMI III toy human gut, subjects 2-10 (our own read assemblies)
+role: test
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-gut/
+  download_list: https://cami-challenge.org/static/CAMI3_toy_dataset_download.list
+history: >
+  The assemblies of these subjects were never built or scored. One sample per
+  subject was mapped to E009's subject-1 assembly for depth only.
+notes: >
+  Read-assembled realism test. The assembly protocol (per-sample MEGAHIT plus
+  multi-split, or co-assembly per subject) is decided in milestone 1 before any scoring.

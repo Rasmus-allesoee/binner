@@ -1,0 +1,27 @@
+# Environments and caches
+.pixi/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Data, run outputs and scratch never go in Git (see AGENTS.md)
+data/
+runs/
+scratch/
+*.bam
+*.bai
+*.fq.gz
+*.fastq.gz
+
+# Cloud credentials live outside the repo (see docs/cloud.md)
+*.json.key
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

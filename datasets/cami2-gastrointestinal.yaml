@@ -1,0 +1,13 @@
+id: cami2-gastrointestinal
+title: CAMI II toy human microbiome, gastrointestinal tract (gold-standard assemblies)
+role: dev
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  archive: https://frl.publisso.de/data/frl%3A6425518/
+history: >
+  Used early in dl_binner (E001/E002/E005 development, a GI-derived pilot).
+  Development only.
+notes: >
+  Protocol to settle in milestone 1 (multi-split over per-sample gold-standard assemblies).

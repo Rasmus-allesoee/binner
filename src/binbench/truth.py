@@ -1,0 +1,127 @@
+"""Ground truth: which genome each contig comes from.
+
+Only the benchmark harness may read truth. The product package `binner` must never
+import this module (a test enforces it).
+
+Two file formats are accepted:
+
+- a TSV with a header containing `contig_id`, `genome_id` and (optionally) `length`;
+- the CAMI binning format: metadata lines start with '@', the column header is
+  `@@SEQUENCEID<TAB>BINID[<TAB>TAXID][<TAB>_LENGTH]`.
+
+A contig whose genome id is empty, "NA" or "__unknown__" has no known source
+genome (for example a chimeric or unmappable contig in a read-assembled
+dataset). It counts as contamination wherever it is binned and belongs to no
+genome. Contigs that are absent from the truth file cannot be evaluated.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+UNKNOWN_GENOME = ""
+_UNKNOWN_ALIASES = {"", "NA", "__unknown__"}
+_CONTIG_COLS = ("contig_id", "SEQUENCEID", "@@SEQUENCEID")
+_GENOME_COLS = ("genome_id", "BINID")
+_LENGTH_COLS = ("length", "_LENGTH")
+
+
+@dataclass(frozen=True)
+class Truth:
+    """contig -> genome, contig lengths, and per-genome size denominators."""
+
+    contig_genome: dict[str, str]
+    contig_length: dict[str, int]
+    genome_size: dict[str, int]
+    genome_size_source: str  # "assembly" (sum of truth contigs) or a file path
+
+    @property
+    def genomes(self) -> list[str]:
+        return sorted(self.genome_size)
+
+    @property
+    def total_bp(self) -> int:
+        return sum(self.contig_length.values())
+
+
+def _pick(
+    header: list[str], names: tuple[str, ...], path: Path, required: bool = True
+) -> int | None:
+    for name in names:
+        if name in header:
+            return header.index(name)
+    if required:
+        raise ValueError(f"{path}: none of the columns {names} found in header {header}")
+    return None
+
+
+def load_truth(
+    path: str | Path,
+    lengths: Mapping[str, int] | None = None,
+    genome_sizes: str | Path | None = None,
+) -> Truth:
+    """Load a truth table.
+
+    `lengths` supplies contig lengths when the file has no length column (for
+    example, lengths read from the assembly FASTA). `genome_sizes` is an optional
+    TSV (`genome_id<TAB>size`) of reference genome sizes; by default a genome's
+    size is the summed length of its truth contigs (AMBER's assembly-conditional
+    denominator).
+    """
+    path = Path(path)
+    header: list[str] | None = None
+    contig_genome: dict[str, str] = {}
+    contig_length: dict[str, int] = {}
+    with open(path) as handle:
+        for line in handle:
+            line = line.rstrip("\n")
+            if not line.strip():
+                continue
+            if line.startswith("@") and not line.startswith("@@"):
+                continue
+            fields = line.split("\t")
+            if header is None:
+                header = fields
+                ci = _pick(header, _CONTIG_COLS, path)
+                gi = _pick(header, _GENOME_COLS, path)
+                li = _pick(header, _LENGTH_COLS, path, required=False)
+                continue
+            contig, genome = fields[ci], fields[gi].strip()
+            if contig in contig_genome:
+                raise ValueError(f"{path}: contig {contig!r} listed twice")
+            contig_genome[contig] = UNKNOWN_GENOME if genome in _UNKNOWN_ALIASES else genome
+            if li is not None:
+                contig_length[contig] = int(fields[li])
+            elif lengths is not None and contig in lengths:
+                contig_length[contig] = int(lengths[contig])
+            else:
+                raise ValueError(
+                    f"{path}: no length for contig {contig!r} (no length column or lengths map)"
+                )
+    if header is None:
+        raise ValueError(f"{path}: empty truth file")
+
+    if genome_sizes is None:
+        sizes: dict[str, int] = defaultdict(int)
+        for contig, genome in contig_genome.items():
+            if genome != UNKNOWN_GENOME:
+                sizes[genome] += contig_length[contig]
+        source = "assembly"
+    else:
+        sizes = {}
+        with open(genome_sizes) as handle:
+            for line in handle:
+                fields = line.rstrip("\n").split("\t")
+                if len(fields) < 2 or fields[0] == "genome_id":
+                    continue
+                sizes[fields[0]] = int(fields[1])
+        missing = {g for g in contig_genome.values() if g != UNKNOWN_GENOME} - set(sizes)
+        if missing:
+            raise ValueError(
+                f"{genome_sizes}: no size for {len(missing)} genomes, e.g. {sorted(missing)[0]!r}"
+            )
+        source = str(genome_sizes)
+    return Truth(contig_genome, contig_length, dict(sizes), source)

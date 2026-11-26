@@ -1,0 +1,13 @@
+id: cami2-oral
+title: CAMI II toy human microbiome, oral cavity (gold-standard assemblies)
+role: dev
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  archive: https://frl.publisso.de/data/frl%3A6425518/
+history: >
+  Main development dataset of dl_binner (E014-E043), used there as one pooled
+  gold-standard assembly with 10-sample depth. Heavily inspected: development only.
+notes: >
+  Protocol to settle in milestone 1: per-sample gold-standard assemblies, multi-split.

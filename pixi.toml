@@ -1,0 +1,33 @@
+# Environments for the binner and its benchmark harness.
+# `pixi install` builds them from pixi.lock; `pixi run <task>` runs a task.
+# Third-party binners with conflicting dependencies get their own feature and
+# environment here (for example a future `semibin` environment), never a shared one.
+
+[workspace]
+name = "binner"
+description = "A metagenomic genome binner for human-associated microbiomes, with its benchmark harness"
+channels = ["conda-forge", "bioconda"]
+platforms = ["osx-64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+numpy = ">=2.0"
+scipy = ">=1.13"
+scikit-learn = ">=1.5"
+pyyaml = ">=6"
+
+[pypi-dependencies]
+binner = { path = ".", editable = true }
+
+[feature.dev.dependencies]
+pytest = ">=8"
+ruff = ">=0.6"
+
+[environments]
+default = { features = ["dev"], solve-group = "main" }
+
+[tasks]
+test = "pytest -q"
+lint = "ruff check src tests"
+format = "ruff format src tests"
+check = { depends-on = ["lint", "test"] }

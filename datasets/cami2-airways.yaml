@@ -1,0 +1,12 @@
+id: cami2-airways
+title: CAMI II toy human microbiome, airways (gold-standard assemblies)
+role: test
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  archive: https://frl.publisso.de/data/frl%3A6425518/
+history: Never used in dl_binner. Sealed test set.
+notes: >
+  Shares a source genome pool with the other CAMI II human sites; "untouched"
+  means never used for a decision, not unseen genomes.

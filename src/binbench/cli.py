@@ -1,0 +1,169 @@
+"""`binbench`: score binnings, run the binner on registered datasets, show results.
+
+    binbench datasets                                   list registered datasets
+    binbench eval --dataset ID --bins bins.tsv          score a binning (logged)
+    binbench eval --truth truth.tsv --bins bins.tsv     ad hoc scoring (not logged)
+    binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
+    binbench table [--dataset ID]                       results table from the run log
+
+Sealed test datasets additionally need `--milestone "<reason>"` and a clean tree.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+from binbench.datasets import Dataset, load_registry, runs_dir
+from binbench.metrics import evaluate, summary
+from binbench.runlog import check_access, git_state, log_run, new_run_id, read_runs
+from binbench.truth import load_truth
+
+
+def _dataset(registry: dict[str, Dataset], dataset_id: str) -> Dataset:
+    if dataset_id not in registry:
+        raise SystemExit(f"unknown dataset {dataset_id!r}; see `binbench datasets`")
+    ds = registry[dataset_id]
+    if ds.status != "ready":
+        raise SystemExit(
+            f"dataset {dataset_id!r} is {ds.status!r}, not 'ready' (see datasets/README.md)"
+        )
+    return ds
+
+
+def _score(ds: Dataset, bins_path: Path, args) -> dict:
+    from binner.io import read_bins  # the harness may use product I/O; never the reverse
+
+    sizes = ds.path("genome_sizes") if "genome_sizes" in ds.files else None
+    truth = load_truth(ds.path("truth"), genome_sizes=sizes)
+    min_bin_bp = (
+        args.min_bin_bp if args.min_bin_bp is not None else ds.protocol.get("min_bin_bp", 0)
+    )
+    sep = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
+    return evaluate(read_bins(bins_path), truth, min_bin_bp=min_bin_bp, split_separator=sep)
+
+
+def _finish(ds: Dataset, report: dict, run_id: str, git: dict, args, extra: dict) -> None:
+    out = runs_dir() / run_id
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "metrics.json").write_text(json.dumps(report, indent=1) + "\n")
+    record = {
+        "run_id": run_id,
+        "time": datetime.now(UTC).isoformat(timespec="seconds"),
+        "label": args.label,
+        "dataset": ds.id,
+        "dataset_role": ds.role,
+        "milestone": args.milestone,
+        "git": git,
+        "metrics": summary(report),
+        **extra,
+    }
+    log_run(record)
+    print(json.dumps({"run_id": run_id, **summary(report)}, indent=1))
+
+
+def cmd_datasets(args) -> int:
+    for ds in load_registry().values():
+        print(f"{ds.id:28s} {ds.role:9s} {ds.status:9s} {ds.title}")
+    return 0
+
+
+def cmd_eval(args) -> int:
+    if args.truth:
+        truth = load_truth(args.truth, genome_sizes=args.genome_sizes)
+        from binner.io import read_bins
+
+        report = evaluate(
+            read_bins(args.bins),
+            truth,
+            min_bin_bp=args.min_bin_bp or 0,
+            split_separator=args.split_sep,
+        )
+        print(json.dumps(summary(report), indent=1))
+        return 0
+    ds = _dataset(load_registry(), args.dataset)
+    git = git_state()
+    check_access(ds, args.milestone, git)
+    report = _score(ds, Path(args.bins), args)
+    _finish(ds, report, new_run_id(), git, args, {"bins": str(args.bins), "config": None})
+    return 0
+
+
+def cmd_run(args) -> int:
+    from binner.pipeline import Config, run
+
+    ds = _dataset(load_registry(), args.dataset)
+    git = git_state()
+    check_access(ds, args.milestone, git)
+    config = Config.from_yaml(args.config)
+    run_id = new_run_id()
+    out = runs_dir() / run_id / "binner"
+    depth = ds.path("depth") if "depth" in ds.files else None
+    result = run(ds.path("contigs"), depth, config, out)
+    report = _score(ds, out / "bins.tsv", args)
+    extra = {
+        "config": {"path": args.config, "digest": config.digest()},
+        "binner_stats": result.stats,
+    }
+    _finish(ds, report, run_id, git, args, extra)
+    return 0
+
+
+def cmd_table(args) -> int:
+    rows = [r for r in read_runs() if not args.dataset or r["dataset"] == args.dataset]
+    rows = rows[-args.last :]
+    print("| run | label | dataset | commit | NC | NC multi | MQ | bins | assigned | purity |")
+    print("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for r in rows:
+        m = r["metrics"]
+        commit = (r["git"].get("commit") or "none")[:7] + ("*" if r["git"].get("dirty") else "")
+        print(
+            f"| {r['run_id']} | {r.get('label') or ''} | {r['dataset']} | {commit} | {m['nc']} | "
+            f"{m.get('nc_multi_contig', '')} | "
+            f"{m['mq']} | {m['bins_scored']} | {m['assigned_fraction']:.1%} | "
+            f"{m['bp_weighted_purity']:.1%} |"
+        )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="binbench", description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("datasets", help="list registered datasets").set_defaults(func=cmd_datasets)
+
+    def scoring_options(p):
+        p.add_argument("--label", help="short name for this run in the log")
+        p.add_argument("--milestone", help="reason for scoring a sealed test dataset")
+        p.add_argument("--min-bin-bp", type=int, help="override the dataset's minimum bin size")
+        p.add_argument("--split-sep", help="override the dataset's multi-split separator")
+
+    p_eval = sub.add_parser("eval", help="score a binning")
+    target = p_eval.add_mutually_exclusive_group(required=True)
+    target.add_argument("--dataset", help="registered dataset id (logged)")
+    target.add_argument("--truth", help="truth TSV for ad hoc scoring (not logged)")
+    p_eval.add_argument("--genome-sizes", help="reference genome sizes TSV (ad hoc mode)")
+    p_eval.add_argument("--bins", required=True, help="binning TSV (contig_id, bin_id)")
+    scoring_options(p_eval)
+    p_eval.set_defaults(func=cmd_eval)
+
+    p_run = sub.add_parser("run", help="run the binner on a dataset and score it")
+    p_run.add_argument("--dataset", required=True)
+    p_run.add_argument("--config", required=True, help="binner YAML config")
+    scoring_options(p_run)
+    p_run.set_defaults(func=cmd_run)
+
+    p_table = sub.add_parser("table", help="results table from results/runs.jsonl")
+    p_table.add_argument("--dataset")
+    p_table.add_argument("--last", type=int, default=30)
+    p_table.set_defaults(func=cmd_table)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

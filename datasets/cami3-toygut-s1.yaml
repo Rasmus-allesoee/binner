@@ -1,0 +1,13 @@
+id: cami3-toygut-s1
+title: CAMI III toy human gut, subject 1 (MEGAHIT assembly of sample 0)
+role: dev
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-gut/
+  download_list: https://cami-challenge.org/static/CAMI3_toy_dataset_download.list
+history: >
+  dl_binner's E009: one MEGAHIT assembly of sample 0 with depth from ten
+  samples (0,2,3,4,6,9,10,11,14,17). Assembly-limited (18.5% of reference bp
+  assembled). Assembly and depth archived in keep-20261126/e009-core-inputs.tar.gz.
+notes: Development only; low binning headroom. Useful as a read-assembled sanity check.

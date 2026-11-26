@@ -1,0 +1,77 @@
+# Decisions
+
+Newest first. Record decisions that change direction, defaults or rules: the
+decision, why, the alternatives considered, and when to revisit. Numbering
+continues from dl_binner's D016, so every D-number is unique across both repos.
+
+## D020 — 2026-11-27: No wholesale port of the old pipeline; measure first
+
+**Decision.** Do not copy dl_binner's best pipeline (E027 features → E031
+learner → E023 grouping → E032 selection, about ten experimental stages) into
+this repo. First measure it and SemiBin2 on the standard metric (E044). Then
+rebuild the parts that earn it, cleanly, in milestone 2.
+
+**Why.** The pipeline's Oral lead came from single-contig genomes. On
+fragmented genomes SemiBin2 was ahead. Its code spreads over many
+experiment-specific subpackages. Copying it would import the clutter this repo
+exists to avoid.
+
+**Alternatives.** Port everything now and refactor later: high clutter risk,
+and still unverified on the standard metric. Run the old code from `../dl_binner`
+through an adapter: possible for E044 if it turns out cheap.
+
+**Revisit** if E044 shows the old pipeline far ahead of SemiBin2 on NC genomes.
+
+## D019 — 2026-11-27: Standard benchmark protocol and a sealed test suite
+
+**Decision.**
+- The headline metric is AMBER-style NC genome counts against truth.
+- The default protocol is multi-sample binning with multi-split.
+- The dev and test suites are separate, and test sets are sealed by the harness
+  (`--milestone`, clean tree, ledger).
+
+**Why.** dl_binner's R95 metric and its two over-used dev datasets hid the real
+gap with SemiBin2 and left no untouched confirmation set ([lessons.md](lessons.md)).
+
+**Alternatives.**
+- Keep R95/T90: not comparable with any paper.
+- Use CheckM2 only: biased between tools; it stays for real data.
+
+**Revisit** after milestone 1 verifies the published protocols.
+
+## D018 — 2026-11-27: pixi for environments
+
+**Decision.** One `pixi.toml` and `pixi.lock` cover osx-64 and linux-64. Tools
+with conflicting dependencies get separate pixi environments.
+
+**Why.**
+- dl_binner spent heavy effort on hand-made environment provenance (prefix
+  hashes, admission receipts).
+- A lockfile gives exact, cross-platform reproducibility for free.
+- conda-forge provides PyTorch 2.14 for the Intel Mac.
+- Bioconda supplies the bio tools.
+
+**Alternatives.**
+- conda environment files plus conda-lock: clunkier.
+- uv/pip: no bioconda tools.
+
+## D017 — 2026-11-27: Start a fresh repository; freeze dl_binner
+
+**Decision.**
+- Continue the project in this repository.
+- dl_binner stays frozen beside it for history.
+- On 2026-11-26/27 the two data disks were deleted (300 GB work and 512 GB
+  taxonomy index). Small slow-to-rebuild inputs were archived first to
+  `gs://dl-binner-archive-167650584170/keep-20261126/`.
+
+**Why.**
+- dl_binner's rules (AGENTS.md 70 KB, STATE.md 175 KB, per-experiment locks and
+  admissions) limited it to about one observation every one to three days.
+- Performance had not improved since E023.
+- The idle disks cost about $2.75/day against credits that expire 2027-01-12.
+
+**Alternatives.** Reset dl_binner in place: possible, but every search and
+session would still wade through 43 experiments' scaffolding.
+
+**Owner approval.** The owner proposed the fresh repository and approved
+deleting both disks (2026-11-26 and 27).

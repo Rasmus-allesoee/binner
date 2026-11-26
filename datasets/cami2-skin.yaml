@@ -1,0 +1,13 @@
+id: cami2-skin
+title: CAMI II toy human microbiome, skin (gold-standard assemblies)
+role: dev
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  archive: https://frl.publisso.de/data/frl%3A6425518/
+history: >
+  Downloaded and prepared in dl_binner (E021) but never scored. 313 of its 610
+  genomes are identical to Oral genomes, so it is not independent of Oral.
+notes: >
+  Dev, because of the overlap with Oral, which was heavily inspected.

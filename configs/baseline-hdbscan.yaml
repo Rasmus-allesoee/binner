@@ -1,0 +1,10 @@
+# Floor baseline: standardized log tetranucleotide frequencies + log1p depth, HDBSCAN.
+# It is a transparent reference for the harness, not the product algorithm.
+method: baseline-hdbscan
+min_contig_length: 1500
+kmer_k: 4
+kmer_pseudocount: 1.0
+abundance_transform: log1p
+abundance_weight: 1.0
+min_cluster_size: 10
+min_bin_bp: 200000

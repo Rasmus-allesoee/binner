@@ -1,0 +1,166 @@
+# Lessons from dl_binner
+
+What 43 experiments (E001–E043, September 17 to November 26, 2026) taught us.
+Evidence lives in the frozen repo at `../dl_binner`. Paths below are relative to
+it, and its branch `competitive-genome-assignment` holds the last state. The
+private archive bucket keeps the bulky evidence ([cloud.md](cloud.md)). Add to
+this file when a new experiment teaches something durable.
+
+## The short version
+
+1. **We measured ourselves with a home-made metric on two over-used dev
+   datasets, so we never saw where we stood against the field.** Under that
+   metric we "beat" SemiBin2 on Oral. On genomes that need several contigs,
+   which is what standard benchmarks count, SemiBin2 was clearly ahead.
+2. **Selection, not candidate supply, was the last observed bottleneck.** E043's
+   candidate bank contained a set of bins that would pass our Oral gate, but no
+   truth-free score picked it.
+3. **The representation was never measured directly.** We never compared how
+   well our embedding puts same-genome contigs together against SemiBin2's,
+   by contig length. About 15 experiments tuned downstream grouping instead.
+4. **Process cost dominated.** By the end, roughly one scientific observation
+   took one to three days of launch, lock and admission engineering.
+5. **Several ideas genuinely helped.** Among them: marker-based selection, a
+   bootstrap-preserving contrastive learner, density-adaptive grouping, and
+   keeping intact long contigs whole. They are worth rebuilding cleanly, not
+   copying.
+
+## Where dl_binner ended
+
+All numbers use dl_binner's own metrics, which are **not comparable with the
+AMBER-style NC counts used here**:
+
+- **R95:** recovered reference bp in each genome's best bin of at least 200 kb
+  and at least 95% purity, over the full reference bp.
+- **T90:** roughly, genomes recovered to 90%.
+
+**CAMI II Oral, pooled gold-standard assembly, 10-sample depth (no GLM):**
+
+| Output | R95 | T90 | single-contig T90 | multi-contig T90 |
+| --- | ---: | ---: | ---: | ---: |
+| E040 taxonomy post (best) | 35.29% | 218 | 162 | 56 |
+| E032 post (best without taxonomy) | 34.38% | 219 | 162 | 57 |
+| E042 whole-anchor completion | 32.70% | 223 | 108 | 65 |
+| SemiBin2 2.6.1, native | 22.75% | 150 | 31 | 73 genuinely fragment-required (119 nominal) |
+| E043 learned arm | 23.41% | 173 | 152 | 20 |
+| Truth-assisted pick from E043's bank (not attainable) | 35.82% | 235 | — | 73 |
+
+On Oral our lead came from single-contig genomes. A gold-standard assembly has
+many of them, and our pipeline kept long contigs whole. SemiBin2 recovered far
+more fragmented genomes. Truth-assisted packing of SemiBin2 bins with ours rose
+from 68 to 90 fragment-required genomes, so its bins are complementary to ours
+(`docs/evidence/2026-11-26-audit-review.md`).
+
+**E009, CAMI III toy gut subject 1:** one MEGAHIT assembly of sample 0, with depth
+from ten samples. The best result was E031 + E023 at 10.61% R95 and 10 T90
+(GLM off). SemiBin2 and MetaBAT2 reached 7.7% and 8.5% R95. This dataset is
+**assembly-limited**: only 18.5% of reference bp is assembled, and at most 17 of
+156 genomes could reach T90 at all. Binning headroom was about 8 Mb and 7
+genomes, so a breakthrough could not show there.
+
+## What helped (worth rebuilding, cleanly)
+
+| Idea | Experiments | Evidence and caveats |
+| --- | --- | --- |
+| Single-copy marker genes to build and select bins | E011–E013, E022, E023, E032 | Marker-informed construction and selection carried most real gains. E032's selection gave a large Oral gain, mostly by keeping intact long contigs eligible as bins. |
+| Density-adaptive, marker-informed bin construction | E023 | Part of the best E009 result (with E031). Design: `experiments/E023-adaptive-density-bins/design.md`, code: `src/dl_binner/density/`. |
+| Bootstrap-preserving contrastive learning | E016, E031 | Positive-only online/target multiview learning (E016), extended by E031. The best E009 learner. Code: `src/dl_binner/multiview/`, `src/dl_binner/bootstrap/`. |
+| Taxonomy as an extra signal | E035–E040 | +0.16 pp on E009 and +0.91 pp R95 on Oral. Small gains for a large index (170 GB Metabuli GTDB). Reference overlap with CAMI genomes makes any result "reference-assisted". The index was deleted on 2026-11-26. |
+| Measured multi-sample depth | E024 | Real ten-sample Oral depth replaced simulated coverage and was used from then on. |
+
+## What did not help (as tried)
+
+These results are scoped to how they were tried and to the two dev datasets; they
+do not prove an idea is bad in general.
+
+| Idea | Experiments | Outcome |
+| --- | --- | --- |
+| Frozen DNABERT-S genome-language-model embeddings | E002, E003, E021 | No support for inclusion under the pre-set criterion. CPU extraction was too costly at full scale. The hybrid gave a mixed result on E009 only. |
+| Reconstruction loss in the learner | E014, E015 | Mixed; it did not earn its runtime. |
+| Window/context attention tokens | E019, E020 | Mixed (MODIFY), never promoted. |
+| Vote-led recruitment | E018 | Abandoned. |
+| Many downstream grouping/recruitment variants | E017, E025–E030, E039, E041, E042 | Each MODIFY, mostly within ±0.3 pp. Small gains on the same data are within tuning noise. |
+| BAM-derived multiscale information | E033 | Bundle abandoned. |
+| Genome graph and pooled physical links | E034–E036 | Small or no gains, not promoted. |
+| Learned whole-bin purity scorer + competitive assignment | E043 | Calibration from isolate genomes did not transfer to real community bins (pass rates 38–56% across predicted 0.05–0.94 on E009). The utility then left most DNA unassigned. Learned scorer dropped. |
+
+## Research-process lessons
+
+- **Check discrimination before building on a learned score.** Measure AUC on
+  real retained candidates, not only calibration on held-out training-like
+  episodes (E043).
+- **Quantify headroom before choosing a dev dataset.** Measure the assembly
+  ceiling and what the best existing tools reach (E009).
+- **Locate the gap against strong tools on the hard sub-problem** before
+  inventing mechanisms. Here the hard sub-problem was fragmented genomes, by
+  length stratum.
+- **Change data when the dev data are exhausted.** Reusing two datasets for 35
+  experiments turned small gains into noise and left no untouched confirmation.
+- **Rigor must be cheap.** Frozen protocols, source byte-locks, admission
+  receipts and per-run launchers made every run safe but slow. Two E043 launches
+  were refused only because a documentation file had changed. Prefer automated
+  guards (the sealed test ledger, run log, lockfile) over paperwork.
+- **The product package grew one subpackage per experiment.** That reached
+  14,700 lines over 17 folders, plus 75,800 lines of per-experiment scripts.
+  Keep one code path per idea and delete losers.
+- **Prefer established, simple mechanisms first** (marker-scored selection as
+  in DAS Tool/Binette/SemiBin2), then bespoke learned components.
+
+## Benchmark and data lessons (including the thesis)
+
+- **Gold-standard assemblies reward keeping long contigs intact.** Report
+  single-contig and multi-contig genomes separately.
+- **Single-sample assemblies cap recovery.** Multi-sample protocols raise the
+  ceiling: per-sample assemblies with multi-split binning, or all samples mapped
+  to each assembly.
+- **How depth is produced is an experimental variable.** In the thesis,
+  multi-assembly mapping (MAM: every sample mapped to each sample's assembly)
+  won 66% of per-genome contests against concatenated-reference mapping (CS).
+  Mapping to a concatenated reference kept only 0.627 of same-sample depth.
+- **CheckM2 tiers flatter some tools more than others.** The thesis found
+  12.6–32.6% false-discovery rates across tools. Use truth where it exists, and
+  for real data use CheckM2 with care.
+- **Larger ensemble inputs can lower quality.** Selection can favour
+  proxy-scoring errors.
+- **CAMI human sites overlap.** CAMI II Skin shares 313 of its 610 genomes
+  exactly with Oral, and the body sites share a source genome pool. Treat sites
+  as different samples and communities, not unseen genomes.
+- **Reference databases overlap benchmarks.** Classifier databases (GTDB) and
+  pretrained models can contain benchmark genomes. Record this as a limitation.
+
+## Engineering and cloud lessons
+
+- **Intel Mac.** PyPI stops at PyTorch 2.2.2 for Intel Macs, but conda-forge
+  has 2.14 for osx-64. Free disk on the Mac is scarce.
+- **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
+  needrestart restarted a running service mid-run (E043). Mask the apt timers
+  for the boot before unattended science.
+- **Idle disks were the main standing cost.** Three disks cost about $2.75/day
+  while the VM was stopped. Delete working disks after archiving what matters.
+- **Unwatched VMs need a self-stop.** An unattended VM job needs an automatic
+  stop on exit or crash, plus a maximum-runtime fallback.
+- **Isolate conflicting libraries.** Keep native libraries that conflict (for
+  example two OpenMP runtimes) in separate processes or environments.
+- **Pin the whole Python runtime.** Pin Python versions for anything
+  hash-sensitive, and set `PYTHONNOUSERSITE=1` so user-site packages cannot leak
+  into tool environments.
+
+## Assets kept
+
+- **Archive bucket.** Every experiment's evidence archive is in
+  `gs://dl-binner-archive-167650584170/e0NN/`. `keep-20261126/` holds:
+  - the E009 MEGAHIT assembly and 10-sample depth;
+  - the Oral 10-sample combined depth;
+  - the Oral marker-gene calls;
+  - the E009 and Oral marker evidence.
+
+  Its `README.txt` and `SHA256SUMS` describe the contents.
+- **Local, in `../dl_binner/artifacts/`.**
+  - The E043 candidate banks (`e043-competitive-genome-assignment/`).
+  - The E040 SemiBin2 and taxonomy outputs.
+  - The Oral GSA inputs (`e014-multiview-reconstruction/`).
+  - The E009 assembly (`e009-gcp-review/`).
+- **Code.** `../dl_binner/src/dl_binner/`.
+  - The best pipeline is E027 features → E031 learner → E023 grouping → E032
+    selection.
+  - [plan.md](plan.md) lists what to rebuild.
