@@ -1,0 +1,36 @@
+id: dlbinner-oral-pooled
+title: CAMI II toy human Oral, pooled gold-standard assembly as used by dl_binner (10-sample depth)
+role: dev
+status: ready
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  fasta: https://frl.publisso.de/data/frl%3A6425518/per_bodysite/oral_bam/gsa.fa
+  mapping: https://frl.publisso.de/data/frl%3A6425518/per_bodysite/oral_bam/gsa_pooled_mapping_fixed.tsv
+  prepared_by: experiments/E044-oral-standard-metric/prepare.py
+history: >
+  dl_binner's main development data (E014-E043): CAMI's pooled Oral gold-standard
+  assembly (1,286,547 contigs, 1,669,981,123 bp, 797 genomes), with contigs renamed
+  to source-blind ids (C + SHA-256) and depth measured from 10 Oral samples
+  (6, 7, 8, 13-19) in E024. Heavily inspected; development only. Registered in E044
+  to score dl_binner's retained outputs and native SemiBin2 on the standard metric.
+files:
+  contigs: contigs.fna
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+notes: >
+  A single pooled assembly, so no multi-split; it is not the default multi-sample
+  protocol and its numbers are not comparable with published per-sample multi-split
+  results on CAMI II Oral. Genome sizes are assembly-conditional over all GSA contigs
+  (AMBER's default), so contigs below a tool's length cutoff count against its
+  completeness. The 200 kb bin floor equals SemiBin2's own output floor.
+  contigs.fna and depth.tsv are symlinks into ../dl_binner (read-only), sha256
+  ecf1c24c01f3c9498c79703dfe82fff20422b907954f0b11ef4e87ea342ff65d and
+  4fa47b725701d73feeba60bce9e17e884e10db994d28978e2f3d3682a2ae8da4. truth.tsv sha256
+  075f1e6ad8e2075843f022143ae6e3c515c8d6a0e4ea9ff392a7f46a73c1f0be; it agrees with
+  CAMI's gsa_pooled_mapping_fixed.tsv for every contig. External bins and all checksums
+  are in data/dlbinner-oral-pooled/bins/ and prepare.json. Not yet archived to the bucket;
+  prepare.py rebuilds everything from ../dl_binner in under a minute.
