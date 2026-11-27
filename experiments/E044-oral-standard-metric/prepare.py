@@ -9,6 +9,8 @@ Reads only from the frozen dl_binner repository (never writes there) and writes:
       bins/e032-post.tsv            dl_binner E032 post partition
       bins/e040-taxonomy-post.tsv   dl_binner E040 taxonomy post partition
       bins/semibin2-native.tsv      native SemiBin2 2.6.1 (single_easy_bin, 10 BAMs)
+      bins/semibin2-prerecluster.tsv  the same run's bins before its marker-guided
+                                      reclustering (emitted FASTA bins, >= 200 kb)
       prepare.json         input and output SHA-256s and counts
 
 Every input is checked against the SHA-256 recorded by dl_binner before use. The
@@ -67,6 +69,7 @@ INPUTS = {
     ),
     "semibin2_native": (f"{E040}/semibin-oral/restored/work/native/contig_bins.tsv", None),
 }
+PRERECLUSTER = f"{E040}/semibin-oral/restored/work/native/output_prerecluster_bins"
 
 
 def sha256(path: Path) -> str:
@@ -199,10 +202,31 @@ def main() -> None:
                 raise SystemExit(f"SemiBin2 lists {contig} twice")
             semibin[contig] = f"SemiBin_{label}"
 
+    pre: dict[str, str] = {}
+    pre_dir = root / PRERECLUSTER
+    pre_files = sorted(pre_dir.glob("*.fa.gz"))
+    record["inputs"]["semibin2_prerecluster"] = {
+        "path": f"../dl_binner/{PRERECLUSTER}",
+        "files": len(pre_files),
+        "sha256_of_sorted_file_sha256s": hashlib.sha256(
+            "".join(sha256(f) for f in pre_files).encode()
+        ).hexdigest(),
+    }
+    for fasta in pre_files:
+        label = "pre_" + fasta.name.removesuffix(".fa.gz")
+        with gzip.open(fasta, "rt") as handle:
+            for line in handle:
+                if line.startswith(">"):
+                    contig = line[1:].split()[0]
+                    if contig in pre:
+                        raise SystemExit(f"pre-reclustering bins list {contig} twice")
+                    pre[contig] = label
+
     for name, bins in (
         ("e032-post", e032),
         ("e040-taxonomy-post", e040),
         ("semibin2-native", semibin),
+        ("semibin2-prerecluster", pre),
     ):
         unknown = [c for c in bins if c not in genome]
         if unknown:
