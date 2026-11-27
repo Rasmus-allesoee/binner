@@ -15,15 +15,44 @@ this file when a new experiment teaches something durable.
 2. **Selection, not candidate supply, was the last observed bottleneck.** E043's
    candidate bank contained a set of bins that would pass our Oral gate, but no
    truth-free score picked it.
-3. **The representation was never measured directly.** We never compared how
-   well our embedding puts same-genome contigs together against SemiBin2's,
-   by contig length. About 15 experiments tuned downstream grouping instead.
+3. **The representation was never measured directly** in dl_binner; about 15
+   experiments tuned downstream grouping instead. E044 measured it. On contigs
+   ≥ 2.5 kb the learned embedding is no better than z-scored TNF + log depth.
 4. **Process cost dominated.** By the end, roughly one scientific observation
    took one to three days of launch, lock and admission engineering.
 5. **Several ideas genuinely helped.** Among them: marker-based selection, a
    bootstrap-preserving contrastive learner, density-adaptive grouping, and
    keeping intact long contigs whole. They are worth rebuilding cleanly, not
    copying.
+
+## The standard-metric reading (E044, 2026-11-27)
+
+Scored on the pooled Oral GSA (`dlbinner-oral-pooled`), 200 kb bins, NC against
+assembly-conditional truth.
+[Note and run ids](../experiments/E044-oral-standard-metric/README.md).
+
+- **The old lead was single-contig genomes only.** 162 of 797 genomes can be NC
+  from one contig.
+  - E040 recovers all of them; SemiBin2 recovers 77.
+  - On the other 635, the fragment-required genomes, SemiBin2 leads 73
+    against 60. On contigs ≥ 2.5 kb it leads 107 against 77.
+- **Split NC by genome, not by bin.** A genome is fragment-required when its
+  longest contig is ≤ 90% of its size. Counting "multi-contig" by the
+  recovering bin overstates fragmented recoveries.
+- **dl_binner under-groups.** It loses fragmented genomes by splitting them
+  into several pure bins and by leaving eligible DNA unassigned (about 400 Mb),
+  not by contamination. In its own embedding those genomes' long contigs are
+  usually each other's neighbours, so the loss is in grouping.
+- **SemiBin2 over-merges.** 45% of its bp is in bins under 90% purity. Every
+  single-contig genome it misses was merged into an impure bin. Its
+  marker-guided reclustering supplies much of its fragmented recovery (46 → 73).
+- **The two are complementary:** their NC union is 253, against 222 for the
+  better one alone.
+- **Neighbour purity needs a ceiling.** For genomes with few long contigs, raw
+  kNN purity is capped by k, so normalise it by the reachable maximum. A
+  pre-stated rule missed this and had to be revised post hoc in E044.
+- **A 200 kb bin floor does not change NC counts here.** It only drops small
+  bins.
 
 ## Where dl_binner ended
 

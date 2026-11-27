@@ -68,6 +68,18 @@ under our own harness are reported as published only.
 Other protocols are allowed when a dataset needs them (single-sample, or MAM from
 the thesis), but each card must name its protocol.
 
+**Concatenated versus multi-assembly mapping (owner's note, 2026-11-27).** The
+thesis compared two multi-sample set-ups:
+- **CSB** (concatenated sample binning): the multi-split protocol above.
+- **MAM** (multi-against-multi): each sample's assembly is binned on its own,
+  with every sample's reads mapped to it.
+
+CSB's concatenated assembly makes mapping and binning much heavier in memory
+and runtime. MAM allows working on one sample at a time, which suits fast dev
+loops, at the cost of fewer genomes and less resolution per run. Milestone 1
+step 3 decides the dev-loop protocol. Headline comparisons stay on
+multi-split, where the published numbers are.
+
 ## Datasets (proposed roles)
 
 The cards in `datasets/` are authoritative. Proposed roles, to confirm in
@@ -82,6 +94,7 @@ milestone 1:
 | CAMI II toy human, Urogenital | simulated, GSA | **test** | untouched |
 | CAMI III toy human gut, subjects 2–10 | simulated reads, our own assemblies | **test** (realism) | untouched; read-assembled; subject 1 was E009 |
 | CAMI III toy human gut, subject 1 | simulated, MEGAHIT | dev | dl_binner E009; assembly-limited |
+| CAMI II Oral, pooled GSA as dl_binner used it (`dlbinner-oral-pooled`) | simulated, pooled GSA, 10-sample depth | dev (ready) | E044's legacy comparison; not the default protocol |
 | Real human gut (to choose) | real, CheckM2 | later | real-data check |
 
 The CAMI II toy human dataset (49 samples over five body sites) is at
@@ -102,8 +115,13 @@ environment:
 - MetaBAT2, a classic, fast floor;
 - `configs/baseline-hdbscan.yaml`, our transparent floor.
 
-GenomeFace is listed if it is runnable. Published numbers go in the table below
-with exact sources once milestone 1 verifies them.
+GenomeFace is listed if it is runnable. These five were chosen because they are
+among the strongest published binners and report CAMI II results, which lets us
+validate the harness against their numbers. Newer tools are audited for ideas
+and possible inclusion in milestone 1 step 3 ([plan.md](plan.md)):
+CompleteBin, SCGBinner, DCVBin, QuickBin, LorBin, MetaCAT, REMAG and 2026
+releases. Published numbers go in the table below with exact sources once
+milestone 1 verifies them.
 
 | Dataset | Tool | NC (published) | Source | NC (our harness) | Run id |
 | --- | --- | ---: | --- | ---: | --- |

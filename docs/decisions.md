@@ -4,6 +4,36 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D021 — 2026-11-27: Milestone 2 shape after E044
+
+**Decision.**
+- Do not port dl_binner's pipeline or its E031 learner as they are.
+- Milestone 2 builds:
+  - a simple representation (z-scored TNF + log depth) that a learned one must
+    beat on E044's kNN diagnostic;
+  - high-recall grouping;
+  - marker-guided splitting;
+  - intact long contigs as candidates;
+  - marker-based selection over the whole candidate pool.
+- First, E045 tests truth-free selection on the existing complementary bins.
+
+**Why.** E044 resolves D020's revisit condition.
+- The old pipeline's NC lead (222 against SemiBin2's 150) comes entirely from
+  single-contig genomes.
+- It trails SemiBin2 on fragmented genomes (60 against 73) because it
+  over-splits.
+- Its learner equals raw features on contigs ≥ 2.5 kb.
+- SemiBin2 has the opposite failure (it merges), and the union reaches 253.
+
+**Alternatives.**
+- Port E031 → E023 → E032 and tune its grouping: this repeats dl_binner's
+  15-experiment grouping loop on a representation that adds nothing.
+- Wrap SemiBin2 and add only selection: possible as a baseline, but it is not
+  our own method and keeps SemiBin2's purity problem.
+
+**Revisit** if E045 shows that marker-based selection cannot harvest the
+complementarity. Then a better selection signal comes before new grouping.
+
 ## D020 — 2026-11-27: No wholesale port of the old pipeline; measure first
 
 **Decision.** Do not copy dl_binner's best pipeline (E027 features → E031
