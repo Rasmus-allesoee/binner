@@ -39,11 +39,18 @@ def _score(ds: Dataset, bins_path: Path, args) -> dict:
 
     sizes = ds.path("genome_sizes") if "genome_sizes" in ds.files else None
     truth = load_truth(ds.path("truth"), genome_sizes=sizes)
-    min_bin_bp = (
-        args.min_bin_bp if args.min_bin_bp is not None else ds.protocol.get("min_bin_bp", 0)
+
+    def setting(name: str, protocol_key: str, default):
+        value = getattr(args, name)
+        return value if value is not None else ds.protocol.get(protocol_key, default)
+
+    return evaluate(
+        read_bins(bins_path),
+        truth,
+        min_bin_bp=setting("min_bin_bp", "min_bin_bp", 0),
+        split_separator=setting("split_sep", "split_separator", None),
+        min_contig_bp=setting("min_contig_bp", "min_contig_bp", 0),
     )
-    sep = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
-    return evaluate(read_bins(bins_path), truth, min_bin_bp=min_bin_bp, split_separator=sep)
 
 
 def _finish(ds: Dataset, report: dict, run_id: str, git: dict, args, extra: dict) -> None:
@@ -81,6 +88,7 @@ def cmd_eval(args) -> int:
             truth,
             min_bin_bp=args.min_bin_bp or 0,
             split_separator=args.split_sep,
+            min_contig_bp=args.min_contig_bp or 0,
         )
         print(json.dumps(summary(report), indent=1))
         return 0
@@ -115,14 +123,19 @@ def cmd_run(args) -> int:
 def cmd_table(args) -> int:
     rows = [r for r in read_runs() if not args.dataset or r["dataset"] == args.dataset]
     rows = rows[-args.last :]
-    print("| run | label | dataset | commit | NC | NC multi | MQ | bins | assigned | purity |")
-    print("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    print(
+        "| run | label | dataset | commit | NC | NC multi | NC frag | MQ | bins | assigned "
+        "| purity |"
+    )
+    print("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for r in rows:
         m = r["metrics"]
         commit = (r["git"].get("commit") or "none")[:7] + ("*" if r["git"].get("dirty") else "")
+        frag = m.get("nc_fragment_required")
+        frag = "" if frag is None else f"{frag}/{m['genomes_fragment_required']}"
         print(
             f"| {r['run_id']} | {r.get('label') or ''} | {r['dataset']} | {commit} | {m['nc']} | "
-            f"{m.get('nc_multi_contig', '')} | "
+            f"{m.get('nc_multi_contig', '')} | {frag} | "
             f"{m['mq']} | {m['bins_scored']} | {m['assigned_fraction']:.1%} | "
             f"{m['bp_weighted_purity']:.1%} |"
         )
@@ -140,6 +153,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--milestone", help="reason for scoring a sealed test dataset")
         p.add_argument("--min-bin-bp", type=int, help="override the dataset's minimum bin size")
         p.add_argument("--split-sep", help="override the dataset's multi-split separator")
+        p.add_argument(
+            "--min-contig-bp", type=int, help="override the dataset's minimum scored contig length"
+        )
 
     p_eval = sub.add_parser("eval", help="score a binning")
     target = p_eval.add_mutually_exclusive_group(required=True)

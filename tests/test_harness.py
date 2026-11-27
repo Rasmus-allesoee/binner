@@ -32,6 +32,16 @@ def test_card_rejects_unknown_keys(tmp_path):
         load_card(card)
 
 
+def test_card_rejects_unknown_protocol_keys(tmp_path):
+    card = tmp_path / "bad.yaml"
+    card.write_text(
+        "id: bad\ntitle: t\nrole: dev\nstatus: planned\nkind: simulated\n"
+        "source: {}\nhistory: h\nprotocol: {min_bin_size: 5}\n"
+    )
+    with pytest.raises(ValueError, match="unknown protocol keys"):
+        load_card(card)
+
+
 def test_test_sets_are_sealed():
     clean = {"commit": "abc", "dirty": False}
     check_access(make("dev"), None, {"commit": None, "dirty": True})  # dev: always allowed

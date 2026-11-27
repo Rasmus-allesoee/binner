@@ -45,6 +45,39 @@ def test_thresholds_are_strict():
     assert r["recovered"]["comp70_cont05"] == 1
 
 
+def test_fragment_required_is_a_genome_property():
+    # g1: three 100 bp contigs (longest 1/3 of the genome) -> fragment-required.
+    # g2: longest contig 200 of 300 bp -> also fragment-required (0.67 <= 0.90).
+    r = evaluate(BINNING, toy_truth())
+    assert r["genomes_fragment_required"] == 2
+    assert r["nc_fragment_required"] == 1  # g1 is NC, and needed its fragments
+    genomes = {g["genome"]: g for g in r["per_genome"]}
+    assert genomes["g1"]["contigs"] == 3
+    assert genomes["g2"]["longest_contig_fraction"] == pytest.approx(200 / 300)
+    # A genome whose longest contig is > 90% of it can be NC from one contig.
+    truth = Truth({"a": "g", "b": "g"}, {"a": 95, "b": 5}, {"g": 100}, "assembly")
+    both = evaluate({"a": "X", "b": "X"}, truth)
+    assert both["nc"] == 1 and both["nc_multi_contig"] == 1
+    assert both["genomes_fragment_required"] == 0 and both["nc_fragment_required"] == 0
+
+
+def test_min_contig_bp_restricts_the_scored_universe():
+    # Dropping contigs < 150 bp leaves only c4 (g2, 200 bp); g1 has no contigs left.
+    r = evaluate(BINNING, toy_truth(), min_contig_bp=150)
+    assert r["genomes_total"] == 1 and r["truth_bp"] == 200
+    assert r["bins_scored"] == 1 and r["nc"] == 1  # bin B is now pure and complete g2
+    assert r["protocol"]["min_contig_bp"] == 150
+    with pytest.raises(ValueError):  # unknown contigs are still an error
+        evaluate({"zzz": "A"}, toy_truth(), min_contig_bp=150)
+
+
+def test_restrict_keeps_reference_sizes():
+    truth = Truth({"a": "g", "b": "g"}, {"a": 95, "b": 5}, {"g": 1000}, "ref.tsv")
+    kept = truth.restrict(10)
+    assert kept.genome_size == {"g": 1000} and set(kept.contig_length) == {"a"}
+    assert truth.restrict(0) is truth
+
+
 def test_unknown_contig_is_an_error():
     with pytest.raises(ValueError):
         evaluate({"zzz": "A"}, toy_truth())

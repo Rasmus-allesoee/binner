@@ -22,6 +22,8 @@ import yaml
 ROLES = ("dev", "test", "excluded")
 STATUSES = ("planned", "acquired", "ready")
 REQUIRED = ("id", "title", "role", "status", "kind", "source", "history")
+# Scoring settings a card may set; see binbench.metrics.evaluate.
+PROTOCOL_KEYS = ("min_bin_bp", "min_contig_bp", "split_separator")
 
 
 def repo_root() -> Path:
@@ -92,6 +94,9 @@ def load_card(path: str | Path) -> Dataset:
         raise ValueError(f"{path}: role must be one of {ROLES}")
     if data["status"] not in STATUSES:
         raise ValueError(f"{path}: status must be one of {STATUSES}")
+    bad_protocol = sorted(set(data.get("protocol") or {}) - set(PROTOCOL_KEYS))
+    if bad_protocol:
+        raise ValueError(f"{path}: unknown protocol keys {bad_protocol}; known: {PROTOCOL_KEYS}")
     if path.stem != data["id"]:
         raise ValueError(f"{path}: file name must equal the dataset id {data['id']!r}")
     return Dataset(**data)

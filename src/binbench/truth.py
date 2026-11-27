@@ -13,6 +13,9 @@ A contig whose genome id is empty, "NA" or "__unknown__" has no known source
 genome (for example a chimeric or unmappable contig in a read-assembled
 dataset). It counts as contamination wherever it is binned and belongs to no
 genome. Contigs that are absent from the truth file cannot be evaluated.
+
+`Truth.restrict` narrows the scored universe to contigs of a minimum length, for
+protocols that score only contigs of at least, say, 2,000 bp.
 """
 
 from __future__ import annotations
@@ -45,6 +48,28 @@ class Truth:
     @property
     def total_bp(self) -> int:
         return sum(self.contig_length.values())
+
+    def restrict(self, min_length: int) -> Truth:
+        """Keep only contigs of at least `min_length` bp (the scored contig universe).
+
+        Assembly-conditional genome sizes are recomputed from the kept contigs, and
+        genomes left without contigs drop out. Sizes read from a reference file are
+        kept unchanged for the genomes that still have contigs.
+        """
+        if min_length <= 0:
+            return self
+        kept = {c: n for c, n in self.contig_length.items() if n >= min_length}
+        genome = {c: self.contig_genome[c] for c in kept}
+        present = {g for g in genome.values() if g != UNKNOWN_GENOME}
+        if self.genome_size_source == "assembly":
+            sizes: dict[str, int] = defaultdict(int)
+            for contig, g in genome.items():
+                if g != UNKNOWN_GENOME:
+                    sizes[g] += kept[contig]
+            sizes = dict(sizes)
+        else:
+            sizes = {g: s for g, s in self.genome_size.items() if g in present}
+        return Truth(genome, kept, sizes, self.genome_size_source)
 
 
 def _pick(

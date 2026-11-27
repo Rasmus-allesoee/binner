@@ -17,11 +17,16 @@ in the style of AMBER, the CAMI evaluator:
   (assembly-conditional, as in AMBER). Pass reference genome sizes to score
   against the full genome instead.
 - **NC genomes (headline)**: genomes with a bin of completeness > 90% and
-  contamination < 5%. Each genome counts once per level. NC is also reported
-  split into single-contig and multi-contig recoveries (`nc_single_contig`,
-  `nc_multi_contig`), depending on whether the recovering bin holds one or
-  several of the genome's contigs. Gold-standard assemblies make single-contig
-  genomes easy wins ([lessons.md](lessons.md)).
+  contamination < 5%. Each genome counts once per level. Gold-standard
+  assemblies make single-contig genomes easy wins ([lessons.md](lessons.md)),
+  so NC is also split two ways:
+  - by the recovering bin (`nc_single_contig`, `nc_multi_contig`): does that
+    bin hold one or several of the genome's contigs? A bin can hold several
+    contigs of a genome whose longest contig alone would be NC.
+  - by the genome (`nc_fragment_required` out of `genomes_fragment_required`):
+    genomes whose longest contig is at most 90% of the genome size, so no
+    single contig can be NC. This is the honest count of fragmented genomes
+    recovered, and the main diagnostic for grouping quality.
 - **MQ genomes**: completeness > 50% and contamination < 10%. The full grid is
   completeness 50/70/90 against contamination 5/10.
 - **Secondary**: bp-weighted purity, assigned fraction of bp, per-genome best
@@ -31,7 +36,11 @@ in the style of AMBER, the CAMI evaluator:
   These come from the per-bin and per-genome tables in `runs/<id>/metrics.json`.
 
 The strict inequalities and the 200 kb minimum bin size used by many
-comparisons are *verify* items. The dataset card sets them.
+comparisons are *verify* items. The dataset card sets them in `protocol`:
+`min_bin_bp` (bins smaller than this are discarded), `min_contig_bp` (only
+contigs at least this long are scored; shorter ones leave both the truth and
+the bins, and assembly-conditional genome sizes shrink to match) and
+`split_separator` (multi-split). Unknown protocol keys are errors.
 
 Real data without truth will use CheckM2 completeness/contamination. Keep it
 separate from truth-based numbers, because CheckM2 favours some error patterns

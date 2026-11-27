@@ -25,3 +25,6 @@ scratch/
 .DS_Store
 .vscode/
 .idea/
+
+# Agent context
+agent_context/

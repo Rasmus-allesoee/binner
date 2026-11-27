@@ -15,7 +15,7 @@ must equal the id.
 | `source` | Official pages and archive URLs |
 | `history` | How we (and dl_binner) have used it; this decides whether it is still untouched |
 | `files` | Prepared files, relative to `$BINNER_DATA/<id>/`: `contigs`, `depth`, `truth`, optional `genome_sizes` |
-| `protocol` | Scoring settings, e.g. `min_bin_bp`, `split_separator` |
+| `protocol` | Scoring settings: `min_bin_bp`, `min_contig_bp`, `split_separator` (others are errors) |
 | `published` | Published results on this dataset, with their sources |
 | `notes` | Anything else that matters |
 

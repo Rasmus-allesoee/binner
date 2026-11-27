@@ -9,16 +9,24 @@ A genome counts as *recovered* at a quality level when some bin whose majority
 genome it is has completeness > c and contamination < x (strict inequalities, as
 in AMBER and the VAMB/SemiBin/COMEBin papers). Each genome is counted at most
 once per level. The headline number is NC (near-complete): completeness > 90%,
-contamination < 5%. NC is also split into genomes whose recovering bin holds a
-single contig of theirs and those that needed several contigs: single-contig
-genomes are easy wins on gold-standard assemblies and must not hide weak
-grouping of fragmented genomes.
+contamination < 5%. NC is also split two ways, because single-contig genomes
+are easy wins on gold-standard assemblies and must not hide weak grouping of
+fragmented genomes:
+
+- by the recovering bin: `nc_single_contig` / `nc_multi_contig`, whether that
+  bin holds one or several of the genome's contigs;
+- by the genome: `nc_fragment_required` counts NC genomes whose longest contig
+  is at most 90% of the genome size, so that no single contig could be NC.
+  `genomes_fragment_required` is how many such genomes the truth holds.
 
 Multi-sample "multi-split" binning (VAMB-style) clusters the concatenated
 per-sample assemblies and then splits every bin by sample. Pass the separator
 between sample name and contig name (e.g. "C" for ids like "S1C123") to split
 bins before scoring. Contig-level details remain available in the report for
 diagnostics, for example by length stratum.
+
+`min_contig_bp` restricts the scored universe to contigs of at least that length
+(see `Truth.restrict`): shorter contigs leave both the truth and the binning.
 """
 
 from __future__ import annotations
@@ -57,9 +65,11 @@ def evaluate(
     *,
     min_bin_bp: int = 0,
     split_separator: str | None = None,
+    min_contig_bp: int = 0,
 ) -> dict:
     """Score a binning against truth and return a JSON-serializable report.
 
+    Contigs shorter than `min_contig_bp` are removed from truth and binning first.
     Bins smaller than `min_bin_bp` (after any sample split) are discarded before
     scoring, as most published comparisons do. Contigs in the binning that are
     absent from the truth raise ValueError: a dataset's truth must cover every
@@ -68,6 +78,9 @@ def evaluate(
     missing = [c for c in binning if c not in truth.contig_genome]
     if missing:
         raise ValueError(f"{len(missing)} binned contigs are not in the truth, e.g. {missing[0]!r}")
+    if min_contig_bp > 0:
+        truth = truth.restrict(min_contig_bp)
+        binning = {c: b for c, b in binning.items() if c in truth.contig_length}
     if split_separator:
         binning = split_by_sample(binning, split_separator)
 
@@ -121,6 +134,19 @@ def evaluate(
                 if name == HEADLINE["nc"] and b["majority_contigs"] > 1:
                     nc_multi.add(b["majority_genome"])
 
+    # Genome-level split: can a single contig of this genome be NC at all?
+    nc_level = {name: comp for name, comp, _ in LEVELS}[HEADLINE["nc"]]
+    longest: dict[str, int] = defaultdict(int)
+    n_contigs: dict[str, int] = defaultdict(int)
+    for contig, genome in truth.contig_genome.items():
+        if genome != UNKNOWN_GENOME:
+            longest[genome] = max(longest[genome], truth.contig_length[contig])
+            n_contigs[genome] += 1
+    longest_fraction = {
+        g: (longest[g] / size if size else 0.0) for g, size in truth.genome_size.items()
+    }
+    fragment_required = {g for g, f in longest_fraction.items() if f <= nc_level}
+
     # Best bin per genome: the bin holding most of that genome's bp.
     genome_bins: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     kept_labels = {b["bin"] for b in per_bin}
@@ -137,6 +163,8 @@ def evaluate(
             {
                 "genome": genome,
                 "size": truth.genome_size[genome],
+                "contigs": n_contigs[genome],
+                "longest_contig_fraction": longest_fraction[genome],
                 "best_bin": best,
                 "best_completeness": best_bp / truth.genome_size[genome],
                 "best_bin_purity": purity_of.get(best) if best else None,
@@ -149,6 +177,7 @@ def evaluate(
     return {
         "protocol": {
             "min_bin_bp": min_bin_bp,
+            "min_contig_bp": min_contig_bp,
             "split_separator": split_separator,
             "genome_size_source": truth.genome_size_source,
             "thresholds": "completeness > c and contamination < x (strict)",
@@ -164,6 +193,8 @@ def evaluate(
         "nc": counts[HEADLINE["nc"]],
         "nc_multi_contig": len(nc_multi),
         "nc_single_contig": counts[HEADLINE["nc"]] - len(nc_multi),
+        "nc_fragment_required": len(recovered[HEADLINE["nc"]] & fragment_required),
+        "genomes_fragment_required": len(fragment_required),
         "mq": counts[HEADLINE["mq"]],
         "per_bin": per_bin,
         "per_genome": per_genome,
@@ -176,6 +207,8 @@ def summary(report: dict) -> dict:
         "nc",
         "nc_single_contig",
         "nc_multi_contig",
+        "nc_fragment_required",
+        "genomes_fragment_required",
         "mq",
         "recovered",
         "genomes_total",

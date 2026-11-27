@@ -51,9 +51,18 @@ def test_run_eval_and_table(workspace, capsys):
     assert binbench_main(["eval", "--dataset", "toy-dev", "--bins", str(bins), "--label", "b"]) == 0
     assert [r["label"] for r in runs(tmp_path)] == ["a", "b"]
     assert (tmp_path / "runs" / first["run_id"] / "metrics.json").exists()
+    assert (
+        binbench_main(
+            ["eval", "--dataset", "toy-dev", "--bins", str(bins), "--min-contig-bp", "4000"]
+        )
+        == 0
+    )
+    assert runs(tmp_path)[-1]["metrics"]["protocol"]["min_contig_bp"] == 4000
+    assert runs(tmp_path)[-1]["metrics"]["genomes_total"] == 3
     capsys.readouterr()
     assert binbench_main(["table"]) == 0
-    assert "toy-dev" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "toy-dev" in out and "NC frag" in out
 
 
 def test_sealed_dataset_refuses_without_milestone(workspace):
