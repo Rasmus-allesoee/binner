@@ -1,12 +1,13 @@
 """The dataset registry, the sealed-test guard, the run log and the product/harness boundary."""
 
 import ast
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from binbench.datasets import Dataset, load_card, load_registry, repo_root
-from binbench.runlog import SealedDatasetError, check_access, log_run, read_runs
+from binbench.runlog import SealedDatasetError, check_access, git_state, log_run, read_runs
 
 
 def make(role: str) -> Dataset:
@@ -62,6 +63,24 @@ def test_test_runs_go_to_the_ledger(tmp_path):
     assert [r["run_id"] for r in read_runs(tmp_path)] == ["r1", "r2"]
     ledger = (tmp_path / "test-ledger.jsonl").read_text().splitlines()
     assert len(ledger) == 1 and '"r2"' in ledger[0]
+
+
+def test_harness_logs_do_not_make_the_tree_dirty(tmp_path):
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "runs.jsonl").write_text("")
+    (tmp_path / "code.py").write_text("x = 1\n")
+    git("add", ".")
+    git("commit", "-q", "-m", "init")
+    (tmp_path / "results" / "runs.jsonl").write_text('{"run_id": "r1"}\n')
+    assert git_state(tmp_path)["dirty"] is False
+    (tmp_path / "code.py").write_text("x = 2\n")
+    assert git_state(tmp_path)["dirty"] is True
 
 
 def test_product_never_imports_the_harness():

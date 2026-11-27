@@ -26,7 +26,13 @@ class SealedDatasetError(RuntimeError):
     """Raised when a test dataset is scored without a milestone reason or with a dirty tree."""
 
 
+# Files the harness itself appends to. Changes to them do not make a tree dirty;
+# otherwise every run after the first would be flagged and a second sealed run refused.
+HARNESS_LOGS = ("results/runs.jsonl", "results/test-ledger.jsonl")
+
+
 def git_state(root: Path | None = None) -> dict:
+    """Commit, branch and whether tracked files other than the harness logs changed."""
     root = root or repo_root()
 
     def git(*args: str) -> str:
@@ -38,7 +44,16 @@ def git_state(root: Path | None = None) -> dict:
         return {
             "commit": git("rev-parse", "HEAD"),
             "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
-            "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+            "dirty": bool(
+                git(
+                    "status",
+                    "--porcelain",
+                    "--untracked-files=no",
+                    "--",
+                    ".",
+                    *(f":(exclude){p}" for p in HARNESS_LOGS),
+                )
+            ),
         }
     except (subprocess.CalledProcessError, FileNotFoundError):
         return {"commit": None, "branch": None, "dirty": None}
