@@ -202,6 +202,16 @@ do not prove an idea is bad in general.
 
 - **Intel Mac.** PyPI stops at PyTorch 2.2.2 for Intel Macs, but conda-forge
   has 2.14 for osx-64. Free disk on the Mac is scarce.
+- **Snap-packaged gcloud cannot run during shutdown.** A job that uploads its
+  logs on the way down must use another client (curl with the metadata-server
+  token), or stop its command before the scheduled power-off (2026-11-28).
+- **CAMI's Swift store refuses byte ranges on whole read files** (HTTP 401).
+  Fetch the 1 GiB segments named in `x-object-manifest` instead, and check
+  each one's MD5 (its ETag).
+- **Mapping was never the expensive part.** strobealign 0.20 `--aemb` maps one
+  CAMI II sample in 1–3 minutes on 32 vCPUs. E024's 42 minutes came from SAM
+  output, an older strobealign and 8 e2 vCPUs. Downloading (11–14 MB/s from
+  CAMI) now sets the pace.
 - **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
   needrestart restarted a running service mid-run (E043). Mask the apt timers
   for the boot before unattended science.

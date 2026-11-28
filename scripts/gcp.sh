@@ -55,7 +55,7 @@ vm_machine() { g compute instances describe "$VM" --zone "$ZONE" --format="value
 # Job data disks carry the label binner-job=<job id>; keep=true protects one.
 job_disks() {
   g compute disks list --filter="zone:($ZONE) AND labels.binner-job:*" \
-    --format="csv[no-heading](name,sizeGb,labels.keep,users.basename())"
+    --format="csv[no-heading](name,sizeGb,labels.keep,users.basename())" 2>/dev/null
 }
 
 reap() {

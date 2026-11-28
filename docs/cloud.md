@@ -65,8 +65,10 @@ several smaller VMs), plus one GPU.
   IAP tunnel, so the VM needs no open SSH port, and its host key is pinned.
   The VM must be running.
 - `scripts/gcp.sh status | start | stop | ssh` cover the everyday actions.
-  `start` now sets a runtime limit (default 8 hours, `start 3` for 3), so a
-  forgotten interactive VM stops itself.
+  `start` sets a runtime limit (default 8 hours; `start 3` for 3 hours) and
+  resets the machine to e2-highmem-8 (`start 3 n2-standard-32` for a bigger
+  one), so a forgotten interactive VM stops itself and never runs large by
+  accident.
 - On the VM, the runner keeps a clone of this repo in `~/binner` and pixi in
   `~/.pixi`, both on the boot disk. `/srv/dl_binner` no longer exists.
 
@@ -126,7 +128,22 @@ themselves and put their logs in the bucket:
 - a successful job with a 10 GB disk (exit 0; disk formatted, mounted,
   written and deleted);
 - a failing job (exit 3 recorded);
-- a job that hit a 6-minute maximum (see below).
+- a job that hit its 6-minute maximum. The command was stopped after 3
+  minutes (exit 124), then the log was uploaded and the VM powered off.
+
+The first time-limit test lost its log: the snap-packaged `gcloud` refuses to
+start once a shutdown has begun. The wrapper therefore ends the command 3–5
+minutes before the power-off, and uploads with `curl` and the VM's own access
+token. The power-off and Google's runtime limit remain as backstops.
+
+**Pilot, 2026-11-28** (numbers in [benchmarks.md](benchmarks.md)).
+- *Download:* one Oral sample downloads in about 6–8 minutes at 11–14 MB/s.
+  CAMI's server refuses byte ranges on a whole read file (HTTP 401), so
+  scripts fetch its 1 GiB segments and check each segment's MD5.
+- *Mapping* that sample with strobealign `--aemb` on n2-standard-32 takes
+  about 1 minute against its own assembly and 2.7 minutes against the
+  10-sample Oral concatenation.
+- *Cost:* the whole step 4 session used about $1–2 of credits.
 
 ## Rules for jobs
 

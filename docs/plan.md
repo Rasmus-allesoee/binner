@@ -23,9 +23,8 @@ What was built:
 ## M1: Where do we stand?
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order:
-about 75–140 hours on 8 vCPUs, or about 1–2 days on 32 vCPUs, unattended and
-well within the credits' six weeks.
+later decision is anchored. Steps 1–4 are done. Steps 5 and 6 take about 1–2
+days of unattended VM time, well within the credits.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
    metric** ([note](../experiments/E044-oral-standard-metric/README.md)).
@@ -64,20 +63,20 @@ well within the credits' six weeks.
    - *Audit:* candidate generation in strong tools means many clusterings plus
      selection, marker cannot-links, marker-guided splits, fusion of partial
      bins and late short-contig recruitment.
-4. **Cloud runner.** Add `scripts/gcp.sh run`: start the VM, pull this repo
-   from GitHub, mask the apt timers for the boot, run one command with a log,
-   stop the VM when the command ends or fails, and enforce a hard maximum
-   runtime. Test it on a tiny job first.
-   - *Options:* a machine type (up to 32 vCPUs; cloud.md) and a data disk per
-     job.
-   - *Pilot:* time strobealign `--aemb` against SAM output, scaling from 8 to
-     32 threads, and parallel CAMI downloads. Step 5 picks its machine from
-     these numbers.
-5. **Data preparation** (about 35–60 VM-hours; benchmarks.md has the
-   estimate). Add `binbench prepare` for the CAMI II toy human sites.
-   - *Inputs:* per-sample reads, gold-standard assemblies and mappings,
-     downloaded with checksums. Each download runs while the previous sample
-     maps.
+4. **Cloud runner (done 2026-11-28).** `scripts/gcp.sh run` runs one command
+   unattended at a pushed commit ([cloud.md](cloud.md)).
+   - *What it does:* sets the machine type (up to 32 vCPUs) and a job disk,
+     holds OS updates, logs to the bucket, and stops the VM on success,
+     failure or the time limit. All three paths were tested.
+   - *Pilot (benchmarks.md):* mapping takes about 1–3 minutes per sample on
+     32 vCPUs. CAMI's download speed (11–14 MB/s) is now the bottleneck.
+5. **Data preparation** (about 6–8 hours on one n2-standard-32, bounded by
+   downloads; benchmarks.md). Add `binbench prepare` for the CAMI II toy human sites.
+   - *Inputs:* per-sample reads, gold-standard assemblies and mappings.
+     - Each read file comes as its 1 GiB Swift segments, each checked against
+       its MD5; the server refuses byte ranges on the whole object.
+     - Each download runs while the previous sample maps. Try 2–3 samples at
+       once to see whether the server gives more than 14 MB/s.
    - *Depth:* strobealign `--aemb` for depth. BAMs only for COMEBin on
      multi-split Oral.
    - *Multi-split datasets:* concatenate each site's per-sample assemblies
@@ -95,7 +94,8 @@ well within the credits' six weeks.
    - *Bookkeeping:* process one site at a time and delete its reads after
      mapping. Record checksums and sizes in the cards. Archive the prepared
      inputs (not reads or BAMs) to the bucket.
-6. **Baselines in tiers** (about 40–80 VM-hours; benchmarks.md says why
+6. **Baselines in tiers** (unmeasured, roughly 10–20 hours on 32 vCPUs;
+   benchmarks.md says why
    several).
    - *Tier 1:* SemiBin2, VAMB, MetaBAT2 and our floor, on every dev site and
      MAM target.

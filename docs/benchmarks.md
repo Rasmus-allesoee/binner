@@ -216,72 +216,77 @@ The data are at https://cami-challenge.org/datasets/toy-human-microbiome-project
 `contigs/anonymous_gsa.fasta.gz` and `contigs/gsa_mapping.tsv.gz`. The CAMI III
 *challenge* data have restricted terms and stay out of scope.
 
-## Steps 5–6 workload and cost (estimate)
+## Steps 5–6 workload and cost
 
-**Measured basis.** These are estimates to confirm with the step 4 pilot. They
-assume the existing `e2-highmem-8` VM (8 vCPU, 64 GB, about $0.36/hour). In
-dl_binner's E024 (`native-observed.json`), one Oral sample:
-- was a 5.17 GB `fq.gz`;
-- took 31–44 min to download from CAMI;
-- took 41–43 min to map with strobealign 0.17.0 to SAM, then samtools,
-  against the 1.67 Gbp pooled Oral GSA (about 5 GiB of unsorted BAM).
+**Measured in the step 4 pilot** (2026-11-28).
+- *Jobs* `20261128t123429z-pilot2` and `20261128t125141z-pilot-ms`, with
+  `timings.tsv` in the bucket under `binner/jobs/`.
+- *Setup:* n2-standard-32, strobealign 0.20.0.
+- *Sample:* Oral sample 6 (5.17 GB `fq.gz`, 16,657,576 read pairs).
 
-**How the work is arranged** to keep VM time down:
-- *Downloads run while the previous sample maps.* Downloading is
-  network-bound and mapping CPU-bound, so after the first sample they add
-  little wall-clock time.
-- *Abundance mode for depth.* `--aemb` skips writing and sorting alignments
-  (time and about 5 GiB of disk per mapping). BAMs are made only for COMEBin
-  on multi-split Oral. The pilot measures how much faster `--aemb` is.
-- *One site at a time.* Download a site's reads (about 52 GB), run every
-  mapping that needs them, keep the depth tables, then delete the reads. A
-  500 GB pd-standard data disk (about $0.70/day) suffices.
-- *Order.* First the Oral MAM target, so the dev loop has data within about
-  a day. Then multi-split Oral (harness validation against TaxVAMB's Oral
-  numbers), then Gastrointestinal and Skin, then the test sites.
-
-| Work | VM-hours |
+| Step | Time |
 | --- | ---: |
-| Multi-split mapping, 49 samples (downloads overlapped) | about 20–34 |
-| MAM mapping, 3 dev targets × 10 samples | about 12–21 |
-| First downloads, truth, depth tables, checks | about 3–6 |
-| **Step 5** | **about 35–60** |
-| Step 6, tier 1: SemiBin2, VAMB, MetaBAT2 on 3 dev sites and 3 MAM targets | about 20–35 |
-| Step 6, tier 2: COMEBin and TaxVAMB on multi-split Oral | about 10–25 |
-| Step 6, test milestone: tier 1 on Airways and Urogenital | about 10–18 |
-| **Step 6** | **about 40–80** |
+| Download one 1 GiB segment, one stream | 111 s (9.6 MB/s) |
+| Download the whole sample, its 5 segments in parallel, MD5-checked | 374 s and 462 s (11–14 MB/s) |
+| Download all 10 Oral assemblies in parallel (1.2 GB) | 93 s |
+| Index: own assembly (189 Mbp) / 10-sample Oral concatenation (3.39 Gbp) | 1.6 s / 50 s |
+| Map the whole sample with `--aemb`, 32 threads: to its own assembly / to the concatenation | 57 s / 162 s |
+| Map the whole sample to the concatenation, SAM → BAM, 32 threads | 317 s (5.3 GB BAM) |
+| 4-million-pair subsample to its own assembly, `--aemb`, 8 / 32 threads | 14.7 s / 14.3 s |
+| Same subsample, SAM → BAM, 8 / 32 threads | 46.6 s / 32.2 s |
+
+**What the pilot changed.**
+- *Mapping is cheap.* It is about 15 times faster than dl_binner's E024
+  (41–43 min per sample: strobealign 0.17, SAM output, 8 e2 vCPUs).
+- *Downloading is the bottleneck.* Parallel streams on one file help only
+  1.2–1.4×, so CAMI's server gives about 11–14 MB/s per client. All 49
+  samples (about 253 GB) take about 5–6.5 hours to download. Whether
+  downloading several samples at once beats that is untested; step 5 should
+  try 2–3 at its start.
+- *32 threads help some work.* `--aemb` against a small reference did not
+  speed up from 8 to 32 threads; it is probably limited by reading one gzip
+  stream. More cores help the large concatenations and SAM output.
+
+**Step 5 estimate** (one n2-standard-32, about $1.55/hour; downloads overlap
+mapping):
+
+| Work | Hours |
+| --- | ---: |
+| Downloads: 49 samples' reads and all assemblies | about 5–6.5 (the wall-clock bound) |
+| Multi-split mapping, `--aemb`, 49 samples | about 2.2 |
+| BAMs for COMEBin, multi-split Oral, 10 samples | about 0.9 |
+| MAM mapping, `--aemb`, 3 dev targets × 10 samples | about 0.5 |
+| Index builds, truth, depth tables, checks | about 0.5 |
+| **Step 5, wall-clock** | **about 6–8 (about $10–13)** |
+
+**Running step 5.**
+- *Machine:* n2-standard-32. Its 128 GB holds the 3.4 Gbp index, which was
+  measured; a smaller VM would save a few dollars but its memory for the
+  index is untested.
+- *Disk:* 500 GB pd-balanced for the day, about $1.70.
+- *Order:* the Oral MAM target first, then multi-split Oral (harness
+  validation against TaxVAMB's Oral numbers), Gastrointestinal and Skin, then
+  the test sites.
+- *Bookkeeping:* process one site at a time, keep depth tables (and Oral's
+  BAMs), then delete the reads.
+- *Archive:* prepared inputs (assemblies, truth, depth), not reads or BAMs.
+
+**Step 6 has not been measured.**
+- *Estimate:* about 320–640 vCPU-hours (about $15–35). That is about 10–20
+  hours on 32 vCPUs if the binners use every core, longer if they don't.
+- *Calibration:* its first job (SemiBin2 on multi-split Oral) sets the real
+  number.
+- *GPU:* one is available (T4 or L4, about $0.7–0.9/hour). Use it for COMEBin
+  or CompleteBin if they are too slow on CPU. Mapping gains nothing from it.
 
 **What this means in time.**
-- Steps 5 and 6 together are about 75–140 hours on one 8-vCPU VM (3–6 days),
-  or about 1–2 days on a 32-vCPU VM at the same cost (see below).
-- About six weeks remain before the credits expire on 2027-01-12. This fits
-  with room for reruns, even with gaps between sessions.
-- The cost is roughly $30–55 of VM time plus disks, from the credits.
-- It does not block development. Jobs run unattended on the VM, while work
-  continues on the Mac (harness, milestone 2 design, `dlbinner-oral-pooled`,
-  then the Oral MAM target once it is ready).
-- Prepared inputs (GSAs, truth, depth), not reads or BAMs, are archived to the
-  bucket.
-
-**A bigger machine, more VMs, or a GPU?** The account is a paid one with
-credits, so these are open within the quotas in [cloud.md](cloud.md): 32 vCPUs
-at once and one GPU.
-- *Cost follows vCPU-hours, not how they are spread.* One n2-standard-32
-  (32 vCPU, 128 GB, about $1.55/hour) does the work of four 8-vCPU VMs at
-  about the same price. Steps 5–6 could then take about 1–2 days of wall-clock
-  time instead of 3–6, for the same roughly $30–55 of credits.
-- *It works only if two things hold,* which the step 4 pilot measures:
-  - strobealign keeps scaling to 32 threads;
-  - CAMI's server allows parallel downloads. One download stream ran at
-    2–3 MB/s in E024, which alone would take about 25 hours for 255 GB.
-- *Prefer one larger VM to several small ones:* the same speed-up, with no
-  coordination, one set of disks and less to leave running. The runner takes
-  a machine type, and step 5 picks the size from the pilot.
-- *GPU:* one is allowed (T4 or L4, about $0.7–0.9/hour per VM). Use it only
-  for learning baselines (COMEBin, CompleteBin, TaxVAMB) if their CPU runs are
-  too slow. Mapping, the dominant cost, gains nothing from it.
-- *Spending past the credits is real money.* Estimate every large job against
-  the remaining credits first, and ask the owner when in doubt.
+- Steps 5 and 6 together are about 1–2 days of unattended VM time and roughly
+  $30–50 of credits, well within the credits, which expire 2027-01-12.
+- It does not block development. Jobs run on the VM while work continues on
+  the Mac, and the Oral MAM target is ready within the first hours of step 5.
+- Every large job is estimated against the remaining credits first, and the
+  owner is asked when in doubt, because spending past the credits is real
+  money.
 
 ## Published numbers
 

@@ -4,57 +4,55 @@ Overwrite this file at the end of every session (≤ 60 lines).
 
 ## Where we are
 
-Milestone 1 steps 1–3 are done.
-- E044 and E045: dl_binner and SemiBin2 are complementary, and DAS Tool-style
-  marker selection recovers 252 of their 253-genome union (D022).
-- **Step 3** (D023, amended 2026-11-28; [benchmarks.md](docs/benchmarks.md)):
-  - multi-split on per-sample assemblies, NC as distinct genomes, every run
-    scored on all contigs and on contigs ≥ 2 kb;
-  - MAM dev loop on one sample per dev site;
-  - tiered baselines.
-- **Harness gap:** multi-split scoring needs per-sample genome sizes. It is
-  fixed before step 5; nothing scored so far is affected.
+Milestone 1 steps 1–4 are done.
+- E044/E045: complementary tools; marker selection recovers 252 of 253 (D022).
+- Step 3 (D023, [benchmarks.md](docs/benchmarks.md)) fixes:
+  - multi-split, per-sample truth and distinct-genome NC;
+  - every run scored on all contigs and on contigs ≥ 2 kb;
+  - a MAM dev loop and tiered baselines.
+- **Step 4:** `scripts/gcp.sh run` ([cloud.md](docs/cloud.md)) runs one
+  command unattended and stops the VM on success, failure or its time limit.
+  All three were tested, and logs land in `gs://…/binner/jobs/`.
+- **Pilot:** one Oral sample maps in 1–3 min on n2-standard-32. Downloads
+  from CAMI (11–14 MB/s) are the bottleneck, so step 5 takes about 6–8 hours
+  (about $10–13).
+- Harness gap still open: multi-split scoring needs per-sample genome sizes
+  (proposed harness session).
 
 ## Current best and in flight
 
-No binner of ours yet. Nothing runs.
+No binner of ours yet. Nothing runs. VM stopped as e2-highmem-8; no job disks.
 
 ## Cloud
 
-- The VM is stopped (30 GB boot disk); the bucket holds about 90 GB.
-- **Billing.** The account is paid (upgraded 2026-10-13); billing is enabled.
-  Credits run until 2027-01-12, and after that charges reach the card.
-- **Quotas:** 32 vCPUs at once and 1 GPU (docs/cloud.md).
-- **Workload:** steps 5–6 need about 75–140 hours on 8 vCPUs, or about 1–2
-  days on 32 at the same cost.
-- **Owner, before 2027-01-12:**
-  - set a budget alert;
-  - decide whether to keep the bucket and boot disk (about $3/month).
+- **Account:** paid, with credits until 2027-01-12. Quotas: 32 vCPUs and 1
+  GPU. This session used about $1–2.
+- **Owner, before 2027-01-12:** set a budget alert, and decide whether to keep
+  the bucket and boot disk (about $3/month).
 
-## Next steps: step 4 (cloud runner) and the step 5 harness change
+## Next steps
 
-The two are independent and run as separate sessions (cards in the chat).
+1. The harness session (per-sample multi-split truth, both universes), a
+   card in the chat.
+2. Then step 5:
 
-> Run milestone 1 step 4 in the binner repo (docs/plan.md): the cloud runner.
-> First read STATE.md, AGENTS.md, docs/cloud.md, the steps 5–6 workload in
-> docs/benchmarks.md, docs/lessons.md (engineering and cloud lessons) and
-> scripts/gcp.sh.
-> 1. Add `scripts/gcp.sh run`. It starts the VM with a chosen machine type
->    (default e2-highmem-8, at most 32 vCPUs), clones or pulls this repo at a
->    given commit, and masks the apt timers for that boot. It runs one command
->    with a log copied to the bucket, then stops the VM when the command ends
->    or fails. A timer on the VM enforces a hard maximum runtime.
-> 2. Add creating and deleting a data disk per job (500 GB pd-standard),
->    with deletion as the default ending.
-> 3. Test it on tiny jobs: one success, one failure, and one that hits a short
->    maximum runtime. Show that the VM stopped by itself each time and that
->    the logs reached the bucket.
-> 4. Pilot on one Oral sample from CAMI. Time one download stream against
->    several in parallel, and strobealign to SAM against `--aemb` at 8 and 32
->    threads. Update the steps 5–6 estimate in docs/benchmarks.md and
->    recommend the machine for step 5.
-> 5. Explain usage in docs/cloud.md in plain language. Stay within the
->    credits: estimate before each paid resource, and ask the owner before
->    anything that could cost real money. Commit and push; never commit
->    credentials, billing account ids or credit balances.
+> Run milestone 1 step 5 in the binner repo (docs/plan.md): data preparation.
+> First read STATE.md, AGENTS.md, docs/benchmarks.md (protocol, workload),
+> docs/cloud.md, scripts/pilot-mapping.sh and scripts/pilot-multisplit.sh. If
+> per-sample multi-split truth is not in binbench yet, add it first (plan step 5).
+> 1. Add `binbench prepare` for the CAMI II toy human sites. Download reads as
+>    MD5-checked Swift segments and the per-sample assemblies and mappings. Write
+>    multi-split datasets (sample-prefixed concatenation, strobealign `--aemb`
+>    depth, per-sample truth) and MAM datasets (first sample of Oral,
+>    Gastrointestinal and Skin). Make BAMs only for multi-split Oral (COMEBin).
+>    Test the parts that run locally.
+> 2. Run it with `scripts/gcp.sh run` on n2-standard-32 with a 500 GB
+>    pd-balanced disk. Start with the Oral MAM target, then multi-split Oral,
+>    Gastrointestinal and Skin, then the sealed test sites (Airways,
+>    Urogenital). Try 2–3 downloads at once. Archive prepared inputs (not
+>    reads) to `binner/datasets/<id>/`.
+> 3. Add one card per dataset (checksums, sizes, protocol), keeping test sites
+>    sealed. Fetch the Oral MAM target to the Mac if it fits.
+> 4. Estimate cost before each job; ask before anything past the credits.
+>    Commit and push.
 > Then recommend the single strongest next step, why, and its exact prompt.

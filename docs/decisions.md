@@ -70,7 +70,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
 - *Depth comes from strobealign `--aemb`*, with BAMs only for COMEBin.
 - *Downloads overlap mapping.*
 - *Revised estimate:* about 75–140 VM-hours for steps 5–6, which fits easily
-  in the six weeks left. The earlier remark that it fits "only if step 4
+  in the six weeks left. The step 4 pilot later measured mapping as about 15
+  times faster than assumed, making step 5 about 6–8 hours on 32 vCPUs and
+  download-bound (benchmarks.md). The earlier remark that it fits "only if step 4
   starts this week" overstated the deadline.
 - *Correction, same day.* The account is a paid one (upgraded 2026-10-13)
   with credits, so the quotas allow 32 vCPUs and one GPU (cloud.md).
