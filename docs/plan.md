@@ -23,8 +23,8 @@ What was built:
 ## M1: Where do we stand?
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Its steps run in order, except that 3 and 4 are
-independent of each other.
+later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order and
+must fit before the credits expire.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
    metric** ([note](../experiments/E044-oral-standard-metric/README.md)).
@@ -48,37 +48,54 @@ independent of each other.
    - Binette's reaches 251.
    - The marker score separates NC bins with AUC 0.985.
    - Selection is not the bottleneck; the candidate pool is (D022).
-3. **Protocol, published numbers and the tool audit.** Read the VAMB,
-   SemiBin2, COMEBin, TaxVAMB and GenomeFace benchmark sections and their
-   code.
-   - Fix the protocol details marked *verify* in [benchmarks.md](benchmarks.md),
-     and fill its published-numbers table with exact sources.
-   - Decide the dev-loop protocol. The owner's MAM (bin one sample's
-     assembly, with every sample's reads mapped to it) is cheaper for fast
-     iteration than the concatenated multi-split assembly; keep multi-split
-     for headline comparisons.
-   - Audit the newer binners for ideas and baseline candidates: CompleteBin,
-     SCGBinner, DCVBin, QuickBin, LorBin, MetaCAT, REMAG, and any released in
-     2026. Many are in the owner's `agent_context/` (local, not in Git). Add a
-     baseline only if it is runnable on CPU and reports strong CAMI II results.
-     E045 made candidate generation M2's lever, so record how each tool builds,
-     splits and refines its candidate bins.
+3. **Protocol, published numbers and the tool audit (done 2026-11-28, D023).**
+   [benchmarks.md](benchmarks.md) now holds the settled protocol with
+   sources, the published numbers and the audit.
+   - *Headline:* multi-split on per-sample gold-standard assemblies of the five
+     CAMI II toy human sites. Each sample is scored against its own truth, and
+     NC counts distinct genomes.
+   - *Two scored universes for every run:* all contigs (headline) and contigs
+     ≥ 2 kb (the VAMB/TaxVAMB convention).
+   - *Dev loop:* MAM on the first sample of Oral, Gastrointestinal and Skin.
+   - *Published numbers:* mostly in figures. TaxVAMB's Fig. 2 has printed
+     values for Oral and Urogenital, which become the harness validation
+     target.
+   - *Audit:* candidate generation in strong tools means many clusterings plus
+     selection, marker cannot-links, marker-guided splits, fusion of partial
+     bins and late short-contig recruitment.
 4. **Cloud runner.** Add `scripts/gcp.sh run`: start the VM, pull this repo
    from GitHub, mask the apt timers for the boot, run one command with a log,
    stop the VM when the command ends or fails, and enforce a hard maximum
    runtime. Test it on a tiny job first.
-5. **Data preparation.** Add `binbench prepare` for the CAMI II toy human sites:
-   download with checksums, concatenate per-sample gold-standard assemblies
-   with sample prefixes, build truth, and map every sample's reads for depth.
-   - Prepare the dev sites (Oral, then Gastrointestinal and Skin).
-   - Prepare the test sites too (Airways, Urogenital), but leave them sealed.
-   - Record checksums and sizes in the cards.
-   - Archive the prepared inputs (not the reads) to the bucket.
-6. **Baselines.** Run SemiBin2, MetaBAT2, VAMB and COMEBin (if it is feasible
-   on CPU) and our floor on the dev sites, each in its own pixi environment.
-   Check that SemiBin2 and VAMB land near their published numbers, which
-   validates the harness. Then do one milestone run of the same baselines on
-   the test sites to fix the reference numbers.
+5. **Data preparation** (about 55–95 VM-hours; benchmarks.md has the
+   estimate). Add `binbench prepare` for the CAMI II toy human sites.
+   - *Inputs:* per-sample reads, gold-standard assemblies and mappings,
+     downloaded with checksums.
+   - *Multi-split datasets:* concatenate each site's per-sample assemblies
+     with sample prefixes. Map every sample's reads with strobealign. Write
+     depth tables.
+   - *MAM datasets:* for the first sample of each dev site, map all of the
+     site's samples to that sample's assembly.
+   - *Harness change first, with tests.* Multi-split truth gets per-sample
+     genome ids (`S6|OTU_97.x`). NC counts distinct genomes, and genome–sample
+     pairs are reported too. `binbench` scores both universes (all contigs and
+     ≥ 2 kb) in every run.
+   - *Order:* Oral first (harness validation), then Gastrointestinal and
+     Skin, then the test sites (Airways, Urogenital), which stay sealed.
+   - *Bookkeeping:* process one site at a time and delete its reads after
+     mapping. Record checksums and sizes in the cards. Archive the prepared
+     inputs (not reads or BAMs) to the bucket.
+6. **Baselines** (about 60–120 VM-hours).
+   - *Runs:* SemiBin2, COMEBin, VAMB, MetaBAT2 and our floor on the dev
+     multi-split sites and the MAM targets, each in its own pixi environment.
+     Add TaxVAMB if its taxonomy step is feasible on CPU.
+   - *Extra baselines:* CompleteBin if a CPU pilot on one MAM target finishes
+     within about 8 VM-hours; QuickBin only if VM time remains.
+   - *Validation rule (benchmarks.md):* on multi-split Oral at ≥ 2 kb, our
+     SemiBin2, COMEBin and VAMB are each within ±15% of TaxVAMB's 178, 206
+     and 198, and MetaBAT2 is the lowest of the four.
+   - *Then:* one milestone run of the same baselines on the test sites fixes
+     the reference numbers.
 
 **Done when:** `binbench table` shows all baselines on every prepared dev site,
 the published-number table is filled in, and E044 and E045 have verdicts
@@ -96,6 +113,13 @@ E044 sets the shape of M2. Build these core stages in `src/binner`:
   clustering at several resolutions. This was dl_binner's weak part.
 - **Marker-guided splitting** of merged clusters, as SemiBin2's reclustering
   does. That step took SemiBin2 from 46 to 73 fragmented NC genomes.
+- **Ideas from the audit** ([benchmarks.md](benchmarks.md)):
+  - many clusterings at several resolutions feeding the selector (CompleteBin,
+    COMEBin, LorBin);
+  - marker cannot-links during clustering;
+  - fusion of partial bins (QuickBin), which targets E044's over-splitting;
+  - late recruitment of short contigs, which the all-contigs universe
+    rewards.
 - **Candidate pool and selection.** Intact long contigs are candidate bins
   (dl_binner's strength: 162 of 162 single-contig genomes).
   - DAS Tool's trim-and-rescore selection, with SemiBin2's 107-family markers,

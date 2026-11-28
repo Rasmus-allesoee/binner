@@ -4,6 +4,60 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D023 — 2026-11-28: Benchmark protocol, scored universes and the MAM dev loop
+
+**Decision.**
+- **Headline protocol:** multi-split on per-sample gold-standard assemblies
+  of the CAMI II toy human sites (49 samples).
+  - Every sample's reads are mapped to each site's concatenation with
+    strobealign. Bins are split by sample and dropped below 200 kb.
+  - Each sample's bins are scored against its own truth with strict
+    thresholds.
+  - NC counts distinct genomes; genome–sample pairs are secondary.
+- **Two scored universes in every run:** all contigs (headline) and contigs
+  ≥ 2,000 bp. A config is promoted only if it wins NC on all contigs and
+  loses no large amount at ≥ 2 kb. Each tool keeps its own minimum contig
+  length.
+- **Dev loop:** MAM on the first sample of Oral, Gastrointestinal and Skin. A
+  MAM win is confirmed on the multi-split dev sites before promotion.
+- **Roles:** Oral, Gastrointestinal and Skin are dev; Airways and Urogenital
+  are test, sealed.
+- **Baselines:** SemiBin2, COMEBin, VAMB (TaxVAMB if feasible) and MetaBAT2.
+  CompleteBin joins if a CPU pilot finishes within about 8 VM-hours. QuickBin
+  joins only if time remains.
+- **Harness validation:** against TaxVAMB's printed Oral numbers (the rule is
+  in benchmarks.md).
+
+**Why.**
+- VAMB, SemiBin2, GenomeFace and TaxVAMB all use multi-split on per-sample
+  gold-standard assemblies. COMEBin alone used the pooled co-assembly.
+- *Universes.* The owner pointed out that a common contig floor alone hides a
+  real advantage of tools that bin short contigs (CompleteBin, dl_binner's
+  500 bp floor). All contigs alone hides grouping regressions and does not
+  match the VAMB-family numbers. Two pre-declared universes cover both.
+- *Counting.* The papers count distinct strains or genomes, and a genome
+  present in several samples must be sized per sample.
+- *Dev loop.* MAM runs are about a tenth of a concatenated site, fit on the
+  Mac, and avoid concatenated mapping's depth dilution (the thesis: 0.627 of
+  same-sample depth).
+- *Mapper.* strobealign was measured at about 42 min per sample in E024; the
+  plan needs about 55–95 VM-hours of preparation before the credits expire.
+
+**Alternatives.**
+- Only the ≥ 2 kb universe, or only all contigs: rejected above.
+- The pooled co-assembly as headline (COMEBin's protocol): one paper uses it,
+  and it does not reflect per-sample practice. It stays available through
+  `dlbinner-oral-pooled`.
+- Multi-split as the dev loop: ten times larger runs that need the VM.
+- bwa-mem as in VAMB and TaxVAMB: slower, and the mapper is shared by all
+  tools, so the comparison stays fair either way.
+
+**Revisit**
+- if the harness validation fails;
+- if MAM and multi-split dev results disagree twice on which config is
+  better;
+- if the credits cannot cover steps 5 and 6.
+
 ## D022 — 2026-11-28: Milestone 2 selects with DAS Tool-style marker scoring; effort goes to candidates
 
 **Decision.**

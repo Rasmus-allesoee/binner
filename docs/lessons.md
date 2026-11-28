@@ -184,6 +184,14 @@ do not prove an idea is bad in general.
   for real data use CheckM2 with care.
 - **Larger ensemble inputs can lower quality.** Selection can favour
   proxy-scoring errors.
+- **Published CAMI II numbers need their protocol attached.**
+  - Most counts sit only in figures.
+  - The papers differ in scored universe (all contigs against contigs
+    > 2 kb), evaluator and counting.
+  - The same tool on the same site can differ two-fold between papers, so
+    compare only within one protocol ([benchmarks.md](benchmarks.md), D023).
+- **Size genomes per sample in multi-split scoring.** If a genome's size is
+  summed over every sample's assembly, no per-sample bin can reach 90%.
 - **CAMI human sites overlap.** CAMI II Skin shares 313 of its 610 genomes
   exactly with Oral, and the body sites share a source genome pool. Treat sites
   as different samples and communities, not unseen genomes.

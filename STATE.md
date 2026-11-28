@@ -4,53 +4,57 @@ Overwrite this file at the end of every session (≤ 60 lines).
 
 ## Where we are
 
-Milestone 1 steps 1–2 are done.
-- E044 ([note](experiments/E044-oral-standard-metric/README.md)) found that
-  dl_binner and SemiBin2 are complementary. On the pooled Oral GSA the
-  better one has 222 NC; their union has 253.
-- E045 ([note](experiments/E045-marker-selection/README.md)) re-implemented
-  DAS Tool's selection with SemiBin2's 107 markers. Over E032, SemiBin2 and
-  pre-reclustering bins it recovers 252 NC (92 fragmented; the union has 91).
-  Binette's selection reaches 251, and the marker score's AUC is 0.985.
-- D022: milestone 2 selects this way, and its effort goes into candidate
-  generation, not selection.
+Milestone 1 steps 1–3 are done.
+- E044 and E045: dl_binner and SemiBin2 are complementary, and DAS Tool-style
+  marker selection recovers 252 of their 253-genome union (D022).
+- **Step 3 (D023, [benchmarks.md](docs/benchmarks.md))** settled:
+  - *Headline:* multi-split on per-sample gold-standard assemblies of the
+    CAMI II toy human sites. Each sample is scored against its own truth, and
+    NC counts distinct genomes.
+  - *Every run is scored twice:* on all contigs (headline) and on contigs
+    ≥ 2 kb.
+  - *Dev loop:* MAM on the first sample of Oral, Gastrointestinal and Skin.
+  - *Published numbers:* filled in with sources. Harness validation targets
+    TaxVAMB's printed Oral values.
+  - *Tool audit:* done. Extra baselines: CompleteBin (conditional on a CPU
+    pilot) and QuickBin (optional).
+- **Harness gap found:** multi-split scoring needs per-sample genome sizes.
+  Nothing scored so far is affected; step 5 fixes it.
 
 ## Current best and in flight
 
-No binner of ours yet. Reference numbers: `binbench table --dataset
-dlbinner-oral-pooled` (E044, E045). Nothing runs.
+No binner of ours yet. Nothing runs. A session card for step 4 was proposed
+on 2026-11-28 but not started.
 
 ## Cloud
 
 Unchanged: the VM is stopped (30 GB boot disk) and the bucket holds about
-90 GB. Credits expire 2027-01-12, so milestone 1 steps 4–6 must start now.
+90 GB. Credits expire 2027-01-12. Steps 5–6 need about 115–215 VM-hours on
+one 8-vCPU VM, so step 4 must start now.
 
-## Next step: milestone 1, step 3
+## Next step: milestone 1, step 4 (cloud runner)
 
-Step 4 (the cloud runner) is independent and can run in parallel.
+The step 5 harness change (per-sample truth, distinct-genome NC, both
+universes per run) is local and can run in parallel.
 
-> Run milestone 1 step 3 in the binner repo (docs/plan.md): protocol,
-> published numbers and the tool audit. First read STATE.md, AGENTS.md,
-> docs/lessons.md, docs/benchmarks.md, docs/plan.md and
-> experiments/E045-marker-selection/README.md.
-> 1. Protocol. From the VAMB, SemiBin2, COMEBin, TaxVAMB and GenomeFace papers
->    and code (agent_context/tools_repo/ and the papers), settle every *verify*
->    item in docs/benchmarks.md: sites and samples, assemblies, multi-split,
->    minimum contig length, bin floor, depth, evaluator and thresholds. Cite a
->    section or file:line for each.
-> 2. Published numbers. Fill the published-numbers table in benchmarks.md
->    (NC per tool and site under each paper's protocol), labelled as published,
->    with exact sources. Flag disagreements between papers.
-> 3. Dev-loop protocol. Decide between the owner's MAM (one sample's
->    assembly, every sample's reads mapped to it) and multi-split for fast
->    iteration; keep multi-split for headline comparisons. Estimate data sizes
->    and VM-hours for step 5 (dev: Oral, Gastrointestinal, Skin; test, sealed:
->    Airways, Urogenital), so the cloud work fits before 2027-01-12.
-> 4. Tool audit. For CompleteBin, SCGBinner, DCVBin, QuickBin, LorBin, MetaCAT,
->    REMAG and any binner released in 2026 (search the web), record CAMI II
->    results, CPU feasibility and how each builds, splits and refines candidate
->    bins (E045 made candidate generation milestone 2's lever). Recommend at
->    most two extra baselines.
-> 5. Record the protocol decision as D023; update benchmarks.md, plan.md and
->    STATE.md. Commit and push.
+> Run milestone 1 step 4 in the binner repo (docs/plan.md): the cloud runner.
+> First read STATE.md, AGENTS.md, docs/cloud.md, the step 5 workload in
+> docs/benchmarks.md, docs/lessons.md (engineering and cloud lessons) and
+> scripts/gcp.sh.
+> 1. Add `scripts/gcp.sh run`. It starts the existing VM, clones or pulls this
+>    repo at a given commit, and masks the apt timers (unattended-upgrades,
+>    needrestart) for that boot. It runs one command with a log that is
+>    copied to the bucket, then stops the VM when the command ends or fails.
+>    A timer on the VM enforces a hard maximum runtime.
+> 2. Add creating and deleting a data disk for a job (500 GB pd-standard for
+>    step 5), with deletion as the default ending.
+> 3. Test it on tiny jobs: one success, one failure, and one that hits a short
+>    maximum runtime. Show that the VM stopped by itself each time and that
+>    the logs reached the bucket.
+> 4. Time one real piece of step 5 as a pilot: download one Oral sample from
+>    CAMI and map it with strobealign. Compare with E024's 31–44 min download
+>    and 41–43 min mapping.
+> 5. Explain usage in docs/cloud.md in plain language (the owner is new to
+>    cloud). Free Trial credits only; ask before anything that could cost real
+>    money. Commit and push; never commit credentials or credit balances.
 > Then recommend the single strongest next step, why, and its exact prompt.
