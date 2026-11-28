@@ -24,6 +24,8 @@ pytest = ">=8"
 ruff = ">=0.6"
 
 # Data preparation on the cloud VM (milestone 1 steps 4-5): read mapping and depth.
+# The prep environment also holds the default packages, so `binbench prepare` runs there;
+# it is solved on its own, so the default environment does not change.
 [feature.prep.dependencies]
 strobealign = "0.20.*"
 samtools = "1.25.*"
@@ -31,7 +33,7 @@ pigz = "*"
 
 [environments]
 default = { features = ["dev"], solve-group = "main" }
-prep = { features = ["prep"], no-default-feature = true }
+prep = { features = ["prep"] }
 
 [tasks]
 test = "pytest -q"

@@ -5,6 +5,7 @@
     binbench eval --truth truth.tsv --bins bins.tsv     ad hoc scoring (not logged)
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
     binbench table [--dataset ID]                       results table from the run log
+    binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
 
 Sealed test datasets additionally need `--milestone "<reason>"` and a clean tree.
 
@@ -176,6 +177,32 @@ def cmd_table(args) -> int:
     return 0
 
 
+def cmd_prepare(args) -> int:
+    import os
+
+    from binbench.datasets import data_root
+    from binbench.prepare import SITES, prepare_site
+
+    bucket = args.bucket or os.environ.get("BINNER_BUCKET")
+    if args.upload and not bucket:
+        raise SystemExit("--upload needs --bucket or $BINNER_BUCKET")
+    out = Path(args.out) if args.out else data_root()
+    work = Path(args.work) if args.work else out / "prepare-work"
+    commit = git_state().get("commit")
+    for name in args.site:
+        prepare_site(
+            SITES[name],
+            out_root=out,
+            work_root=work,
+            threads=args.threads or os.cpu_count() or 1,
+            parallel_samples=args.parallel_samples,
+            segment_streams=args.segment_streams,
+            bucket=bucket if args.upload else None,
+            commit=commit,
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="binbench", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -210,6 +237,25 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--config", required=True, help="binner YAML config")
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
+
+    from binbench.prepare import SITES
+
+    p_prep = sub.add_parser("prepare", help="download and map CAMI II toy human sites (VM)")
+    p_prep.add_argument(
+        "--site", action="append", required=True, choices=sorted(SITES),
+        help="body site; repeat for several, prepared in the order given",
+    )  # fmt: skip
+    p_prep.add_argument("--out", help="dataset folders go here (default: $BINNER_DATA)")
+    p_prep.add_argument("--work", help="scratch space (default: <out>/prepare-work)")
+    p_prep.add_argument("--threads", type=int, help="mapping threads (default: all CPUs)")
+    p_prep.add_argument("--parallel-samples", type=int, default=3,
+                        help="read files downloaded at once")  # fmt: skip
+    p_prep.add_argument("--segment-streams", type=int, default=2,
+                        help="segments of one read file downloaded at once")  # fmt: skip
+    p_prep.add_argument("--upload", action="store_true",
+                        help="copy each dataset to <bucket>/binner/datasets/<id>/")  # fmt: skip
+    p_prep.add_argument("--bucket", help="gs:// bucket (default: $BINNER_BUCKET)")
+    p_prep.set_defaults(func=cmd_prepare)
 
     p_table = sub.add_parser("table", help="results table from results/runs.jsonl")
     p_table.add_argument("--dataset")
