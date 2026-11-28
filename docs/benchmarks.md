@@ -121,10 +121,14 @@ COMEBin's uses it (table below).
      documentation recommends (`agent_context/tools_repo/vamb/README.md:47`).
      The mapper is shared by every tool, so the comparison stays fair; it is a
      recorded deviation.
-   - *Outputs:* sorted BAMs only where a baseline needs them (COMEBin;
-     SemiBin2 also accepts strobealign `--aemb` abundances with 5 or more
-     samples, `SemiBin/main.py:437`). Otherwise mean depth per
-     contig and sample.
+   - *Outputs:* depth comes from strobealign's abundance mode (`--aemb`),
+     which writes no alignments.
+     - VAMB recommends it (`vamb/README.md:47`).
+     - SemiBin2 accepts it with 5 or more samples (`SemiBin/main.py:437`).
+     - MetaBAT2 reads it as external coverage (`--cvExt`,
+       `metabat/README.md:127`).
+     - Sorted BAMs are made only where a baseline needs them: COMEBin, on
+       multi-split Oral.
 5. **Bin** all contigs together, each tool with its documented defaults.
 6. **Split** every bin by sample, then drop bins under 200 kb.
 7. **Score** each sample's bins against that sample's own truth.
@@ -212,40 +216,67 @@ The data are at https://cami-challenge.org/datasets/toy-human-microbiome-project
 `contigs/anonymous_gsa.fasta.gz` and `contigs/gsa_mapping.tsv.gz`. The CAMI III
 *challenge* data have restricted terms and stay out of scope.
 
-## Step 5 workload and cost (estimate)
+## Steps 5–6 workload and cost (estimate)
 
-This is measured where possible, on the existing `e2-highmem-8` VM (8 vCPU,
-64 GB, about $0.36/hour). In dl_binner's E024 (`native-observed.json`), one
-Oral sample:
+**Measured basis.** These are estimates to confirm with the step 4 pilot. They
+assume the existing `e2-highmem-8` VM (8 vCPU, 64 GB, about $0.36/hour). In
+dl_binner's E024 (`native-observed.json`), one Oral sample:
 - was a 5.17 GB `fq.gz`;
 - took 31–44 min to download from CAMI;
-- took 41–43 min to map with strobealign 0.17.0 against the 1.67 Gbp pooled
-  Oral GSA, giving an unsorted BAM of about 5 GiB.
+- took 41–43 min to map with strobealign 0.17.0 to SAM, then samtools,
+  against the 1.67 Gbp pooled Oral GSA (about 5 GiB of unsorted BAM).
 
-| Work | Size | VM-hours |
-| --- | --- | ---: |
-| Download reads, all 49 samples | about 255 GB `fq.gz` | 25–36 if sequential; overlaps mapping |
-| Multi-split mapping, 5 sites | 49 samples × 1 mapping | about 34 |
-| MAM mapping, 3 dev targets | 3 × 10 mappings | about 18–21 |
-| Truth, depth tables, checks | small | 2–4 |
-| **Step 5 total** | | **about 55–95** |
-| Step 6 baselines (rough) | 4–5 tools × 3 dev sites multi-split + MAM, then one test milestone | 60–120 |
+**How the work is arranged** to keep VM time down:
+- *Downloads run while the previous sample maps.* Downloading is
+  network-bound and mapping CPU-bound, so after the first sample they add
+  little wall-clock time.
+- *Abundance mode for depth.* `--aemb` skips writing and sorting alignments
+  (time and about 5 GiB of disk per mapping). BAMs are made only for COMEBin
+  on multi-split Oral. The pilot measures how much faster `--aemb` is.
+- *One site at a time.* Download a site's reads (about 52 GB), run every
+  mapping that needs them, keep the depth tables, then delete the reads. A
+  500 GB pd-standard data disk (about $0.70/day) suffices.
+- *Order.* First the Oral MAM target, so the dev loop has data within about
+  a day. Then multi-split Oral (harness validation against TaxVAMB's Oral
+  numbers), then Gastrointestinal and Skin, then the test sites.
 
-- **Disk.** Process one site at a time: download its reads (about 52 GB), run
-  every mapping that needs them, keep the depth tables and only the BAMs a
-  baseline needs, then delete the reads. A 500 GB pd-standard data disk (about
-  $0.70/day) suffices.
-- **Archive.** Prepared inputs (GSAs, truth, depth), not reads or BAMs, go to
-  the bucket.
-- **Time and money.**
-  - The Free Trial lets only about 8 vCPUs run at once (check the quota in the
-    console), so this is roughly 5–9 days of continuous VM time.
-  - That fits before 2027-01-12 only if step 4 (the runner) and step 5 start
-    this week.
-  - The cost in credits is roughly $45–80 of VM time plus disks.
-- **Order.** Oral first (it validates the harness against TaxVAMB's Oral
-  numbers), then Gastrointestinal and Skin, then the test sites' reads and
-  mappings.
+| Work | VM-hours |
+| --- | ---: |
+| Multi-split mapping, 49 samples (downloads overlapped) | about 20–34 |
+| MAM mapping, 3 dev targets × 10 samples | about 12–21 |
+| First downloads, truth, depth tables, checks | about 3–6 |
+| **Step 5** | **about 35–60** |
+| Step 6, tier 1: SemiBin2, VAMB, MetaBAT2 on 3 dev sites and 3 MAM targets | about 20–35 |
+| Step 6, tier 2: COMEBin and TaxVAMB on multi-split Oral | about 10–25 |
+| Step 6, test milestone: tier 1 on Airways and Urogenital | about 10–18 |
+| **Step 6** | **about 40–80** |
+
+**What this means in time.**
+- Steps 5 and 6 together are about 75–140 VM-hours, which is 3–6 days of VM
+  time.
+- About six weeks remain before the credits expire on 2027-01-12. This fits
+  with room for reruns, even with gaps between sessions.
+- The cost is roughly $30–55 of VM time plus disks, from the credits.
+- It does not block development. Jobs run unattended on the VM, while work
+  continues on the Mac (harness, milestone 2 design, `dlbinner-oral-pooled`,
+  then the Oral MAM target once it is ready).
+- Prepared inputs (GSAs, truth, depth), not reads or BAMs, are archived to the
+  bucket.
+
+**More machines or a GPU?** The Free Trial rules ([cloud.md](cloud.md)) decide
+this.
+- *No GPUs.* A trial account cannot attach GPUs. A GPU would not speed up the
+  dominant cost anyway: mapping is CPU work. Only learning baselines
+  (COMEBin, CompleteBin) would gain.
+- *No quota increases.* A trial account cannot request more CPUs, so its
+  regional CPU quota is the ceiling. The step 4 session reads that quota.
+  - If it allows 16 or more vCPUs, a second VM can map a different site in
+    parallel, roughly halving wall-clock time. The cost is a second set of
+    disks, more to monitor, and more chances to leave something running.
+  - At 8, one VM is the limit, and two smaller VMs gain nothing.
+- *Upgrading to a paid account* lifts both limits, and the remaining credits
+  still apply. But it ends the trial's guarantee that nothing is charged to
+  the card. That is the owner's decision, and this workload does not need it.
 
 ## Published numbers
 
@@ -331,28 +362,49 @@ Fig. 3a, `genomeface_paper.md:140`).
 
 ## Baselines and the tool audit
 
-**Baselines** run in our harness with documented settings, each in its own pixi
-environment:
-- SemiBin2, the strongest reference so far;
-- COMEBin;
-- VAMB, plus TaxVAMB if its taxonomy step is feasible on CPU (TaxVAMB is the
-  top published binner here);
-- MetaBAT2, the classic floor;
-- `configs/baseline-hdbscan.yaml`, our transparent floor.
+**Why several baselines, not only the strongest one.**
+- *There is no single strongest tool.*
+  - In TaxVAMB's printed numbers, TaxVAMB leads Oral HQ assemblies (251), but
+    AVAMB leads Oral HQ genomes (179).
+  - COMEBin is second on Oral (206), while SemiBin2 is second on Urogenital
+    (128).
+  - Beating "the best" means beating the best per site and metric.
+- *Validation needs several tools.* If one tool misses its published number,
+  the cause could be that tool's setup or our harness. Several tools landing
+  in their published order show the harness is right.
+- *Their bins are evidence, not only a scoreboard.*
+  - Per-genome loss accounting by tool shows where each architecture fails.
+    E044 found opposite failure modes in dl_binner and SemiBin2.
+  - The union and the truth-assisted ceiling of their bins are the headroom
+    target. E045 showed a selector can harvest that headroom.
+  - Genomes that no tool recovers form the hard set to study.
+  - Their bins can also serve as candidate pools for testing our selector.
+- *A cheap floor (MetaBAT2) catches harness bugs early.*
 
-GenomeFace is listed if it is runnable. Its training needs a GPU; inference
-on CPU is unverified.
-
-**Extra baselines (at most two, D023):**
-1. **CompleteBin**, conditional. It makes the strongest recent claim, and it is
-   the test case for the all-contigs universe because it bins contigs down to
-   900 bp. It is included if a CPU pilot on one MAM target finishes within
-   about 8 VM-hours (its README: "training can run on CPU, but a CUDA GPU is
-   recommended").
-2. **QuickBin**, optional and cheap. It is CPU-only Java in BBTools (already in
-   `agent_context/tools_repo/BBTools`), and its paper scores CAMI II human
-   samples against truth. It joins step 6 only if VM time remains after the
-   main baselines.
+**Baselines in tiers** (run with documented settings, each in its own pixi
+environment):
+1. **Tier 1, everywhere:** SemiBin2, VAMB and MetaBAT2, plus our floor
+   `configs/baseline-hdbscan.yaml`.
+   - *Where:* every dev site (multi-split and MAM targets) and the test
+     milestone.
+   - *Why these:* two different strong architectures that run on CPU (a
+     contrastive model with marker re-clustering, and a VAE with medoid
+     clustering), plus a floor that runs in minutes.
+2. **Tier 2, multi-split Oral only:** the two strongest published tools there.
+   - *COMEBin:* the best without taxonomy, 206 HQ assemblies.
+   - *TaxVAMB:* the best overall, 251. It is included only if its taxonomy
+     step (an MMseqs2 or Metabuli database of 100 GB or more) fits the disk
+     and time.
+   - *Other sites:* only if a claim needs that site's best tool.
+3. **Tier 3, optional:**
+   - *CompleteBin:* the test case for the all-contigs universe, because it
+     bins contigs down to 900 bp. It joins only if a CPU pilot on one MAM
+     target finishes within about 8 VM-hours (its README: "training can run
+     on CPU, but a CUDA GPU is recommended").
+   - *QuickBin:* CPU-only Java in BBTools, already in
+     `agent_context/tools_repo/BBTools`. It joins only if VM time remains.
+   - *GenomeFace:* listed if it is runnable. Its training needs a GPU;
+     inference on CPU is unverified.
 
 **Audit** of newer binners, done 2026-11-28 from the papers in
 `agent_context/papers/bin_tools/`, the tool repositories and a web search.

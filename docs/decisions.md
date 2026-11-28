@@ -58,6 +58,23 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   better;
 - if the credits cannot cover steps 5 and 6.
 
+**Amended 2026-11-29 (owner review).**
+- *Baselines are tiered, not all run everywhere.*
+  - Tier 1: SemiBin2, VAMB and MetaBAT2 on every dev site, MAM target and the
+    test milestone.
+  - Tier 2: COMEBin, and TaxVAMB if feasible, on multi-split Oral only.
+  - Tier 3: CompleteBin and QuickBin, optional.
+  - Why several at all: no single tool is strongest on every site and metric,
+    validation needs a ranking, and their bins feed loss accounting and
+    headroom (benchmarks.md).
+- *Depth comes from strobealign `--aemb`*, with BAMs only for COMEBin.
+- *Downloads overlap mapping.*
+- *Revised estimate:* about 75–140 VM-hours for steps 5–6, which fits easily
+  in the six weeks left. The earlier remark that it fits "only if step 4
+  starts this week" overstated the deadline.
+- *GPUs and more vCPUs* are blocked on the Free Trial (cloud.md). One 8-vCPU
+  VM is the plan unless the quota allows a second one.
+
 ## D022 — 2026-11-28: Milestone 2 selects with DAS Tool-style marker scoring; effort goes to candidates
 
 **Decision.**

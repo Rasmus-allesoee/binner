@@ -18,6 +18,24 @@ about $0.66/day) and delete it when the job's outputs are archived. Free Trial
 credits expire **2027-01-12**. The balance is only visible in the Cloud console
 (Billing → Credits).
 
+## Free Trial limits (checked 2026-11-29)
+
+Google's trial page (https://docs.cloud.google.com/free/docs/free-cloud-features)
+sets these rules:
+- *No GPUs.* A trial account cannot add GPUs to a VM.
+- *No quota increases.* The regional CPU quota is the ceiling for how many
+  vCPUs can run at once. Read it with `scripts/gcp.sh gcloud compute regions
+  describe us-central1` (the `CPUS` line) before planning a second VM.
+- *When the trial ends.* It ends when the credit is spent or the trial period
+  ends (for us 2027-01-12), and the trial billing account closes. Resources
+  keep running only if the account was upgraded before then. What happens to
+  stored data (the archive bucket) after closing is not confirmed here.
+  Decide before 2027-01-12 whether to upgrade to keep the bucket (about
+  $2/month) or copy what matters elsewhere.
+- *Upgrading* to a paid billing account removes these limits, keeps the
+  remaining credits, and keeps resources running. Usage beyond the credits is
+  then charged to the card. That is the owner's decision (AGENTS.md rule 5).
+
 ## Access
 
 - **gcloud** lives outside both repos, in `~/.config/binner-gcp/`: the SDK and a

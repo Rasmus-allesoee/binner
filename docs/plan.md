@@ -23,8 +23,8 @@ What was built:
 ## M1: Where do we stand?
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order and
-must fit before the credits expire.
+later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order: about
+75–140 VM-hours in total, unattended, well within the credits' six weeks.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
    metric** ([note](../experiments/E044-oral-standard-metric/README.md)).
@@ -67,35 +67,41 @@ must fit before the credits expire.
    from GitHub, mask the apt timers for the boot, run one command with a log,
    stop the VM when the command ends or fails, and enforce a hard maximum
    runtime. Test it on a tiny job first.
-5. **Data preparation** (about 55–95 VM-hours; benchmarks.md has the
+5. **Data preparation** (about 35–60 VM-hours; benchmarks.md has the
    estimate). Add `binbench prepare` for the CAMI II toy human sites.
    - *Inputs:* per-sample reads, gold-standard assemblies and mappings,
-     downloaded with checksums.
+     downloaded with checksums. Each download runs while the previous sample
+     maps.
+   - *Depth:* strobealign `--aemb` for depth. BAMs only for COMEBin on
+     multi-split Oral.
    - *Multi-split datasets:* concatenate each site's per-sample assemblies
-     with sample prefixes. Map every sample's reads with strobealign. Write
-     depth tables.
+     with sample prefixes, and map every sample to the concatenation.
    - *MAM datasets:* for the first sample of each dev site, map all of the
      site's samples to that sample's assembly.
    - *Harness change first, with tests.* Multi-split truth gets per-sample
      genome ids (`S6|OTU_97.x`). NC counts distinct genomes, and genome–sample
      pairs are reported too. `binbench` scores both universes (all contigs and
      ≥ 2 kb) in every run.
-   - *Order:* Oral first (harness validation), then Gastrointestinal and
-     Skin, then the test sites (Airways, Urogenital), which stay sealed.
+   - *Order:* the Oral MAM target first, so the dev loop has data within
+     about a day. Then multi-split Oral (harness validation), then
+     Gastrointestinal and Skin, then the test sites (Airways, Urogenital),
+     which stay sealed.
    - *Bookkeeping:* process one site at a time and delete its reads after
      mapping. Record checksums and sizes in the cards. Archive the prepared
      inputs (not reads or BAMs) to the bucket.
-6. **Baselines** (about 60–120 VM-hours).
-   - *Runs:* SemiBin2, COMEBin, VAMB, MetaBAT2 and our floor on the dev
-     multi-split sites and the MAM targets, each in its own pixi environment.
-     Add TaxVAMB if its taxonomy step is feasible on CPU.
-   - *Extra baselines:* CompleteBin if a CPU pilot on one MAM target finishes
-     within about 8 VM-hours; QuickBin only if VM time remains.
+6. **Baselines in tiers** (about 40–80 VM-hours; benchmarks.md says why
+   several).
+   - *Tier 1:* SemiBin2, VAMB, MetaBAT2 and our floor, on every dev site and
+     MAM target.
+   - *Tier 2, multi-split Oral only:* COMEBin, and TaxVAMB if its taxonomy
+     step fits.
+   - *Tier 3, optional:* a CompleteBin CPU pilot of at most about 8 VM-hours;
+     QuickBin if time remains.
    - *Validation rule (benchmarks.md):* on multi-split Oral at ≥ 2 kb, our
      SemiBin2, COMEBin and VAMB are each within ±15% of TaxVAMB's 178, 206
      and 198, and MetaBAT2 is the lowest of the four.
-   - *Then:* one milestone run of the same baselines on the test sites fixes
-     the reference numbers.
+   - *Then:* one milestone run of tier 1 on the test sites fixes the reference
+     numbers.
 
 **Done when:** `binbench table` shows all baselines on every prepared dev site,
 the published-number table is filled in, and E044 and E045 have verdicts
