@@ -2,8 +2,9 @@
 # Everyday Google Cloud actions for this project (see docs/cloud.md).
 #
 #   scripts/gcp.sh status          VM state, disks with monthly cost, bucket size, job disks
-#   scripts/gcp.sh start [HOURS]   start the VM for interactive work; it stops itself after
-#                                  HOURS (default 8) even if you forget
+#   scripts/gcp.sh start [HOURS] [MACHINE]
+#                                  start the VM for interactive work as MACHINE (default
+#                                  e2-highmem-8); it stops itself after HOURS (default 8)
 #   scripts/gcp.sh stop            stop the VM and confirm it is TERMINATED
 #   scripts/gcp.sh ssh [cmd]       shell (or one command) on the VM via the IAP tunnel
 #   scripts/gcp.sh run [options] -- COMMAND
@@ -18,8 +19,9 @@
 # run options:
 #   --machine-type T   VM size for this job (default e2-highmem-8; at most 32 vCPUs in total)
 #   --max-hours H      hard maximum runtime (default 4); the VM powers off after it
-#   --disk-gb N        new pd-standard data disk of N GB, mounted at /mnt/data ($BINNER_DATA)
-#   --keep-disk        keep that disk after the job (default: deleted by wait/reap/run/status)
+#   --disk-gb N        new data disk of N GB for this job, mounted at /mnt/data ($BINNER_DATA)
+#   --disk-type T      pd-standard (default, $0.04/GB-month) or pd-balanced (faster, $0.10)
+#   --keep-disk        keep that disk after the job (default: deleted by wait, reap or the next run)
 #   --label NAME       short name in the job id (default: job)
 #   --commit SHA       repo commit to run (default: HEAD; it must be pushed to origin)
 #   --wait             block until the job ends, then clean up and print the result
@@ -112,20 +114,22 @@ wait_ssh() {
 }
 
 start() {
-  local hours="${1:-8}"
+  local hours="${1:-8}" machine="${2:-$DEFAULT_MACHINE}"
+  [[ "$hours" =~ ^[0-9]+$ ]] || die "HOURS must be a whole number"
   [ "$(vm_status)" = "TERMINATED" ] || die "the VM is not stopped"
-  prepare_vm "$(vm_machine)" "$((hours * 60))"
+  prepare_vm "$machine" "$((hours * 60))"
   g compute instances start "$VM" --zone "$ZONE"
-  echo "VM started; it stops itself after $hours h. Stop it sooner with: scripts/gcp.sh stop"
+  echo "VM started as $machine; it stops itself after $hours h. Stop it sooner with: scripts/gcp.sh stop"
 }
 
 run() {
-  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 keep=false label=job commit="" wait=0
+  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type=pd-standard keep=false label=job commit="" wait=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --machine-type) machine="$2"; shift 2 ;;
       --max-hours) hours="$2"; shift 2 ;;
       --disk-gb) disk_gb="$2"; shift 2 ;;
+      --disk-type) disk_type="$2"; shift 2 ;;
       --keep-disk) keep=true; shift ;;
       --label) label="$2"; shift 2 ;;
       --commit) commit="$2"; shift 2 ;;
@@ -138,6 +142,7 @@ run() {
   local command="$*"
   [[ "$hours" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "--max-hours must be a number"
   [[ "$disk_gb" =~ ^[0-9]+$ ]] || die "--disk-gb must be a whole number"
+  case "$disk_type" in pd-standard|pd-balanced) ;; *) die "--disk-type must be pd-standard or pd-balanced" ;; esac
   local minutes
   minutes="$(awk -v h="$hours" 'BEGIN{m=int(h*60+0.5); print (m<5?5:m)}')"
 
@@ -153,12 +158,12 @@ run() {
   label="$(printf '%s' "$label" | tr 'A-Z_' 'a-z-' | tr -cd 'a-z0-9-' | cut -c1-30)"
   local job_id disk=""
   job_id="$(date -u +%Y%m%dt%H%M%Sz)-${label:-job}"
-  echo "job $job_id: commit ${commit:0:7}, $machine, at most $hours h, data disk ${disk_gb} GB"
+  echo "job $job_id: commit ${commit:0:7}, $machine, at most $hours h, data disk ${disk_gb} GB $disk_type"
 
   prepare_vm "$machine" "$((minutes + 15))"
   if [ "$disk_gb" -gt 0 ]; then
     disk="job-$job_id"
-    g compute disks create "$disk" --zone "$ZONE" --size "${disk_gb}GB" --type pd-standard \
+    g compute disks create "$disk" --zone "$ZONE" --size "${disk_gb}GB" --type "$disk_type" \
       --labels "binner-job=$job_id,keep=$keep" --quiet >/dev/null
     g compute instances attach-disk "$VM" --zone "$ZONE" --disk "$disk" --device-name "$DATA_DEVICE" --quiet
   fi
@@ -241,5 +246,5 @@ case "${1:-}" in
   jobs) list_jobs ;;
   reap) reap ;;
   gcloud) shift; g "$@" ;;
-  *) sed -n '2,29p' "$0"; exit 2 ;;
+  *) sed -n '2,31p' "$0"; exit 2 ;;
 esac

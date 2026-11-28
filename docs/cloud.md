@@ -106,8 +106,9 @@ What happens, step by step:
    - unmounts the disk;
    - powers off.
 5. **The VM's service account cannot delete disks**, so the Mac deletes the
-   job disk after the VM has stopped. `wait`, `reap`, the next `run` and
-   `status` all do it. `--keep-disk` protects a disk you still need.
+   job disk after the VM has stopped. `wait`, `reap` and the next `run` do
+   it, and `status` warns about leftovers. `--keep-disk` protects a disk you
+   still need.
 
 Useful commands while a job runs or after it:
 - `scripts/gcp.sh log <job id>`: the log, live through SSH while running,
