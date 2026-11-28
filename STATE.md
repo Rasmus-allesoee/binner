@@ -1,4 +1,4 @@
-# State — 2026-11-29
+# State — 2026-11-28
 
 Overwrite this file at the end of every session (≤ 60 lines).
 
@@ -7,7 +7,7 @@ Overwrite this file at the end of every session (≤ 60 lines).
 Milestone 1 steps 1–3 are done.
 - E044 and E045: dl_binner and SemiBin2 are complementary, and DAS Tool-style
   marker selection recovers 252 of their 253-genome union (D022).
-- **Step 3** (D023, amended 2026-11-29; [benchmarks.md](docs/benchmarks.md)):
+- **Step 3** (D023, amended 2026-11-28; [benchmarks.md](docs/benchmarks.md)):
   - multi-split on per-sample assemblies, NC as distinct genomes, every run
     scored on all contigs and on contigs ≥ 2 kb;
   - MAM dev loop on one sample per dev site;

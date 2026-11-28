@@ -18,7 +18,7 @@ about $0.66/day) and delete it when the job's outputs are archived. Free Trial
 credits expire **2027-01-12**. The balance is only visible in the Cloud console
 (Billing → Credits).
 
-## Billing and quotas (checked 2026-11-29)
+## Billing and quotas (checked 2026-11-28)
 
 **Billing.**
 - The billing account was upgraded from the Free Trial to a paid account on
@@ -65,22 +65,81 @@ several smaller VMs), plus one GPU.
   IAP tunnel, so the VM needs no open SSH port, and its host key is pinned.
   The VM must be running.
 - `scripts/gcp.sh status | start | stop | ssh` cover the everyday actions.
-- On the VM, `/srv/dl_binner` no longer exists (its disk was deleted). Clone
-  this repo from GitHub for new work.
+  `start` now sets a runtime limit (default 8 hours, `start 3` for 3), so a
+  forgotten interactive VM stops itself.
+- On the VM, the runner keeps a clone of this repo in `~/binner` and pixi in
+  `~/.pixi`, both on the boot disk. `/srv/dl_binner` no longer exists.
+
+## Running a job: `scripts/gcp.sh run`
+
+A job is one shell command run unattended on the VM, at a commit that is
+already pushed to GitHub. Example:
+
+```bash
+scripts/gcp.sh run --machine-type n2-standard-32 --disk-gb 100 --max-hours 3 --label pilot -- pixi run -e prep bash scripts/pilot-mapping.sh
+```
+
+What happens, step by step:
+1. **On the Mac**, the script:
+   - checks the VM is stopped;
+   - deletes leftover job disks;
+   - sets the machine type and a platform runtime limit (maximum hours plus
+     15 minutes, enforced by Google even if the VM hangs);
+   - creates the data disk if one was asked for;
+   - starts the VM.
+2. **It copies** `scripts/vm-job.sh` and a small `job.env` to
+   `/var/tmp/binner-jobs/<job id>/` on the VM, and starts the job with
+   `systemd-run`. The job keeps going after the Mac disconnects, so you can
+   close the laptop.
+3. **On the VM**, `vm-job.sh`:
+   - schedules a power-off at the maximum runtime;
+   - holds OS updates for the boot;
+   - formats and mounts the data disk at `/mnt/data`;
+   - installs the pinned pixi if missing;
+   - checks out the commit in `~/binner`;
+   - runs the command as your user. The command sees `$BINNER_DATA` (the
+     disk), `$BINNER_JOB_ID` and `$BINNER_BUCKET`.
+4. **Whatever happens** (success, failure, or the time limit), the VM:
+   - writes `status.json` with the exit code;
+   - copies `job.log` and `status.json` to
+     `gs://dl-binner-archive-167650584170/binner/jobs/<job id>/`;
+   - unmounts the disk;
+   - powers off.
+5. **The VM's service account cannot delete disks**, so the Mac deletes the
+   job disk after the VM has stopped. `wait`, `reap`, the next `run` and
+   `status` all do it. `--keep-disk` protects a disk you still need.
+
+Useful commands while a job runs or after it:
+- `scripts/gcp.sh log <job id>`: the log, live through SSH while running,
+  from the bucket after.
+- `scripts/gcp.sh wait <job id>`: blocks until the VM stops, deletes the job
+  disk and prints the result. `run --wait` does the same in one go.
+- `scripts/gcp.sh jobs`: recent jobs and their exit codes.
+
+One job runs at a time, because there is one VM. Keep outputs worth keeping
+by copying them to the bucket inside the command (`gcloud storage cp ...
+"$BINNER_BUCKET/binner/..."`), because job disks are deleted.
+
+**Tested 2026-11-28** on e2-highmem-8. All three test jobs stopped the VM
+themselves and put their logs in the bucket:
+- a successful job with a 10 GB disk (exit 0; disk formatted, mounted,
+  written and deleted);
+- a failing job (exit 3 recorded);
+- a job that hit a 6-minute maximum (see below).
 
 ## Rules for jobs
 
 1. **Check the price.** Check the credit balance and estimate the full cost
    (VM hours, disks for their lifetime, network egress) before a large job.
    Record the estimate in the experiment note.
-2. **Make it stop itself.** Run long jobs unattended with a self-stop: the job
-   ends with `sudo shutdown -h now`, whether it succeeds or fails. A separate
-   `sudo shutdown -h +<minutes>` sets the hard maximum runtime. Milestone 1 adds
-   `scripts/gcp.sh run` to do this; until then, set both by hand.
-3. **Hold OS updates during jobs.** Before releasing an unattended job, mask
-   the apt timers for that boot (`sudo systemctl mask --runtime
-   apt-daily.timer apt-daily-upgrade.timer`). Ubuntu's unattended-upgrades once
-   restarted a running job mid-run. The runtime masks lapse at reboot.
+2. **Make it stop itself.** Run long jobs with `scripts/gcp.sh run` and a
+   `--max-hours` that is generous but finite. Never start a long job by hand
+   over SSH.
+3. **Hold OS updates during jobs.** The runner masks the apt timers and
+   unattended-upgrades for the boot, because Ubuntu's unattended-upgrades once
+   restarted a running job mid-run. Do the same by hand
+   (`sudo systemctl mask --runtime apt-daily.timer apt-daily-upgrade.timer`)
+   for long interactive work.
 4. **Log to files.** Every command writes its output to a log file on the VM,
    and the logs come back with the results.
 5. **Clean up.** Archive results to the bucket (prepared inputs, metrics, bins;
@@ -92,5 +151,9 @@ several smaller VMs), plus one GPU.
 - `e0NN/...`: dl_binner experiment evidence (read-only history).
 - `keep-20261126/`: the E009 assembly and depth, the Oral depth and marker
   calls; see `README.txt` and `SHA256SUMS` there.
-- New prefixes: `binner/datasets/<id>/` for prepared inputs, and
-  `binner/runs/<run id>/` for outputs worth keeping.
+- New prefixes:
+  - `binner/datasets/<id>/` for prepared inputs;
+  - `binner/runs/<run id>/` for outputs worth keeping;
+  - `binner/jobs/<job id>/` for every job's log and status (written by the
+    VM's service account, which can create objects but not overwrite or
+    delete them).

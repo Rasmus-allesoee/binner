@@ -58,7 +58,7 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   better;
 - if the credits cannot cover steps 5 and 6.
 
-**Amended 2026-11-29 (owner review).**
+**Amended 2026-11-28 (owner review).**
 - *Baselines are tiered, not all run everywhere.*
   - Tier 1: SemiBin2, VAMB and MetaBAT2 on every dev site, MAM target and the
     test milestone.
