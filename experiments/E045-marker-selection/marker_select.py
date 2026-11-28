@@ -36,7 +36,7 @@ each checked against its SHA-256. Outputs in runs/E045-marker-selection/:
 (marker quality of every input bin) and `<pool>-<method>[-nomerge].json`
 (selected bins with their marker quality, counts and runtime).
 
-Usage: pixi run python experiments/E045-marker-selection/select.py --pool primary
+Usage: pixi run python experiments/E045-marker-selection/marker_select.py --pool primary
 """
 
 from __future__ import annotations

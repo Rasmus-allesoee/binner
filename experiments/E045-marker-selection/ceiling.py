@@ -10,7 +10,7 @@ For each candidate pool (three bin sets) and scored universe it reports:
 
 Inputs: data/dlbinner-oral-pooled/ (truth and bins from E044's prepare.py).
 Output: ceiling.json next to this script and Markdown on stdout.
-Truth is used here only to set targets; select.py never reads it.
+Truth is used here only to set targets; marker_select.py never reads it.
 
 Usage: pixi run python experiments/E045-marker-selection/ceiling.py
 """

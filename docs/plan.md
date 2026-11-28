@@ -23,7 +23,7 @@ What was built:
 ## M1: Where do we stand?
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Its steps run in order, except that 2 and 3 are
+later decision is anchored. Its steps run in order, except that 3 and 4 are
 independent of each other.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
@@ -40,14 +40,14 @@ independent of each other.
    - SemiBin2's weak part is purity.
    - The union of the two is 253 NC.
    - Verdict: no wholesale port; M2 below is rewritten accordingly.
-2. **E045: can a truth-free selector harvest the complementarity?** This is
-   local and takes a few hours.
-   - Pool E040's, SemiBin2's and SemiBin2's pre-reclustering bins.
-   - Score them with the retained 107-marker Oral evidence, and select
-     non-overlapping bins in the style of DAS Tool.
-   - Compare the result with the 253-NC union.
-
-   This tests the M2 architecture, and lesson 2, before we build it.
+2. **E045 (done 2026-11-28): can a truth-free selector harvest the
+   complementarity?** Yes ([note](../experiments/E045-marker-selection/README.md)).
+   - DAS Tool's selection over E032, SemiBin2 and SemiBin2 pre-reclustering
+     bins, scored with SemiBin2's 107 markers, recovers 252 NC genomes. That
+     includes 92 fragmented genomes, against a union of 253 (91).
+   - Binette's reaches 251.
+   - The marker score separates NC bins with AUC 0.985.
+   - Selection is not the bottleneck; the candidate pool is (D022).
 3. **Protocol, published numbers and the tool audit.** Read the VAMB,
    SemiBin2, COMEBin, TaxVAMB and GenomeFace benchmark sections and their
    code.
@@ -61,6 +61,8 @@ independent of each other.
      SCGBinner, DCVBin, QuickBin, LorBin, MetaCAT, REMAG, and any released in
      2026. Many are in the owner's `agent_context/` (local, not in Git). Add a
      baseline only if it is runnable on CPU and reports strong CAMI II results.
+     E045 made candidate generation M2's lever, so record how each tool builds,
+     splits and refines its candidate bins.
 4. **Cloud runner.** Add `scripts/gcp.sh run`: start the VM, pull this repo
    from GitHub, mask the apt timers for the boot, run one command with a log,
    stop the VM when the command ends or fails, and enforce a hard maximum
@@ -79,8 +81,8 @@ independent of each other.
    the test sites to fix the reference numbers.
 
 **Done when:** `binbench table` shows all baselines on every prepared dev site,
-the published-number table is filled in, and E044 (done) and E045 have
-verdicts.
+the published-number table is filled in, and E044 and E045 have verdicts
+(both done).
 
 ## M2: our first real binner in this repo (rough)
 
@@ -95,9 +97,14 @@ E044 sets the shape of M2. Build these core stages in `src/binner`:
 - **Marker-guided splitting** of merged clusters, as SemiBin2's reclustering
   does. That step took SemiBin2 from 46 to 73 fragmented NC genomes.
 - **Candidate pool and selection.** Intact long contigs are candidate bins
-  (dl_binner's strength: 162 of 162 single-contig genomes). Marker-based
-  selection runs over the whole pool, in the style of DAS Tool or Binette and
-  dl_binner's E032. E045 says how far a truth-free selector gets.
+  (dl_binner's strength: 162 of 162 single-contig genomes).
+  - DAS Tool's trim-and-rescore selection, with SemiBin2's 107-family markers,
+    runs over the whole pool (D022). In E045 it harvested 252 of a 253-genome
+    union.
+  - Since selection takes nearly every NC bin the pool offers, M2's effort
+    goes into candidate generation.
+  - Measure each candidate generator by its truth-assisted ceiling
+    (E045's `ceiling.py`) and by what the selector then recovers.
 
 Rebuild cleanly rather than copying the old code. Gate: clearly above the floor,
 and approaching SemiBin2 on dev NC; on fragmented genomes, at least SemiBin2's
@@ -120,8 +127,9 @@ tokens (`context/`), taxonomy (`taxonomy/`), the competitive scorer
 - Ideas with published support to test:
   - representation trained on many reference genomes (GenomeFace) or with
     taxonomy (TaxVAMB);
-  - learned selection signals beyond single-copy markers, if E045 shows
-    selection is the bottleneck;
+  - selection signals for DNA without markers (composition and depth
+    consistency, bp-aware tie-breaks), if the misses E045 found grow on our
+    own candidates;
   - assembly-graph or read-link information;
   - long reads (CAMI III has them).
 - A real-data check with CheckM2, and resource measurements.

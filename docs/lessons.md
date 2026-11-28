@@ -12,9 +12,10 @@ this file when a new experiment teaches something durable.
    datasets, so we never saw where we stood against the field.** Under that
    metric we "beat" SemiBin2 on Oral. On genomes that need several contigs,
    which is what standard benchmarks count, SemiBin2 was clearly ahead.
-2. **Selection, not candidate supply, was the last observed bottleneck.** E043's
-   candidate bank contained a set of bins that would pass our Oral gate, but no
-   truth-free score picked it.
+2. **Plain marker selection works; the candidate pool is the limit.** E043's
+   learned scorer could not pick the best bins from its bank. In E045, DAS
+   Tool's selection with SemiBin2's 107 markers recovered 252 of the 253 NC
+   genomes in the union of dl_binner's and SemiBin2's bins.
 3. **The representation was never measured directly** in dl_binner; about 15
    experiments tuned downstream grouping instead. E044 measured it. On contigs
    ≥ 2.5 kb the learned embedding is no better than z-scored TNF + log depth.
@@ -53,6 +54,38 @@ assembly-conditional truth.
   pre-stated rule missed this and had to be revised post hoc in E044.
 - **A 200 kb bin floor does not change NC counts here.** It only drops small
   bins.
+
+## Marker selection (E045, 2026-11-28)
+
+The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
+`dlbinner-oral-pooled`, under the card protocol.
+[Note and run ids](../experiments/E045-marker-selection/README.md).
+
+- **Standard marker selection harvests complementary bins.**
+  - DAS Tool's trim-and-rescore selection (defaults) reaches 252 NC, with 92
+    fragmented genomes. Binette's reaches 251.
+  - The union of the inputs is 253 (91 fragmented); the better single input is
+    221.
+  - No learning, no CheckM2, just counts of SemiBin2's 107 markers.
+- **Marker scores rank bins well.** On 1,436 input bins of at least 200 kb,
+  the AUC for truth-NC is 0.985.
+  - The marker NC call has precision 0.94 and recall 0.87.
+  - Contamination estimates agree less well with truth than completeness
+    estimates (Spearman 0.58 against 0.91).
+- **What markers cannot see sets the residual.** Most misses are a worse bin of
+  the same genome taken over the NC one, because of:
+  - equal marker scores (the N50 tie-break decides);
+  - missing marker-free contigs;
+  - marker-free contamination.
+- **Count copies per gene, not per HMM hit.** Ribosomal L6 has two Pfam domains
+  per protein. Counting hits would make 534 genes look like duplicates.
+- **A 50% HMM-coverage filter already handles genes split across contigs.** An
+  explicit merge rule changed no selection.
+- **Selection trades assigned DNA for purity.** Assigned DNA falls from 53.8% to
+  about 48%, while purity rises from 93% to 97%.
+- **Diagnostic bug to avoid.** Binette merges identical bins. Scoring through its
+  table made pre-reclustering bins look unscored (AUC 0.29). Score every input
+  bin from one table.
 
 ## Where dl_binner ended
 

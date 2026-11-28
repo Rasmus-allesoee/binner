@@ -1,0 +1,877 @@
+{
+ "discrimination": {
+  "primary-binette": {
+   "auc": 0.987,
+   "auc_by_source": {
+    "E032": 0.991,
+    "SB": 0.977,
+    "SBpre": 0.991
+   },
+   "input_bins": 1436,
+   "marker_nc_called": 406,
+   "marker_nc_precision": 0.938,
+   "marker_nc_recall": 0.868,
+   "median_abs_error_completeness_pp": 2.8,
+   "median_abs_error_contamination_pp": 1.2,
+   "spearman_completeness": 0.913,
+   "spearman_contamination": 0.576,
+   "truth_nc": 439,
+   "truth_nc_marker_completeness_median": 98.1,
+   "truth_nc_marker_contamination_median": 0.0
+  },
+  "primary-dastool": {
+   "auc": 0.985,
+   "auc_by_source": {
+    "E032": 0.991,
+    "SB": 0.97,
+    "SBpre": 0.991
+   },
+   "input_bins": 1436,
+   "marker_nc_called": 406,
+   "marker_nc_precision": 0.938,
+   "marker_nc_recall": 0.868,
+   "median_abs_error_completeness_pp": 2.8,
+   "median_abs_error_contamination_pp": 1.2,
+   "spearman_completeness": 0.913,
+   "spearman_contamination": 0.576,
+   "truth_nc": 439,
+   "truth_nc_marker_completeness_median": 98.1,
+   "truth_nc_marker_contamination_median": 0.0
+  },
+  "secondary-binette": {
+   "auc": 0.988,
+   "auc_by_source": {
+    "E040": 0.991,
+    "SB": 0.977,
+    "SBpre": 0.991
+   },
+   "input_bins": 1460,
+   "marker_nc_called": 408,
+   "marker_nc_precision": 0.939,
+   "marker_nc_recall": 0.87,
+   "median_abs_error_completeness_pp": 2.8,
+   "median_abs_error_contamination_pp": 1.2,
+   "spearman_completeness": 0.915,
+   "spearman_contamination": 0.574,
+   "truth_nc": 440,
+   "truth_nc_marker_completeness_median": 98.1,
+   "truth_nc_marker_contamination_median": 0.0
+  },
+  "secondary-dastool": {
+   "auc": 0.986,
+   "auc_by_source": {
+    "E040": 0.992,
+    "SB": 0.97,
+    "SBpre": 0.991
+   },
+   "input_bins": 1460,
+   "marker_nc_called": 408,
+   "marker_nc_precision": 0.939,
+   "marker_nc_recall": 0.87,
+   "median_abs_error_completeness_pp": 2.8,
+   "median_abs_error_contamination_pp": 1.2,
+   "spearman_completeness": 0.915,
+   "spearman_contamination": 0.574,
+   "truth_nc": 440,
+   "truth_nc_marker_completeness_median": 98.1,
+   "truth_nc_marker_contamination_median": 0.0
+  }
+ },
+ "selections": {
+  "primary-binette": {
+   "beyond_union": 4,
+   "beyond_union_fragment_required": 4,
+   "bp_share_in_bins_purity_lt_0.9": 0.07164821021557621,
+   "input_bp": 1088130389,
+   "input_bp_left_unbinned": 282985713,
+   "missed_detail": [
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.29.0",
+     "nc_bin": "SB:SemiBin_157",
+     "nc_bin_marker": {
+      "completeness": 100.0,
+      "contamination": 1.8691588785046729,
+      "score": 96.26168224299066
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 0.994
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "E032:E032_2665",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 0.0,
+        "score": 99.06542056074767
+       },
+       "truth": {
+        "completeness": 0.492,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.31214.0",
+     "nc_bin": "SB:SemiBin_571",
+     "nc_bin_marker": {
+      "completeness": 100.0,
+      "contamination": 0.0,
+      "score": 100.0
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "diff(SB:SemiBin_571|E032:E032_2126+SB:SemiBin_571)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 100.0,
+        "contamination": 0.0,
+        "score": 100.0
+       },
+       "truth": {
+        "completeness": 0.863,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.40838.0",
+     "nc_bin": "SB:SemiBin_269",
+     "nc_bin_marker": {
+      "completeness": 98.13084112149532,
+      "contamination": 2.803738317757009,
+      "score": 92.5233644859813
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "E032:E032_403",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 98.13084112149532,
+        "contamination": 2.803738317757009,
+        "score": 92.5233644859813
+       },
+       "truth": {
+        "completeness": 0.827,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.44267.1",
+     "nc_bin": "SB:SemiBin_655",
+     "nc_bin_marker": {
+      "completeness": 98.13084112149532,
+      "contamination": 0.0,
+      "score": 98.13084112149532
+     },
+     "nc_bin_truth": {
+      "completeness": 0.999,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "diff(SB:SemiBin_655|E032:E032_1672+SB:SemiBin_655)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 98.13084112149532,
+        "contamination": 0.0,
+        "score": 98.13084112149532
+       },
+       "truth": {
+        "completeness": 0.893,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.5757.1",
+     "nc_bin": "E032:E032_148",
+     "nc_bin_marker": {
+      "completeness": 90.65420560747664,
+      "contamination": 0.0,
+      "score": 90.65420560747664
+     },
+     "nc_bin_truth": {
+      "completeness": 0.923,
+      "purity": 0.988
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "union(E032:E032_201+SB:SemiBin_576)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 96.26168224299066,
+        "contamination": 0.9345794392523364,
+        "score": 94.39252336448598
+       },
+       "truth": {
+        "completeness": 0.984,
+        "purity": 0.876
+       }
+      }
+     ]
+    }
+   ],
+   "missed_examples": {
+    "marker estimate: contamination": [
+     "OTU_97.23341.0"
+    ],
+    "selection error: a worse bin of the same genome": [
+     "OTU_97.29.0",
+     "OTU_97.31214.0",
+     "OTU_97.40838.0",
+     "OTU_97.44267.1",
+     "OTU_97.5757.1"
+    ]
+   },
+   "missed_union": {
+    "marker estimate: contamination": 1,
+    "selection error: a worse bin of the same genome": 5
+   },
+   "missed_union_fragment_required": {
+    "marker estimate: contamination": 1,
+    "selection error: a worse bin of the same genome": 5
+   },
+   "nc": 251,
+   "nc_fragment_required": 89,
+   "nc_origin": {
+    "E032": 197,
+    "SB": 25,
+    "diff": 18,
+    "union": 11
+   },
+   "nc_single_capable": 162,
+   "selected_bins_not_nc": 93,
+   "selected_bins_scored": 344,
+   "union": 253,
+   "union_recovered": 247
+  },
+  "primary-dastool": {
+   "beyond_union": 4,
+   "beyond_union_fragment_required": 4,
+   "bp_share_in_bins_purity_lt_0.9": 0.07805847777284332,
+   "input_bp": 1088130389,
+   "input_bp_left_unbinned": 291211838,
+   "missed_detail": [
+    {
+     "fragment_required": false,
+     "genome": "OTU_97.20226.0",
+     "nc_bin": "E032:E032_2639",
+     "nc_bin_marker": {
+      "completeness": 99.06542056074767,
+      "contamination": 0.0,
+      "score": 0.9906542056074766
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SB:SemiBin_3",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 0.0,
+        "score": 0.9906542056074766,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 1.0,
+        "purity": 0.949
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.23341.0",
+     "nc_bin": "SB:SemiBin_171",
+     "nc_bin_marker": {
+      "completeness": 90.65420560747664,
+      "contamination": 12.149532710280374,
+      "score": 0.765382021389344
+     },
+     "nc_bin_truth": {
+      "completeness": 0.924,
+      "purity": 0.987
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "E032:E032_212",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 90.65420560747664,
+        "contamination": 0.9345794392523364,
+        "score": 0.8956835918681955,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 0.882,
+        "purity": 0.992
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.29.0",
+     "nc_bin": "SB:SemiBin_157",
+     "nc_bin_marker": {
+      "completeness": 100.0,
+      "contamination": 1.8691588785046729,
+      "score": 0.9794392523364486
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 0.994
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "E032:E032_2665",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 0.0,
+        "score": 0.9906542056074766,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 0.492,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.360.1",
+     "nc_bin": "SB:SemiBin_562",
+     "nc_bin_marker": {
+      "completeness": 71.96261682242991,
+      "contamination": 0.0,
+      "score": 0.719626168224299
+     },
+     "nc_bin_truth": {
+      "completeness": 0.932,
+      "purity": 0.99
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SBpre:pre_SemiBin_345",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 97.19626168224299,
+        "contamination": 7.4766355140186915,
+        "score": 0.8884255930984903,
+        "trimmed": true
+       },
+       "truth": {
+        "completeness": 0.994,
+        "purity": 0.918
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": false,
+     "genome": "OTU_97.7158.0",
+     "nc_bin": "E032:E032_3044",
+     "nc_bin_marker": {
+      "completeness": 93.45794392523365,
+      "contamination": 0.0,
+      "score": 0.9345794392523364
+     },
+     "nc_bin_truth": {
+      "completeness": 0.909,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SB:SemiBin_493",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 3.7383177570093458,
+        "score": 0.9493211073884676,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 1.0,
+        "purity": 0.921
+       }
+      }
+     ]
+    }
+   ],
+   "missed_examples": {
+    "selection error: a worse bin of the same genome": [
+     "OTU_97.20226.0",
+     "OTU_97.23341.0",
+     "OTU_97.29.0",
+     "OTU_97.360.1",
+     "OTU_97.7158.0"
+    ]
+   },
+   "missed_union": {
+    "selection error: a worse bin of the same genome": 5
+   },
+   "missed_union_fragment_required": {
+    "selection error: a worse bin of the same genome": 3
+   },
+   "nc": 252,
+   "nc_fragment_required": 92,
+   "nc_origin": {
+    "E032": 175,
+    "E032 trimmed": 2,
+    "SB": 68,
+    "SB trimmed": 1,
+    "SBpre trimmed": 6
+   },
+   "nc_single_capable": 160,
+   "selected_bins_not_nc": 74,
+   "selected_bins_scored": 326,
+   "union": 253,
+   "union_recovered": 248
+  },
+  "secondary-binette": {
+   "beyond_union": 6,
+   "beyond_union_fragment_required": 6,
+   "bp_share_in_bins_purity_lt_0.9": 0.07764975870742727,
+   "input_bp": 1101980243,
+   "input_bp_left_unbinned": 292825623,
+   "missed_detail": [
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.196.0",
+     "nc_bin": "E040:E040_91",
+     "nc_bin_marker": {
+      "completeness": 72.89719626168224,
+      "contamination": 0.9345794392523364,
+      "score": 71.02803738317756
+     },
+     "nc_bin_truth": {
+      "completeness": 0.936,
+      "purity": 0.952
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "union(E040:E040_91+SB:SemiBin_376)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 72.89719626168224,
+        "contamination": 0.9345794392523364,
+        "score": 71.02803738317756
+       },
+       "truth": {
+        "completeness": 0.938,
+        "purity": 0.895
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.20031.0",
+     "nc_bin": "SB:SemiBin_391",
+     "nc_bin_marker": {
+      "completeness": 100.0,
+      "contamination": 0.9345794392523364,
+      "score": 98.13084112149532
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 0.995
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "diff(SB:SemiBin_391|E040:E040_447+SB:SemiBin_391)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 0.0,
+        "score": 99.06542056074767
+       },
+       "truth": {
+        "completeness": 0.644,
+        "purity": 0.993
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.31214.0",
+     "nc_bin": "SB:SemiBin_571",
+     "nc_bin_marker": {
+      "completeness": 100.0,
+      "contamination": 0.0,
+      "score": 100.0
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "diff(SB:SemiBin_571|E040:E040_2178+SB:SemiBin_571)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 100.0,
+        "contamination": 0.0,
+        "score": 100.0
+       },
+       "truth": {
+        "completeness": 0.863,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.40838.0",
+     "nc_bin": "SB:SemiBin_269",
+     "nc_bin_marker": {
+      "completeness": 98.13084112149532,
+      "contamination": 2.803738317757009,
+      "score": 92.5233644859813
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "E040:E040_436",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 98.13084112149532,
+        "contamination": 2.803738317757009,
+        "score": 92.5233644859813
+       },
+       "truth": {
+        "completeness": 0.827,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": false,
+     "genome": "OTU_97.44957.1",
+     "nc_bin": "E040:E040_1218",
+     "nc_bin_marker": {
+      "completeness": 92.5233644859813,
+      "contamination": 0.9345794392523364,
+      "score": 90.65420560747663
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "diff(SB:SemiBin_617|E040:E040_289+SB:SemiBin_617)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 93.45794392523365,
+        "contamination": 0.9345794392523364,
+        "score": 91.58878504672897
+       },
+       "truth": {
+        "completeness": 1.0,
+        "purity": 0.911
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.5757.1",
+     "nc_bin": "E040:E040_163",
+     "nc_bin_marker": {
+      "completeness": 91.58878504672897,
+      "contamination": 0.0,
+      "score": 91.58878504672897
+     },
+     "nc_bin_truth": {
+      "completeness": 0.943,
+      "purity": 0.985
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "union(E040:E040_222+SB:SemiBin_576)",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 96.26168224299066,
+        "contamination": 0.0,
+        "score": 96.26168224299066
+       },
+       "truth": {
+        "completeness": 0.978,
+        "purity": 0.886
+       }
+      }
+     ]
+    }
+   ],
+   "missed_examples": {
+    "selection error: a worse bin of the same genome": [
+     "OTU_97.196.0",
+     "OTU_97.20031.0",
+     "OTU_97.31214.0",
+     "OTU_97.40838.0",
+     "OTU_97.44957.1",
+     "OTU_97.5757.1"
+    ]
+   },
+   "missed_union": {
+    "selection error: a worse bin of the same genome": 6
+   },
+   "missed_union_fragment_required": {
+    "selection error: a worse bin of the same genome": 5
+   },
+   "nc": 253,
+   "nc_fragment_required": 92,
+   "nc_origin": {
+    "E040": 201,
+    "SB": 23,
+    "diff": 18,
+    "union": 11
+   },
+   "nc_single_capable": 161,
+   "selected_bins_not_nc": 92,
+   "selected_bins_scored": 345,
+   "union": 253,
+   "union_recovered": 247
+  },
+  "secondary-dastool": {
+   "beyond_union": 4,
+   "beyond_union_fragment_required": 4,
+   "bp_share_in_bins_purity_lt_0.9": 0.08039742856302422,
+   "input_bp": 1101980243,
+   "input_bp_left_unbinned": 295595323,
+   "missed_detail": [
+    {
+     "fragment_required": false,
+     "genome": "OTU_97.20226.0",
+     "nc_bin": "E040:E040_2684",
+     "nc_bin_marker": {
+      "completeness": 99.06542056074767,
+      "contamination": 0.0,
+      "score": 0.9906542056074766
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SB:SemiBin_3",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 0.0,
+        "score": 0.9906542056074766,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 1.0,
+        "purity": 0.949
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.29.0",
+     "nc_bin": "SB:SemiBin_157",
+     "nc_bin_marker": {
+      "completeness": 100.0,
+      "contamination": 1.8691588785046729,
+      "score": 0.9794392523364486
+     },
+     "nc_bin_truth": {
+      "completeness": 1.0,
+      "purity": 0.994
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "E040:E040_2709",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 0.0,
+        "score": 0.9906542056074766,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 0.492,
+        "purity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.360.1",
+     "nc_bin": "SB:SemiBin_562",
+     "nc_bin_marker": {
+      "completeness": 71.96261682242991,
+      "contamination": 0.0,
+      "score": 0.719626168224299
+     },
+     "nc_bin_truth": {
+      "completeness": 0.932,
+      "purity": 0.99
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SBpre:pre_SemiBin_345",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 97.19626168224299,
+        "contamination": 7.4766355140186915,
+        "score": 0.8884255930984903,
+        "trimmed": true
+       },
+       "truth": {
+        "completeness": 0.994,
+        "purity": 0.918
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": true,
+     "genome": "OTU_97.5757.1",
+     "nc_bin": "E040:E040_163",
+     "nc_bin_marker": {
+      "completeness": 91.58878504672897,
+      "contamination": 0.0,
+      "score": 0.9158878504672897
+     },
+     "nc_bin_truth": {
+      "completeness": 0.943,
+      "purity": 0.985
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SB:SemiBin_576",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 92.5233644859813,
+        "contamination": 0.0,
+        "score": 0.9252336448598131,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 0.964,
+        "purity": 0.948
+       }
+      }
+     ]
+    },
+    {
+     "fragment_required": false,
+     "genome": "OTU_97.7158.0",
+     "nc_bin": "E040:E040_3082",
+     "nc_bin_marker": {
+      "completeness": 93.45794392523365,
+      "contamination": 0.0,
+      "score": 0.9345794392523364
+     },
+     "nc_bin_truth": {
+      "completeness": 0.909,
+      "purity": 1.0
+     },
+     "reason": "selection error: a worse bin of the same genome",
+     "taken": [
+      {
+       "bin": "SB:SemiBin_493",
+       "majority_is_genome": true,
+       "marker": {
+        "completeness": 99.06542056074767,
+        "contamination": 3.7383177570093458,
+        "score": 0.9493211073884676,
+        "trimmed": false
+       },
+       "truth": {
+        "completeness": 1.0,
+        "purity": 0.921
+       }
+      }
+     ]
+    }
+   ],
+   "missed_examples": {
+    "selection error: a worse bin of the same genome": [
+     "OTU_97.20226.0",
+     "OTU_97.29.0",
+     "OTU_97.360.1",
+     "OTU_97.5757.1",
+     "OTU_97.7158.0"
+    ]
+   },
+   "missed_union": {
+    "selection error: a worse bin of the same genome": 5
+   },
+   "missed_union_fragment_required": {
+    "selection error: a worse bin of the same genome": 3
+   },
+   "nc": 252,
+   "nc_fragment_required": 92,
+   "nc_origin": {
+    "E040": 180,
+    "E040 trimmed": 2,
+    "SB": 63,
+    "SBpre trimmed": 7
+   },
+   "nc_single_capable": 160,
+   "selected_bins_not_nc": 77,
+   "selected_bins_scored": 329,
+   "union": 253,
+   "union_recovered": 248
+  }
+ }
+}

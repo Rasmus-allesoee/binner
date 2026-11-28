@@ -1,58 +1,56 @@
-# State — 2026-11-27
+# State — 2026-11-28
 
 Overwrite this file at the end of every session (≤ 60 lines).
 
 ## Where we are
 
-E044 is done ([note](experiments/E044-oral-standard-metric/README.md)). Pooled
-Oral GSA, standard NC, 200 kb bins:
-- dl_binner E040: 222 NC, including all 162 single-contig-capable genomes.
-- SemiBin2: 150 NC, ahead on fragmented genomes (73 against 60).
-- dl_binner under-groups, SemiBin2 over-merges, and their union is 253 NC.
-- The old learner equals raw TNF + depth on contigs ≥ 2.5 kb.
-
-D021 sets milestone 2's shape. The harness gained `nc_fragment_required`,
-`min_contig_bp` and a dirty-flag fix.
+Milestone 1 steps 1–2 are done.
+- E044 ([note](experiments/E044-oral-standard-metric/README.md)) found that
+  dl_binner and SemiBin2 are complementary. On the pooled Oral GSA the
+  better one has 222 NC; their union has 253.
+- E045 ([note](experiments/E045-marker-selection/README.md)) re-implemented
+  DAS Tool's selection with SemiBin2's 107 markers. Over E032, SemiBin2 and
+  pre-reclustering bins it recovers 252 NC (92 fragmented; the union has 91).
+  Binette's selection reaches 251, and the marker score's AUC is 0.985.
+- D022: milestone 2 selects this way, and its effort goes into candidate
+  generation, not selection.
 
 ## Current best and in flight
 
-No binner of ours yet (reference numbers: `results/runs.jsonl`). Nothing runs.
+No binner of ours yet. Reference numbers: `binbench table --dataset
+dlbinner-oral-pooled` (E044, E045). Nothing runs.
 
 ## Cloud
 
 Unchanged: the VM is stopped (30 GB boot disk) and the bucket holds about
-90 GB. Credits expire 2027-01-12, so start milestone 1 steps 4–6 within a week.
+90 GB. Credits expire 2027-01-12, so milestone 1 steps 4–6 must start now.
 
-## Next step: milestone 1, step 2 (E045)
+## Next step: milestone 1, step 3
 
-Step 3 (protocol, published numbers, tool audit) is independent and can run in
-parallel.
+Step 4 (the cloud runner) is independent and can run in parallel.
 
-> Run E045 in the binner repo (milestone 1 step 2, docs/plan.md). First read
-> STATE.md, AGENTS.md, docs/lessons.md and experiments/E044-oral-standard-metric/README.md.
-> Question: can a truth-free marker-based selector harvest the complementarity
-> E044 found (union 253 NC against 222)? This tests milestone 2's selection
-> stage (D021) and lesson 2, locally, on `dlbinner-oral-pooled`.
-> 1. Pools. Primary, reference-free: E032 post, SemiBin2 final and SemiBin2
->    pre-reclustering bins (data/dlbinner-oral-pooled/bins/). Secondary: E040
->    instead of E032. Keep candidate bins of every size.
-> 2. Markers: E032's 107-family evidence, ../dl_binner/artifacts/e014-multiview-reconstruction/
->    inspection-20261019/verified/work/units/oral-dev5/refine/quality-evidence.json
->    (sha256 e8d44c1d…). Use CheckM-style completeness and contamination (distinct
->    families / 107, extra copies / 107). Mind partial genes split across contigs.
-> 3. Selection: re-implement DAS Tool's scoring and iterative non-overlapping
->    selection with its defaults (paper, plus agent_context/tools_repo/DAS_Tool-master).
->    Add a Binette-style variant with its default contamination weight
->    (agent_context/tools_repo/Binette-main). Prototype in experiments/E045-*/.
-> 4. Before selecting, write in the note:
->    - the union NC and a truth-assisted non-overlapping selection ceiling;
->    - this rule: keep if NC ≥ the midpoint between the better single output and
->      the union, with fragment-required NC ≥ 73 and single-capable NC ≥ 152;
->      drop if NC ≤ the better single output; otherwise modify.
-> 5. Score each selection with binbench eval (labels E045-*), under the primary
->    protocol and --min-contig-bp 2500. Report NC by genome class, MQ, purity
->    and assigned fraction, plus the marker score's AUC for NC versus non-NC
->    candidates.
-> 6. Write the note and verdict; update INDEX, plan, lessons and decisions as
->    needed. Commit and push.
-> Then recommend the single strongest next research step, why, and its exact prompt.
+> Run milestone 1 step 3 in the binner repo (docs/plan.md): protocol,
+> published numbers and the tool audit. First read STATE.md, AGENTS.md,
+> docs/lessons.md, docs/benchmarks.md, docs/plan.md and
+> experiments/E045-marker-selection/README.md.
+> 1. Protocol. From the VAMB, SemiBin2, COMEBin, TaxVAMB and GenomeFace papers
+>    and code (agent_context/tools_repo/ and the papers), settle every *verify*
+>    item in docs/benchmarks.md: sites and samples, assemblies, multi-split,
+>    minimum contig length, bin floor, depth, evaluator and thresholds. Cite a
+>    section or file:line for each.
+> 2. Published numbers. Fill the published-numbers table in benchmarks.md
+>    (NC per tool and site under each paper's protocol), labelled as published,
+>    with exact sources. Flag disagreements between papers.
+> 3. Dev-loop protocol. Decide between the owner's MAM (one sample's
+>    assembly, every sample's reads mapped to it) and multi-split for fast
+>    iteration; keep multi-split for headline comparisons. Estimate data sizes
+>    and VM-hours for step 5 (dev: Oral, Gastrointestinal, Skin; test, sealed:
+>    Airways, Urogenital), so the cloud work fits before 2027-01-12.
+> 4. Tool audit. For CompleteBin, SCGBinner, DCVBin, QuickBin, LorBin, MetaCAT,
+>    REMAG and any binner released in 2026 (search the web), record CAMI II
+>    results, CPU feasibility and how each builds, splits and refines candidate
+>    bins (E045 made candidate generation milestone 2's lever). Recommend at
+>    most two extra baselines.
+> 5. Record the protocol decision as D023; update benchmarks.md, plan.md and
+>    STATE.md. Commit and push.
+> Then recommend the single strongest next step, why, and its exact prompt.

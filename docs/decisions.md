@@ -4,6 +4,35 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D022 — 2026-11-28: Milestone 2 selects with DAS Tool-style marker scoring; effort goes to candidates
+
+**Decision.**
+- Milestone 2's selection stage is DAS Tool's trim-and-rescore selection,
+  scored with SemiBin2's 107-family marker panel at DAS Tool's defaults.
+- Binette-style intermediate bins and learned selection scores are not
+  needed for now.
+- Milestone 2's effort goes into candidate generation: intact long contigs,
+  several grouping resolutions that join fragments, and marker-guided splits.
+
+**Why.** E045 settles D021's revisit condition.
+- On E032, SemiBin2 and SemiBin2 pre-reclustering bins, DAS Tool reaches 252
+  NC (92 fragmented) and Binette 251. The union is 253 and the better single
+  input 221.
+- The marker score separates NC bins with AUC 0.985.
+- The few misses are differences the markers cannot see.
+- The ceiling of selection is the pool, not the score.
+
+**Alternatives.**
+- Binette's intermediate bins: no better here (two more single-capable, three
+  fewer fragmented genomes), and about 10 times slower.
+- CheckM2 estimates: heavier, and not needed while marker counts discriminate
+  this well. Reconsider them on real assemblies.
+- A learned selection score: E043's failed, and nothing now asks for one.
+
+**Revisit** if selection over our own candidates falls clearly short of the
+truth-assisted ceiling (`experiments/E045-marker-selection/ceiling.py`), or
+if marker estimates degrade on real, non-gold-standard assemblies.
+
 ## D021 — 2026-11-27: Milestone 2 shape after E044
 
 **Decision.**
