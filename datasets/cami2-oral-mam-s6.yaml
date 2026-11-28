@@ -1,0 +1,38 @@
+id: cami2-oral-mam-s6
+title: CAMI II toy human Oral, sample 6 gold-standard assembly with all 10 Oral samples mapped (MAM dev target)
+role: dev
+status: ready
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Oral/short_read/
+  prepared_by: binbench prepare --site oral (src/binbench/prepare.py, commit 927d8d0, job 20261128t145426z-prep-oral)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-oral-mam-s6/
+history: >
+  Prepared in milestone 1 step 5 (2026-11-28) as the Oral target of the MAM dev
+  loop (D023): the first Oral sample in CAMI's order. Oral was dl_binner's main
+  development site, so this is development data only.
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+notes: >
+  Sample 6's gold-standard assembly (38,819 contigs, 188,556,472 bp, 89 genomes,
+  87 of them with at least 200 kb assembled; no contig of unknown origin). Depth
+  columns S6, S7, S8, S13-S19: each sample's reads (2 x 150 bp, about 5 Gbp)
+  mapped with strobealign 0.20.0 --aemb to this assembly alone. Sample 6 maps
+  99.9% of its bases; the other samples 56-96%. Sample 6 is the smallest Oral
+  sample (the others have 141-320 genomes in their assemblies), so this target
+  has a low ceiling and small differences on it are noise. Truth keeps CAMI's
+  genome ids (OTU_97.x.y) from the sample's gsa_mapping.tsv.gz; lengths are
+  end - start + 1 and were checked against the FASTA. Every read segment and
+  assembly was MD5-checked against CAMI's store. sha256: contigs.fna.gz
+  d39826968cc6778c379c17463016e71dd97b79d6a25672c9eec112a0cf22cb9d (58,416,802 bytes),
+  depth.tsv 8f72a21c126d25b8386f9f4bbebb79c46b17b4dfbece62a74a667503adf5b8a9
+  (3,883,780 bytes), truth.tsv
+  e14e08c41afb6321a91d5a4fe98a0db29c8596c8df0db13055c5a225297e1ebd (1,074,065 bytes).
+  prepare.json beside the files records inputs, MD5s, tools, commands and timings.

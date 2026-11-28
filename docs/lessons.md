@@ -207,11 +207,24 @@ do not prove an idea is bad in general.
   token), or stop its command before the scheduled power-off (2026-11-28).
 - **CAMI's Swift store refuses byte ranges on whole read files** (HTTP 401).
   Fetch the 1 GiB segments named in `x-object-manifest` instead, and check
-  each one's MD5 (its ETag).
+  each one's MD5 (its ETag). Listing the segment container under that prefix
+  gives every segment's name, size and MD5 in one request.
+- **CAMI listings stop at 8,192 objects.** Oral and Airways hold more, so a
+  single listing silently misses samples; page with `marker` (2026-11-28).
+- **Read CAMI's truth by the right column.** In `gsa_mapping.tsv` the contig id
+  is `#anonymous_contig_id`; its `contig_id` column is the source genome's
+  accession. The anonymous ids are already sample-prefixed (`S6C123`), so
+  multi-split concatenations need no renaming (separator `C`).
 - **Mapping was never the expensive part.** strobealign 0.20 `--aemb` maps one
   CAMI II sample in 1–3 minutes on 32 vCPUs. E024's 42 minutes came from SAM
-  output, an older strobealign and 8 e2 vCPUs. Downloading (11–14 MB/s from
-  CAMI) now sets the pace.
+  output, an older strobealign and 8 e2 vCPUs. Downloading now sets the pace:
+  CAMI gives one client about 9–14 MB/s however the work is split, and three
+  samples at once were no faster than one (step 5, 2026-11-28). Size the VM
+  for mapping to just keep up with downloads.
+- **A gold-standard assembly holds fewer genomes than the sample.** Only
+  genomes that assembled appear: CAMI II Oral sample 6 has 89, while Kim et
+  al. count a median of 179 reference genomes per Oral sample. Check the
+  truth before choosing a target for a dev loop.
 - **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
   needrestart restarted a running service mid-run (E043). Mask the apt timers
   for the boot before unattended science.

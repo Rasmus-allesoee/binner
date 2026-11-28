@@ -1,13 +1,42 @@
 id: cami2-oral
-title: CAMI II toy human microbiome, oral cavity (gold-standard assemblies)
+title: CAMI II toy human microbiome, oral cavity (10 per-sample gold-standard assemblies, multi-split)
 role: dev
-status: planned
+status: ready
 kind: simulated
 source:
   page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Oral/short_read/
   archive: https://frl.publisso.de/data/frl%3A6425518/
+  prepared_by: binbench prepare --site oral (src/binbench/prepare.py, commit 927d8d0, job 20261128t145426z-prep-oral)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-oral/
 history: >
   Main development dataset of dl_binner (E014-E043), used there as one pooled
-  gold-standard assembly with 10-sample depth. Heavily inspected: development only.
+  gold-standard assembly with 10-sample depth (now dlbinner-oral-pooled). Heavily
+  inspected: development only. Prepared for the multi-split protocol in milestone 1
+  step 5 (2026-11-28).
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+  bams: bam
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
 notes: >
-  Protocol to settle in milestone 1: per-sample gold-standard assemblies, multi-split.
+  Concatenation of samples 6, 7, 8, 13-19's gold-standard assemblies, contig ids
+  S<sample>C<n> as CAMI ships them: 2,964,257 contigs, 3,390,559,426 bp, 799
+  distinct genomes in 1,788 genome-sample pairs (1,690 with at least 200 kb in
+  their sample). Per sample: 89 (S6) to 320 (S16) genomes. Depth: each sample's
+  reads mapped with strobealign 0.20.0 --aemb to the whole concatenation; 99.9%
+  of every sample's bases map. bam/S<n>.bam (+ .bai) are the same mappings as
+  sorted BAMs (strobealign -U, samtools 1.25 sort), only for COMEBin in step 6:
+  45 GB, kept in the bucket until step 6 is done. Truth keeps CAMI's genome ids;
+  the harness makes them per sample. Every read segment and assembly was
+  MD5-checked against CAMI's store. sha256: contigs.fna.gz
+  169428b08acb996ebdf5601b6df062e0a0b608bd4d051a120ced226cc7dc2750 (1,065,674,204
+  bytes), depth.tsv 3fe3c4afc2fc0725a66a9b7b943fccf8acab4445918df35909d47f4746d2b051
+  (298,340,291 bytes), truth.tsv
+  0d7e1e81040c8c710c0c89e240d237e344768543e98ebc858c818a578dbdd0b0 (86,919,029
+  bytes); the BAMs' sizes and sha256 are in prepare.json beside the files.

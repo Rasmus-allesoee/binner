@@ -4,53 +4,50 @@ Overwrite this file at the end of every session (≤ 60 lines).
 
 ## Where we are
 
-Milestone 1 steps 1–4 are done.
+Milestone 1 steps 1–4 are done; step 5 (data preparation) is half done.
 - E044/E045: complementary tools; marker selection recovers 252 of 253 (D022).
-- Step 3 (D023, [benchmarks.md](docs/benchmarks.md)) fixes:
-  - multi-split, per-sample truth and distinct-genome NC;
-  - every run scored on all contigs and on contigs ≥ 2 kb;
-  - a MAM dev loop and tiered baselines.
-- **Step 4:** `scripts/gcp.sh run` ([cloud.md](docs/cloud.md)) runs one
-  command unattended and stops the VM on success, failure or its time limit.
-  All three were tested, and logs land in `gs://…/binner/jobs/`.
-- **Pilot:** one Oral sample maps in 1–3 min on n2-standard-32. Downloads
-  from CAMI (11–14 MB/s) are the bottleneck, so step 5 takes about 6–8 hours
-  (about $10–13).
-- **Harness:** multi-split genomes are scored per sample (distinct NC plus
-  genome–sample pairs), and every run logs all contigs and ≥ 2 kb.
+- Step 3 (D023, [benchmarks.md](docs/benchmarks.md)): multi-split with
+  per-sample truth and distinct-genome NC, every run scored on all contigs and
+  on ≥ 2 kb, a MAM dev loop, tiered baselines.
+- Step 4: `scripts/gcp.sh run` ([cloud.md](docs/cloud.md)) runs one command
+  unattended and stops the VM on success, failure or its time limit.
+- **Step 5:** `binbench prepare` (927d8d0) downloads a CAMI II site with MD5
+  checks, maps with strobealign `--aemb`, writes multi-split and MAM datasets
+  with `prepare.json`, and uploads them to `binner/datasets/<id>/`.
+  - **Ready:** `cami2-oral` (multi-split, 799 genomes, 10 BAMs for COMEBin)
+    and `cami2-oral-mam-s6` (89 genomes; on the Mac in `data/`). Perfect bins
+    score 87 NC on the MAM target (run 20261128T165132Z-2eedcb).
+  - Oral sample 6 is the smallest Oral sample (89 genomes; others 141–320),
+    so the Oral MAM loop has a low ceiling.
 
 ## Current best and in flight
 
-No binner of ours yet. Nothing runs. VM stopped as e2-highmem-8; no job disks.
+No binner of ours yet.
+- **Running:** job `prep-rest` on n2-standard-16 (Gastrointestinal, Skin,
+  Airways, Urogenital; 9-hour cap, about $4–6). Follow it with
+  `scripts/gcp.sh jobs` and `scripts/gcp.sh log <job>`; `scripts/gcp.sh wait
+  <job>` cleans up its disk.
+- When it ends: cards for its six datasets, workload numbers in
+  benchmarks.md, then step 6.
 
 ## Cloud
 
 - **Account:** paid, with credits until 2027-01-12. Quotas: 32 vCPUs and 1
-  GPU. This session used about $1–2.
+  GPU. Step 5 so far: about $3 (Oral) plus the running job.
+- **Bucket:** about 139 GB (about $2.80/month), including Oral's 45 GB of
+  BAMs; delete those after COMEBin runs in step 6.
 - **Owner, before 2027-01-12:** set a budget alert, and decide whether to keep
-  the bucket and boot disk (about $3/month).
+  the bucket and boot disk.
 
 ## Next steps
 
-1. Step 5:
+1. Finish step 5 when `prep-rest` ends:
 
-> Run milestone 1 step 5 in the binner repo (docs/plan.md): data preparation.
-> First read STATE.md, AGENTS.md, docs/benchmarks.md (protocol, workload),
-> docs/cloud.md, scripts/pilot-mapping.sh and scripts/pilot-multisplit.sh. If
-> per-sample multi-split truth is not in binbench yet, add it first (plan step 5).
-> 1. Add `binbench prepare` for the CAMI II toy human sites. Download reads as
->    MD5-checked Swift segments and the per-sample assemblies and mappings. Write
->    multi-split datasets (sample-prefixed concatenation, strobealign `--aemb`
->    depth, per-sample truth) and MAM datasets (first sample of Oral,
->    Gastrointestinal and Skin). Make BAMs only for multi-split Oral (COMEBin).
->    Test the parts that run locally.
-> 2. Run it with `scripts/gcp.sh run` on n2-standard-32 with a 500 GB
->    pd-balanced disk. Start with the Oral MAM target, then multi-split Oral,
->    Gastrointestinal and Skin, then the sealed test sites (Airways,
->    Urogenital). Try 2–3 downloads at once. Archive prepared inputs (not
->    reads) to `binner/datasets/<id>/`.
-> 3. Add one card per dataset (checksums, sizes, protocol), keeping test sites
->    sealed. Fetch the Oral MAM target to the Mac if it fits.
-> 4. Estimate cost before each job; ask before anything past the credits.
->    Commit and push.
-> Then recommend the single strongest next step, why, and its exact prompt.
+> Finish milestone 1 step 5 in the binner repo. Read STATE.md and AGENTS.md.
+> The `prep-rest` job (`scripts/gcp.sh jobs`) prepared Gastrointestinal, Skin,
+> Airways and Urogenital. Run `scripts/gcp.sh wait <job>` and check that every
+> dataset folder and prepare.json is in `binner/datasets/`. Write the six
+> cards like datasets/cami2-oral.yaml (test sites stay `role: test`), add the
+> measured numbers to docs/benchmarks.md and docs/plan.md, update STATE.md,
+> commit and push. Then recommend the single strongest next step, why, and
+> its exact prompt.

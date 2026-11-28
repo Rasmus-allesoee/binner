@@ -196,9 +196,13 @@ Decided in D023. Headline and promotion numbers stay on multi-split.
   - *It matches how real single studies are binned.* CompleteBin's
     multi-sample mode is MAM (`completebin_paper.md:220`).
 - **Cost of the choice.**
-  - Fewer genomes per run (Oral about 179 per sample, Gastrointestinal about
-    54; Kim et al. 2026, `benchmarks/Kim_2026_paper.md:46`), so
-    small differences are noise.
+  - Fewer genomes per run, so small differences are noise. Kim et al. 2026
+    count a median of 179 reference genomes per Oral sample and 54 per
+    Gastrointestinal sample (`benchmarks/Kim_2026_paper.md:46`). Only
+    genomes that assembled reach the gold-standard assembly, though. Oral
+    sample 6 has 89 (87 with ≥ 200 kb), the fewest of the 10 Oral samples
+    (141–320), and perfect bins score 87 NC on it (run
+    `20261128T165132Z-2eedcb`).
   - Published numbers are multi-split, so a MAM win must be confirmed on the
     multi-split dev sites before promotion.
 
@@ -280,7 +284,27 @@ mapping):
   the test sites.
 - *Bookkeeping:* process one site at a time, keep depth tables (and Oral's
   BAMs), then delete the reads.
-- *Archive:* prepared inputs (assemblies, truth, depth), not reads or BAMs.
+- *Archive:* prepared inputs (assemblies, truth, depth), not reads. Oral's
+  BAMs (45 GB, about $0.90/month) are kept in the bucket only until COMEBin
+  has run in step 6, because remaking them means downloading Oral again.
+
+**Measured in step 5, Oral** (job `20261128t145426z-prep-oral`, commit
+`927d8d0`; per-step timings in each dataset's `prepare.json`).
+- *Whole site:* 107 minutes on n2-standard-32, about $3, for 10 samples'
+  reads (51.7 GB), the concatenation, the MAM target and 10 BAMs.
+- *Downloads:* three samples at once, two streams each, averaged 8.7 MB/s in
+  all; each sample took 22–39 minutes. Several samples at once gave no more
+  than one sample's segments in parallel did in the pilot (11–14 MB/s), so
+  CAMI's server caps each client.
+- *Mapping per sample, 32 threads:* `--aemb` to the concatenation 106–143 s;
+  sorted BAM 245–328 s (about 4.6 GB each); `--aemb` to the MAM target
+  53–55 s. strobealign needs about 15 GB of memory for the 3.39 Gbp
+  concatenation. Mapping kept up with downloads.
+- *Mapping rates:* 99.9% of every sample's bases map to the concatenation.
+  To the sample-6 MAM target, sample 6 maps 99.9% and the others 56–96%.
+- *Other sites:* without BAMs a sample maps in about 3 minutes, less than its
+  download, so they run on n2-standard-16 (64 GB, about $0.85/hour with the
+  disk) at half the price.
 
 **Step 6 has not been measured.**
 - *Estimate:* about 320–640 vCPU-hours (about $15–35). That is about 10–20

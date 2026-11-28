@@ -72,6 +72,9 @@ days of unattended VM time, well within the credits.
      32 vCPUs. CAMI's download speed (11–14 MB/s) is now the bottleneck.
 5. **Data preparation** (about 6–8 hours on one n2-standard-32, bounded by
    downloads; benchmarks.md). Add `binbench prepare` for the CAMI II toy human sites.
+   - *Status (2026-11-28):* `binbench prepare` is in (927d8d0). Oral is ready:
+     `cami2-oral` (with BAMs) and `cami2-oral-mam-s6`, in 107 minutes on
+     n2-standard-32. The other four sites run as one job on n2-standard-16.
    - *Inputs:* per-sample reads, gold-standard assemblies and mappings.
      - Each read file comes as its 1 GiB Swift segments, each checked against
        its MD5; the server refuses byte ranges on the whole object.
