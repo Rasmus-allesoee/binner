@@ -72,8 +72,12 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
 - *Revised estimate:* about 75–140 VM-hours for steps 5–6, which fits easily
   in the six weeks left. The earlier remark that it fits "only if step 4
   starts this week" overstated the deadline.
-- *GPUs and more vCPUs* are blocked on the Free Trial (cloud.md). One 8-vCPU
-  VM is the plan unless the quota allows a second one.
+- *Correction, same day.* The account is a paid one (upgraded 2026-10-13)
+  with credits, so the quotas allow 32 vCPUs and one GPU (cloud.md).
+  - Step 5 may use one larger VM, sized from the step 4 pilot. That cuts
+    wall-clock time at about the same cost.
+  - A GPU is used only for learning baselines that are too slow on CPU.
+  - Spending past the credits needs the owner's OK.
 
 ## D022 — 2026-11-28: Milestone 2 selects with DAS Tool-style marker scoring; effort goes to candidates
 

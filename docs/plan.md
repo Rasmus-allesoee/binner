@@ -23,8 +23,9 @@ What was built:
 ## M1: Where do we stand?
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order: about
-75–140 VM-hours in total, unattended, well within the credits' six weeks.
+later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order:
+about 75–140 hours on 8 vCPUs, or about 1–2 days on 32 vCPUs, unattended and
+well within the credits' six weeks.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
    metric** ([note](../experiments/E044-oral-standard-metric/README.md)).
@@ -67,6 +68,11 @@ later decision is anchored. Steps 1–3 are done. Steps 4–6 run in order: abou
    from GitHub, mask the apt timers for the boot, run one command with a log,
    stop the VM when the command ends or fails, and enforce a hard maximum
    runtime. Test it on a tiny job first.
+   - *Options:* a machine type (up to 32 vCPUs; cloud.md) and a data disk per
+     job.
+   - *Pilot:* time strobealign `--aemb` against SAM output, scaling from 8 to
+     32 threads, and parallel CAMI downloads. Step 5 picks its machine from
+     these numbers.
 5. **Data preparation** (about 35–60 VM-hours; benchmarks.md has the
    estimate). Add `binbench prepare` for the CAMI II toy human sites.
    - *Inputs:* per-sample reads, gold-standard assemblies and mappings,

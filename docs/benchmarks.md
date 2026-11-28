@@ -252,8 +252,8 @@ dl_binner's E024 (`native-observed.json`), one Oral sample:
 | **Step 6** | **about 40–80** |
 
 **What this means in time.**
-- Steps 5 and 6 together are about 75–140 VM-hours, which is 3–6 days of VM
-  time.
+- Steps 5 and 6 together are about 75–140 hours on one 8-vCPU VM (3–6 days),
+  or about 1–2 days on a 32-vCPU VM at the same cost (see below).
 - About six weeks remain before the credits expire on 2027-01-12. This fits
   with room for reruns, even with gaps between sessions.
 - The cost is roughly $30–55 of VM time plus disks, from the credits.
@@ -263,20 +263,25 @@ dl_binner's E024 (`native-observed.json`), one Oral sample:
 - Prepared inputs (GSAs, truth, depth), not reads or BAMs, are archived to the
   bucket.
 
-**More machines or a GPU?** The Free Trial rules ([cloud.md](cloud.md)) decide
-this.
-- *No GPUs.* A trial account cannot attach GPUs. A GPU would not speed up the
-  dominant cost anyway: mapping is CPU work. Only learning baselines
-  (COMEBin, CompleteBin) would gain.
-- *No quota increases.* A trial account cannot request more CPUs, so its
-  regional CPU quota is the ceiling. The step 4 session reads that quota.
-  - If it allows 16 or more vCPUs, a second VM can map a different site in
-    parallel, roughly halving wall-clock time. The cost is a second set of
-    disks, more to monitor, and more chances to leave something running.
-  - At 8, one VM is the limit, and two smaller VMs gain nothing.
-- *Upgrading to a paid account* lifts both limits, and the remaining credits
-  still apply. But it ends the trial's guarantee that nothing is charged to
-  the card. That is the owner's decision, and this workload does not need it.
+**A bigger machine, more VMs, or a GPU?** The account is a paid one with
+credits, so these are open within the quotas in [cloud.md](cloud.md): 32 vCPUs
+at once and one GPU.
+- *Cost follows vCPU-hours, not how they are spread.* One n2-standard-32
+  (32 vCPU, 128 GB, about $1.55/hour) does the work of four 8-vCPU VMs at
+  about the same price. Steps 5–6 could then take about 1–2 days of wall-clock
+  time instead of 3–6, for the same roughly $30–55 of credits.
+- *It works only if two things hold,* which the step 4 pilot measures:
+  - strobealign keeps scaling to 32 threads;
+  - CAMI's server allows parallel downloads. One download stream ran at
+    2–3 MB/s in E024, which alone would take about 25 hours for 255 GB.
+- *Prefer one larger VM to several small ones:* the same speed-up, with no
+  coordination, one set of disks and less to leave running. The runner takes
+  a machine type, and step 5 picks the size from the pilot.
+- *GPU:* one is allowed (T4 or L4, about $0.7–0.9/hour per VM). Use it only
+  for learning baselines (COMEBin, CompleteBin, TaxVAMB) if their CPU runs are
+  too slow. Mapping, the dominant cost, gains nothing from it.
+- *Spending past the credits is real money.* Estimate every large job against
+  the remaining credits first, and ask the owner when in doubt.
 
 ## Published numbers
 

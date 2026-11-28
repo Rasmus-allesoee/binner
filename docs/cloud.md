@@ -18,23 +18,43 @@ about $0.66/day) and delete it when the job's outputs are archived. Free Trial
 credits expire **2027-01-12**. The balance is only visible in the Cloud console
 (Billing → Credits).
 
-## Free Trial limits (checked 2026-11-29)
+## Billing and quotas (checked 2026-11-29)
 
-Google's trial page (https://docs.cloud.google.com/free/docs/free-cloud-features)
-sets these rules:
-- *No GPUs.* A trial account cannot add GPUs to a VM.
-- *No quota increases.* The regional CPU quota is the ceiling for how many
-  vCPUs can run at once. Read it with `scripts/gcp.sh gcloud compute regions
-  describe us-central1` (the `CPUS` line) before planning a second VM.
-- *When the trial ends.* It ends when the credit is spent or the trial period
-  ends (for us 2027-01-12), and the trial billing account closes. Resources
-  keep running only if the account was upgraded before then. What happens to
-  stored data (the archive bucket) after closing is not confirmed here.
-  Decide before 2027-01-12 whether to upgrade to keep the bucket (about
-  $2/month) or copy what matters elsewhere.
-- *Upgrading* to a paid billing account removes these limits, keeps the
-  remaining credits, and keeps resources running. Usage beyond the credits is
-  then charged to the card. That is the owner's decision (AGENTS.md rule 5).
+**Billing.**
+- The billing account was upgraded from the Free Trial to a paid account on
+  2026-10-13, and billing is enabled on the project.
+- Credits are spent first. Once they are used up, or expire on 2027-01-12,
+  every charge goes to the owner's card. Rule 5 in AGENTS.md therefore
+  matters: work within the credits, and ask the owner before anything that
+  could cost real money.
+- **Standing charges after 2027-01-12:** the boot disk (about $1.20/month) and
+  the archive bucket (about $1.80/month), plus anything left running. The
+  owner decides before then whether to keep them or copy what matters and
+  delete them.
+- **Guardrails:**
+  - The runner stops the VM itself and enforces a maximum runtime. Job disks
+    are deleted by default.
+  - A billing budget with email alerts on charges after credits is the
+    owner's to set (console: Billing → Budgets & alerts). It warns but does
+    not stop spending. The Budget API is disabled for this project, so
+    budgets cannot be read from here.
+  - A hard spending cap (a budget that disables billing automatically) is
+    possible, but it stops every resource and can lose data. We do not use
+    one.
+
+**Quotas** (read with `scripts/gcp.sh gcloud compute regions describe
+us-central1` and `... project-info describe`):
+
+| Quota | Limit |
+| --- | ---: |
+| vCPUs running at once, all regions (`CPUS_ALL_REGIONS`) | 32 |
+| us-central1 vCPUs by family: N2 / E2 / N2D / C2 | 200 / 24 / 16 / 8 |
+| GPUs at once, all regions (`GPUS_ALL_REGIONS`) | 1 (T4 or L4 quota 1 each; A100 0) |
+| VM instances in us-central1 | 24 |
+| Standard and SSD persistent disk in us-central1 | 4,096 GB and 812 GB |
+
+So at most 32 vCPUs can run at once (for example one n2-standard-32, or
+several smaller VMs), plus one GPU.
 
 ## Access
 
