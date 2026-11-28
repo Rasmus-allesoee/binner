@@ -7,14 +7,13 @@
 #
 # Sample: CAMI II toy human Oral sample 6 (the planned Oral MAM target).
 # Measures, writing timings.tsv to the data disk and the job's bucket folder:
-#   - download: the first 1 GiB in one HTTP stream, then the whole read file in
-#     STREAMS parallel byte ranges (checked against the published size and gzip);
+#   - download: one 1 GiB segment in one HTTP stream, then the whole read file as
+#     its segments in parallel (each segment's MD5, the total size and gzip checked);
 #   - strobealign index build for the sample's gold-standard assembly;
 #   - mapping of a 4-million-pair subsample: --aemb and SAM -> BAM, at 8 and at
 #     all threads; then the whole sample with --aemb at all threads.
 set -euo pipefail
 
-STREAMS="${STREAMS:-8}"
 THREADS="$(nproc)"
 SUB_PAIRS=4000000
 BASE="https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Oral/short_read/2017.12.04_18.45.54_sample_6"
@@ -36,26 +35,45 @@ echo "machine: $THREADS vCPUs; $(free -g | awk 'NR==2{print $2}') GB RAM"
 strobealign --version
 samtools --version | head -1
 
-# Download, one stream: the first 1 GiB.
+# CAMI's Swift store keeps each read file as 1 GiB segments (header
+# x-object-manifest). Byte ranges on the main object return 401, but each
+# segment can be fetched (and range-requested) and has its MD5 as ETag.
+manifest="$(curl -fsSI "$BASE/reads/anonymous_reads.fq.gz" | tr -d '\r' |
+  awk -F': ' 'tolower($1)=="x-object-manifest"{print $2}')"
+SEG_BASE="${BASE%%/CAMI_Oral/*}/$manifest"
+: >segments.tsv
+for i in $(seq 0 99); do
+  name="$(printf '%08d' "$i")"
+  head="$(curl -sI "$SEG_BASE$name" | tr -d '\r')"
+  printf '%s' "$head" | head -1 | grep -q ' 200' || break
+  printf '%s\t%s\t%s\n' "$name" \
+    "$(printf '%s' "$head" | awk -F': ' 'tolower($1)=="content-length"{print $2}')" \
+    "$(printf '%s' "$head" | awk -F': ' 'tolower($1)=="etag"{gsub(/"/,"",$2); print $2}')" >>segments.tsv
+done
+NSEG="$(wc -l <segments.tsv)"
+echo "read file: $NSEG segments"
+
+# Download, one stream: the first segment (1 GiB).
 t="$(now)"
-curl -fsS -r 0-1073741823 -o one-stream.part "$BASE/reads/anonymous_reads.fq.gz"
+curl -fsS -o one-stream.part "$SEG_BASE$(head -1 segments.tsv | cut -f1)"
 b="$(stat -c %s one-stream.part)"
 record download-1-stream 1 "$t" "$b bytes"
 rm -f one-stream.part
 
-# Download, STREAMS parallel byte ranges: the whole file.
+# Download, one stream per segment in parallel: the whole file, MD5-checked.
 t="$(now)"
-chunk=$(( (READS_BYTES + STREAMS - 1) / STREAMS ))
-for i in $(seq 0 $((STREAMS - 1))); do
-  start=$((i * chunk)); end=$((start + chunk - 1))
-  [ "$end" -lt "$READS_BYTES" ] || end=$((READS_BYTES - 1))
-  curl -fsS --retry 5 -r "$start-$end" -o "part.$i" "$BASE/reads/anonymous_reads.fq.gz" &
-done
+while IFS=$'\t' read -r name _ _; do
+  curl -fsS --retry 5 -o "seg.$name" "$SEG_BASE$name" &
+done <segments.tsv
 wait
-for i in $(seq 0 $((STREAMS - 1))); do cat "part.$i"; done >reads.fq.gz
-rm -f part.*
+while IFS=$'\t' read -r name bytes md5; do
+  [ "$(stat -c %s "seg.$name")" = "$bytes" ] || { echo "segment $name: wrong size"; exit 1; }
+  [ "$(md5sum "seg.$name" | cut -d' ' -f1)" = "$md5" ] || { echo "segment $name: MD5 mismatch"; exit 1; }
+done <segments.tsv
+cut -f1 segments.tsv | while read -r name; do cat "seg.$name"; done >reads.fq.gz
+rm -f seg.*
 b="$(stat -c %s reads.fq.gz)"
-record "download-$STREAMS-streams" "$STREAMS" "$t" "$b bytes"
+record "download-$NSEG-streams" "$NSEG" "$t" "$b bytes, segment MD5s checked"
 [ "$b" = "$READS_BYTES" ] || { echo "size mismatch: $b"; exit 1; }
 
 t="$(now)"
