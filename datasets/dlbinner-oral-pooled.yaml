@@ -21,6 +21,7 @@ files:
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
+  secondary_min_contig_bp: 2000
 notes: >
   A single pooled assembly, so no multi-split; it is not the default multi-sample
   protocol and its numbers are not comparable with published per-sample multi-split

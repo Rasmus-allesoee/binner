@@ -2,7 +2,7 @@
 
 import pytest
 
-from binbench.metrics import evaluate, split_by_sample
+from binbench.metrics import evaluate, evaluate_universes, split_by_sample
 from binbench.truth import Truth, load_truth
 
 
@@ -86,12 +86,101 @@ def test_unknown_contig_is_an_error():
 def test_multisplit_separates_samples():
     genome = {"S1C1": "g", "S1C2": "g", "S2C1": "g", "S2C2": "g"}
     length = dict.fromkeys(genome, 100)
-    # Each sample's assembly holds its own copy of g; assembly-conditional size covers both.
+    # Each sample's assembly holds its own copy of g; the global size covers both.
     truth = Truth(genome, length, {"g": 400}, "assembly")
     split = split_by_sample(dict.fromkeys(genome, "B"), "C")
     assert len(set(split.values())) == 2
     r = evaluate(dict.fromkeys(genome, "B"), truth, split_separator="C")
     assert r["bins_scored"] == 2
+    # Each sample's half is a complete copy of g there: one distinct genome, two pairs.
+    assert r["nc"] == 1 and r["nc_genome_sample_pairs"] == 2
+    assert r["genome_sample_pairs_total"] == 2
+    with pytest.raises(ValueError, match="no sample separator"):
+        evaluate(
+            {"X1": "B"}, Truth({"X1": "g"}, {"X1": 10}, {"g": 10}, "assembly"), split_separator="C"
+        )
+
+
+def multisplit_truth() -> Truth:
+    """Three genomes, each present in samples S1 and S2.
+
+    g1: fragmented in both samples (2 x 100 bp each).
+    g2: one 300 bp contig in S1; fragmented in S2 (2 x 100 bp).
+    g3: one 200 bp contig in S1; fragmented in S2 (2 x 100 bp).
+    """
+    rows = [
+        ("S1C1", "g1", 100), ("S1C2", "g1", 100), ("S2C1", "g1", 100), ("S2C2", "g1", 100),
+        ("S1C3", "g2", 300), ("S2C3", "g2", 100), ("S2C4", "g2", 100),
+        ("S1C5", "g3", 200), ("S2C5", "g3", 100), ("S2C6", "g3", 100),
+        ("S2C7", "", 50),
+    ]  # fmt: skip
+    genome = {c: g for c, g, _ in rows}
+    length = {c: n for c, _, n in rows}
+    sizes = {"g1": 400, "g2": 500, "g3": 400}  # global, summed over both samples
+    return Truth(genome, length, sizes, "assembly")
+
+
+# Cluster labels before the split. g1 is NC only in S1; g2 in both samples; g3 only in
+# S1, from its single contig there (its fragmented S2 copy is split over bins D and E).
+MULTISPLIT_BINS = {
+    "S1C1": "A", "S1C2": "A", "S2C1": "A", "S2C2": "B",
+    "S1C3": "C", "S2C3": "C", "S2C4": "C",
+    "S1C5": "D", "S2C5": "D", "S2C6": "E", "S2C7": "E",
+}  # fmt: skip
+
+
+def test_multisplit_scores_each_genome_per_sample():
+    truth = multisplit_truth()
+    r = evaluate(MULTISPLIT_BINS, truth, split_separator="C")
+    bins = {b["bin"]: b for b in r["per_bin"]}
+    # Sized within S1 (200 bp), not over both samples (400 bp): the S1 bin is complete.
+    assert bins["A|S1"]["completeness"] == 1.0 and bins["A|S1"]["sample"] == "S1"
+    assert bins["A|S1"]["majority_genome"] == "g1"
+    assert bins["A|S2"]["completeness"] == pytest.approx(0.5)
+    assert r["genomes_total"] == 3 and r["genome_sample_pairs_total"] == 6
+    # NC pairs: S1|g1, S1|g2, S2|g2, S1|g3. Distinct genomes: g1, g2, g3.
+    assert r["nc"] == 3 and r["nc_genome_sample_pairs"] == 4
+    assert r["mq"] == 3 and r["mq_genome_sample_pairs"] == 4  # 50% is not > 50%
+    # Multi-contig NC bins: A|S1 (g1) and C|S2 (g2); g3 only from one contig.
+    assert r["nc_multi_contig"] == 2 and r["nc_single_contig"] == 1
+    # Fragment-required copies: S1|g1, S2|g1, S2|g2, S2|g3. g3 is NC only from its
+    # unfragmented S1 copy, so it does not count as an NC fragment-required genome.
+    assert r["genomes_fragment_required"] == 3 and r["nc_fragment_required"] == 2
+    copies = {(g["sample"], g["genome"]): g for g in r["per_genome"]}
+    assert len(copies) == 6 and copies[("S2", "g3")]["size"] == 200
+    assert copies[("S1", "g2")]["longest_contig_fraction"] == 1.0
+    # Without the split, genomes keep their global sizes and none reaches NC.
+    whole = evaluate(MULTISPLIT_BINS, truth)
+    assert whole["nc_genome_sample_pairs"] is None and whole["genome_sample_pairs_total"] is None
+    assert whole["per_genome"][0]["sample"] is None
+
+
+def test_by_sample_sizes():
+    truth = multisplit_truth()
+    per_sample, origin = truth.by_sample("C")
+    assert per_sample.genome_size["S1|g1"] == 200 and per_sample.genome_size["S2|g2"] == 200
+    assert origin["S2|g3"] == ("S2", "g3") and per_sample.contig_genome["S2C7"] == ""
+    # A reference size applies to every sample's copy.
+    ref = Truth({"S1C1": "g", "S2C1": "g"}, {"S1C1": 50, "S2C1": 60}, {"g": 100}, "ref.tsv")
+    assert ref.by_sample("C")[0].genome_size == {"S1|g": 100, "S2|g": 100}
+
+
+def test_secondary_universe():
+    headline, secondary = evaluate_universes(BINNING, toy_truth(), secondary_min_contig_bp=150)
+    assert headline["nc"] == 1 and headline["protocol"]["min_contig_bp"] == 0
+    assert headline["recovered"] == evaluate(BINNING, toy_truth())["recovered"]
+    # >= 150 bp keeps only c4 (g2), which bin B then holds pure and complete.
+    assert secondary["protocol"]["min_contig_bp"] == 150
+    assert secondary["genomes_total"] == 1 and secondary["nc"] == 1
+    assert evaluate_universes(BINNING, toy_truth())[1] is None
+    same = evaluate_universes(BINNING, toy_truth(), min_contig_bp=150, secondary_min_contig_bp=150)
+    assert same[1] is None
+    # Both universes are split and scored per sample in multi-split mode.
+    _, ms = evaluate_universes(
+        MULTISPLIT_BINS, multisplit_truth(), split_separator="C", secondary_min_contig_bp=150
+    )
+    # Only S1C3 (g2, 300 bp) and S1C5 (g3, 200 bp) are left, each complete in S1.
+    assert ms["nc"] == 2 and ms["nc_genome_sample_pairs"] == 2 and ms["genomes_total"] == 2
 
 
 def test_load_truth_formats(tmp_path):

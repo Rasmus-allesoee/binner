@@ -20,7 +20,7 @@ def workspace(community, tmp_path, monkeypatch):
             f"id: {ds_id}\ntitle: toy\nrole: {role}\nstatus: ready\nkind: simulated\n"
             "source: {}\nhistory: synthetic\n"
             "files: {contigs: contigs.fna, depth: depth.tsv, truth: truth.tsv}\n"
-            "protocol: {min_bin_bp: 0, split_separator: C}\n"
+            "protocol: {min_bin_bp: 0, split_separator: C, secondary_min_contig_bp: 4000}\n"
         )
         (data / ds_id).mkdir(parents=True)
         for key in ("contigs", "depth", "truth"):
@@ -47,6 +47,11 @@ def test_run_eval_and_table(workspace, capsys):
     first = runs(tmp_path)[0]
     assert first["label"] == "a" and first["metrics"]["nc"] >= 2
     assert first["config"]["digest"] and "commit" in first["git"]
+    # Both universes in one record: all contigs, and the card's secondary floor.
+    assert first["metrics"]["protocol"]["min_contig_bp"] == 0
+    assert first["metrics_secondary"]["protocol"]["min_contig_bp"] == 4000
+    assert first["metrics"]["nc_genome_sample_pairs"] == first["metrics"]["nc"]  # one sample
+    assert (tmp_path / "runs" / first["run_id"] / "metrics_secondary.json").exists()
     bins = tmp_path / "runs" / first["run_id"] / "binner" / "bins.tsv"
     assert binbench_main(["eval", "--dataset", "toy-dev", "--bins", str(bins), "--label", "b"]) == 0
     assert [r["label"] for r in runs(tmp_path)] == ["a", "b"]
@@ -59,10 +64,12 @@ def test_run_eval_and_table(workspace, capsys):
     )
     assert runs(tmp_path)[-1]["metrics"]["protocol"]["min_contig_bp"] == 4000
     assert runs(tmp_path)[-1]["metrics"]["genomes_total"] == 3
+    assert runs(tmp_path)[-1]["metrics_secondary"] is None  # same floor as the headline
     capsys.readouterr()
     assert binbench_main(["table"]) == 0
     out = capsys.readouterr().out
-    assert "toy-dev" in out and "NC frag" in out
+    assert "toy-dev" in out and "NC frag" in out and "NC ≥2kb" in out
+    assert "(≥4000 bp)" in out
 
 
 def test_sealed_dataset_refuses_without_milestone(workspace):

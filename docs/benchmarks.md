@@ -33,6 +33,12 @@ in the style of AMBER, the CAMI evaluator:
     no single contig can be NC. This is the main diagnostic for grouping.
 - **MQ genomes**: completeness > 50% and contamination < 10%. The full grid is
   completeness 50/70/90 against contamination 5/10.
+- **Multi-split datasets** (card key `split_separator`): each genome is scored
+  per sample, sized within that sample. `nc` and `mq` count distinct genomes
+  recovered in any sample; `nc_genome_sample_pairs` and
+  `mq_genome_sample_pairs` count genome–sample pairs, out of
+  `genome_sample_pairs_total`. A genome counts in `nc_fragment_required` only
+  if it is NC in a sample where its copy there has no contig above 90% of it.
 - **Secondary**: bp-weighted purity, assigned fraction of bp, runtime and peak
   memory.
 - **Diagnostics, not headline**: length strata and where unrecovered bp went.
@@ -58,7 +64,10 @@ truth-based ones ([lessons.md](lessons.md)).
 
 Every run is scored in two universes, both fixed here before any baseline
 result exists. The dataset card's `protocol.min_contig_bp` sets the headline
-universe.
+universe and `protocol.secondary_min_contig_bp: 2000` the common floor.
+`binbench run` and `binbench eval` score both and log them in one run record
+(`metrics` and `metrics_secondary`); `binbench table` shows them as "NC" and
+"NC ≥2kb".
 
 1. **Headline: all contigs** (`min_contig_bp: 0`).
    - Genome size counts every gold-standard contig of the genome. This is
@@ -71,7 +80,7 @@ universe.
      lack.
    - Contigs that no tool bins (for example < 500 bp) lower every tool's
      ceiling equally.
-2. **Common floor: contigs ≥ 2,000 bp** (`--min-contig-bp 2000`).
+2. **Common floor: contigs ≥ 2,000 bp** (`secondary_min_contig_bp: 2000`).
    - This is the VAMB-family convention: VAMB and TaxVAMB bin only contigs
      > 2,000 bp (`vamb_paper.md:106`, `taxvamb_2026_paper.md:192`), and so do
      GenomeFace's case studies and LorBin (`LorBin_paper.md:286`).
@@ -140,14 +149,16 @@ COMEBin's uses it (table below).
      are on the same scale.
    - Genome–sample pairs are reported as a secondary number.
 
-**Harness gap, to fix in step 5.**
-- *The problem:* today `binbench` splits bins by sample but keeps global genome
-  ids. A genome present in several samples would get its size summed over all
-  of them, so per-sample bins could never reach 90%.
-- *The fix:* `binbench prepare` must write per-sample genome ids
-  (`S6|OTU_97.x`), and the metrics must count NC as distinct genomes as well as
-  genome–sample pairs, with tests.
-- No multi-split dataset has been scored yet, so no reported number is affected.
+**Harness gap, fixed on 2026-11-28 before step 5.**
+- *The problem:* `binbench` split bins by sample but kept global genome ids. A
+  genome present in several samples got its size summed over all of them, so
+  per-sample bins could never reach 90%.
+- *The fix:* with a split separator, the harness itself makes per-sample genome
+  ids (`S6|OTU_97.x`) from the contig prefix and sizes each within its sample
+  (`Truth.by_sample`). NC counts distinct genomes, and genome–sample pairs are
+  reported too. Prepared truth files keep CAMI's genome ids.
+- No multi-split dataset had been scored, so no reported number changed.
+  Rescoring E044's SemiBin2 bins gave the same 150 NC (184 at ≥ 2,500 bp).
 
 **What each paper did** (CAMI II toy human, short reads):
 

@@ -83,10 +83,10 @@ days of unattended VM time, well within the credits.
      with sample prefixes, and map every sample to the concatenation.
    - *MAM datasets:* for the first sample of each dev site, map all of the
      site's samples to that sample's assembly.
-   - *Harness change first, with tests.* Multi-split truth gets per-sample
-     genome ids (`S6|OTU_97.x`). NC counts distinct genomes, and genome–sample
-     pairs are reported too. `binbench` scores both universes (all contigs and
-     ≥ 2 kb) in every run.
+   - *Harness change first, with tests (done 2026-11-28).* Multi-split
+     genomes are scored per sample (`S6|OTU_97.x`). NC counts distinct
+     genomes, and genome–sample pairs are reported too. `binbench` scores both
+     universes (all contigs and ≥ 2 kb) in every run.
    - *Order:* the Oral MAM target first, so the dev loop has data within
      about a day. Then multi-split Oral (harness validation), then
      Gastrointestinal and Skin, then the test sites (Airways, Urogenital),

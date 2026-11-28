@@ -7,6 +7,11 @@
     binbench table [--dataset ID]                       results table from the run log
 
 Sealed test datasets additionally need `--milestone "<reason>"` and a clean tree.
+
+Every scored run covers the dataset's headline universe (`min_contig_bp`) and,
+when the card sets `secondary_min_contig_bp` (normally 2000), that floor too.
+Both summaries go into one run record (`metrics`, `metrics_secondary`), and the
+full reports to `runs/<run id>/metrics.json` and `metrics_secondary.json`.
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from binbench.datasets import Dataset, load_registry, runs_dir
-from binbench.metrics import evaluate, summary
+from binbench.metrics import evaluate_universes, summary
 from binbench.runlog import check_access, git_state, log_run, new_run_id, read_runs
 from binbench.truth import load_truth
 
@@ -34,7 +39,8 @@ def _dataset(registry: dict[str, Dataset], dataset_id: str) -> Dataset:
     return ds
 
 
-def _score(ds: Dataset, bins_path: Path, args) -> dict:
+def _score(ds: Dataset, bins_path: Path, args) -> tuple[dict, dict | None]:
+    """Headline and secondary reports; command-line options override the card."""
     from binner.io import read_bins  # the harness may use product I/O; never the reverse
 
     sizes = ds.path("genome_sizes") if "genome_sizes" in ds.files else None
@@ -44,19 +50,33 @@ def _score(ds: Dataset, bins_path: Path, args) -> dict:
         value = getattr(args, name)
         return value if value is not None else ds.protocol.get(protocol_key, default)
 
-    return evaluate(
+    return evaluate_universes(
         read_bins(bins_path),
         truth,
         min_bin_bp=setting("min_bin_bp", "min_bin_bp", 0),
         split_separator=setting("split_sep", "split_separator", None),
         min_contig_bp=setting("min_contig_bp", "min_contig_bp", 0),
+        secondary_min_contig_bp=setting("secondary_min_contig_bp", "secondary_min_contig_bp", None),
     )
 
 
-def _finish(ds: Dataset, report: dict, run_id: str, git: dict, args, extra: dict) -> None:
+def _summaries(reports: tuple[dict, dict | None]) -> dict:
+    headline, secondary = reports
+    return {
+        "metrics": summary(headline),
+        "metrics_secondary": summary(secondary) if secondary else None,
+    }
+
+
+def _finish(
+    ds: Dataset, reports: tuple[dict, dict | None], run_id: str, git: dict, args, extra: dict
+) -> None:
     out = runs_dir() / run_id
     out.mkdir(parents=True, exist_ok=True)
-    (out / "metrics.json").write_text(json.dumps(report, indent=1) + "\n")
+    headline, secondary = reports
+    (out / "metrics.json").write_text(json.dumps(headline, indent=1) + "\n")
+    if secondary:
+        (out / "metrics_secondary.json").write_text(json.dumps(secondary, indent=1) + "\n")
     record = {
         "run_id": run_id,
         "time": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -65,11 +85,11 @@ def _finish(ds: Dataset, report: dict, run_id: str, git: dict, args, extra: dict
         "dataset_role": ds.role,
         "milestone": args.milestone,
         "git": git,
-        "metrics": summary(report),
+        **_summaries(reports),
         **extra,
     }
     log_run(record)
-    print(json.dumps({"run_id": run_id, **summary(report)}, indent=1))
+    print(json.dumps({"run_id": run_id, **_summaries(reports)}, indent=1))
 
 
 def cmd_datasets(args) -> int:
@@ -83,20 +103,21 @@ def cmd_eval(args) -> int:
         truth = load_truth(args.truth, genome_sizes=args.genome_sizes)
         from binner.io import read_bins
 
-        report = evaluate(
+        reports = evaluate_universes(
             read_bins(args.bins),
             truth,
             min_bin_bp=args.min_bin_bp or 0,
             split_separator=args.split_sep,
             min_contig_bp=args.min_contig_bp or 0,
+            secondary_min_contig_bp=args.secondary_min_contig_bp,
         )
-        print(json.dumps(summary(report), indent=1))
+        print(json.dumps(_summaries(reports), indent=1))
         return 0
     ds = _dataset(load_registry(), args.dataset)
     git = git_state()
     check_access(ds, args.milestone, git)
-    report = _score(ds, Path(args.bins), args)
-    _finish(ds, report, new_run_id(), git, args, {"bins": str(args.bins), "config": None})
+    reports = _score(ds, Path(args.bins), args)
+    _finish(ds, reports, new_run_id(), git, args, {"bins": str(args.bins), "config": None})
     return 0
 
 
@@ -111,30 +132,43 @@ def cmd_run(args) -> int:
     out = runs_dir() / run_id / "binner"
     depth = ds.path("depth") if "depth" in ds.files else None
     result = run(ds.path("contigs"), depth, config, out)
-    report = _score(ds, out / "bins.tsv", args)
+    reports = _score(ds, out / "bins.tsv", args)
     extra = {
         "config": {"path": args.config, "digest": config.digest()},
         "binner_stats": result.stats,
     }
-    _finish(ds, report, run_id, git, args, extra)
+    _finish(ds, reports, run_id, git, args, extra)
     return 0
+
+
+def _secondary_nc(record: dict) -> str:
+    """NC in the secondary universe; the floor is named when it is not 2,000 bp."""
+    m = record.get("metrics_secondary")
+    if not m:
+        return ""
+    floor = m["protocol"]["min_contig_bp"]
+    return str(m["nc"]) if floor == 2000 else f"{m['nc']} (≥{floor} bp)"
 
 
 def cmd_table(args) -> int:
     rows = [r for r in read_runs() if not args.dataset or r["dataset"] == args.dataset]
     rows = rows[-args.last :]
     print(
-        "| run | label | dataset | commit | NC | NC multi | NC frag | MQ | bins | assigned "
-        "| purity |"
+        "| run | label | dataset | commit | NC | NC ≥2kb | NC pairs | NC multi | NC frag | MQ "
+        "| bins | assigned | purity |"
     )
-    print("| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    print(
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    )
     for r in rows:
         m = r["metrics"]
         commit = (r["git"].get("commit") or "none")[:7] + ("*" if r["git"].get("dirty") else "")
         frag = m.get("nc_fragment_required")
         frag = "" if frag is None else f"{frag}/{m['genomes_fragment_required']}"
+        pairs = m.get("nc_genome_sample_pairs")
         print(
             f"| {r['run_id']} | {r.get('label') or ''} | {r['dataset']} | {commit} | {m['nc']} | "
+            f"{_secondary_nc(r)} | {'' if pairs is None else pairs} | "
             f"{m.get('nc_multi_contig', '')} | {frag} | "
             f"{m['mq']} | {m['bins_scored']} | {m['assigned_fraction']:.1%} | "
             f"{m['bp_weighted_purity']:.1%} |"
@@ -155,6 +189,11 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--split-sep", help="override the dataset's multi-split separator")
         p.add_argument(
             "--min-contig-bp", type=int, help="override the dataset's minimum scored contig length"
+        )
+        p.add_argument(
+            "--secondary-min-contig-bp",
+            type=int,
+            help="override the dataset's secondary scored universe (e.g. 2000)",
         )
 
     p_eval = sub.add_parser("eval", help="score a binning")

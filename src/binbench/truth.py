@@ -16,6 +16,10 @@ genome. Contigs that are absent from the truth file cannot be evaluated.
 
 `Truth.restrict` narrows the scored universe to contigs of a minimum length, for
 protocols that score only contigs of at least, say, 2,000 bp.
+
+`Truth.by_sample` turns a multi-split truth (contig ids like "S6C123", genome ids
+shared across samples) into per-sample genomes ("S6|OTU_97.x"), each sized within
+its own sample, which is how multi-split binnings are scored.
 """
 
 from __future__ import annotations
@@ -30,6 +34,13 @@ _UNKNOWN_ALIASES = {"", "NA", "__unknown__"}
 _CONTIG_COLS = ("contig_id", "SEQUENCEID", "@@SEQUENCEID")
 _GENOME_COLS = ("genome_id", "BINID")
 _LENGTH_COLS = ("length", "_LENGTH")
+
+
+def sample_of(contig: str, separator: str) -> str:
+    """The sample prefix of a multi-split contig id ("S6C123" with separator "C" -> "S6")."""
+    if separator not in contig:
+        raise ValueError(f"contig {contig!r} has no sample separator {separator!r}")
+    return contig.split(separator, 1)[0]
 
 
 @dataclass(frozen=True)
@@ -70,6 +81,37 @@ class Truth:
         else:
             sizes = {g: s for g, s in self.genome_size.items() if g in present}
         return Truth(genome, kept, sizes, self.genome_size_source)
+
+    def by_sample(self, separator: str) -> tuple[Truth, dict[str, tuple[str, str]]]:
+        """Per-sample genomes for multi-split scoring.
+
+        Every contig's genome becomes "<sample>|<genome>", where the sample is the
+        contig id's prefix before `separator`. Assembly-conditional sizes are
+        recomputed within each sample; a size read from a reference file applies to
+        every sample's copy of that genome. Contigs of unknown origin stay unknown.
+
+        Returns the per-sample truth and a map from each per-sample genome key to
+        its (sample, genome) pair.
+        """
+        genome: dict[str, str] = {}
+        origin: dict[str, tuple[str, str]] = {}
+        for contig, g in self.contig_genome.items():
+            sample = sample_of(contig, separator)
+            if g == UNKNOWN_GENOME:
+                genome[contig] = UNKNOWN_GENOME
+                continue
+            key = f"{sample}|{g}"
+            genome[contig] = key
+            origin[key] = (sample, g)
+        if self.genome_size_source == "assembly":
+            sizes: dict[str, int] = defaultdict(int)
+            for contig, key in genome.items():
+                if key != UNKNOWN_GENOME:
+                    sizes[key] += self.contig_length[contig]
+            sizes = dict(sizes)
+        else:
+            sizes = {key: self.genome_size[g] for key, (_, g) in origin.items()}
+        return Truth(genome, dict(self.contig_length), sizes, self.genome_size_source), origin
 
 
 def _pick(

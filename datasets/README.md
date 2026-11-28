@@ -15,7 +15,7 @@ must equal the id.
 | `source` | Official pages and archive URLs |
 | `history` | How we (and dl_binner) have used it; this decides whether it is still untouched |
 | `files` | Prepared files, relative to `$BINNER_DATA/<id>/`: `contigs`, `depth`, `truth`, optional `genome_sizes` |
-| `protocol` | Scoring settings: `min_bin_bp`, `min_contig_bp`, `split_separator` (others are errors) |
+| `protocol` | Scoring settings (others are errors): `min_bin_bp` (bin floor after any split), `min_contig_bp` (headline universe, normally 0), `secondary_min_contig_bp` (a second universe scored in the same run, normally 2000; absent = none), `split_separator` (multi-split: bins are split by sample and each genome is scored per sample; see below) |
 | `published` | Published results on this dataset, with their sources |
 | `notes` | Anything else that matters |
 
@@ -28,7 +28,9 @@ When a dataset becomes `ready`, add a `sha256` for each prepared file under
 $BINNER_DATA/<id>/          (default: data/<id>/, ignored by Git)
   contigs.fna.gz            all contigs to bin; multi-sample ids look like S1C123
   depth.tsv                 contig_id + one column per sample
-  truth.tsv                 contig_id, genome_id, length (empty genome = no source genome)
+  truth.tsv                 contig_id, genome_id, length (empty genome = no source genome);
+                            multi-split truth keeps CAMI's genome ids, and the harness
+                            makes them per sample (S6|OTU_97.x) from the contig prefix
   genome_sizes.tsv          optional: genome_id, reference size
 ```
 

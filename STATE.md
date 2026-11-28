@@ -16,8 +16,8 @@ Milestone 1 steps 1–4 are done.
 - **Pilot:** one Oral sample maps in 1–3 min on n2-standard-32. Downloads
   from CAMI (11–14 MB/s) are the bottleneck, so step 5 takes about 6–8 hours
   (about $10–13).
-- Harness gap still open: multi-split scoring needs per-sample genome sizes
-  (proposed harness session).
+- **Harness:** multi-split genomes are scored per sample (distinct NC plus
+  genome–sample pairs), and every run logs all contigs and ≥ 2 kb.
 
 ## Current best and in flight
 
@@ -32,9 +32,7 @@ No binner of ours yet. Nothing runs. VM stopped as e2-highmem-8; no job disks.
 
 ## Next steps
 
-1. The harness session (per-sample multi-split truth, both universes), a
-   card in the chat.
-2. Then step 5:
+1. Step 5:
 
 > Run milestone 1 step 5 in the binner repo (docs/plan.md): data preparation.
 > First read STATE.md, AGENTS.md, docs/benchmarks.md (protocol, workload),

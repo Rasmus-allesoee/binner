@@ -41,6 +41,11 @@ def test_card_rejects_unknown_protocol_keys(tmp_path):
     )
     with pytest.raises(ValueError, match="unknown protocol keys"):
         load_card(card)
+    card.write_text(
+        "id: bad\ntitle: t\nrole: dev\nstatus: planned\nkind: simulated\n"
+        "source: {}\nhistory: h\nprotocol: {min_contig_bp: 0, secondary_min_contig_bp: 2000}\n"
+    )
+    assert load_card(card).protocol["secondary_min_contig_bp"] == 2000
 
 
 def test_test_sets_are_sealed():

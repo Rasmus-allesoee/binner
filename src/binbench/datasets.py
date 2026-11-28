@@ -22,8 +22,10 @@ import yaml
 ROLES = ("dev", "test", "excluded")
 STATUSES = ("planned", "acquired", "ready")
 REQUIRED = ("id", "title", "role", "status", "kind", "source", "history")
-# Scoring settings a card may set; see binbench.metrics.evaluate.
-PROTOCOL_KEYS = ("min_bin_bp", "min_contig_bp", "split_separator")
+# Scoring settings a card may set; see binbench.metrics.evaluate and
+# evaluate_universes. Absent keys keep the old behaviour: no bin floor, all
+# contigs, no sample split, no secondary universe.
+PROTOCOL_KEYS = ("min_bin_bp", "min_contig_bp", "split_separator", "secondary_min_contig_bp")
 
 
 def repo_root() -> Path:
