@@ -192,6 +192,15 @@ do not prove an idea is bad in general.
     compare only within one protocol ([benchmarks.md](benchmarks.md), D023).
 - **Size genomes per sample in multi-split scoring.** If a genome's size is
   summed over every sample's assembly, no per-sample bin can reach 90%.
+- **Validate the harness with several tools, and pick which ones calibrate.**
+  On multi-split Oral, SemiBin2 and VAMB land within 3% and 9% of TaxVAMB's
+  numbers, but MetaBAT2 lands 68% above its published 72. One tool's miss can
+  be its own setup; two architectures agreeing show the data and scoring are
+  right (E046, 2026-11-29).
+- **Plan every tool's inputs before downloading reads.** SemiBin2 without BAMs
+  needs strobealign `--aemb` depth on its split contigs (halves `_1` and `_2`,
+  at least 5 samples). Step 5 kept whole-contig depth only, so the dev sites'
+  reads must be downloaded again (E046).
 - **CAMI human sites overlap.** CAMI II Skin shares 313 of its 610 genomes
   exactly with Oral, and the body sites share a source genome pool. Treat sites
   as different samples and communities, not unseen genomes.
@@ -229,6 +238,16 @@ do not prove an idea is bad in general.
   Oral reach 758 NC on all contigs but only 516 at ≥ 2 kb, because
   fragmented genomes fall under the 200 kb bin floor once short contigs are
   dropped. A count means little without its dataset's ceiling (2026-11-29).
+- **Deep-learning binners on CPU are bound by single-threaded Python.**
+  SemiBin2's training builds each batch item by item, and neither it nor VAMB
+  gets faster beyond 2–4 threads; 32 threads made SemiBin2 slower (187 s per
+  epoch, mostly kernel time). Run samples in parallel with a few threads each
+  (E046, 2026-11-29).
+- **GPUs on Google Cloud can be out of stock for hours.** No T4 was free in
+  us-central1-a for over 3 hours on 2026-11-29, and a stockout leaves a job
+  waiting with nothing to show. Have a CPU route, or try another zone.
+  gcloud cannot set zero accelerators; removing a GPU needs the Compute API's
+  `setMachineResources` with an empty list.
 - **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
   needrestart restarted a running service mid-run (E043). Mask the apt timers
   for the boot before unattended science.

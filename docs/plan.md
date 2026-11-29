@@ -100,9 +100,14 @@ days of unattended VM time, well within the credits.
    - *Bookkeeping:* process one site at a time and delete its reads after
      mapping. Record checksums and sizes in the cards. Archive the prepared
      inputs (not reads or BAMs) to the bucket.
-6. **Baselines in tiers** (unmeasured, roughly 10–20 hours on 32 vCPUs;
-   benchmarks.md says why
-   several).
+6. **Baselines in tiers** (in progress; benchmarks.md says why several and
+   what they cost).
+   - *E046 (done 2026-11-29, D024):* the harness passes on multi-split Oral
+     for SemiBin2 (172 against 178 at ≥ 2 kb), VAMB (181 against 198) and
+     MetaBAT2 (lowest). COMEBin waits for a free T4.
+   - *Next:* map the dev sites' reads again to SemiBin2's split contigs, check
+     that route on Oral against the BAM run, then run tier 1 on
+     Gastrointestinal, Skin and the three MAM targets.
    - *Tier 1:* SemiBin2, VAMB, MetaBAT2 and our floor, on every dev site and
      MAM target.
    - *Tier 2, multi-split Oral only:* COMEBin, and TaxVAMB if its taxonomy

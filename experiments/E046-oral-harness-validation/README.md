@@ -1,6 +1,6 @@
 # E046 — Harness validation on multi-split Oral
 
-Status: running (2026-11-29) · Verdict: pending
+Status: done (2026-11-29; COMEBin still to run) · Verdict: keep, the harness passes for SemiBin2, VAMB and MetaBAT2
 Branch: none (harness code in `src/binbench`, no `src/binner` change) · Datasets: `cami2-oral`; smoke tests on `cami2-gastrointestinal-mam-s0`
 
 ## Question
@@ -126,10 +126,22 @@ count distinct genomes; pairs are genome–sample pairs.
 
 | Tool | NC ≥ 2 kb | NC, all contigs | NC pairs ≥ 2 kb | MQ ≥ 2 kb | Purity (bp) | Assigned, all / ≥ 2 kb | Wall, peak memory | Run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| MetaBAT2 | 121 | 111 | 265 | 163 | 74.0% | 45.8% / 79.5% | 4.6 min, 5.2 GB | `20261129T142728Z-3bab50` |
+| SemiBin2 | 172 | 163 | 347 | 255 | 84.1% | 52.6% / 91.9% | 2.3 h (32 vCPUs), 23.6 GB | `20261129T165018Z-089711` |
+| SemiBin2, before reclustering | 128 | 119 | 208 | 201 | 63.1% | 52.7% / 92.0% | (same run) | `20261129T165036Z-06c3d9` |
 | VAMB | 181 | 146 | 405 | 239 | 78.6% | 50.3% / 88.0% | 77 min (4 threads), 1.0 GB | `20261129T153917Z-faf99f` |
+| MetaBAT2 | 121 | 111 | 265 | 163 | 74.0% | 45.8% / 79.5% | 4.6 min, 5.2 GB | `20261129T142728Z-3bab50` |
+| COMEBin | not run | | | | | | waiting for a GPU | |
 
-SemiBin2: running (job `20261129t141718z-e046-cpu`). COMEBin: waiting for a GPU.
+All three ran in one job (`20261129t141718z-e046-cpu`, commit `b9909cc`,
+n2-standard-32, 2 h 27 min, exit 0), about $3.9 of credits; with the stopped
+first job, E046 has used about $5.4. Bins, `baseline.json` and logs are in the
+bucket under `binner/baselines/`: `cami2-oral-semibin2-20261129T142624Z`,
+`cami2-oral-vamb-20261129T142146Z` and `cami2-oral-metabat2-20261129T142146Z`.
+- *SemiBin2's time:* coverage and features took 17 minutes, then two rounds of
+  five samples. Training took 45–54 minutes per sample and binning with
+  reclustering 5–9 minutes.
+- *SemiBin2's reclustering* adds 44 NC at ≥ 2 kb (128 to 172) and lifts purity
+  from 63% to 84%, as E044 saw on the pooled assembly.
 
 **Diagnostic: MetaBAT2 is far above its published 72 (TaxVAMB) and about 73
 (VAMB 2021).** Scoring the same bins without the per-sample split, so that each
@@ -152,13 +164,16 @@ precision ≥ 0.95, recall ≥ 0.9 and the 200 kb floor.
 | MetaBAT2, split by sample | breadth | 111 | 117 |
 | MetaBAT2, unsplit | breadth | 90 | 95 |
 | VAMB, split by sample | breadth | 145 | 168 |
+| SemiBin2, split by sample | breadth | 162 | 169 |
+| SemiBin2 before reclustering, split by sample | breadth | 118 | 125 |
 
 - Breadth-based recall changes little (117 against 121), so the per-sample
   denominator is not the main cause.
 - VAMB, the same version TaxVAMB used, lands within the band under both
-  readings: 181 with our scoring and 168 with breadth recall, against 198. So
-  the scoring reproduces a published number, and MetaBAT2's surplus lies in how
-  MetaBAT2 was run or fed.
+  readings: 181 with our scoring and 168 with breadth recall, against 198.
+  SemiBin2 does too: 172 and 169, against 178. So the scoring reproduces
+  published numbers, and MetaBAT2's surplus lies in how MetaBAT2 was run or
+  fed.
 - Leaving MetaBAT2's bins unsplit, as the papers may have done since MetaBAT2
   has no split step, explains part of the gap (95). The rest may come from
   MetaBAT2's version, our depth (`--aemb` read as `--cvExt`, without variance)
@@ -166,4 +181,39 @@ precision ≥ 0.95, recall ≥ 0.9 and the 200 kb floor.
 
 ## Verdict and next
 
-Pending.
+**Keep: the harness passes for the three tools that ran; COMEBin's check is
+still open.** At ≥ 2 kb, distinct genomes:
+
+| Tool | Ours | TaxVAMB, published | Difference | Pass range | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| SemiBin2 | 172 | 178 | −3% | 151–205 | pass |
+| VAMB | 181 | 198 | −9% | 168–228 | pass |
+| MetaBAT2 | 121 | 72 | +68% | lowest | pass (lowest of the three) |
+| COMEBin | — | 206 | — | 175–237 | not run: no T4 was free |
+
+- **What this shows.** Two different strong architectures, a contrastive model
+  with marker reclustering and a VAE, land within 3% and 9% of their
+  published numbers. That holds on our prepared data, `--aemb` depth (VAMB),
+  BAM coverage (SemiBin2) and our scoring. They also land in their published
+  order relative to MetaBAT2. Comparisons against SemiBin2 and VAMB under
+  this protocol can be trusted.
+- **Both land slightly low.** Plausible causes are the 200 kb floor after
+  splitting, strict thresholds, strobealign against bwa-mem, and giving tools
+  all contigs instead of contigs over 2 kb. The gap is small and inside the
+  band, so the rule's "same direction" stop does not apply.
+- **MetaBAT2 is not a calibration point.** It is the lowest, as the rule
+  asks, but 68% above its published number. Scoring its bins unsplit
+  explains part of that; version, `--aemb` depth without variance and the
+  mapper may explain the rest. Do not quote our MetaBAT2 against the papers'.
+- **On all contigs** (our headline universe), SemiBin2 leads with 163 NC
+  against VAMB's 146, and it is the purest (84%). It is the main comparator
+  for milestone 2.
+- **COMEBin** moves to tier 2. Run it with `--device cuda` when a T4 is free;
+  on CPU it would take an estimated 15–30 hours. Oral's BAMs stay in the
+  bucket until then.
+
+**Next (D024):** tier 1 on the rest of the dev suite. SemiBin2 needs BAMs or
+strobealign `--aemb` depth on its split contigs (`SemiBin2 split_contigs`,
+which makes halves `<contig>_1` and `_2`; at least 5 samples). Step 5 kept
+whole-contig depth only, so Gastrointestinal, Skin and the three MAM targets
+need their reads mapped again.

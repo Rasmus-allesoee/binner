@@ -4,6 +4,38 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D024 — 2026-11-29: Harness validated without COMEBin; SemiBin2 elsewhere runs from split-contig depth
+
+**Decision.**
+- E046 passes for SemiBin2 (172 against 178), VAMB (181 against 198) and
+  MetaBAT2 (lowest). Tier 1 starts on the rest of the dev suite now.
+  COMEBin's check moves to tier 2 and runs when a T4 is free.
+- SemiBin2 runs from strobealign `--aemb` depth on its split contigs on
+  datasets without BAMs. This is its documented abundance mode, which needs at
+  least 5 samples. The reads are mapped again for that.
+- Before using that route elsewhere, check it on multi-split Oral against
+  the BAM run.
+- Our MetaBAT2 is not compared with its published numbers.
+
+**Why.**
+- Two different strong architectures reproduce within 3% and 9% on our data
+  and scoring, so the harness is sound for them.
+- Waiting for COMEBin would block the dev suite for an unknown time: no T4
+  was free for more than 3 hours.
+- SemiBin2 is the main comparator for milestone 2's gate, and the MAM dev
+  loop has no SemiBin2 numbers without this route.
+
+**Alternatives.**
+- *Wait for a T4,* or run COMEBin on CPU (an estimated 15–30 hours, about
+  $25–50).
+- *BAMs for every dev site:* about 4.6 GB per sample, and only COMEBin needs
+  them.
+- *Whole-contig depth copied to both halves:* this is not SemiBin2's method,
+  because it would make every must-link pair agree on depth.
+
+**Revisit** if COMEBin lands outside 175–237, or if SemiBin2 from split-contig
+depth differs from its BAM run on Oral by more than about 5%.
+
 ## D023 — 2026-11-28: Benchmark protocol, scored universes and the MAM dev loop
 
 **Decision.**

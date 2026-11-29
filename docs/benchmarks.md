@@ -341,13 +341,21 @@ mapping):
 reads), inside the $10–13 estimate. It took longer than planned only because
 CAMI served about 8 MB/s instead of the pilot's 11–14.
 
-**Step 6 has not been measured.**
-- *Estimate:* about 320–640 vCPU-hours (about $15–35). That is about 10–20
-  hours on 32 vCPUs if the binners use every core, longer if they don't.
-- *Calibration:* its first job (SemiBin2 on multi-split Oral) sets the real
-  number.
-- *GPU:* one is available (T4 or L4, about $0.7–0.9/hour). Use it for COMEBin
-  or CompleteBin if they are too slow on CPU. Mapping gains nothing from it.
+**Measured in step 6, multi-split Oral** (E046, job
+`20261129t141718z-e046-cpu`, n2-standard-32, 2 h 27 min, about $3.9).
+- *SemiBin2* (2.3 h, peak 23.6 GB): coverage and features took 17 minutes.
+  Training took 45–54 minutes per sample, five samples at a time with 3
+  threads each, and binning 5–9 minutes per sample. One `multi_easy_bin` on 32
+  threads trained at 187 s per epoch, about 47 minutes per sample one after
+  another, so per-sample steps in parallel are the way to run it on CPU.
+- *VAMB* (4 threads alongside): 77 minutes, 1.0 GB. *MetaBAT2:* 4.6 minutes,
+  5.2 GB.
+- *Neither trainer uses more threads:* SemiBin2's data loader and VAMB's
+  epochs are bound by single-threaded Python (Mac measurements in E046).
+- *COMEBin* needs a GPU: on CPU an estimated 15–30 hours. No T4 was free in
+  us-central1-a on 2026-11-29.
+- *Tier 1 elsewhere:* Gastrointestinal and Skin should take about as long as
+  Oral. Each MAM target trains one SemiBin2 model, about an hour.
 
 **What this means in time.**
 - Steps 5 and 6 together are about 1–2 days of unattended VM time and roughly
@@ -439,6 +447,9 @@ Fig. 3a, `genomeface_paper.md:140`).
   - our SemiBin2, COMEBin and VAMB are each within ±15% of 178, 206 and 198;
   - MetaBAT2 is the lowest of the four.
 - *If not,* investigate the protocol before trusting any comparison.
+- *Result (E046, 2026-11-29, D024):* SemiBin2 172 and VAMB 181 pass, and
+  MetaBAT2 is the lowest with 121, although that is 68% above its published
+  72. COMEBin has not run yet.
 
 ## Baselines and the tool audit
 

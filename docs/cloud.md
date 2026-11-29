@@ -146,7 +146,8 @@ token. The power-off and Google's runtime limit remain as backstops.
 - *Cost:* the whole step 4 session used about $1–2 of credits.
 
 **GPU jobs** (added 2026-11-29 for COMEBin). Attaching and removing the T4
-work; no GPU job has run yet, because no T4 was free.
+work; no GPU job has run yet, because no T4 was free. E046's CPU job removed
+the GPU again, so the VM is back to a plain machine type.
 - `run --gpu nvidia-tesla-t4 --machine-type n1-standard-16` attaches one T4 to
   the same VM for that job. GPUs need an N1 machine type and the maintenance
   policy TERMINATE (no live migration), which the runner sets. The next job
@@ -160,8 +161,8 @@ work; no GPU job has run yet, because no T4 was free.
   CUDA itself comes from the `comebin` pixi environment (PyTorch 2.13 built
   for CUDA 12.9, which needs driver 575 or newer). SemiBin2 and VAMB use CPU
   builds: E046 found their training is bound by single-threaded Python.
-- *Stockouts:* on 2026-11-29 us-central1-a had no free T4 for at least an
-  hour ("not enough resources"). Starting simply fails, costing nothing; retry
+- *Stockouts:* on 2026-11-29 us-central1-a had no free T4 for over 3 hours
+  ("not enough resources"). Starting simply fails, costing nothing; retry
   later. The VM keeps its n1 machine type and T4 setting until a job without
   `--gpu` resets them.
 
@@ -194,6 +195,9 @@ work; no GPU job has run yet, because no T4 was free.
 - New prefixes:
   - `binner/datasets/<id>/` for prepared inputs;
   - `binner/runs/<run id>/` for outputs worth keeping;
+  - `binner/baselines/<dataset>-<tool>-<UTC time>/` for a published tool's
+    bins in our TSV format, its `baseline.json` and its log (written by
+    `binbench baseline --upload`);
   - `binner/jobs/<job id>/` for every job's log and status (written by the
     VM's service account, which can create objects but not overwrite or
     delete them).
