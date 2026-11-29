@@ -97,6 +97,22 @@ status() {
   echo "Credits: Cloud console -> Billing -> Credits (expire 2027-01-12)."
 }
 
+# Detach the GPU. gcloud cannot set zero accelerators, but the Compute API accepts an
+# empty list; the call uses gcloud's own login token, which is never printed.
+remove_gpu() {
+  local token i
+  token="$(g auth print-access-token)"
+  curl -fsS -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+    -d '{"guestAccelerators": []}' \
+    "https://compute.googleapis.com/compute/v1/projects/$PROJECT/zones/$ZONE/instances/$VM/setMachineResources" \
+    >/dev/null
+  for i in $(seq 30); do
+    [ -z "$(vm_gpu)" ] && return 0
+    sleep 2
+  done
+  die "the GPU is still attached after 60 s"
+}
+
 # Set machine type, GPU and platform runtime limit; the VM must be stopped.
 # A GPU needs an N1 machine type and no live migration (maintenance policy TERMINATE).
 prepare_vm() {
@@ -105,8 +121,7 @@ prepare_vm() {
   current="$(vm_gpu)"
   if [ -n "$current" ] && [ "$current" != "$gpu" ]; then
     echo "removing GPU $current"
-    g compute instances set-machine-resources "$VM" --zone "$ZONE" \
-      --accelerator-type "$current" --accelerator-count 0 --quiet
+    remove_gpu
   fi
   if [ "$(vm_machine)" != "$machine" ]; then
     echo "setting machine type $machine"
