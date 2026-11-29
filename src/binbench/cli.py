@@ -6,6 +6,7 @@
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
+    binbench baseline --tool vamb --dataset ID --out D  run a published binner (no scoring)
 
 Sealed test datasets additionally need `--milestone "<reason>"` and a clean tree.
 
@@ -118,7 +119,10 @@ def cmd_eval(args) -> int:
     git = git_state()
     check_access(ds, args.milestone, git)
     reports = _score(ds, Path(args.bins), args)
-    _finish(ds, reports, new_run_id(), git, args, {"bins": str(args.bins), "config": None})
+    extra = {"bins": str(args.bins), "config": None}
+    if args.tool_meta:
+        extra["tool"] = json.loads(Path(args.tool_meta).read_text())
+    _finish(ds, reports, new_run_id(), git, args, extra)
     return 0
 
 
@@ -203,6 +207,30 @@ def cmd_prepare(args) -> int:
     return 0
 
 
+def cmd_baseline(args) -> int:
+    import os
+
+    from binbench.baselines import run_baseline, upload
+
+    bucket = args.bucket or os.environ.get("BINNER_BUCKET")
+    if args.upload and not bucket:
+        raise SystemExit("--upload needs --bucket or $BINNER_BUCKET")
+    ds = _dataset(load_registry(), args.dataset)
+    started = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    record = run_baseline(
+        args.tool,
+        ds,
+        Path(args.out),
+        threads=args.threads or os.cpu_count() or 1,
+        device=args.device,
+        commit=git_state().get("commit"),
+    )
+    if args.upload:
+        print(f"uploaded to {upload(Path(args.out), bucket, f'{ds.id}-{args.tool}-{started}')}")
+    print(json.dumps({k: record[k] for k in ("tool", "version", "wall_seconds", "binnings")}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="binbench", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -229,6 +257,9 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--truth", help="truth TSV for ad hoc scoring (not logged)")
     p_eval.add_argument("--genome-sizes", help="reference genome sizes TSV (ad hoc mode)")
     p_eval.add_argument("--bins", required=True, help="binning TSV (contig_id, bin_id)")
+    p_eval.add_argument(
+        "--tool-meta", help="baseline.json from `binbench baseline`, kept in the run record"
+    )
     scoring_options(p_eval)
     p_eval.set_defaults(func=cmd_eval)
 
@@ -256,6 +287,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="copy each dataset to <bucket>/binner/datasets/<id>/")  # fmt: skip
     p_prep.add_argument("--bucket", help="gs:// bucket (default: $BINNER_BUCKET)")
     p_prep.set_defaults(func=cmd_prepare)
+
+    from binbench.baselines import TOOLS
+
+    p_base = sub.add_parser("baseline", help="run a published binner on a dataset (no scoring)")
+    p_base.add_argument("--tool", required=True, choices=sorted(TOOLS))
+    p_base.add_argument("--dataset", required=True, help="registered dataset id")
+    p_base.add_argument("--out", required=True, help="new output folder")
+    p_base.add_argument("--threads", type=int, help="threads (default: all CPUs)")
+    p_base.add_argument("--device", choices=("cpu", "cuda"), default="cpu",
+                        help="device for tools that train a network")  # fmt: skip
+    p_base.add_argument("--upload", action="store_true",
+                        help="copy bins, baseline.json and tool.log to "
+                        "<bucket>/binner/baselines/<dataset>-<tool>-<time>/")  # fmt: skip
+    p_base.add_argument("--bucket", help="gs:// bucket (default: $BINNER_BUCKET)")
+    p_base.set_defaults(func=cmd_baseline)
 
     p_table = sub.add_parser("table", help="results table from results/runs.jsonl")
     p_table.add_argument("--dataset")
