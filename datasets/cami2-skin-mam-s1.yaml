@@ -1,0 +1,37 @@
+id: cami2-skin-mam-s1
+title: CAMI II toy human Skin, sample 1 gold-standard assembly with all 10 Skin samples mapped (MAM dev target)
+role: dev
+status: ready
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Skin/short_read/
+  prepared_by: binbench prepare --site skin (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-skin-mam-s1/
+history: >
+  Prepared in milestone 1 step 5 (2026-11-28) as the Skin target of the MAM dev
+  loop (D023): the first Skin sample in CAMI's order. Development only; Skin
+  shares 313 of its 610 genomes with Oral.
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+notes: >
+  Sample 1's gold-standard assembly (106,484 contigs, 237,011,196 bp, 90 genomes,
+  all with at least 200 kb assembled; no contig of unknown origin). Depth columns
+  S1, S13-S20, S28: each sample's reads (2 x 150 bp, about 5 Gbp) mapped with
+  strobealign 0.20.0 --aemb to this assembly alone. Sample 1 maps 99.9% of its
+  bases; the other samples 69-99%. Skin samples hold 25-241 genomes; sample 1
+  is in the middle. Truth keeps CAMI's genome ids from the sample's
+  gsa_mapping.tsv.gz. Every read segment and assembly was MD5-checked against
+  CAMI's store. sha256: contigs.fna.gz
+  e9bb1ba18cdb27d38a9c6fa7f447cb8ad2096c145e1500df1d10c8c071df9559 (73,921,523
+  bytes), depth.tsv 3c529a9ce6bf372b43a06c53edcc661ed45b970684ed80def05ba5df83a4e8b0
+  (10,816,336 bytes), truth.tsv
+  c5f023f7ac6709053e51a0d16d13052c8202ff361c9849295ce9deae44309457 (2,985,154
+  bytes). prepare.json beside the files records inputs, MD5s, tools, commands and
+  timings.

@@ -1,13 +1,39 @@
 id: cami2-gastrointestinal
-title: CAMI II toy human microbiome, gastrointestinal tract (gold-standard assemblies)
+title: CAMI II toy human microbiome, gastrointestinal tract (10 per-sample gold-standard assemblies, multi-split)
 role: dev
-status: planned
+status: ready
 kind: simulated
 source:
   page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Gastrointestinal_tract/short_read/
   archive: https://frl.publisso.de/data/frl%3A6425518/
+  prepared_by: binbench prepare --site gastrointestinal (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-gastrointestinal/
 history: >
   Used early in dl_binner (E001/E002/E005 development, a GI-derived pilot).
-  Development only.
+  Development only. Prepared for the multi-split protocol in milestone 1 step 5
+  (2026-11-28).
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
 notes: >
-  Protocol to settle in milestone 1 (multi-split over per-sample gold-standard assemblies).
+  Concatenation of samples 0-5 and 9-12's gold-standard assemblies, contig ids
+  S<sample>C<n> as CAMI ships them: 520,419 contigs, 1,977,671,041 bp, 268
+  distinct genomes in 543 genome-sample pairs (536 with at least 200 kb in their
+  sample). Per sample: 24 (S5) to 82 (S11) genomes; a low-complexity site.
+  Depth: each sample's reads (2 x 150 bp, about 5 Gbp) mapped with strobealign
+  0.20.0 --aemb to the whole concatenation; 99.9% or more of every sample's bases
+  map. No BAMs. Truth keeps CAMI's genome ids; the harness makes them per sample.
+  Every read segment and assembly was MD5-checked against CAMI's store. sha256:
+  contigs.fna.gz 5660ccb7139f7559fe76fd9a64f5d2b875dcbe9005274c6f891a3bf1ab633f37
+  (608,045,101 bytes), depth.tsv
+  3e59735c025134b6cbc360c15e7376cb21bc4f235e566d60a798b328b2852fc3 (51,903,572
+  bytes), truth.tsv 60efabfa0029f26f6e6a73f311dad7d3adba7b60dfef37256611301fc97f2e30
+  (14,744,657 bytes). prepare.json beside the files records inputs, MD5s, tools,
+  commands and timings.

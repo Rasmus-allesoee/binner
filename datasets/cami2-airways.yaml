@@ -1,12 +1,39 @@
 id: cami2-airways
-title: CAMI II toy human microbiome, airways (gold-standard assemblies)
+title: CAMI II toy human microbiome, airways (10 per-sample gold-standard assemblies, multi-split)
 role: test
-status: planned
+status: ready
 kind: simulated
 source:
   page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Airways/short_read/
   archive: https://frl.publisso.de/data/frl%3A6425518/
-history: Never used in dl_binner. Sealed test set.
+  prepared_by: binbench prepare --site airways (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-airways/
+history: >
+  Never used in dl_binner. Sealed test set. Prepared in milestone 1 step 5
+  (2026-11-28). Nothing was scored; only binbench prepare read its truth, to
+  count contigs and genomes for prepare.json.
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
 notes: >
   Shares a source genome pool with the other CAMI II human sites; "untouched"
-  means never used for a decision, not unseen genomes.
+  means never used for a decision, not unseen genomes. VAMB tuned its
+  hyperparameters on Airways. Concatenation of samples 4, 7-12, 23, 26 and 27's
+  gold-standard assemblies (S<sample>C<n> ids): 4,148,884 contigs,
+  3,486,857,381 bp, 828 distinct genomes. Depth: each sample's reads mapped with
+  strobealign 0.20.0 --aemb to the whole concatenation; 99.9% or more of every
+  sample's bases map. No BAMs. Every read segment and assembly was MD5-checked
+  against CAMI's store. sha256: contigs.fna.gz
+  a5d2b1feccc6159aae17c7b2a96a376c2a2c676d78c4b6f88bc60ab21ce625f6
+  (1,107,523,479 bytes), depth.tsv
+  a10990c9cf4c2388ed549ddb054bc9055cc36fe04b0d2137d80dcac7f12a385d (416,671,140
+  bytes), truth.tsv f2375cfb5a80e2a7c7d20acf37423d6a40fd3d514574a8656c35c876c6736c38
+  (120,314,983 bytes). prepare.json beside the files records inputs, MD5s, tools,
+  commands and timings.

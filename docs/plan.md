@@ -70,11 +70,14 @@ days of unattended VM time, well within the credits.
      failure or the time limit. All three paths were tested.
    - *Pilot (benchmarks.md):* mapping takes about 1–3 minutes per sample on
      32 vCPUs. CAMI's download speed (11–14 MB/s) is now the bottleneck.
-5. **Data preparation** (about 6–8 hours on one n2-standard-32, bounded by
-   downloads; benchmarks.md). Add `binbench prepare` for the CAMI II toy human sites.
-   - *Status (2026-11-28):* `binbench prepare` is in (927d8d0). Oral is ready:
-     `cami2-oral` (with BAMs) and `cami2-oral-mam-s6`, in 107 minutes on
-     n2-standard-32. The other four sites run as one job on n2-standard-16.
+5. **Data preparation (done 2026-11-29).** Add `binbench prepare` for the CAMI II toy human sites.
+   - *Result:* all eight datasets are ready, with cards and archived inputs:
+     five multi-split sites (Oral with BAMs) and three MAM targets, which are
+     also on the Mac. It took about 9 VM-hours and about $9 (benchmarks.md).
+     Perfect bins give each dev dataset's ceiling (benchmarks.md).
+   - *Changes from the plan below:* several downloads at once did not beat
+     CAMI's per-client cap; the four sites without BAMs ran on n2-standard-16;
+     Oral's BAMs stay in the bucket until COMEBin has run.
    - *Inputs:* per-sample reads, gold-standard assemblies and mappings.
      - Each read file comes as its 1 GiB Swift segments, each checked against
        its MD5; the server refuses byte ranges on the whole object.

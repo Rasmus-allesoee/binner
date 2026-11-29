@@ -212,12 +212,12 @@ The cards in `datasets/` are authoritative.
 
 | Dataset | Kind | Role | Note |
 | --- | --- | --- | --- |
-| CAMI II toy human Oral, multi-split | simulated, 10 per-sample GSAs | dev | dl_binner's main dev site; GenomeFace trained on it |
-| CAMI II toy human Gastrointestinal, multi-split | simulated, 10 per-sample GSAs | dev | low complexity (about 54 genomes per sample) |
-| CAMI II toy human Skin, multi-split | simulated, 10 per-sample GSAs | dev | shares 313 of 610 genomes with Oral |
-| MAM targets: first sample of Oral, Gastrointestinal, Skin | simulated, 1 GSA + site depth | dev (fast loop) | see above |
-| CAMI II toy human Airways, multi-split | simulated | **test** (sealed) | VAMB tuned hyperparameters on it (`vamb_paper.md:112`) |
-| CAMI II toy human Urogenital, multi-split | simulated | **test** (sealed) | VAMB tuned on it too; 9 samples |
+| `cami2-oral`: CAMI II toy human Oral, multi-split | simulated, 10 per-sample GSAs | dev (ready) | dl_binner's main dev site; GenomeFace trained on it; BAMs for COMEBin |
+| `cami2-gastrointestinal`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | low complexity (24–82 genomes per sample) |
+| `cami2-skin`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | shares 313 of 610 genomes with Oral |
+| MAM targets `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1` | simulated, 1 GSA + site depth | dev (ready, fast loop; on the Mac) | see above |
+| `cami2-airways`, multi-split | simulated, 10 per-sample GSAs | **test** (sealed, ready) | VAMB tuned hyperparameters on it (`vamb_paper.md:112`) |
+| `cami2-urogenital`, multi-split | simulated, 9 per-sample GSAs | **test** (sealed, ready) | VAMB tuned on it too |
 | CAMI III toy human gut, subjects 2–10 | simulated reads, own assemblies | **test** (realism), later | untouched |
 | CAMI III toy human gut, subject 1 | simulated, MEGAHIT | dev | dl_binner E009; assembly-limited |
 | `dlbinner-oral-pooled` | pooled GSA, 10-sample depth | dev (ready) | the co-assembly protocol COMEBin used; heavily inspected |
@@ -225,6 +225,26 @@ The cards in `datasets/` are authoritative.
 
 VAMB's tuning on Airways and Urogenital may favour VAMB on our test sites; we
 record that as a limitation and keep the split.
+
+**Ceilings: perfect bins on each dev dataset** (every contig binned with its
+true genome; runs labelled `step5-oracle`). No binner can score more under
+our protocol.
+
+| Dataset | Genomes | NC, all contigs | NC, ≥ 2 kb | NC genome–sample pairs |
+| --- | ---: | ---: | ---: | ---: |
+| `cami2-oral` | 799 | 758 | 516 | 1,690 |
+| `cami2-gastrointestinal` | 268 | 265 | 240 | 536 |
+| `cami2-skin` | 610 | 595 | 497 | 948 |
+| `cami2-oral-mam-s6` | 89 | 87 | 76 | — |
+| `cami2-gastrointestinal-mam-s0` | 69 | 67 | 64 | — |
+| `cami2-skin-mam-s1` | 90 | 90 | 81 | — |
+
+- A genome misses NC under perfect binning only when its contigs in every
+  sample sum to less than the 200 kb bin floor. In the ≥ 2 kb universe,
+  fragmented genomes lose their short contigs and fall under the floor, so
+  multi-split Oral's ceiling drops from 758 to 516.
+- The pair counts equal those counted directly from the truth files, which
+  checks the per-sample scoring at full scale.
 
 The data are at https://cami-challenge.org/datasets/toy-human-microbiome-project/
 (archive `frl:6425518`). Each sample has `reads/anonymous_reads.fq.gz`,
@@ -303,8 +323,23 @@ mapping):
 - *Mapping rates:* 99.9% of every sample's bases map to the concatenation.
   To the sample-6 MAM target, sample 6 maps 99.9% and the others 56–96%.
 - *Other sites:* without BAMs a sample maps in about 3 minutes, less than its
-  download, so they run on n2-standard-16 (64 GB, about $0.85/hour with the
+  download, so they ran on n2-standard-16 (64 GB, about $0.85/hour with the
   disk) at half the price.
+
+**Measured in step 5, the other four sites** (job
+`20261128t164839z-prep-rest`, n2-standard-16, two samples at once).
+- *Whole job:* 7 hours 31 minutes, about $6.4. Each site took 110–116
+  minutes, set by downloads at 7.2–8.0 MB/s.
+- *Mapping per sample, 16 vCPUs:* `--aemb` to the concatenation 76–115 s
+  (Urogenital, 1.2 Gbp) up to 198–302 s (Airways, 3.5 Gbp and 4.1 million
+  contigs); to a MAM target 70–77 s. Mapping never held up the downloads.
+- *Mapping rates:* 99.9% or more of every sample's bases map to its site's
+  concatenation. To the MAM targets, the other samples map 50–90%
+  (Gastrointestinal sample 0) and 69–99% (Skin sample 1).
+
+**Step 5 in total:** about 9 VM-hours and about $9 for 49 samples (253 GB of
+reads), inside the $10–13 estimate. It took longer than planned only because
+CAMI served about 8 MB/s instead of the pilot's 11–14.
 
 **Step 6 has not been measured.**
 - *Estimate:* about 320–640 vCPU-hours (about $15–35). That is about 10–20

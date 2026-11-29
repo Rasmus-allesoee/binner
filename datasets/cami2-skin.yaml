@@ -1,13 +1,40 @@
 id: cami2-skin
-title: CAMI II toy human microbiome, skin (gold-standard assemblies)
+title: CAMI II toy human microbiome, skin (10 per-sample gold-standard assemblies, multi-split)
 role: dev
-status: planned
+status: ready
 kind: simulated
 source:
   page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Skin/short_read/
   archive: https://frl.publisso.de/data/frl%3A6425518/
+  prepared_by: binbench prepare --site skin (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-skin/
 history: >
   Downloaded and prepared in dl_binner (E021) but never scored. 313 of its 610
   genomes are identical to Oral genomes, so it is not independent of Oral.
+  Prepared for the multi-split protocol in milestone 1 step 5 (2026-11-28).
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
 notes: >
   Dev, because of the overlap with Oral, which was heavily inspected.
+  Concatenation of samples 1, 13-20 and 28's gold-standard assemblies, contig ids
+  S<sample>C<n> as CAMI ships them: 1,216,111 contigs, 2,376,444,918 bp, 610
+  distinct genomes in 970 genome-sample pairs (948 with at least 200 kb in their
+  sample). Per sample: 25 (S28) to 241 (S19) genomes. Depth: each sample's reads
+  (2 x 150 bp, about 5 Gbp) mapped with strobealign 0.20.0 --aemb to the whole
+  concatenation; 99.9% or more of every sample's bases map. No BAMs. Truth keeps
+  CAMI's genome ids; the harness makes them per sample. Every read segment and
+  assembly was MD5-checked against CAMI's store. sha256: contigs.fna.gz
+  6db8ad4666118f002e33b4b2170259811d42d1b0fcbacee40701bc334feb3368 (742,018,517
+  bytes), depth.tsv 5fcd7dc26096087741bceb415fad2fa4d9a09af4e2f6c0d6a1f6fb78f6d33000
+  (122,885,938 bytes), truth.tsv
+  7c13edfd3e70a4ed04ea9fd3df0f7f0821ec493565ed595af97be934112b26c3 (35,629,033
+  bytes). prepare.json beside the files records inputs, MD5s, tools, commands and
+  timings.

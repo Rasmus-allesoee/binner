@@ -1,0 +1,36 @@
+id: cami2-gastrointestinal-mam-s0
+title: CAMI II toy human Gastrointestinal, sample 0 gold-standard assembly with all 10 GI samples mapped (MAM dev target)
+role: dev
+status: ready
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Gastrointestinal_tract/short_read/
+  prepared_by: binbench prepare --site gastrointestinal (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-gastrointestinal-mam-s0/
+history: >
+  Prepared in milestone 1 step 5 (2026-11-28) as the Gastrointestinal target of
+  the MAM dev loop (D023): the first GI sample in CAMI's order. Development only.
+files:
+  contigs: contigs.fna.gz
+  depth: depth.tsv
+  truth: truth.tsv
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+notes: >
+  Sample 0's gold-standard assembly (68,417 contigs, 246,044,088 bp, 69 genomes,
+  67 of them with at least 200 kb assembled; no contig of unknown origin). Depth
+  columns S0-S5, S9-S12: each sample's reads (2 x 150 bp, about 5 Gbp) mapped
+  with strobealign 0.20.0 --aemb to this assembly alone. Sample 0 maps 99.9% of
+  its bases; the other samples 50-90%. Among GI samples (24-82 genomes) it is one
+  of the larger. Truth keeps CAMI's genome ids from the sample's
+  gsa_mapping.tsv.gz. Every read segment and assembly was MD5-checked against
+  CAMI's store. sha256: contigs.fna.gz
+  f3fa7eee6b41302bd5e535f761ad90442252ecdd234ba2ebc54d074765f0bd81 (75,528,654
+  bytes), depth.tsv a34ee2629c919843dbf2c08383f26e057da1ccd4ebd611a7e8b5b103e4f44559
+  (6,944,064 bytes), truth.tsv
+  914c01b10acc70e213cb00e2961393c6baaae5d513aff129d952e98dce0f290f (1,905,942
+  bytes). prepare.json beside the files records inputs, MD5s, tools, commands and
+  timings.

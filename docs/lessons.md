@@ -225,6 +225,10 @@ do not prove an idea is bad in general.
   genomes that assembled appear: CAMI II Oral sample 6 has 89, while Kim et
   al. count a median of 179 reference genomes per Oral sample. Check the
   truth before choosing a target for a dev loop.
+- **Know the ceiling before reading a score.** Perfect bins on multi-split
+  Oral reach 758 NC on all contigs but only 516 at ≥ 2 kb, because
+  fragmented genomes fall under the 200 kb bin floor once short contigs are
+  dropped. A count means little without its dataset's ceiling (2026-11-29).
 - **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
   needrestart restarted a running service mid-run (E043). Mask the apt timers
   for the boot before unattended science.
