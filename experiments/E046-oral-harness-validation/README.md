@@ -121,7 +121,43 @@ On the Mac, VAMB first failed because conda-forge's PyTorch for macOS installs
 `torch_shm_manager` without the executable bit; `chmod +x` on it fixed that.
 Linux does not use the helper.
 
-Multi-split Oral: pending.
+Multi-split Oral (ceilings 758 NC on all contigs, 516 at ≥ 2 kb). NC and MQ
+count distinct genomes; pairs are genome–sample pairs.
+
+| Tool | NC ≥ 2 kb | NC, all contigs | NC pairs ≥ 2 kb | MQ ≥ 2 kb | Purity (bp) | Assigned, all / ≥ 2 kb | Wall, peak memory | Run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| MetaBAT2 | 121 | 111 | 265 | 163 | 74.0% | 45.8% / 79.5% | 4.6 min, 5.2 GB | `20261129T142728Z-3bab50` |
+
+SemiBin2 and VAMB: running (job `20261129t141718z-e046-cpu`). COMEBin: waiting
+for a GPU.
+
+**Diagnostic: MetaBAT2 is far above its published 72 (TaxVAMB) and about 73
+(VAMB 2021).** Scoring the same bins without the per-sample split, so that each
+genome's size is its contigs pooled over all samples, gives 68 NC at ≥ 2 kb and
+34 on all contigs (run `20261129T143912Z-e60397`, label
+`E046-metabat2-diag-pooled`). The published evaluators seem closer to that
+reading. Per-sample sizing is lenient: a genome assembled to only 300 kb in one
+sample counts as complete there if a bin holds 270 kb of it.
+
+Two further diagnostics from `breadth.py` (scratch code in this folder; these
+numbers are not harness runs). It scores recall the way BinBencher's
+"assemblies" metric and VAMB's old benchmark describe it: the part of the
+genome a bin's contigs cover, over the part covered by that genome's contigs
+in all samples together (positions from CAMI's `gsa_mapping.tsv.gz`), with
+precision ≥ 0.95, recall ≥ 0.9 and the 200 kb floor.
+
+| Bins | Recall | NC, all contigs | NC ≥ 2 kb |
+| --- | --- | ---: | ---: |
+| perfect bins, split by sample | breadth | 695 | 481 |
+| MetaBAT2, split by sample | breadth | 111 | 117 |
+| MetaBAT2, unsplit | breadth | 90 | 95 |
+
+- Breadth-based recall changes little (117 against 121), so the per-sample
+  denominator is not the main cause.
+- Leaving MetaBAT2's bins unsplit, as the papers may have done since MetaBAT2
+  has no split step, explains part of the gap (95). The rest may come from
+  MetaBAT2's version, our depth (`--aemb` read as `--cvExt`, without variance)
+  or the mapper; this experiment cannot separate them.
 
 ## Verdict and next
 

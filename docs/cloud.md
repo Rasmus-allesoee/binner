@@ -145,11 +145,13 @@ token. The power-off and Google's runtime limit remain as backstops.
   10-sample Oral concatenation.
 - *Cost:* the whole step 4 session used about $1–2 of credits.
 
-**GPU jobs** (added 2026-11-29 for COMEBin; not yet tested).
+**GPU jobs** (added 2026-11-29 for COMEBin). Attaching and removing the T4
+work; no GPU job has run yet, because no T4 was free.
 - `run --gpu nvidia-tesla-t4 --machine-type n1-standard-16` attaches one T4 to
   the same VM for that job. GPUs need an N1 machine type and the maintenance
   policy TERMINATE (no live migration), which the runner sets. The next job
-  without `--gpu` removes the GPU and restores live migration.
+  without `--gpu` removes the GPU (through the Compute API, because gcloud
+  cannot set zero accelerators) and restores live migration.
 - The L4 is faster, but it needs a G2 machine type, which cannot boot from
   this VM's pd-standard disk. The quota allows one GPU at a time.
 - Price: an n1-standard-16 with a T4 costs about $1.11/hour (T4 about

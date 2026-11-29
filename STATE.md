@@ -11,7 +11,7 @@ Milestone 1 steps 1–5 are done; step 6 (baselines) has started with E046.
   on ≥ 2 kb, a MAM dev loop, tiered baselines.
 - Step 5: all eight CAMI II datasets are prepared, carded and archived. Perfect
   bins: multi-split Oral 758 NC, 516 at ≥ 2 kb; MAM targets 87, 67, 90.
-- **E046** ([note](experiments/E046-oral-harness-validation.md)): harness
+- **E046** ([note](experiments/E046-oral-harness-validation/README.md)): harness
   validation on multi-split Oral against TaxVAMB's SemiBin2 178, COMEBin 206,
   VAMB 198 (±15%, ≥ 2 kb) and MetaBAT2 lowest.
   - `binbench baseline` runs SemiBin2, VAMB, MetaBAT2 and COMEBin in their own
@@ -44,7 +44,7 @@ No binner of ours yet. Nothing is running.
 
 1. Finish E046:
 
-> Continue E046 in the binner repo (experiments/E046-oral-harness-validation.md).
+> Continue E046 in the binner repo (experiments/E046-oral-harness-validation/README.md).
 > Read STATE.md, AGENTS.md and docs/cloud.md (GPU jobs). Start the VM with a
 > T4 (`scripts/gcp.sh start 2 n1-standard-8 nvidia-tesla-t4`; retry if the zone
 > has none), install the NVIDIA driver and check `nvidia-smi`. Then run job A
