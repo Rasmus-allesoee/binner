@@ -65,6 +65,11 @@ FAKE_TOOL = textwrap.dedent(
         out.mkdir()
         (out / "vae_clusters_unsplit.tsv").write_text(
             "clustername\\tcontigname\\nv1\\tS1C0\\nv1\\tS2C0\\nv2\\tS2C1\\n")
+    elif tool == "SemiBin2" and cmd[0] == "single_easy_bin":
+        out = pathlib.Path(opt("-o"))
+        (out / "output_prerecluster_bins").mkdir(parents=True)
+        (out / "contig_bins.tsv").write_text("contig\\tbin\\nS1C0\\t2\\nS2C1\\t2\\n")
+        (out / "output_prerecluster_bins" / "SemiBin_2.fa").write_text(">S1C0\\nACGT\\n")
     elif tool == "SemiBin2" and cmd[0] == "generate_sequence_features_multi":
         samples = pathlib.Path(opt("-o")) / "samples"
         for sample in ("S1", "S2"):
@@ -101,13 +106,21 @@ def workspace(tmp_path, monkeypatch):
     for name in ("cards", "results", "runs"):
         (tmp_path / name).mkdir()
     rng = random.Random(1)
-    for ds_id, bams in (("toy-ms", True), ("toy-nobam", False)):
+    # (id, BAMs, split-contig depth files, multi-split)
+    for ds_id, bams, split_files, multi in (
+        ("toy-ms", True, 0, True),
+        ("toy-nobam", False, 0, True),
+        ("toy-split", False, 5, True),
+        ("toy-mam", False, 5, False),
+        ("toy-split4", False, 4, True),
+    ):
         files = "{contigs: contigs.fna.gz, depth: depth.tsv, truth: truth.tsv"
-        files += ", bams: bam}" if bams else "}"
+        files += ", bams: bam" if bams else ""
+        files += ", split_depth: split_depth}" if split_files else "}"
+        protocol = "{min_bin_bp: 0, split_separator: C}" if multi else "{min_bin_bp: 0}"
         (cards / f"{ds_id}.yaml").write_text(
             f"id: {ds_id}\ntitle: toy\nrole: dev\nstatus: ready\nkind: simulated\n"
-            f"source: {{}}\nhistory: synthetic\nfiles: {files}\n"
-            "protocol: {min_bin_bp: 0, split_separator: C}\n"
+            f"source: {{}}\nhistory: synthetic\nfiles: {files}\nprotocol: {protocol}\n"
         )
         folder = data / ds_id
         folder.mkdir(parents=True)
@@ -122,6 +135,10 @@ def workspace(tmp_path, monkeypatch):
             "contig_id\tgenome_id\tlength\n"
             + "".join(f"{c}\t{TRUTH[c]}\t{n}\n" for c, n in CONTIGS.items())
         )
+        if split_files:
+            (folder / "split_depth").mkdir()
+            for n in range(1, split_files + 1):
+                (folder / "split_depth" / f"S{n}.tsv.gz").write_bytes(gzip.compress(b"S1C0_1\t1\n"))
         if bams:
             (folder / "bam").mkdir()
             for sample in ("S1", "S2"):
@@ -261,9 +278,35 @@ def test_semibin2_prerecluster_bins(workspace):
 
 def test_tools_needing_bams_refuse_without_them(workspace):
     ds = load_registry()["toy-nobam"]
-    for tool in ("semibin2", "comebin"):
-        with pytest.raises(SystemExit, match="needs BAM files"):
-            run_baseline(tool, ds, workspace / "out" / tool, threads=1)
+    with pytest.raises(SystemExit, match="needs BAM files"):
+        run_baseline("comebin", ds, workspace / "out" / "comebin", threads=1)
+    for ds_id in ("toy-nobam", "toy-split4"):  # SemiBin2 also takes 5 or more depth files
+        with pytest.raises(SystemExit, match="SemiBin2 needs BAM files or split-contig depth"):
+            run_baseline("semibin2", load_registry()[ds_id], workspace / "out" / ds_id, threads=1)
+
+
+def test_semibin2_uses_split_contig_depth_without_bams(workspace):
+    out = workspace / "out"
+    record = run_baseline("semibin2", load_registry()["toy-split"], out, threads=12)
+    features = next(
+        c for c in calls(workspace, "tools") if c[1] == "generate_sequence_features_multi"
+    )
+    assert "-b" not in features
+    depth = features[features.index("-a") + 1 : features.index("-s")]
+    assert [p.rsplit("/", 1)[1] for p in depth] == [f"S{n}.tsv.gz" for n in range(1, 6)]
+    assert len(record["inputs"]["split_depth"]) == 5 and record["inputs"]["bams"] == []
+    assert bins(out / "bins.tsv") == EXPECTED["semibin2"]
+
+
+def test_semibin2_single_sample_with_split_contig_depth(workspace):
+    out = workspace / "out"
+    run_baseline("semibin2", load_registry()["toy-mam"], out, threads=4)
+    cmd = calls(workspace, "tools")[-1]
+    assert cmd[:2] == ["SemiBin2", "single_easy_bin"] and "-b" not in cmd
+    assert len(cmd[cmd.index("-a") + 1 : cmd.index("-o")]) == 5
+    assert "--self-supervised" in cmd and "--write-pre-reclustering-bins" in cmd
+    assert bins(out / "bins.tsv") == {"S1C0": "2", "S2C1": "2"}
+    assert bins(out / "bins_prerecluster.tsv") == {"S1C0": "SemiBin_2"}
 
 
 def test_failed_tool_keeps_its_record(workspace, monkeypatch):

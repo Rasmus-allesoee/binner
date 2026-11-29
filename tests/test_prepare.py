@@ -265,7 +265,7 @@ def test_sites_and_cli(monkeypatch):
     monkeypatch.delenv("BINNER_BUCKET", raising=False)
     with pytest.raises(SystemExit):
         binbench_main(["prepare", "--site", "mars"])
-    with pytest.raises(SystemExit, match="--upload needs"):
+    with pytest.raises(SystemExit, match="--upload and --mirror-reads need"):
         binbench_main(["prepare", "--site", "oral", "--upload"])
 
 
@@ -319,3 +319,138 @@ def test_prepare_site_end_to_end(swift, tmp_path):
             assert 5 < float(s3) < 15 and 2 < float(s1) < 10
         else:
             assert float(s3) < 0.5 and float(s1) > 10
+
+
+# --- Split-contig depth for SemiBin2 ------------------------------------------------
+
+
+def fake_bucket(monkeypatch, root: Path) -> str:
+    """Route prepare.gcs_cp to a local folder standing in for gs://fake."""
+
+    def local(path: str) -> Path:
+        return (
+            root / path.removeprefix("gs://fake/") if path.startswith("gs://fake/") else Path(path)
+        )
+
+    def cp(src: str, dest: str, *, recursive: bool = False) -> None:
+        source, target = local(src), local(dest)
+        if dest.endswith("/"):
+            target.mkdir(parents=True, exist_ok=True)
+            target = target / source.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if recursive:
+            shutil.copytree(source, target, dirs_exist_ok=True)
+        else:
+            shutil.copy(source, target)
+
+    monkeypatch.setattr(prepare, "gcs_cp", cp)
+    return "gs://fake"
+
+
+def test_split_contigs_follows_semibin2(tmp_path):
+    src = tmp_path / "c.fna.gz"
+    src.write_bytes(_gz(">S1C0 extra words\nACGTA\nCG\n>S1C1\nTTTT\n"))
+    halves = prepare.split_contigs(src, tmp_path / "split.fna")
+    assert halves == {"S1C0_1": 3, "S1C0_2": 4, "S1C1_1": 2, "S1C1_2": 2}
+    assert (tmp_path / "split.fna").read_text().split() == [
+        ">S1C0_1", "ACG", ">S1C0_2", "TACG", ">S1C1_1", "TT", ">S1C1_2", "TT",
+    ]  # fmt: skip
+    (tmp_path / "one.fna").write_text(">S1C9\nA\n")
+    with pytest.raises(ValueError, match="too short"):
+        prepare.split_contigs(tmp_path / "one.fna", tmp_path / "x.fna")
+
+
+def test_compress_checked_depth_checks_order(tmp_path):
+    halves = {"a_1": 10, "a_2": 20}
+    (tmp_path / "ok.tsv").write_text("a_1\t2.0\na_2\t0.5\n")
+    assert prepare.compress_checked_depth(tmp_path / "ok.tsv", halves, tmp_path / "ok.gz") == 30.0
+    assert gzip.decompress((tmp_path / "ok.gz").read_bytes()) == b"a_1\t2.0\na_2\t0.5\n"
+    (tmp_path / "swapped.tsv").write_text("a_2\t2.0\na_1\t0.5\n")
+    with pytest.raises(ValueError, match="expected 'a_1'"):
+        prepare.compress_checked_depth(tmp_path / "swapped.tsv", halves, tmp_path / "s.gz")
+    (tmp_path / "short.tsv").write_text("a_1\t2.0\n")
+    with pytest.raises(ValueError, match="fewer lines"):
+        prepare.compress_checked_depth(tmp_path / "short.tsv", halves, tmp_path / "f.gz")
+    assert not (tmp_path / "s.gz").exists() and not (tmp_path / "f.gz").exists()
+
+
+def test_dataset_contigs_fetches_from_the_bucket_and_checks(tmp_path, monkeypatch):
+    bucket = fake_bucket(monkeypatch, tmp_path / "bucket")
+    stored = tmp_path / "bucket" / "binner" / "datasets" / "d"
+    stored.mkdir(parents=True)
+    (stored / "contigs.fna.gz").write_bytes(_gz(">S1C0\nACGT\n"))
+    digest = hashlib.sha256((stored / "contigs.fna.gz").read_bytes()).hexdigest()
+    (stored / "prepare.json").write_text(
+        json.dumps({"outputs": {"contigs.fna.gz": {"sha256": digest}}})
+    )
+    out = tmp_path / "data"
+    with pytest.raises(SystemExit, match="no bucket"):
+        prepare.dataset_contigs("d", out, None)
+    contigs, record = prepare.dataset_contigs("d", out, bucket)
+    assert contigs == out / "d" / "contigs.fna.gz" and contigs.exists()
+    contigs.write_bytes(_gz(">S1C0\nACGA\n"))
+    with pytest.raises(ChecksumError):
+        prepare.dataset_contigs("d", out, bucket)
+
+
+def test_split_depth_cli_guards(monkeypatch):
+    monkeypatch.delenv("BINNER_BUCKET", raising=False)
+    with pytest.raises(SystemExit, match="need --bucket"):
+        binbench_main(["prepare", "--site", "oral", "--split-depth", "--mirror-reads"])
+    with pytest.raises(SystemExit, match="with --split-depth only"):
+        binbench_main(["prepare", "--site", "oral", "--mirror-reads", "--bucket", "gs://x"])
+
+
+@pytest.mark.skipif(not TOOLS, reason="needs strobealign, samtools and pigz (prep environment)")
+def test_add_split_depth_end_to_end(swift, tmp_path, monkeypatch):
+    site = make_site(swift)
+    out = tmp_path / "datasets"
+    prepare.prepare_site(
+        site, out_root=out, work_root=tmp_path / "work", threads=2, parallel_samples=2,
+        segment_streams=2, base=swift.base,
+    )  # fmt: skip
+    bucket = fake_bucket(monkeypatch, tmp_path / "bucket")
+    done = prepare.add_split_depth(
+        site, out_root=out, work_root=tmp_path / "work", threads=2, parallel_samples=2,
+        bucket=bucket, upload=True, mirror_reads=True, base=swift.base, commit="def",
+    )  # fmt: skip
+    assert [d.name for d in done] == ["cami2-toy", "cami2-toy-mam-s1"]
+    assert not (tmp_path / "work" / "toy-split").exists()
+
+    for folder, contigs in ((out / "cami2-toy", 18), (out / "cami2-toy-mam-s1", 6)):
+        record = json.loads((folder / "split_depth.json").read_text())
+        assert record["halves"] == 2 * contigs and record["binner_commit"] == "def"
+        assert sorted(record["outputs"]) == [f"split_depth/S{s}.tsv.gz" for s in (1, 2, 3)]
+        assert "-R 6" in record["commands"]["split-depth"]
+        for name, meta in record["outputs"].items():
+            assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == meta["sha256"]
+            uploaded = tmp_path / "bucket" / "binner" / "datasets" / folder.name / name
+            assert uploaded.read_bytes() == (folder / name).read_bytes()
+        assert (
+            tmp_path / "bucket" / "binner" / "datasets" / folder.name / "split_depth.json"
+        ).exists()
+
+    # Every half of every contig, in reference order, with the depth of its genome:
+    # in the MAM target (sample 1: g1, g2), sample 3 holds g2 at depth 10 and no g1.
+    mam = out / "cami2-toy-mam-s1"
+    genome_of = dict(
+        line.split("\t")[:2] for line in (mam / "truth.tsv").read_text().splitlines()[1:]
+    )
+    rows = gzip.decompress((mam / "split_depth" / "S3.tsv.gz").read_bytes()).decode().splitlines()
+    with gzip.open(mam / "contigs.fna.gz", "rt") as handle:
+        names = [line[1:].strip() for line in handle if line.startswith(">")]
+    assert [r.split("\t")[0] for r in rows] == [f"{n}_{h}" for n in names for h in (1, 2)]
+    for row in rows:
+        half, depth = row.split("\t")
+        if genome_of[half[:-2]] == "g2":
+            assert 5 < float(depth) < 15
+        else:
+            assert float(depth) < 0.5
+
+    # The mirror holds each checked read file and its record.
+    mirror = tmp_path / "bucket" / "binner" / "reads" / "toy"
+    for s in (1, 2, 3):
+        meta = json.loads((mirror / f"S{s}.json").read_text())
+        data = (mirror / f"S{s}.fq.gz").read_bytes()
+        assert hashlib.sha256(data).hexdigest() == meta["sha256"] and len(data) == meta["bytes"]
+        assert meta["mirror"] == f"gs://fake/binner/reads/toy/S{s}.fq.gz"

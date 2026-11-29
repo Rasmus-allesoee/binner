@@ -34,7 +34,19 @@ its own sample's prefix; every depth file must list the reference's contigs in
 order.
 
 Reads are downloaded a few samples at a time (`parallel_samples`), each mapped
-as soon as it is complete and then deleted. Reads are never archived.
+as soon as it is complete and then deleted.
+
+`add_split_depth` (`binbench prepare --site oral --split-depth`) adds SemiBin2's
+abundance input to a site's prepared datasets, for datasets without BAMs
+(SemiBin2 docs/aemb.md): each contig is cut into halves `<id>_1` and `<id>_2`
+(SemiBin2's `split_contigs`, no minimum length), and every sample's reads are
+mapped to the halves with strobealign `--aemb -R 6`. It reads each dataset's
+`contigs.fna.gz` from `--out` or, if absent, from the bucket, and checks it
+against `prepare.json`. It writes `split_depth/S<n>.tsv.gz` (one
+`half<TAB>depth` line per half, in reference order) and `split_depth.json`
+(inputs, commands, tools, checksums, timings). With `mirror_reads`, every
+MD5-checked read file is also copied to `<bucket>/binner/reads/<site>/S<n>.fq.gz`
+with a `S<n>.json` record, so later inputs need not wait for CAMI's server.
 """
 
 from __future__ import annotations
@@ -140,6 +152,13 @@ COMMANDS = {
     "depth": "strobealign -t {threads} --use-index -r 150 -p --aemb {reference} {reads}",
     "bam": "strobealign -t {threads} --use-index -r 150 -p -U {reference} {reads} | "
     "samtools sort -@ 8 -m 2G -o S<n>.bam - && samtools index S<n>.bam",
+}
+SPLIT_RESCUE = "6"  # strobealign -R in SemiBin2's aemb instructions
+SPLIT_COMMANDS = {
+    "split": "SemiBin2 split_contigs rule: <id>_1 = seq[:len // 2], <id>_2 = seq[len // 2:]",
+    "index": COMMANDS["index"].replace("{reference}", "{split reference}"),
+    "split-depth": "strobealign -t {threads} --use-index -r 150 -R 6 -p --aemb "
+    "{split reference} {reads}",
 }
 
 
@@ -396,7 +415,9 @@ def build_index(reference: Path, threads: int) -> None:
     _run(["strobealign", "-t", str(threads), "-i", "-r", str(READ_LENGTH), str(reference)])
 
 
-def map_depth(reference: Path, reads: Path, dest: Path, threads: int) -> None:
+def map_depth(
+    reference: Path, reads: Path, dest: Path, threads: int, extra: tuple[str, ...] = ()
+) -> None:
     """strobealign --aemb: one `contig<TAB>depth` line per reference contig, in order."""
     part = dest.with_name(dest.name + ".part")
     with open(part, "wb") as out:
@@ -408,6 +429,7 @@ def map_depth(reference: Path, reads: Path, dest: Path, threads: int) -> None:
                 "--use-index",
                 "-r",
                 str(READ_LENGTH),
+                *extra,
                 "-p",
                 "--aemb",
                 str(reference),
@@ -749,4 +771,230 @@ def prepare_site(
         f"site {site.name} done in {(time.monotonic() - started) / 60:.1f} min: "
         f"{[str(d) for d in done]}"
     )
+    return done
+
+
+# --- Split-contig depth for SemiBin2 (add_split_depth) ----------------------------
+
+
+def gcs_cp(src: str, dest: str, *, recursive: bool = False) -> None:
+    """Copy to or from Cloud Storage with gcloud (replaced by a local copy in tests)."""
+    _run(["gcloud", "storage", "cp", *(["--recursive"] if recursive else []), src, dest])
+
+
+def split_contigs(src: Path, dest: Path) -> dict[str, int]:
+    """Write SemiBin2's split contigs: each contig as halves `<id>_1` and `<id>_2`.
+
+    This is SemiBin2 2.6.1's `split_contigs` with its default minimum length of 0:
+    `<id>_1` is the first `len // 2` bases and `<id>_2` the rest. Returns each
+    half's length, in output order.
+    """
+    halves: dict[str, int] = {}
+    opener = gzip.open if src.suffix == ".gz" else open
+
+    def flush(out, name: str, chunks: list[bytes]) -> None:
+        seq = b"".join(chunks)
+        cut = len(seq) // 2
+        for suffix, part in (("_1", seq[:cut]), ("_2", seq[cut:])):
+            if not part:
+                raise ValueError(f"{src}: contig {name!r} ({len(seq)} bp) is too short to split")
+            halves[name + suffix] = len(part)
+            out.write(b">" + (name + suffix).encode() + b"\n" + part + b"\n")
+
+    with opener(src, "rb") as handle, open(dest, "wb") as out:
+        name, chunks = None, []
+        for line in handle:
+            if line.startswith(b">"):
+                if name is not None:
+                    flush(out, name, chunks)
+                name, chunks = line[1:].split()[0].decode(), []
+            else:
+                chunks.append(line.rstrip(b"\r\n"))
+        if name is not None:
+            flush(out, name, chunks)
+    return halves
+
+
+def compress_checked_depth(src: Path, halves: dict[str, int], dest: Path) -> float:
+    """Gzip an `--aemb` file after checking it lists exactly `halves`, in order.
+
+    Returns the sum of depth x half length, an estimate of the bp of reads mapped.
+    """
+    total = 0.0
+    expected = iter(halves)
+    part = dest.with_name(dest.name + ".part")
+    with open(src) as handle, gzip.open(part, "wt", compresslevel=6) as out:
+        for i, line in enumerate(handle):
+            name, _, value = line.rstrip("\n").partition("\t")
+            want = next(expected, None)
+            if name != want:
+                raise ValueError(f"{src}: line {i + 1} is {name!r}, expected {want!r}")
+            total += float(value) * halves[name]
+            out.write(line)
+    if next(expected, None) is not None:
+        raise ValueError(f"{src}: fewer lines than the split reference has halves")
+    part.replace(dest)
+    return total
+
+
+def dataset_contigs(dataset_id: str, out_root: Path, bucket: str | None) -> tuple[Path, dict]:
+    """A prepared dataset's contigs.fna.gz and prepare.json, fetched from the bucket if
+    absent; the contigs must match the SHA-256 that prepare.json records."""
+    folder = out_root / dataset_id
+    contigs, record_path = folder / "contigs.fna.gz", folder / "prepare.json"
+    if not (contigs.exists() and record_path.exists()):
+        if not bucket:
+            raise SystemExit(f"{folder}: no contigs.fna.gz or prepare.json, and no bucket")
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in ("contigs.fna.gz", "prepare.json"):
+            gcs_cp(f"{bucket.rstrip('/')}/binner/datasets/{dataset_id}/{name}", str(folder / name))
+    record = json.loads(record_path.read_text())
+    expected = record["outputs"]["contigs.fna.gz"]["sha256"]
+    if sha256(contigs) != expected:
+        raise ChecksumError(f"{contigs}: SHA-256 differs from prepare.json ({expected})")
+    return contigs, record
+
+
+def add_split_depth(
+    site: Site,
+    *,
+    out_root: Path,
+    work_root: Path,
+    threads: int,
+    parallel_samples: int = 2,
+    segment_streams: int = 2,
+    bucket: str | None = None,
+    upload: bool = False,
+    mirror_reads: bool = False,
+    base: str = SWIFT,
+    commit: str | None = None,
+) -> list[Path]:
+    """Add `split_depth/` to a site's prepared datasets; returns their folders.
+
+    `bucket` is where missing contigs come from; `upload` copies the outputs there
+    and `mirror_reads` copies each checked read file to `binner/reads/<site>/`.
+    """
+    if (upload or mirror_reads) and not bucket:
+        raise ValueError("upload and mirror_reads need a bucket")
+    started = time.monotonic()
+    timings = _Timings()
+    tools = tool_versions()
+    work = work_root / f"{site.name}-split"
+    shutil.rmtree(work, ignore_errors=True)
+    (work / "reads").mkdir(parents=True)
+    (work / "depth").mkdir()
+    samples = [f"S{s}" for s in site.samples]
+    log(f"site {site.name}: split-contig depth for samples {samples}; tools {tools}")
+
+    # 1. Each dataset's contigs, checked, split into halves and indexed.
+    refs = []
+    kinds = [(site.dataset_id, "multi-split")] + ([(site.mam_id, "mam")] if site.mam else [])
+    for dataset_id, kind in kinds:
+        t = time.monotonic()
+        contigs, record = dataset_contigs(dataset_id, out_root, bucket)
+        if record["depth_samples"] != samples:
+            raise ValueError(f"{dataset_id}: depth samples {record['depth_samples']} != {samples}")
+        fasta = work / f"{kind}.split.fna"
+        halves = split_contigs(contigs, fasta)
+        if len(halves) != 2 * record["contigs"]:
+            raise ValueError(f"{dataset_id}: {len(halves)} halves for {record['contigs']} contigs")
+        timings.add(f"split-{kind}", None, t, halves=len(halves))
+        t = time.monotonic()
+        build_index(fasta, threads)
+        timings.add(f"index-split-{kind}", None, t, bp=sum(halves.values()))
+        outputs = out_root / dataset_id / "split_depth"
+        shutil.rmtree(outputs, ignore_errors=True)
+        outputs.mkdir()
+        refs.append(
+            {"id": dataset_id, "kind": kind, "fasta": fasta, "halves": halves,
+             "outputs": outputs, "contigs_sha256": record["outputs"]["contigs.fna.gz"]["sha256"],
+             "mapped": {}}
+        )  # fmt: skip
+
+    # 2. Reads, a few samples at a time; each is mirrored, mapped to every split
+    #    reference and deleted.
+    inputs: dict[str, dict] = {}
+    mirror = f"{bucket.rstrip('/')}/binner/reads/{site.name}" if mirror_reads and bucket else None
+
+    def download_reads(s: int) -> tuple[int, dict, float]:
+        t0 = time.monotonic()
+        meta = fetch_segmented(
+            site.url(base, s, "reads/anonymous_reads.fq.gz"),
+            work / "reads" / f"S{s}.fq.gz",
+            base,
+            segment_streams,
+        )
+        return s, meta, t0
+
+    t_reads, read_bytes = time.monotonic(), 0
+    with ThreadPoolExecutor(max(1, parallel_samples)) as pool:
+        for job in as_completed([pool.submit(download_reads, s) for s in site.samples]):
+            s, meta, t0 = job.result()
+            meta["seconds"] = timings.add(
+                "download-reads", s, t0, bytes=meta["bytes"], segments=len(meta["segments"])
+            )
+            read_bytes += meta["bytes"]
+            reads = work / "reads" / f"S{s}.fq.gz"
+            if mirror:
+                t = time.monotonic()
+                meta["sha256"] = sha256(reads)
+                meta["mirror"] = f"{mirror}/S{s}.fq.gz"
+                gcs_cp(str(reads), meta["mirror"])
+                manifest = work / f"S{s}.json"
+                manifest.write_text(
+                    json.dumps({"site": site.name, "sample": f"S{s}", **meta}, indent=1) + "\n"
+                )
+                gcs_cp(str(manifest), f"{mirror}/S{s}.json")
+                timings.add("mirror-reads", s, t)
+            inputs[f"S{s}"] = meta
+            for ref in refs:
+                t = time.monotonic()
+                raw = work / "depth" / f"{ref['kind']}.S{s}.tsv"
+                map_depth(ref["fasta"], reads, raw, threads, extra=("-R", SPLIT_RESCUE))
+                ref["mapped"][f"S{s}"] = compress_checked_depth(
+                    raw, ref["halves"], ref["outputs"] / f"S{s}.tsv.gz"
+                )
+                raw.unlink()
+                timings.add(f"map-split-{ref['kind']}", s, t)
+            reads.unlink()
+    elapsed = time.monotonic() - t_reads
+    timings.rows.append(
+        {"step": "reads-total", "sample": None, "seconds": round(elapsed, 1), "bytes": read_bytes,
+         "mb_per_s": round(read_bytes / elapsed / 1e6, 1)}
+    )  # fmt: skip
+
+    # 3. Records, and the upload.
+    done = []
+    for ref in refs:
+        folder = out_root / ref["id"]
+        files = sorted(f"split_depth/{p.name}" for p in ref["outputs"].glob("*.tsv.gz"))
+        record = {
+            "dataset": ref["id"],
+            "kind": ref["kind"],
+            "site": site.name,
+            "contigs_sha256": ref["contigs_sha256"],
+            "halves": len(ref["halves"]),
+            "samples": samples,
+            "inputs": inputs,
+            "mapped_bp_estimate": ref["mapped"],
+            "outputs": {
+                f: {"bytes": (folder / f).stat().st_size, "sha256": sha256(folder / f)}
+                for f in files
+            },
+            "tools": tools,
+            "commands": SPLIT_COMMANDS,
+            "threads": threads,
+            "timings": timings.rows,
+            "binner_commit": commit,
+            "created": datetime.now(UTC).isoformat(timespec="seconds"),
+            "wall_seconds": round(time.monotonic() - started, 1),
+        }
+        (folder / "split_depth.json").write_text(json.dumps(record, indent=1) + "\n")
+        if upload and bucket:
+            dest = f"{bucket.rstrip('/')}/binner/datasets/{ref['id']}/"
+            gcs_cp(str(ref["outputs"]), dest, recursive=True)
+            gcs_cp(str(folder / "split_depth.json"), dest + "split_depth.json")
+        done.append(folder)
+    shutil.rmtree(work)
+    log(f"site {site.name} split depth done in {(time.monotonic() - started) / 60:.1f} min")
     return done

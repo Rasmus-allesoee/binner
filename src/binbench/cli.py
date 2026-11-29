@@ -6,6 +6,8 @@
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
+    binbench prepare --site oral --split-depth [--mirror-reads] [--upload]
+                                                        add SemiBin2 split-contig depth (VM)
     binbench baseline --tool vamb --dataset ID --out D  run a published binner (no scoring)
 
 Sealed test datasets additionally need `--milestone "<reason>"` and a clean tree.
@@ -185,25 +187,31 @@ def cmd_prepare(args) -> int:
     import os
 
     from binbench.datasets import data_root
-    from binbench.prepare import SITES, prepare_site
+    from binbench.prepare import SITES, add_split_depth, prepare_site
 
     bucket = args.bucket or os.environ.get("BINNER_BUCKET")
-    if args.upload and not bucket:
-        raise SystemExit("--upload needs --bucket or $BINNER_BUCKET")
+    if (args.upload or args.mirror_reads) and not bucket:
+        raise SystemExit("--upload and --mirror-reads need --bucket or $BINNER_BUCKET")
+    if args.mirror_reads and not args.split_depth:
+        raise SystemExit("--mirror-reads works with --split-depth only")
     out = Path(args.out) if args.out else data_root()
     work = Path(args.work) if args.work else out / "prepare-work"
-    commit = git_state().get("commit")
+    common = {
+        "out_root": out,
+        "work_root": work,
+        "threads": args.threads or os.cpu_count() or 1,
+        "parallel_samples": args.parallel_samples,
+        "segment_streams": args.segment_streams,
+        "commit": git_state().get("commit"),
+    }
     for name in args.site:
-        prepare_site(
-            SITES[name],
-            out_root=out,
-            work_root=work,
-            threads=args.threads or os.cpu_count() or 1,
-            parallel_samples=args.parallel_samples,
-            segment_streams=args.segment_streams,
-            bucket=bucket if args.upload else None,
-            commit=commit,
-        )
+        if args.split_depth:
+            add_split_depth(
+                SITES[name], bucket=bucket, upload=args.upload, mirror_reads=args.mirror_reads,
+                **common,
+            )  # fmt: skip
+        else:
+            prepare_site(SITES[name], bucket=bucket if args.upload else None, **common)
     return 0
 
 
@@ -286,6 +294,11 @@ def main(argv: list[str] | None = None) -> int:
     p_prep.add_argument("--upload", action="store_true",
                         help="copy each dataset to <bucket>/binner/datasets/<id>/")  # fmt: skip
     p_prep.add_argument("--bucket", help="gs:// bucket (default: $BINNER_BUCKET)")
+    p_prep.add_argument("--split-depth", action="store_true",
+                        help="add SemiBin2's split-contig depth to a site's datasets")  # fmt: skip
+    p_prep.add_argument("--mirror-reads", action="store_true",
+                        help="with --split-depth: also copy each read file to "
+                        "<bucket>/binner/reads/<site>/")  # fmt: skip
     p_prep.set_defaults(func=cmd_prepare)
 
     from binbench.baselines import TOOLS

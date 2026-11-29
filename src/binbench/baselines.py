@@ -8,8 +8,10 @@ binning TSV. It never reads truth.
 
 Inputs: a registered dataset folder (datasets/README.md) with `contigs`
 (contigs.fna.gz), `depth` (contig_id + one strobealign `--aemb` column per
-sample) and, where the card declares it, `bams` (a folder of sorted BAMs against
-the same contigs). The card's `split_separator` marks a multi-split dataset.
+sample) and, where the card declares them, `bams` (a folder of sorted BAMs
+against the same contigs) and `split_depth` (a folder of `S<n>.tsv.gz`,
+strobealign `--aemb` depth on SemiBin2's contig halves; `binbench prepare
+--split-depth`). The card's `split_separator` marks a multi-split dataset.
 
 Outputs, in the output folder:
 - `bins.tsv`: contig_id<TAB>bin_id, the tool's final binning, for `binbench eval`;
@@ -50,6 +52,7 @@ class Inputs:
     contigs: Path
     depth: Path
     bams: list[Path]
+    split_depth: list[Path]  # one file per sample: depth of each contig's halves
     separator: str | None  # multi-split datasets only
 
 
@@ -62,10 +65,16 @@ def dataset_inputs(ds: Dataset) -> Inputs:
         bams = sorted(ds.path("bams").glob("*.bam"))
         if not bams:
             raise SystemExit(f"{ds.id}: no BAM files in {ds.path('bams')}")
+    split_depth: list[Path] = []
+    if "split_depth" in ds.files:
+        split_depth = sorted(ds.path("split_depth").glob("S*.tsv.gz"))
+        if not split_depth:
+            raise SystemExit(f"{ds.id}: no split-contig depth files in {ds.path('split_depth')}")
     return Inputs(
         contigs=ds.path("contigs").resolve(),
         depth=ds.path("depth").resolve(),
         bams=[p.resolve() for p in bams],
+        split_depth=[p.resolve() for p in split_depth],
         separator=ds.protocol.get("split_separator"),
     )
 
@@ -213,19 +222,34 @@ def _need_bams(inp: Inputs, tool: str) -> None:
 # side instead. Each training holds about 14 GB, so at most 5 at once on 128 GB.
 SEMIBIN2_SAMPLES_AT_ONCE = 5
 SEMIBIN2_TRAIN_THREADS = 3
+SEMIBIN2_MIN_ABUNDANCE_SAMPLES = 5  # SemiBin2 refuses strobealign-aemb input below this
+
+
+def _semibin2_coverage(inp: Inputs) -> list[str]:
+    """SemiBin2's coverage arguments: the BAMs if the dataset has them, else its
+    documented strobealign-aemb route (docs/aemb.md): depth of the contig halves."""
+    if inp.bams:
+        return ["-b", *map(str, inp.bams)]
+    if len(inp.split_depth) >= SEMIBIN2_MIN_ABUNDANCE_SAMPLES:
+        return ["-a", *map(str, inp.split_depth)]
+    raise SystemExit(
+        "SemiBin2 needs BAM files or split-contig depth for at least "
+        f"{SEMIBIN2_MIN_ABUNDANCE_SAMPLES} samples (binbench prepare --split-depth); "
+        f"this dataset has {len(inp.split_depth)} depth files and no BAMs"
+    )
 
 
 def _semibin2_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, device: str):
-    _need_bams(inp, "SemiBin2")
+    coverage = _semibin2_coverage(inp)
     engine = f"--engine {'gpu' if device == 'cuda' else 'cpu'}"
     out = tool_dir / "semibin2"
     if not inp.separator:
         return [
-            "SemiBin2", "single_easy_bin", "-i", str(inp.contigs), "-b", *map(str, inp.bams),
+            "SemiBin2", "single_easy_bin", "-i", str(inp.contigs), *coverage,
             "-o", str(out), "-t", str(threads),
             "--self-supervised", "--write-pre-reclustering-bins", *engine.split(),
         ]  # fmt: skip
-    at_once = max(1, min(len(inp.bams), threads // 6, SEMIBIN2_SAMPLES_AT_ONCE))
+    at_once = max(1, min(len(coverage) - 1, threads // 6, SEMIBIN2_SAMPLES_AT_ONCE))
     per_sample = max(1, threads // at_once)
     q = shlex.quote
     one_sample = (
@@ -240,7 +264,7 @@ def _semibin2_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, dev
         [
             "set -uo pipefail",
             f"SemiBin2 generate_sequence_features_multi -i {q(str(inp.contigs))} "
-            f"-b {' '.join(q(str(b)) for b in inp.bams)} -s {q(inp.separator)} "
+            f"{' '.join(q(c) for c in coverage)} -s {q(inp.separator)} "
             f"-o {q(str(out))} -t {threads} || exit $?",
             f"ls -d {samples}/*/ | sed 's:/$::' | "
             f"xargs -P {at_once} -I{{}} bash -c {q(one_sample)} _ {{}}",
@@ -397,6 +421,7 @@ def run_baseline(
             "contigs": str(inp.contigs),
             "depth": str(inp.depth),
             "bams": [str(p) for p in inp.bams],
+            "split_depth": [str(p) for p in inp.split_depth],
             "split_separator": inp.separator,
         },
         "min_contig": tool.min_contig,
