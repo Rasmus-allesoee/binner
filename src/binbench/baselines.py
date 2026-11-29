@@ -28,6 +28,7 @@ import gzip
 import json
 import os
 import resource
+import shlex
 import shutil
 import subprocess
 import sys
@@ -205,15 +206,50 @@ def _need_bams(inp: Inputs, tool: str) -> None:
         )
 
 
+# multi_easy_bin is generate_sequence_features_multi, then train_self and bin_short for
+# each sample (SemiBin2 docs/usage.md, which suggests running the steps yourself to go
+# faster). E046 found its training bound by single-threaded Python (4 million pairs per
+# epoch, item by item): 32 threads trained no faster than a few, so samples run side by
+# side instead. Each training holds about 14 GB, so at most 5 at once on 128 GB.
+SEMIBIN2_SAMPLES_AT_ONCE = 5
+SEMIBIN2_TRAIN_THREADS = 3
+
+
 def _semibin2_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, device: str):
     _need_bams(inp, "SemiBin2")
-    mode = ["multi_easy_bin", "-s", inp.separator] if inp.separator else ["single_easy_bin"]
-    return [
-        "SemiBin2", *mode, "-i", str(inp.contigs), "-b", *map(str, inp.bams),
-        "-o", str(tool_dir / "semibin2"), "-t", str(threads),
-        "--self-supervised", "--write-pre-reclustering-bins",
-        "--engine", "gpu" if device == "cuda" else "cpu",
-    ]  # fmt: skip
+    engine = f"--engine {'gpu' if device == 'cuda' else 'cpu'}"
+    out = tool_dir / "semibin2"
+    if not inp.separator:
+        return [
+            "SemiBin2", "single_easy_bin", "-i", str(inp.contigs), "-b", *map(str, inp.bams),
+            "-o", str(out), "-t", str(threads),
+            "--self-supervised", "--write-pre-reclustering-bins", *engine.split(),
+        ]  # fmt: skip
+    at_once = max(1, min(len(inp.bams), threads // 6, SEMIBIN2_SAMPLES_AT_ONCE))
+    per_sample = max(1, threads // at_once)
+    q = shlex.quote
+    one_sample = (
+        'SemiBin2 train_self --data "$1/data.csv" --data-split "$1/data_split.csv" -o "$1" '
+        f"-t {SEMIBIN2_TRAIN_THREADS} {engine} && "
+        'SemiBin2 bin_short -i "$1.fa" --model "$1/model.pt" --data "$1/data.csv" -o "$1" '
+        f"-t {per_sample} --write-pre-reclustering-bins {engine}"
+        ' > "$1.log" 2>&1'
+    )
+    samples = f"{q(str(out))}/samples"
+    script = "\n".join(
+        [
+            "set -uo pipefail",
+            f"SemiBin2 generate_sequence_features_multi -i {q(str(inp.contigs))} "
+            f"-b {' '.join(q(str(b)) for b in inp.bams)} -s {q(inp.separator)} "
+            f"-o {q(str(out))} -t {threads} || exit $?",
+            f"ls -d {samples}/*/ | sed 's:/$::' | "
+            f"xargs -P {at_once} -I{{}} bash -c {q(one_sample)} _ {{}}",
+            "rc=$?",
+            f'for log in {samples}/*.log; do echo "== $log"; cat "$log"; done',
+            "exit $rc",
+        ]
+    )
+    return ["bash", "-c", script]
 
 
 def _semibin2_collect(tool_dir: Path, inp: Inputs) -> dict[str, Binning]:

@@ -24,8 +24,8 @@ time, peak memory) in the run log.
 
 | Tool | Version | Input from `cami2-oral` | Command (essentials) | Own length rule |
 | --- | --- | --- | --- | --- |
-| SemiBin2 | 2.6.1 | contigs + 10 sorted BAMs | `multi_easy_bin -s C --self-supervised --write-pre-reclustering-bins`, CPU | 1,000 or 2,500 bp per sample |
-| VAMB | 5.0.4 | contigs + `--aemb` depth | `vamb bin default -o C` | 2,000 bp |
+| SemiBin2 | 2.6.1 | contigs + 10 sorted BAMs | `multi_easy_bin`'s steps (`-s C`, self-supervised, `--write-pre-reclustering-bins`), CPU | 1,000 or 2,500 bp per sample |
+| VAMB | 5.0.4 | contigs + `--aemb` depth | `vamb bin default -o C`, CPU | 2,000 bp |
 | MetaBAT2 | 2.18 | contigs + `--aemb` depth | `metabat2 --cvExt`, defaults | 2,500 bp |
 | COMEBin | 1.1.0 | contigs > 1 kb + 10 BAMs | `run_comebin.sh`, defaults, GPU | > 1,000 bp |
 
@@ -69,36 +69,44 @@ contigs, 516 at ≥ 2 kb.
   tools, and stop.
 
 **Cost estimate** (credits; each job is estimated again before it starts):
-- SemiBin2, then MetaBAT2: n2-standard-32, 200 GB pd-balanced, about 2–5
-  hours, about $3–8 (8-hour cap, at most about $13). This job calibrates step
-  6.
-- VAMB: n2-standard-32, about 1–2 hours, about $2–3.
+- MetaBAT2, VAMB and SemiBin2 in one CPU job (revised, see below):
+  n2-standard-32, 200 GB pd-balanced, about 4–5 hours, about $7–8 (8-hour
+  cap, at most about $13).
 - COMEBin: one GPU (its paper: about 6 hours on a GPU for 250,000 contigs; we
   have 541,263 contigs over 1 kb; CPU mode is "noticeably longer"), about
-  6–12 hours, about $6–14. The runner cannot start a GPU machine yet.
-- In all, about $11–25.
+  6–12 hours, about $6–14, on a T4 (`scripts/gcp.sh run --gpu`) once one is free.
+- In all, about $13–27 including the stopped first job.
 
 **Smoke tests on the Mac** (`cami2-gastrointestinal-mam-s0`, not part of the
 verdict): MetaBAT2 and VAMB run end to end. SemiBin2 and COMEBin need BAMs,
 which the MAM targets lack, so their first real run is on the VM.
 
-**Change, 2026-11-29, before any result: GPU for SemiBin2, VAMB and COMEBin.**
-The decision rule is unchanged.
-- *What happened:* the first job (`20261129t122908z-e046-semibin2`,
-  n2-standard-32) computed SemiBin2's coverage in 3 minutes and its features in
-  13. Training then ran at 187 s per epoch with two thirds of the CPU time in
-  the kernel (32 threads contending over a small network).
-- *Why that matters:* SemiBin2 trains each sample's model on up to 4 million
-  pairs for 15 epochs, so each sample costs about the same, about 47 minutes
-  here. Ten samples plus clustering would exceed the job's 8-hour cap.
-- *Action:* the job was stopped after 2 of 10 samples' worth of work (about
-  $1.50; log in `binner/baselines/cami2-oral-semibin2-cpu-aborted/`).
-  SemiBin2 now runs with `--engine gpu`, as TaxVAMB ran it. VAMB runs with
-  `--cuda` (the same algorithm; TaxVAMB's VAMB ran on CPU, a recorded
-  difference) because on CPU it would take an estimated 3–4 hours. MetaBAT2
-  stays on CPU.
-- *Machine:* n1-standard-16 with one T4 (about $1.11/hour); job A runs
-  MetaBAT2, VAMB and SemiBin2, job B runs COMEBin.
+**Change, 2026-11-29, before any result: how SemiBin2 and VAMB are run.** The
+decision rule is unchanged.
+- *First job* (`20261129t122908z-e046-semibin2`, n2-standard-32): SemiBin2's
+  coverage took 3 minutes and its features 13. Training then ran at 187 s per
+  epoch with two thirds of the CPU time in the kernel. Each sample trains on up
+  to 4 million pairs for 15 epochs, about 47 minutes per sample, so 10 samples
+  would pass the 8-hour cap. The job was stopped (about $1.50; log in
+  `binner/baselines/cami2-oral-semibin2-cpu-aborted/`).
+- *Plan B, a GPU:* us-central1-a had no free T4 for over two hours.
+- *Measured on the Mac:* neither tool gets faster with more threads.
+  - SemiBin2, one epoch at a tenth of the size: 72 s at 8 threads, 56 s at 4,
+    47 s at 2, 72 s at 1. Its data loader builds each batch item by item in
+    Python, so a single thread sets the pace.
+  - VAMB, epochs on the GI MAM target: 11–21 s at 8 threads, 10 s at 4,
+    11–13 s at 2, 12–13 s at 1.
+- *Route chosen:* CPU.
+  - *SemiBin2:* `multi_easy_bin` is `generate_sequence_features_multi`, then
+    `train_self` and `bin_short` for each sample; its documentation suggests
+    running these steps yourself to go faster. Features run once with 32
+    threads; then 5 samples at a time each run `train_self` (3 threads) and
+    `bin_short` (6 threads), with the same defaults as `multi_easy_bin`. This
+    changes the scheduling, not the method.
+  - *VAMB:* 4 threads, alongside SemiBin2 on the same VM; expected about 4–5
+    hours.
+  - *MetaBAT2:* unchanged.
+  - *COMEBin* needs the GPU (CUDA build); it waits for a free T4.
 
 ## Results
 

@@ -1,8 +1,9 @@
 """binbench.baselines: input adapters, output readers and the runner, with a fake pixi.
 
-The fake `pixi` stands in for the real tools: for `pixi run ... -- <tool> ...` it
-records the command and writes output in that tool's own format, so the runner's
-command lines and bin conversion are tested without installing any binner.
+The fake `pixi` runs each command with fake tools first on PATH. Every fake tool
+records its arguments and writes output in that tool's own format, so the runner's
+command lines, SemiBin2's step script and the bin conversion are tested without
+installing any binner.
 """
 
 import gzip
@@ -29,20 +30,29 @@ TRUTH = {"S1C0": "g1", "S1C1": "g1", "S2C0": "g2", "S2C1": "g2"}
 
 FAKE_PIXI = textwrap.dedent(
     """\
-    import gzip, json, os, pathlib, sys
+    import json, os, subprocess, sys
     args = sys.argv[1:]
-    log = pathlib.Path(os.environ["FAKE_PIXI_LOG"])
     if args[0] == "list":
         env = args[args.index("-e") + 1]
         pkg = {"semibin2": "semibin"}.get(env, env)
         print(json.dumps([{"name": pkg, "version": "9.9", "build": "fake_0"}]))
         sys.exit(0)
     cmd = args[args.index("--") + 1:]
-    with open(log, "a") as handle:
+    with open(os.environ["FAKE_PIXI_LOG"], "a") as handle:
         handle.write(json.dumps(cmd) + "\\n")
+    env = dict(os.environ, PATH=os.environ["FAKE_BIN"] + os.pathsep + os.environ["PATH"])
+    sys.exit(subprocess.run(cmd, env=env).returncode)
+    """
+)
+
+FAKE_TOOL = textwrap.dedent(
+    """\
+    import gzip, json, os, pathlib, sys
+    tool, cmd = pathlib.Path(sys.argv[0]).name, sys.argv[1:]
+    with open(os.environ["FAKE_TOOL_LOG"], "a") as handle:
+        handle.write(json.dumps([tool, *cmd]) + "\\n")
     def opt(flag):
         return cmd[cmd.index(flag) + 1]
-    tool = cmd[0]
     if tool == "fail":
         sys.exit(3)
     if tool == "metabat2":
@@ -55,19 +65,32 @@ FAKE_PIXI = textwrap.dedent(
         out.mkdir()
         (out / "vae_clusters_unsplit.tsv").write_text(
             "clustername\\tcontigname\\nv1\\tS1C0\\nv1\\tS2C0\\nv2\\tS2C1\\n")
-    elif tool == "SemiBin2":
+    elif tool == "SemiBin2" and cmd[0] == "generate_sequence_features_multi":
+        samples = pathlib.Path(opt("-o")) / "samples"
+        for sample in ("S1", "S2"):
+            (samples / sample).mkdir(parents=True)
+            (samples / f"{sample}.fa").write_text(">0\\nACGT\\n")
+            for name in ("data.csv", "data_split.csv"):
+                (samples / sample / name).write_text("x\\n")
+    elif tool == "SemiBin2" and cmd[0] == "train_self":
+        assert pathlib.Path(opt("--data")).exists() and pathlib.Path(opt("--data-split")).exists()
+        (pathlib.Path(opt("-o")) / "model.pt").write_text("model")
+        print("trained", opt("-o"))
+    elif tool == "SemiBin2" and cmd[0] == "bin_short":
         out = pathlib.Path(opt("-o"))
-        for sample, rows in (("S1", [("0", "0"), ("1", "-1")]), ("S2", [("0", "4"), ("1", "4")])):
-            d = out / "samples" / sample
-            (d / "output_prerecluster_bins").mkdir(parents=True)
-            (d / "contig_bins.tsv").write_text(
-                "contig\\tbin\\n" + "".join(f"{c}\\t{b}\\n" for c, b in rows))
-            with gzip.open(d / "output_prerecluster_bins" / "SemiBin_7.fa.gz", "wt") as fa:
-                fa.write("".join(f">{c}\\nACGT\\n" for c, _ in rows))
+        assert pathlib.Path(opt("-i")).exists() and pathlib.Path(opt("--model")).exists()
+        rows = {"S1": [("0", "0"), ("1", "-1")], "S2": [("0", "4"), ("1", "4")]}[out.name]
+        (out / "output_prerecluster_bins").mkdir()
+        (out / "contig_bins.tsv").write_text(
+            "contig\\tbin\\n" + "".join(f"{c}\\t{b}\\n" for c, b in rows))
+        with gzip.open(out / "output_prerecluster_bins" / "SemiBin_7.fa.gz", "wt") as fa:
+            fa.write("".join(f">{c}\\nACGT\\n" for c, _ in rows))
     elif tool == "run_comebin.sh":
         res = pathlib.Path(opt("-o")) / "comebin_res"
         res.mkdir(parents=True)
         (res / "comebin_res.tsv").write_text("S1C0\\tgroup1\\nS2C0\\tgroup1\\nS2C1\\tgroup2\\n")
+    else:
+        sys.exit(f"fake {tool}: unexpected arguments {cmd}")
     """
 )
 
@@ -104,11 +127,17 @@ def workspace(tmp_path, monkeypatch):
             for sample in ("S1", "S2"):
                 (folder / "bam" / f"{sample}.bam").write_bytes(b"")
                 (folder / "bam" / f"{sample}.bam.bai").write_bytes(b"")
-    pixi = tmp_path / "pixi"
-    pixi.write_text(f"#!{sys.executable}\n{FAKE_PIXI}")
-    pixi.chmod(0o755)
-    monkeypatch.setenv("PIXI_EXE", str(pixi))
+    fake_bin = tmp_path / "fake_bin"
+    fake_bin.mkdir()
+    for name, body in [("pixi", FAKE_PIXI)] + [
+        (tool, FAKE_TOOL) for tool in ("metabat2", "vamb", "SemiBin2", "run_comebin.sh", "fail")
+    ]:
+        (fake_bin / name).write_text(f"#!{sys.executable}\n{body}")
+        (fake_bin / name).chmod(0o755)
+    monkeypatch.setenv("PIXI_EXE", str(fake_bin / "pixi"))
+    monkeypatch.setenv("FAKE_BIN", str(fake_bin))
     monkeypatch.setenv("FAKE_PIXI_LOG", str(tmp_path / "calls.jsonl"))
+    monkeypatch.setenv("FAKE_TOOL_LOG", str(tmp_path / "tools.jsonl"))
     monkeypatch.setenv("BINNER_DATASETS", str(cards))
     monkeypatch.setenv("BINNER_DATA", str(data))
     monkeypatch.setenv("BINNER_RESULTS", str(tmp_path / "results"))
@@ -116,8 +145,9 @@ def workspace(tmp_path, monkeypatch):
     return tmp_path
 
 
-def calls(tmp_path):
-    return [json.loads(line) for line in (tmp_path / "calls.jsonl").read_text().splitlines()]
+def calls(tmp_path, name="calls"):
+    lines = (tmp_path / f"{name}.jsonl").read_text().splitlines()
+    return [json.loads(line) for line in lines]
 
 
 def bins(path):
@@ -194,13 +224,29 @@ def test_tool_command_lines(workspace):
         cmd["metabat2"].index("-a") + 1
     ].endswith("depth.tsv")
     assert cmd["vamb"][-2:] == ["-o", "C"]  # binsplit on the card's separator
-    semibin = cmd["semibin2"]
-    assert semibin[1:4] == ["multi_easy_bin", "-s", "C"]
-    bam_args = semibin[semibin.index("-b") + 1 : semibin.index("-o")]
-    assert [p.rsplit("/", 1)[1] for p in bam_args] == ["S1.bam", "S2.bam"]
-    assert "--self-supervised" in semibin and semibin[-2:] == ["--engine", "cpu"]
+    assert cmd["semibin2"][:2] == ["bash", "-c"]  # SemiBin2's documented steps, see below
     comebin = cmd["comebin"]
     assert comebin[comebin.index("-p") + 1].endswith("/bam") and comebin[-2:] == ["-d", "cpu"]
+
+
+def test_semibin2_runs_its_documented_steps_per_sample(workspace):
+    out = workspace / "out"
+    run_baseline("semibin2", load_registry()["toy-ms"], out, threads=12)
+    steps = [c for c in calls(workspace, "tools") if c[0] == "SemiBin2"]
+    features = steps[0]
+    assert features[1] == "generate_sequence_features_multi" and features[-2:] == ["-t", "12"]
+    assert features[features.index("-s") + 1] == "C"
+    bam_args = features[features.index("-b") + 1 : features.index("-s")]
+    assert [p.rsplit("/", 1)[1] for p in bam_args] == ["S1.bam", "S2.bam"]
+    for sample in ("S1", "S2"):
+        train = next(c for c in steps if c[1] == "train_self" and c[-5].endswith(sample))
+        assert train[-4:] == ["-t", "3", "--engine", "cpu"]
+        binning = next(c for c in steps if c[1] == "bin_short" and c[3].endswith(f"{sample}.fa"))
+        assert "--write-pre-reclustering-bins" in binning and binning[-2:] == ["--engine", "cpu"]
+        assert binning[binning.index("-t") + 1] == "6"  # 12 threads over 2 samples at once
+    log = (out / "tool.log").read_text()
+    assert "trained" in log and "== " in log  # each sample's log ends up in tool.log
+    assert bins(out / "bins.tsv") == EXPECTED["semibin2"]
 
 
 def test_semibin2_prerecluster_bins(workspace):

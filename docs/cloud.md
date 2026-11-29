@@ -155,8 +155,9 @@ token. The power-off and Google's runtime limit remain as backstops.
 - Price: an n1-standard-16 with a T4 costs about $1.11/hour (T4 about
   $0.35/hour).
 - The NVIDIA driver has to be installed once on the boot disk; it is not yet.
-  CUDA itself comes from the pixi environments (`semibin2`, `vamb`, `comebin`:
-  PyTorch 2.13 built for CUDA 12.9, which needs driver 575 or newer).
+  CUDA itself comes from the `comebin` pixi environment (PyTorch 2.13 built
+  for CUDA 12.9, which needs driver 575 or newer). SemiBin2 and VAMB use CPU
+  builds: E046 found their training is bound by single-threaded Python.
 - *Stockouts:* on 2026-11-29 us-central1-a had no free T4 for at least an
   hour ("not enough resources"). Starting simply fails, costing nothing; retry
   later. The VM keeps its n1 machine type and T4 setting until a job without

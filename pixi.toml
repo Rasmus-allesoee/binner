@@ -34,31 +34,15 @@ pigz = "*"
 # Published binners (milestone 1 step 6). Each has its own environment holding only
 # its own packages (no-default-feature), so their dependencies never touch ours.
 # `binbench baseline` runs them with `pixi run -e <tool>`.
-# SemiBin2 and VAMB train networks: CUDA builds on Linux (the VM can attach a GPU,
-# and they also run without one), the MKL CPU build on the Mac.
-[feature.semibin2]
-system-requirements = { cuda = "12" }
-
+# SemiBin2 and VAMB train small networks on CPU (MKL build): E046 found neither gets
+# faster with more threads, and a GPU (T4) is rarely free in our zone.
 [feature.semibin2.dependencies]
 semibin = "2.6.1.*"
 python = "3.12.*"  # unpinned, it resolved to Python 3.13-3.15
-
-[feature.semibin2.target.linux-64.dependencies]
-pytorch-gpu = "2.13.*"  # 2.15's CUDA builds need CUDA 13 and a GPU-architecture pin
-
-[feature.semibin2.target.osx-64.dependencies]
-pytorch = { version = "2.13.*", build = "cpu_mkl*" }  # the generic build is slower on CPU
-
-[feature.vamb]
-system-requirements = { cuda = "12" }
+pytorch = { version = "2.13.*", build = "cpu_mkl*" }  # the generic build is slower
 
 [feature.vamb.dependencies]
 vamb = "5.0.4.*"
-
-[feature.vamb.target.linux-64.dependencies]
-pytorch-gpu = "2.13.*"
-
-[feature.vamb.target.osx-64.dependencies]
 pytorch = { version = "2.13.*", build = "cpu_mkl*" }
 
 [feature.metabat2.dependencies]
