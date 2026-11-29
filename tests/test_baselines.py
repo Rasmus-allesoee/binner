@@ -244,6 +244,8 @@ def test_semibin2_runs_its_documented_steps_per_sample(workspace):
         binning = next(c for c in steps if c[1] == "bin_short" and c[3].endswith(f"{sample}.fa"))
         assert "--write-pre-reclustering-bins" in binning and binning[-2:] == ["--engine", "cpu"]
         assert binning[binning.index("-t") + 1] == "6"  # 12 threads over 2 samples at once
+    for sample in ("S1", "S2"):  # both steps log to the sample's own file
+        assert "trained" in (out / "tool" / "semibin2" / "samples" / f"{sample}.log").read_text()
     log = (out / "tool.log").read_text()
     assert "trained" in log and "== " in log  # each sample's log ends up in tool.log
     assert bins(out / "bins.tsv") == EXPECTED["semibin2"]

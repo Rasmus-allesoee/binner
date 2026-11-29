@@ -229,10 +229,10 @@ def _semibin2_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, dev
     per_sample = max(1, threads // at_once)
     q = shlex.quote
     one_sample = (
-        'SemiBin2 train_self --data "$1/data.csv" --data-split "$1/data_split.csv" -o "$1" '
+        '{ SemiBin2 train_self --data "$1/data.csv" --data-split "$1/data_split.csv" -o "$1" '
         f"-t {SEMIBIN2_TRAIN_THREADS} {engine} && "
         'SemiBin2 bin_short -i "$1.fa" --model "$1/model.pt" --data "$1/data.csv" -o "$1" '
-        f"-t {per_sample} --write-pre-reclustering-bins {engine}"
+        f"-t {per_sample} --write-pre-reclustering-bins {engine}; }}"
         ' > "$1.log" 2>&1'
     )
     samples = f"{q(str(out))}/samples"

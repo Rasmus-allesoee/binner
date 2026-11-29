@@ -127,9 +127,9 @@ count distinct genomes; pairs are genome–sample pairs.
 | Tool | NC ≥ 2 kb | NC, all contigs | NC pairs ≥ 2 kb | MQ ≥ 2 kb | Purity (bp) | Assigned, all / ≥ 2 kb | Wall, peak memory | Run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | MetaBAT2 | 121 | 111 | 265 | 163 | 74.0% | 45.8% / 79.5% | 4.6 min, 5.2 GB | `20261129T142728Z-3bab50` |
+| VAMB | 181 | 146 | 405 | 239 | 78.6% | 50.3% / 88.0% | 77 min (4 threads), 1.0 GB | `20261129T153917Z-faf99f` |
 
-SemiBin2 and VAMB: running (job `20261129t141718z-e046-cpu`). COMEBin: waiting
-for a GPU.
+SemiBin2: running (job `20261129t141718z-e046-cpu`). COMEBin: waiting for a GPU.
 
 **Diagnostic: MetaBAT2 is far above its published 72 (TaxVAMB) and about 73
 (VAMB 2021).** Scoring the same bins without the per-sample split, so that each
@@ -151,9 +151,14 @@ precision ≥ 0.95, recall ≥ 0.9 and the 200 kb floor.
 | perfect bins, split by sample | breadth | 695 | 481 |
 | MetaBAT2, split by sample | breadth | 111 | 117 |
 | MetaBAT2, unsplit | breadth | 90 | 95 |
+| VAMB, split by sample | breadth | 145 | 168 |
 
 - Breadth-based recall changes little (117 against 121), so the per-sample
   denominator is not the main cause.
+- VAMB, the same version TaxVAMB used, lands within the band under both
+  readings: 181 with our scoring and 168 with breadth recall, against 198. So
+  the scoring reproduces a published number, and MetaBAT2's surplus lies in how
+  MetaBAT2 was run or fed.
 - Leaving MetaBAT2's bins unsplit, as the papers may have done since MetaBAT2
   has no split step, explains part of the gap (95). The rest may come from
   MetaBAT2's version, our depth (`--aemb` read as `--cvExt`, without variance)
