@@ -2,9 +2,10 @@
 # Everyday Google Cloud actions for this project (see docs/cloud.md).
 #
 #   scripts/gcp.sh status          VM state, disks with monthly cost, bucket size, job disks
-#   scripts/gcp.sh start [HOURS] [MACHINE]
+#   scripts/gcp.sh start [HOURS] [MACHINE] [GPU]
 #                                  start the VM for interactive work as MACHINE (default
-#                                  e2-highmem-8); it stops itself after HOURS (default 8)
+#                                  e2-highmem-8), with GPU if given; it stops itself after
+#                                  HOURS (default 8)
 #   scripts/gcp.sh stop            stop the VM and confirm it is TERMINATED
 #   scripts/gcp.sh ssh [cmd]       shell (or one command) on the VM via the IAP tunnel
 #   scripts/gcp.sh run [options] -- COMMAND
@@ -21,6 +22,8 @@
 #   --max-hours H      hard maximum runtime (default 4); the VM powers off after it
 #   --disk-gb N        new data disk of N GB for this job, mounted at /mnt/data ($BINNER_DATA)
 #   --disk-type T      pd-standard (default, $0.04/GB-month) or pd-balanced (faster, $0.10)
+#   --gpu TYPE         attach one GPU for this job (nvidia-tesla-t4; needs an n1-* machine type;
+#                      the next job without --gpu removes it again)
 #   --keep-disk        keep that disk after the job (default: deleted by wait, reap or the next run)
 #   --label NAME       short name in the job id (default: job)
 #   --commit SHA       repo commit to run (default: HEAD; it must be pushed to origin)
@@ -51,6 +54,7 @@ g() {
 die() { echo "error: $*" >&2; exit 1; }
 vm_status() { g compute instances describe "$VM" --zone "$ZONE" --format="value(status)"; }
 vm_machine() { g compute instances describe "$VM" --zone "$ZONE" --format="value(machineType.basename())"; }
+vm_gpu() { g compute instances describe "$VM" --zone "$ZONE" --format="value(guestAccelerators[0].acceleratorType.basename())"; }
 
 # Job data disks carry the label binner-job=<job id>; keep=true protects one.
 job_disks() {
@@ -93,15 +97,29 @@ status() {
   echo "Credits: Cloud console -> Billing -> Credits (expire 2027-01-12)."
 }
 
-# Set machine type and platform runtime limit; the VM must be stopped.
+# Set machine type, GPU and platform runtime limit; the VM must be stopped.
+# A GPU needs an N1 machine type and no live migration (maintenance policy TERMINATE).
 prepare_vm() {
-  local machine="$1" minutes="$2"
+  local machine="$1" minutes="$2" gpu="${3:-}" current policy=MIGRATE
+  [ -z "$gpu" ] || [[ "$machine" == n1-* ]] || die "--gpu needs an n1-* machine type, not $machine"
+  current="$(vm_gpu)"
+  if [ -n "$current" ] && [ "$current" != "$gpu" ]; then
+    echo "removing GPU $current"
+    g compute instances set-machine-resources "$VM" --zone "$ZONE" \
+      --accelerator-type "$current" --accelerator-count 0 --quiet
+  fi
   if [ "$(vm_machine)" != "$machine" ]; then
     echo "setting machine type $machine"
     g compute instances set-machine-type "$VM" --zone "$ZONE" --machine-type "$machine" --quiet
   fi
-  g compute instances set-scheduling "$VM" --zone "$ZONE" \
+  [ -z "$gpu" ] || policy=TERMINATE
+  g compute instances set-scheduling "$VM" --zone "$ZONE" --maintenance-policy="$policy" \
     --max-run-duration="${minutes}m" --instance-termination-action=STOP --quiet
+  if [ -n "$gpu" ] && [ "$current" != "$gpu" ]; then
+    echo "attaching GPU $gpu"
+    g compute instances set-machine-resources "$VM" --zone "$ZONE" \
+      --accelerator-type "$gpu" --accelerator-count 1 --quiet
+  fi
 }
 
 wait_ssh() {
@@ -114,22 +132,23 @@ wait_ssh() {
 }
 
 start() {
-  local hours="${1:-8}" machine="${2:-$DEFAULT_MACHINE}"
+  local hours="${1:-8}" machine="${2:-$DEFAULT_MACHINE}" gpu="${3:-}"
   [[ "$hours" =~ ^[0-9]+$ ]] || die "HOURS must be a whole number"
   [ "$(vm_status)" = "TERMINATED" ] || die "the VM is not stopped"
-  prepare_vm "$machine" "$((hours * 60))"
+  prepare_vm "$machine" "$((hours * 60))" "$gpu"
   g compute instances start "$VM" --zone "$ZONE"
-  echo "VM started as $machine; it stops itself after $hours h. Stop it sooner with: scripts/gcp.sh stop"
+  echo "VM started as $machine${gpu:+ with $gpu}; it stops itself after $hours h. Stop it sooner with: scripts/gcp.sh stop"
 }
 
 run() {
-  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type=pd-standard keep=false label=job commit="" wait=0
+  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type=pd-standard keep=false label=job commit="" wait=0 gpu=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --machine-type) machine="$2"; shift 2 ;;
       --max-hours) hours="$2"; shift 2 ;;
       --disk-gb) disk_gb="$2"; shift 2 ;;
       --disk-type) disk_type="$2"; shift 2 ;;
+      --gpu) gpu="$2"; shift 2 ;;
       --keep-disk) keep=true; shift ;;
       --label) label="$2"; shift 2 ;;
       --commit) commit="$2"; shift 2 ;;
@@ -158,9 +177,9 @@ run() {
   label="$(printf '%s' "$label" | tr 'A-Z_' 'a-z-' | tr -cd 'a-z0-9-' | cut -c1-30)"
   local job_id disk=""
   job_id="$(date -u +%Y%m%dt%H%M%Sz)-${label:-job}"
-  echo "job $job_id: commit ${commit:0:7}, $machine, at most $hours h, data disk ${disk_gb} GB $disk_type"
+  echo "job $job_id: commit ${commit:0:7}, $machine${gpu:+ + $gpu}, at most $hours h, data disk ${disk_gb} GB $disk_type"
 
-  prepare_vm "$machine" "$((minutes + 15))"
+  prepare_vm "$machine" "$((minutes + 15))" "$gpu"
   if [ "$disk_gb" -gt 0 ]; then
     disk="job-$job_id"
     g compute disks create "$disk" --zone "$ZONE" --size "${disk_gb}GB" --type "$disk_type" \
@@ -246,5 +265,5 @@ case "${1:-}" in
   jobs) list_jobs ;;
   reap) reap ;;
   gcloud) shift; g "$@" ;;
-  *) sed -n '2,31p' "$0"; exit 2 ;;
+  *) sed -n '2,33p' "$0"; exit 2 ;;
 esac

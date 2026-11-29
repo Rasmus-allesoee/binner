@@ -82,6 +82,24 @@ contigs, 516 at ≥ 2 kb.
 verdict): MetaBAT2 and VAMB run end to end. SemiBin2 and COMEBin need BAMs,
 which the MAM targets lack, so their first real run is on the VM.
 
+**Change, 2026-11-29, before any result: GPU for SemiBin2, VAMB and COMEBin.**
+The decision rule is unchanged.
+- *What happened:* the first job (`20261129t122908z-e046-semibin2`,
+  n2-standard-32) computed SemiBin2's coverage in 3 minutes and its features in
+  13. Training then ran at 187 s per epoch with two thirds of the CPU time in
+  the kernel (32 threads contending over a small network).
+- *Why that matters:* SemiBin2 trains each sample's model on up to 4 million
+  pairs for 15 epochs, so each sample costs about the same, about 47 minutes
+  here. Ten samples plus clustering would exceed the job's 8-hour cap.
+- *Action:* the job was stopped after 2 of 10 samples' worth of work (about
+  $1.50; log in `binner/baselines/cami2-oral-semibin2-cpu-aborted/`).
+  SemiBin2 now runs with `--engine gpu`, as TaxVAMB ran it. VAMB runs with
+  `--cuda` (the same algorithm; TaxVAMB's VAMB ran on CPU, a recorded
+  difference) because on CPU it would take an estimated 3–4 hours. MetaBAT2
+  stays on CPU.
+- *Machine:* n1-standard-16 with one T4 (about $1.11/hour); job A runs
+  MetaBAT2, VAMB and SemiBin2, job B runs COMEBin.
+
 ## Results
 
 Smoke tests (GI MAM target, ceiling 67 NC):
@@ -89,6 +107,11 @@ Smoke tests (GI MAM target, ceiling 67 NC):
 | Tool | NC | MQ | Bins | Wall | Run |
 | --- | ---: | ---: | ---: | ---: | --- |
 | MetaBAT2 | 15 | 19 | 46 | 27 s | `20261129T122548Z-3f4891` |
+| VAMB | 16 | 23 | 47 | 51 min (Mac, 8 threads) | `20261129T131806Z-0985cc` |
+
+On the Mac, VAMB first failed because conda-forge's PyTorch for macOS installs
+`torch_shm_manager` without the executable bit; `chmod +x` on it fixed that.
+Linux does not use the helper.
 
 Multi-split Oral: pending.
 
