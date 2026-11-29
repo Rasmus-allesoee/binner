@@ -298,6 +298,25 @@ def test_semibin2_uses_split_contig_depth_without_bams(workspace):
     assert bins(out / "bins.tsv") == EXPECTED["semibin2"]
 
 
+def test_ignore_bams_makes_semibin2_use_split_contig_depth(workspace, tmp_path):
+    # toy-ms has BAMs; with split depth too, --ignore-bams picks the depth route.
+    folder = workspace / "data" / "toy-ms" / "split_depth"
+    folder.mkdir()
+    for n in range(1, 6):
+        (folder / f"S{n}.tsv.gz").write_bytes(gzip.compress(b"S1C0_1\t1\n"))
+    card = workspace / "cards" / "toy-ms.yaml"
+    card.write_text(card.read_text().replace("bams: bam}", "bams: bam, split_depth: split_depth}"))
+    out = workspace / "out"
+    args = ["baseline", "--tool", "semibin2", "--dataset", "toy-ms", "--out", str(out)]
+    assert binbench_main([*args, "--ignore-bams"]) == 0
+    features = next(
+        c for c in calls(workspace, "tools") if c[1] == "generate_sequence_features_multi"
+    )
+    assert "-a" in features and "-b" not in features
+    record = json.loads((out / "baseline.json").read_text())
+    assert record["inputs"]["ignore_bams"] is True and record["inputs"]["bams"] == []
+
+
 def test_semibin2_single_sample_with_split_contig_depth(workspace):
     out = workspace / "out"
     run_baseline("semibin2", load_registry()["toy-mam"], out, threads=4)

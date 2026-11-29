@@ -56,12 +56,13 @@ class Inputs:
     separator: str | None  # multi-split datasets only
 
 
-def dataset_inputs(ds: Dataset) -> Inputs:
+def dataset_inputs(ds: Dataset, *, ignore_bams: bool = False) -> Inputs:
+    """The dataset's files; `ignore_bams` treats it as a dataset without BAMs."""
     for key in ("contigs", "depth"):
         if not ds.path(key).exists():
             raise SystemExit(f"{ds.id}: {ds.path(key)} is missing; fetch the dataset first")
     bams: list[Path] = []
-    if "bams" in ds.files:
+    if "bams" in ds.files and not ignore_bams:
         bams = sorted(ds.path("bams").glob("*.bam"))
         if not bams:
             raise SystemExit(f"{ds.id}: no BAM files in {ds.path('bams')}")
@@ -393,6 +394,7 @@ def run_baseline(
     *,
     threads: int,
     device: str = "cpu",
+    ignore_bams: bool = False,
     pixi: str | None = None,
     commit: str | None = None,
 ) -> dict:
@@ -405,7 +407,7 @@ def run_baseline(
     out = out.resolve()  # the tool runs in out/work, so every path must be absolute
     if out.exists():
         raise SystemExit(f"{out} exists; give a new output folder")
-    inp = dataset_inputs(ds)
+    inp = dataset_inputs(ds, ignore_bams=ignore_bams)
     pixi = pixi or pixi_executable()
     work, tool_dir = out / "work", out / "tool"
     work.mkdir(parents=True)
@@ -423,6 +425,7 @@ def run_baseline(
             "bams": [str(p) for p in inp.bams],
             "split_depth": [str(p) for p in inp.split_depth],
             "split_separator": inp.separator,
+            "ignore_bams": ignore_bams,
         },
         "min_contig": tool.min_contig,
         "command": command,

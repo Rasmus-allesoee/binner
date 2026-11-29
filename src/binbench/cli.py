@@ -231,10 +231,12 @@ def cmd_baseline(args) -> int:
         Path(args.out),
         threads=args.threads or os.cpu_count() or 1,
         device=args.device,
+        ignore_bams=args.ignore_bams,
         commit=git_state().get("commit"),
     )
     if args.upload:
-        print(f"uploaded to {upload(Path(args.out), bucket, f'{ds.id}-{args.tool}-{started}')}")
+        name = f"{ds.id}-{args.tool}{'-nobams' if args.ignore_bams else ''}-{started}"
+        print(f"uploaded to {upload(Path(args.out), bucket, name)}")
     print(json.dumps({k: record[k] for k in ("tool", "version", "wall_seconds", "binnings")}))
     return 0
 
@@ -310,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
     p_base.add_argument("--threads", type=int, help="threads (default: all CPUs)")
     p_base.add_argument("--device", choices=("cpu", "cuda"), default="cpu",
                         help="device for tools that train a network")  # fmt: skip
+    p_base.add_argument("--ignore-bams", action="store_true",
+                        help="treat the dataset as having no BAMs")  # fmt: skip
     p_base.add_argument("--upload", action="store_true",
                         help="copy bins, baseline.json and tool.log to "
                         "<bucket>/binner/baselines/<dataset>-<tool>-<time>/")  # fmt: skip
