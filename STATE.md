@@ -1,59 +1,60 @@
-# State — 2026-11-29
+# State — 2026-11-30
 
 Overwrite this file at the end of every session (≤ 60 lines).
 
 ## Where we are
 
-Milestone 1 steps 1–5 are done; step 6 (baselines) is under way.
+Milestone 1 steps 1–5 are done; step 6 has tier 1 done, tier 2 left.
 - E044/E045: complementary tools; marker selection recovers 252 of 253 (D022).
-  Protocol: D023 and [benchmarks.md](docs/benchmarks.md). All eight CAMI II
-  datasets are prepared; ceilings: multi-split Oral 758 NC (516 at ≥ 2 kb),
-  MAM targets 87, 67, 90.
-- **E046 done** ([note](experiments/E046-oral-harness-validation/README.md),
-  D024). The harness passes on multi-split Oral at ≥ 2 kb:
-  - SemiBin2 172 (published 178) and VAMB 181 (published 198);
-  - MetaBAT2 121, the lowest, although 68% above its published 72;
-  - COMEBin has not run: no T4 was free for over 3 hours.
-  - On all contigs SemiBin2 leads (163; VAMB 146) and is purest (84%).
-- `binbench baseline` runs each tool in its own pixi environment, `binbench
-  eval --tool-meta` scores it. SemiBin2 needs BAMs or `--aemb` depth on its
-  split contigs, so it cannot yet run on GI, Skin or the MAM targets.
+  Protocol: D023 and [benchmarks.md](docs/benchmarks.md); all eight CAMI II
+  datasets prepared, ceilings in benchmarks.md.
+- E046 (D024): the harness passes on multi-split Oral (SemiBin2 172, VAMB 181
+  against TaxVAMB's 178 and 198 at ≥ 2 kb). COMEBin waits for a free T4.
+- **E047 done** ([note](experiments/E047-tier1-dev-suite/README.md), keep).
+  SemiBin2 from split-contig depth is within 5% of its BAM run on Oral
+  (167 vs 172), slightly low. NC on all contigs / ≥ 2 kb:
+  - multi-split: SemiBin2 Oral 156 / 167, GI 153 / 159, Skin 142 / 165; VAMB
+    and MetaBAT2 behind (table in benchmarks.md);
+  - MAM targets: SemiBin2 52, 21, 14 (ceilings 87, 67, 90).
+  - SemiBin2's marker-guided reclustering raises its multi-split NC 42–129%.
 
 ## Current best and in flight
 
-No binner of ours yet. Nothing runs; the VM is TERMINATED, no job disks.
+No binner of ours yet. **Job B** (`20261130t120552z-e047-split-test`,
+n2-standard-16, 8-hour cap, about $4) prepares the test sites' split-contig
+depth (Airways, Urogenital), no scoring; started 12:05 UTC. Then: check its
+records, add `split_depth` and `reads_mirror` to the two test cards, update the
+bucket size in cloud.md, commit.
 
 ## Cloud
 
-- Paid account, credits until 2027-01-12; quotas 32 vCPUs, 1 GPU. E046 used
-  about $5.4. Bucket about 143 GB ($2.85/month), with Oral's BAMs until COMEBin.
+- Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU (T4 or L4). E047 cost about
+  $23 (jobs A $6.2, C $13, B about $4).
+- Bucket about 298 GB (about $6/month), about 400 GB after job B: the read
+  mirror (D025) and Oral's BAMs until COMEBin has run.
 - **Owner, before 2027-01-12:** set a budget alert; decide on bucket and disk.
 
-## Next steps
+## Next step
 
-1. Tier 1 on the dev suite (E047):
+E048: close milestone 1. COMEBin (tier 2) and the tier 1 milestone run on the
+test sites both need cloud credits and COMEBin a GPU, which can be out of
+stock for hours, so they go first. M2 starts on the Mac after them.
 
-> Start E047 in the binner repo: tier 1 baselines on the dev suite (docs/plan.md
-> step 6, D024). First read STATE.md, AGENTS.md, docs/benchmarks.md, docs/cloud.md
-> and the E046 note.
-> 1. Give `binbench prepare` (or a small sibling command) a step that maps every
-> sample of a site with strobealign `--aemb` to SemiBin2's split contigs
-> (`SemiBin2 split_contigs`, halves `_1`/`_2`), for the multi-split
-> concatenation and the site's MAM target, records the files in the card and
-> archives them. Teach `binbench baseline`'s SemiBin2 to use them (`-a`) when a
-> dataset has no BAMs. Tests first; `pixi run check` passes.
-> 2. Write experiments/E047 with its decision rule, then run one download-bound
-> job for Oral, Gastrointestinal and Skin on n2-standard-16, estimating the cost
-> first. Prepare the test sites' split-contig depth in a second job only (no
-> scoring).
-> 3. Check the route on multi-split Oral: SemiBin2 from split-contig depth must be
-> within about 5% of the BAM run's 172 NC at ≥ 2 kb (D024); if not, stop and
-> investigate.
-> 4. Run SemiBin2, VAMB, MetaBAT2 and our floor (`configs/baseline-hdbscan.yaml`)
-> on multi-split Gastrointestinal and Skin and the three MAM targets, estimating
-> each job's cost. Score with `binbench eval --tool-meta`; report NC (both
-> universes), pairs, MQ, purity, assigned fraction and runtime against each
-> ceiling, and show `binbench table`.
-> 5. Write the verdict in E047 and INDEX.md, update STATE.md, commit and push.
-> Then recommend the single strongest next step, why, and its exact prompt.
-2. Later, tier 2: COMEBin on Oral with `run --gpu` when a T4 is free (cloud.md).
+> Start E048 in the binner repo: close milestone 1 (docs/plan.md step 6, D025).
+> First read STATE.md, AGENTS.md, docs/benchmarks.md, docs/cloud.md (GPU jobs)
+> and the E046 and E047 notes. Check that job B's records are in (STATE.md).
+> 1. COMEBin needs BAMs. Make sorted BAMs for the three MAM targets from the
+> read mirror (`binner/reads/<site>/`, no CAMI download), recorded in the cards
+> and archived. Give `binbench baseline`'s COMEBin a min-contig setting so
+> multi-split Oral runs at ≥ 2 kb (TaxVAMB's pre-filter) and the MAM targets at
+> its 1 kb default. Tests first; `pixi run check` passes.
+> 2. Write experiments/E048 with its decision rule (COMEBin within ±15% of
+> 206 at ≥ 2 kb on Oral, benchmarks.md) and cost estimates. Install the NVIDIA
+> driver once, then run COMEBin with `run --gpu nvidia-tesla-t4`. If no T4 is
+> free for a few hours, propose a fallback and its cost before running it.
+> 3. Run tier 1 (SemiBin2 from split depth, VAMB, MetaBAT2) on Airways and
+> Urogenital as the M1 milestone: clean commit, `--milestone "M1 reference
+> numbers"`, two SemiBin2 sites at once. Score, and show `binbench table`.
+> 4. Ask the owner before deleting Oral's BAMs. Write the verdict, update
+> benchmarks.md, plan.md, INDEX.md and STATE.md, commit and push. Then
+> recommend M2's first experiment, why, and its exact prompt.

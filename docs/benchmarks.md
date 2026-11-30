@@ -372,6 +372,21 @@ pd-standard, 7 h 20 min, about $6.2; per-sample timings in each dataset's
   whole-contig depth from step 5 (correlation 0.995–0.999 on log depth,
   median ratio 1.000). SemiBin2 2.6.1's own reader loads the gzipped files.
 
+**Measured in step 6, tier 1 on the dev suite** (E047 job
+`20261130t034539z-e047-tier1`, commit `1d9707a`, n2-standard-32, 300 GB
+pd-balanced, 8 h 13 min, about $13).
+- *SemiBin2 from split-contig depth, 32 threads, five samples at a time:*
+  Oral 197 minutes (features about 28 of them, against 17 from BAMs),
+  Gastrointestinal 148, Skin 146; each MAM target 63–79 minutes on 6 threads.
+- *VAMB* 26 minutes (Gastrointestinal) and 83 (Skin) on 4 threads; *MetaBAT2*
+  7 and 25 minutes. On the Mac, VAMB took 44–79 minutes per MAM target and
+  MetaBAT2 1–2.
+- *Memory:* SemiBin2's largest process peaks at about 24 GB in every run; the
+  VM peaked at about 52 GB of 125 GB.
+- *Scheduling:* SemiBin2's three sites ran one after another and set the
+  length; the other lanes ended after 3.5 hours. Run two SemiBin2 sites at
+  once next time, which would probably save 2–3 hours.
+
 **What this means in time.**
 - Steps 5 and 6 together are about 1–2 days of unattended VM time and roughly
   $30–50 of credits, well within the credits, which expire 2027-01-12.
@@ -383,7 +398,7 @@ pd-standard, 7 h 20 min, about $6.2; per-sample timings in each dataset's
 
 ## Published numbers
 
-Labelled as published. None of them has been reproduced in our harness yet.
+Labelled as published. Our own numbers are at the end of this section and in `binbench table`.
 The papers differ in protocol, evaluator, universe and tool version, so compare
 numbers only within one row group. Values marked ≈ are read from bar heights
 (no printed value, about ±3; SemiBin2's ±5 because its image is small).
@@ -465,6 +480,23 @@ Fig. 3a, `genomeface_paper.md:140`).
 - *Result (E046, 2026-11-29, D024):* SemiBin2 172 and VAMB 181 pass, and
   MetaBAT2 is the lowest with 121, although that is 68% above its published
   72. COMEBin has not run yet.
+
+**Tier 1 on the dev suite** (E047, 2026-11-30; NC on all contigs / at ≥ 2 kb,
+distinct genomes; run ids in the E047 note). SemiBin2 uses split-contig depth
+everywhere (D024); on Oral its BAM run gives 163 / 172.
+
+| Dataset | Ceiling | SemiBin2 | VAMB | MetaBAT2 | Floor |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Oral, multi-split | 758 / 516 | 156 / 167 | 146 / 181 | 111 / 121 | |
+| Gastrointestinal, multi-split | 265 / 240 | 153 / 159 | 125 / 140 | 111 / 114 | |
+| Skin, multi-split | 595 / 497 | 142 / 165 | 109 / 122 | 88 / 93 | |
+| Oral s6, MAM | 87 / 76 | 52 / 53 | 30 / 30 | 43 / 43 | 12 / 12 |
+| Gastrointestinal s0, MAM | 67 / 64 | 21 / 21 | 15 / 20 | 15 / 15 | 1 / 1 |
+| Skin s1, MAM | 90 / 81 | 14 / 16 | 13 / 23 | 10 / 10 | 0 / 0 |
+
+- Against published numbers: SemiBin2 on Gastrointestinal 159 at ≥ 2 kb
+  against TaxVAMB 2026's 160. MetaBAT2 is far above every published number,
+  partly from our depth input (E047).
 
 ## Baselines and the tool audit
 

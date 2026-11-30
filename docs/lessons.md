@@ -87,6 +87,25 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   table made pre-reclustering bins look unscored (AUC 0.29). Score every input
   bin from one table.
 
+## Tier 1 baselines (E046–E047, 2026-11-30)
+
+- **SemiBin2's multi-split strength is its marker-guided reclustering.** Before
+  it, SemiBin2 recovers 110 NC on Oral, 93 on Gastrointestinal and 62 on Skin;
+  after it, 156, 153 and 142, with purity rising from 54–65% to 81–90%. On the
+  single-assembly MAM targets it adds only 2–17 genomes. M2's marker-guided
+  splitting is the stage to get right on multi-split data.
+- **Every tool is far below the ceiling.** The best tool recovers 22–58% of
+  each multi-split site's NC ceiling and 16–60% of each MAM target's (all
+  contigs). The hard MAM targets (Gastrointestinal s0: 21 of 67; Skin s1: 14
+  of 90) have the most room.
+- **Density clustering on raw features collapses on hard targets.** sklearn
+  HDBSCAN on our 146 features makes one cluster (purity 4%) on Skin s1 and 11
+  (purity 21%) on Gastrointestinal s0. Grouping needs more than one global
+  density threshold.
+- **Split-contig depth reproduces SemiBin2's BAM route within 5%, slightly
+  low.** On Oral every number was 3–8% below the BAM run (one run each). Where
+  a comparison with SemiBin2 is close, use the BAM route.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
@@ -179,6 +198,10 @@ do not prove an idea is bad in general.
   multi-assembly mapping (MAM: every sample mapped to each sample's assembly)
   won 66% of per-genome contests against concatenated-reference mapping (CS).
   Mapping to a concatenated reference kept only 0.627 of same-sample depth.
+  MetaBAT2 on multi-split Oral reaches 121 NC at ≥ 2 kb from strobealign
+  `--aemb` mean depth but 98 from `jgi_summarize_bam_contig_depths` (mean
+  and variance), against 72 published; report the depth route with every
+  number (E047).
 - **CheckM2 tiers flatter some tools more than others.** The thesis found
   12.6–32.6% false-discovery rates across tools. Use truth where it exists, and
   for real data use CheckM2 with care.
@@ -245,13 +268,17 @@ do not prove an idea is bad in general.
   assembled bp on multi-split Oral (29% under 1 kb), 24% on Skin and 13% on
   GI. Every tool so far scores the same or more NC at ≥ 2 kb, because short
   contigs it misses or misplaces no longer count against completeness or
-  purity, even though the ceiling is lower. Keep them in the
-  headline and in our binner; tune the length cut-off last (D025).
+  purity, even though the ceiling is lower. The gap is largest for tools that
+  bin only long contigs: VAMB (≥ 2 kb only) scores 13 on all contigs and 23 at
+  ≥ 2 kb on the Skin MAM target (E047). Keep short contigs in the headline
+  and in our binner; tune the length cut-off last (D025).
 - **Deep-learning binners on CPU are bound by single-threaded Python.**
   SemiBin2's training builds each batch item by item, and neither it nor VAMB
   gets faster beyond 2–4 threads; 32 threads made SemiBin2 slower (187 s per
   epoch, mostly kernel time). Run samples in parallel with a few threads each
-  (E046, 2026-11-29).
+  (E046, 2026-11-29), and run sites in parallel too: in E047 three SemiBin2
+  sites one after another left the 32-vCPU VM running only one SemiBin2 for
+  4.7 hours.
 - **GPUs on Google Cloud can be out of stock for hours.** No T4 was free in
   us-central1-a for over 3 hours on 2026-11-29, and a stockout leaves a job
   waiting with nothing to show. Have a CPU route, or try another zone.

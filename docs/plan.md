@@ -23,8 +23,8 @@ What was built:
 ## M1: Where do we stand?
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Steps 1–4 are done. Steps 5 and 6 take about 1–2
-days of unattended VM time, well within the credits.
+later decision is anchored. Steps 1–5 and tier 1 of step 6 are done; tier 2
+and the test-site milestone run remain.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
    metric** ([note](../experiments/E044-oral-standard-metric/README.md)).
@@ -106,9 +106,13 @@ days of unattended VM time, well within the credits.
    - *E046 (done 2026-11-29, D024):* the harness passes on multi-split Oral
      for SemiBin2 (172 against 178 at ≥ 2 kb), VAMB (181 against 198) and
      MetaBAT2 (lowest). COMEBin waits for a free T4.
-   - *Next:* map the dev sites' reads again to SemiBin2's split contigs, check
-     that route on Oral against the BAM run, then run tier 1 on
-     Gastrointestinal, Skin and the three MAM targets.
+   - *E047 (done 2026-11-30):* tier 1 on every dev dataset. SemiBin2 from
+     split-contig depth is within 5% of its BAM run on Oral and leads on all
+     contigs everywhere: multi-split Oral 156, Gastrointestinal 153, Skin 142;
+     MAM targets 52, 21, 14 (benchmarks.md). The test sites' split-contig
+     depth is prepared, not scored.
+   - *Next:* tier 2 (COMEBin on a GPU) and the milestone run of tier 1 on the
+     test sites, before the credits expire.
    - *Tier 1:* SemiBin2, VAMB, MetaBAT2 and our floor, on every dev site and
      MAM target.
    - *Tier 2 (D025):* COMEBin on multi-split Oral with contigs ≥ 2 kb
