@@ -8,6 +8,8 @@ source:
   store: https://openstack.cebitec.uni-bielefeld.de:8080/swift/v1/CAMI_Gastrointestinal_tract/short_read/
   prepared_by: binbench prepare --site gastrointestinal (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
   archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-gastrointestinal-mam-s0/
+  split_depth_by: binbench prepare --site gastrointestinal --split-depth --mirror-reads (src/binbench/prepare.py, commit 455ce43, job 20261129t201648z-e047-split)
+  reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/gastrointestinal/
 history: >
   Prepared in milestone 1 step 5 (2026-11-28) as the Gastrointestinal target of
   the MAM dev loop (D023): the first GI sample in CAMI's order. Development only.
@@ -15,6 +17,7 @@ files:
   contigs: contigs.fna.gz
   depth: depth.tsv
   truth: truth.tsv
+  split_depth: split_depth
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
@@ -34,3 +37,9 @@ notes: >
   914c01b10acc70e213cb00e2961393c6baaae5d513aff129d952e98dce0f290f (1,905,942
   bytes). prepare.json beside the files records inputs, MD5s, tools, commands and
   timings.
+  Split-contig depth for SemiBin2 (E047): every contig of this assembly cut into
+  halves <id>_1 and <id>_2 by SemiBin2's split_contigs rule (136,834 halves), and
+  each sample's reads mapped to the halves with strobealign 0.20.0 --aemb -R 6;
+  one split_depth/S<n>.tsv.gz per sample. split_depth.json beside them records
+  their sha256s, mapped bases, commands and timings. The MD5-checked read files
+  are mirrored in the bucket (source: reads_mirror) with a sha256 record each.

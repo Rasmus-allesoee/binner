@@ -238,7 +238,8 @@ run() {
 wait_job() {
   local job="$1" s
   while true; do
-    s="$(vm_status)"
+    # A failed query (network trouble on this side) is retried, not fatal.
+    s="$(vm_status 2>/dev/null)" || s="unknown"
     case "$s" in TERMINATED|STOPPED|SUSPENDED) break ;; esac
     sleep 60
   done

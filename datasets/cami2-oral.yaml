@@ -9,6 +9,8 @@ source:
   archive: https://frl.publisso.de/data/frl%3A6425518/
   prepared_by: binbench prepare --site oral (src/binbench/prepare.py, commit 927d8d0, job 20261128t145426z-prep-oral)
   archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-oral/
+  split_depth_by: binbench prepare --site oral --split-depth --mirror-reads (src/binbench/prepare.py, commit 455ce43, job 20261129t201648z-e047-split)
+  reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/oral/
 history: >
   Main development dataset of dl_binner (E014-E043), used there as one pooled
   gold-standard assembly with 10-sample depth (now dlbinner-oral-pooled). Heavily
@@ -19,6 +21,7 @@ files:
   depth: depth.tsv
   truth: truth.tsv
   bams: bam
+  split_depth: split_depth
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
@@ -32,7 +35,7 @@ notes: >
   reads mapped with strobealign 0.20.0 --aemb to the whole concatenation; 99.9%
   of every sample's bases map. bam/S<n>.bam (+ .bai) are the same mappings as
   sorted BAMs (strobealign -U, samtools 1.25 sort), only for COMEBin in step 6:
-  45 GB, kept in the bucket until step 6 is done. Truth keeps CAMI's genome ids;
+  45 GB, kept in the bucket until COMEBin has run (tier 2). Truth keeps CAMI's genome ids;
   the harness makes them per sample. Every read segment and assembly was
   MD5-checked against CAMI's store. sha256: contigs.fna.gz
   169428b08acb996ebdf5601b6df062e0a0b608bd4d051a120ced226cc7dc2750 (1,065,674,204
@@ -40,3 +43,10 @@ notes: >
   (298,340,291 bytes), truth.tsv
   0d7e1e81040c8c710c0c89e240d237e344768543e98ebc858c818a578dbdd0b0 (86,919,029
   bytes); the BAMs' sizes and sha256 are in prepare.json beside the files.
+  Split-contig depth for SemiBin2 (E047): every contig of the concatenation cut
+  into halves <id>_1 and <id>_2 by SemiBin2's split_contigs rule (5,928,514
+  halves), and each sample's reads mapped to the halves with strobealign 0.20.0
+  --aemb -R 6; one split_depth/S<n>.tsv.gz per sample. split_depth.json beside
+  them records their sha256s, mapped bases, commands and timings. The MD5-checked
+  read files are mirrored in the bucket (source: reads_mirror) with a sha256
+  record each.

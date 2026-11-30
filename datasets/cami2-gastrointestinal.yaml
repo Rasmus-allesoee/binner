@@ -9,6 +9,8 @@ source:
   archive: https://frl.publisso.de/data/frl%3A6425518/
   prepared_by: binbench prepare --site gastrointestinal (src/binbench/prepare.py, commit 927d8d0, job 20261128t164839z-prep-rest)
   archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-gastrointestinal/
+  split_depth_by: binbench prepare --site gastrointestinal --split-depth --mirror-reads (src/binbench/prepare.py, commit 455ce43, job 20261129t201648z-e047-split)
+  reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/gastrointestinal/
 history: >
   Used early in dl_binner (E001/E002/E005 development, a GI-derived pilot).
   Development only. Prepared for the multi-split protocol in milestone 1 step 5
@@ -17,6 +19,7 @@ files:
   contigs: contigs.fna.gz
   depth: depth.tsv
   truth: truth.tsv
+  split_depth: split_depth
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
@@ -37,3 +40,10 @@ notes: >
   bytes), truth.tsv 60efabfa0029f26f6e6a73f311dad7d3adba7b60dfef37256611301fc97f2e30
   (14,744,657 bytes). prepare.json beside the files records inputs, MD5s, tools,
   commands and timings.
+  Split-contig depth for SemiBin2 (E047): every contig of the concatenation cut
+  into halves <id>_1 and <id>_2 by SemiBin2's split_contigs rule (1,040,838
+  halves), and each sample's reads mapped to the halves with strobealign 0.20.0
+  --aemb -R 6; one split_depth/S<n>.tsv.gz per sample. split_depth.json beside
+  them records their sha256s, mapped bases, commands and timings. The MD5-checked
+  read files are mirrored in the bucket (source: reads_mirror) with a sha256
+  record each.
