@@ -1,6 +1,6 @@
 # E047 — Tier 1 baselines on the dev suite
 
-Status: done (2026-11-30; job B, the test sites' inputs, still running) · Verdict: keep
+Status: done (2026-11-30) · Verdict: keep
 Branch: none (harness code in `src/binbench`, no `src/binner` change) · Datasets: `cami2-oral` (route check), `cami2-gastrointestinal`, `cami2-skin`, `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1`
 
 ## Question
@@ -208,15 +208,23 @@ benchmarks.md):
 - *Depth variance did not help MetaBAT2* (the owner's question): jgi depth
   with variance gave 23 fewer NC at ≥ 2 kb on Oral than `--aemb` mean depth.
 
-**Cost.** Job A about $6.2 and job C about $13, about $19 so far. With job B
-(about $4), E047 costs about $23 against the $17–22 estimate. SemiBin2's
-sites ran one after another, so for 4.7 hours the VM ran only one SemiBin2.
+**Cost.** Job A about $6.2, job C about $13 and job B about $6: E047 cost
+about $25 against the $17–22 estimate, mostly from slow downloads and serial
+SemiBin2 runs. SemiBin2's sites ran one after another, so for 4.7 hours the
+VM ran only one SemiBin2.
 Two sites at once would likely fit in memory (the VM peaked at about 52 GB of
 125 GB) and would probably have saved 2–3 hours (about $3–5).
 
 **Job B, the test sites' split-contig depth** (`20261130t120552z-e047-split-test`,
-commit `4ba8f6b`, n2-standard-16, 150 GB pd-standard, 8-hour cap). Started
-2026-11-30 12:05 UTC; it prepares Airways and Urogenital and scores nothing.
+commit `4ba8f6b`, n2-standard-16, 150 GB pd-standard). 7 h 24 min, exit 0,
+about $6; nothing was scored and no truth was read.
+- Airways took 239 minutes and Urogenital 205. CAMI's server gave 20–69
+  minutes per sample, slower than for the dev sites.
+- 10 split-depth files for Airways (8,297,768 halves) and 9 for Urogenital
+  (914,866). Each matches its recorded size, and each sample maps about
+  5.0 Gbp. The contig checksums match the cards, which now name the files.
+- 19 more read files (98 GB) are mirrored; the mirror now holds all 49
+  samples (254 GB).
 
 ## Verdict and next
 

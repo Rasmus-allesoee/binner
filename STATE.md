@@ -20,18 +20,16 @@ Milestone 1 steps 1–5 are done; step 6 has tier 1 done, tier 2 left.
 
 ## Current best and in flight
 
-No binner of ours yet. **Job B** (`20261130t120552z-e047-split-test`,
-n2-standard-16, 8-hour cap, about $4) prepares the test sites' split-contig
-depth (Airways, Urogenital), no scoring; started 12:05 UTC. Then: check its
-records, add `split_depth` and `reads_mirror` to the two test cards, update the
-bucket size in cloud.md, commit.
+No binner of ours yet. Nothing runs; the VM is TERMINATED, no job disks. Job
+B prepared the test sites' split-contig depth (Airways, Urogenital; nothing
+scored, cards updated).
 
 ## Cloud
 
 - Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU (T4 or L4). E047 cost about
-  $23 (jobs A $6.2, C $13, B about $4).
-- Bucket about 298 GB (about $6/month), about 400 GB after job B: the read
-  mirror (D025) and Oral's BAMs until COMEBin has run.
+  $25 (jobs A $6.2, C $13, B $6).
+- Bucket 397 GB (about $8/month): the read mirror of all 49 samples (254 GB,
+  D025) and Oral's BAMs until COMEBin has run.
 - **Owner, before 2027-01-12:** set a budget alert; decide on bucket and disk.
 
 ## Next step
@@ -42,7 +40,7 @@ stock for hours, so they go first. M2 starts on the Mac after them.
 
 > Start E048 in the binner repo: close milestone 1 (docs/plan.md step 6, D025).
 > First read STATE.md, AGENTS.md, docs/benchmarks.md, docs/cloud.md (GPU jobs)
-> and the E046 and E047 notes. Check that job B's records are in (STATE.md).
+> and the E046 and E047 notes.
 > 1. COMEBin needs BAMs. Make sorted BAMs for the three MAM targets from the
 > read mirror (`binner/reads/<site>/`, no CAMI download), recorded in the cards
 > and archived. Give `binbench baseline`'s COMEBin a min-contig setting so

@@ -371,6 +371,12 @@ pd-standard, 7 h 20 min, about $6.2; per-sample timings in each dataset's
 - *Check on Oral:* each contig's mean depth over its two halves matches its
   whole-contig depth from step 5 (correlation 0.995–0.999 on log depth,
   median ratio 1.000). SemiBin2 2.6.1's own reader loads the gzipped files.
+- *Test sites* (job `20261130t120552z-e047-split-test`, same setup, 7 h 24
+  min, about $6; nothing scored): Airways 239 minutes, Urogenital 205.
+  CAMI's server was slower than ever, 20–69 minutes per sample (1.3–4.4 MB/s
+  each, two at once). Mapping took 9–13 minutes per sample to Airways' 8.3
+  million halves and 2–3 to Urogenital's 0.9 million. The mirror grew by
+  98 GB to 254 GB.
 
 **Measured in step 6, tier 1 on the dev suite** (E047 job
 `20261130t034539z-e047-tier1`, commit `1d9707a`, n2-standard-32, 300 GB

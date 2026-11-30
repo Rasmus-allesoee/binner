@@ -11,7 +11,7 @@ before anything that could cost real money.
 | Project | `project-d17bd588-df31-488f-b16`, zone `us-central1-a` | — |
 | VM `dl-binner-cpu` | Ubuntu 24.04; e2-highmem-8 (8 vCPU, 64 GB) by default, resized per job by `run --machine-type` (for example n2-standard-32, 32 vCPU, 128 GB); usually stopped | about $0.36/hour (e2-highmem-8) or $1.55/hour (n2-standard-32) while running |
 | Boot disk | 30 GB pd-standard; OS only, no project data | about $1.20/month |
-| Bucket `gs://dl-binner-archive-167650584170` | about 298 GB (2026-11-30): dl_binner evidence archives and `keep-20261126/` (about 90 GB), the eight prepared CAMI II datasets under `binner/datasets/` (about 52 GB, 45 of it Oral's BAMs) and the dev sites' read mirror under `binner/reads/` (155 GB) | about $6/month |
+| Bucket `gs://dl-binner-archive-167650584170` | about 397 GB (2026-11-30): dl_binner evidence archives and `keep-20261126/` (about 90 GB), the eight prepared CAMI II datasets under `binner/datasets/` (about 53 GB, 45 of it Oral's BAMs) and the read mirror of all five sites under `binner/reads/` (254 GB) | about $8/month |
 
 There are no standing data disks. `scripts/gcp.sh run --disk-gb N` creates a
 pd-standard disk for one job (500 GB is about $0.67/day) and deletes it after
@@ -29,7 +29,7 @@ features) at $0.10/GB-month, about $0.04/hour for 300 GB. Free Trial credits exp
   matters: work within the credits, and ask the owner before anything that
   could cost real money.
 - **Standing charges after 2027-01-12:** the boot disk (about $1.20/month) and
-  the archive bucket (about $6/month from 2026-11-30, most of it the read mirror), plus anything left running. The
+  the archive bucket (about $8/month from 2026-11-30, most of it the read mirror), plus anything left running. The
   owner decides before then whether to keep them or copy what matters and
   delete them.
 - **Guardrails:**
