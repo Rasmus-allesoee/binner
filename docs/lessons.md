@@ -230,6 +230,9 @@ do not prove an idea is bad in general.
   CAMI gives one client about 9–14 MB/s however the work is split, and three
   samples at once were no faster than one (step 5, 2026-11-28). Size the VM
   for mapping to just keep up with downloads.
+  SemiBin2's split-contig mapping (`--aemb -R 6`, 1–6 million halves) is 2–4
+  times slower: 2–13 minutes per sample on 16 vCPUs with two samples at once,
+  still shorter than each sample's 15–44 minute download (E047, 2026-11-30).
 - **A gold-standard assembly holds fewer genomes than the sample.** Only
   genomes that assembled appear: CAMI II Oral sample 6 has 89, while Kim et
   al. count a median of 179 reference genomes per Oral sample. Check the
@@ -238,6 +241,12 @@ do not prove an idea is bad in general.
   Oral reach 758 NC on all contigs but only 516 at ≥ 2 kb, because
   fragmented genomes fall under the 200 kb bin floor once short contigs are
   dropped. A count means little without its dataset's ceiling (2026-11-29).
+- **A ≥ 2 kb score is easier, not better.** Contigs under 2 kb hold 43% of
+  assembled bp on multi-split Oral (29% under 1 kb), 24% on Skin and 13% on
+  GI. Every tool so far scores the same or more NC at ≥ 2 kb, because short
+  contigs it misses or misplaces no longer count against completeness or
+  purity, even though the ceiling is lower. Keep them in the
+  headline and in our binner; tune the length cut-off last (D025).
 - **Deep-learning binners on CPU are bound by single-threaded Python.**
   SemiBin2's training builds each batch item by item, and neither it nor VAMB
   gets faster beyond 2–4 threads; 32 threads made SemiBin2 slower (187 s per

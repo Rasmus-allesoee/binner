@@ -11,11 +11,12 @@ before anything that could cost real money.
 | Project | `project-d17bd588-df31-488f-b16`, zone `us-central1-a` | — |
 | VM `dl-binner-cpu` | Ubuntu 24.04; e2-highmem-8 (8 vCPU, 64 GB) by default, resized per job by `run --machine-type` (for example n2-standard-32, 32 vCPU, 128 GB); usually stopped | about $0.36/hour (e2-highmem-8) or $1.55/hour (n2-standard-32) while running |
 | Boot disk | 30 GB pd-standard; OS only, no project data | about $1.20/month |
-| Bucket `gs://dl-binner-archive-167650584170` | about 143 GB (2026-11-29): dl_binner evidence archives and `keep-20261126/` (about 90 GB), and the eight prepared CAMI II datasets under `binner/datasets/` (about 50 GB, 45 of it Oral's BAMs) | about $2.85/month |
+| Bucket `gs://dl-binner-archive-167650584170` | about 298 GB (2026-11-30): dl_binner evidence archives and `keep-20261126/` (about 90 GB), the eight prepared CAMI II datasets under `binner/datasets/` (about 52 GB, 45 of it Oral's BAMs) and the dev sites' read mirror under `binner/reads/` (155 GB) | about $6/month |
 
 There are no standing data disks. `scripts/gcp.sh run --disk-gb N` creates a
 pd-standard disk for one job (500 GB is about $0.67/day) and deletes it after
-the job. Free Trial credits expire **2027-01-12**. The balance is only visible in the Cloud console
+the job. `--disk-type pd-balanced` is faster for I/O-heavy tools (SemiBin2's CSV
+features) at $0.10/GB-month, about $0.04/hour for 300 GB. Free Trial credits expire **2027-01-12**. The balance is only visible in the Cloud console
 (Billing → Credits).
 
 ## Billing and quotas (checked 2026-11-28)
@@ -28,7 +29,7 @@ the job. Free Trial credits expire **2027-01-12**. The balance is only visible i
   matters: work within the credits, and ask the owner before anything that
   could cost real money.
 - **Standing charges after 2027-01-12:** the boot disk (about $1.20/month) and
-  the archive bucket (about $2.80/month in November 2026), plus anything left running. The
+  the archive bucket (about $6/month from 2026-11-30, most of it the read mirror), plus anything left running. The
   owner decides before then whether to keep them or copy what matters and
   delete them.
 - **Guardrails:**
@@ -182,10 +183,13 @@ the GPU again, so the VM is back to a plain machine type.
 4. **Log to files.** Every command writes its output to a log file on the VM,
    and the logs come back with the results.
 5. **Clean up.** Archive results to the bucket (prepared inputs, metrics, bins;
-   not reads or BAMs, which can be regenerated). The one exception is
-   multi-split Oral's BAMs (`binner/datasets/cami2-oral/bam/`, 45 GB, about
-   $0.90/month): delete them once COMEBin has run in step 6. Delete temporary
-   disks. Confirm the VM is `TERMINATED`.
+   not BAMs, which can be regenerated). Two exceptions:
+   - multi-split Oral's BAMs (`binner/datasets/cami2-oral/bam/`, 45 GB, about
+     $0.90/month): delete them once COMEBin has run (tier 2, E047);
+   - the read mirror (`binner/reads/`, D025): CAMI's server gives about 8 MB/s,
+     so a fresh download costs hours per site, while the mirror copies at
+     hundreds of MB/s inside Google Cloud.
+   Delete temporary disks. Confirm the VM is `TERMINATED`.
 
 ## Archive bucket layout
 
@@ -194,6 +198,9 @@ the GPU again, so the VM is back to a plain machine type.
   calls; see `README.txt` and `SHA256SUMS` there.
 - New prefixes:
   - `binner/datasets/<id>/` for prepared inputs;
+  - `binner/reads/<site>/S<n>.fq.gz` for every sample's MD5-checked
+    interleaved reads as CAMI ships them, each with `S<n>.json` (source
+    segments, MD5s, sha256, bytes), written by `binbench prepare --mirror-reads`;
   - `binner/runs/<run id>/` for outputs worth keeping;
   - `binner/baselines/<dataset>-<tool>-<UTC time>/` for a published tool's
     bins in our TSV format, its `baseline.json` and its log (written by

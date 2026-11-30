@@ -357,6 +357,21 @@ CAMI served about 8 MB/s instead of the pilot's 11–14.
 - *Tier 1 elsewhere:* Gastrointestinal and Skin should take about as long as
   Oral. Each MAM target trains one SemiBin2 model, about an hour.
 
+**Measured in step 6, split-contig depth for SemiBin2** (E047 job
+`20261129t201648z-e047-split`, commit `455ce43`, n2-standard-16, 150 GB
+pd-standard, 7 h 20 min, about $6.2; per-sample timings in each dataset's
+`split_depth.json`).
+- *Per site:* Oral 164 minutes, Gastrointestinal 134, Skin 142, set by
+  downloads again (15–44 minutes per sample, two samples at once).
+- *Mapping per sample* (`--aemb -R 6` to the halves, 16 threads): 6–10
+  minutes on Oral's 5.9 million halves, 2–12 on Gastrointestinal's 1.0
+  million, 5–13 on Skin's 2.4 million; 1–5 minutes to a MAM target's halves.
+- *Read mirror:* 155 GB for 30 samples, about one minute per sample to copy
+  into the bucket.
+- *Check on Oral:* each contig's mean depth over its two halves matches its
+  whole-contig depth from step 5 (correlation 0.995–0.999 on log depth,
+  median ratio 1.000). SemiBin2 2.6.1's own reader loads the gzipped files.
+
 **What this means in time.**
 - Steps 5 and 6 together are about 1–2 days of unattended VM time and roughly
   $30–50 of credits, well within the credits, which expire 2027-01-12.
@@ -477,12 +492,15 @@ environment):
 1. **Tier 1, everywhere:** SemiBin2, VAMB and MetaBAT2, plus our floor
    `configs/baseline-hdbscan.yaml`.
    - *Where:* every dev site (multi-split and MAM targets) and the test
-     milestone.
+     milestone. The floor runs on the MAM targets only: sklearn HDBSCAN on
+     146 features does not scale to 100,000–300,000 contigs (E047).
    - *Why these:* two different strong architectures that run on CPU (a
      contrastive model with marker re-clustering, and a VAE with medoid
      clustering), plus a floor that runs in minutes.
-2. **Tier 2, multi-split Oral only:** the two strongest published tools there.
-   - *COMEBin:* the best without taxonomy, 206 HQ assemblies.
+2. **Tier 2, mainly multi-split Oral:** the two strongest published tools there.
+   - *COMEBin:* the best without taxonomy, 206 HQ assemblies. Run on Oral with
+     contigs ≥ 2 kb (the pre-filter TaxVAMB's benchmark applied to every
+     binner) and on the three MAM targets at its default (D025).
    - *TaxVAMB:* the best overall, 251. It is included only if its taxonomy
      step (an MMseqs2 or Metabuli database of 100 GB or more) fits the disk
      and time.
@@ -491,7 +509,9 @@ environment):
    - *CompleteBin:* the test case for the all-contigs universe, because it
      bins contigs down to 900 bp. It joins only if a CPU pilot on one MAM
      target finishes within about 8 VM-hours (its README: "training can run
-     on CPU, but a CUDA GPU is recommended").
+     on CPU, but a CUDA GPU is recommended"). Headline numbers only at its
+     published settings; a run with fewer epochs or other changes is
+     labelled as modified (D025).
    - *QuickBin:* CPU-only Java in BBTools, already in
      `agent_context/tools_repo/BBTools`. It joins only if VM time remains.
    - *GenomeFace:* listed if it is runnable. Its training needs a GPU;

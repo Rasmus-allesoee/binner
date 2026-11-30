@@ -98,8 +98,9 @@ days of unattended VM time, well within the credits.
      Gastrointestinal and Skin, then the test sites (Airways, Urogenital),
      which stay sealed.
    - *Bookkeeping:* process one site at a time and delete its reads after
-     mapping. Record checksums and sizes in the cards. Archive the prepared
-     inputs (not reads or BAMs) to the bucket.
+     mapping (since E047 the reads are mirrored in the bucket instead, D025).
+     Record checksums and sizes in the cards. Archive the prepared inputs
+     (not BAMs) to the bucket.
 6. **Baselines in tiers** (in progress; benchmarks.md says why several and
    what they cost).
    - *E046 (done 2026-11-29, D024):* the harness passes on multi-split Oral
@@ -110,10 +111,12 @@ days of unattended VM time, well within the credits.
      Gastrointestinal, Skin and the three MAM targets.
    - *Tier 1:* SemiBin2, VAMB, MetaBAT2 and our floor, on every dev site and
      MAM target.
-   - *Tier 2, multi-split Oral only:* COMEBin, and TaxVAMB if its taxonomy
-     step fits.
-   - *Tier 3, optional:* a CompleteBin CPU pilot of at most about 8 VM-hours;
-     QuickBin if time remains.
+   - *Tier 2 (D025):* COMEBin on multi-split Oral with contigs ≥ 2 kb
+     (TaxVAMB's pre-filter) and on the three MAM targets at its default;
+     TaxVAMB if its taxonomy step fits.
+   - *Tier 3, optional:* a CompleteBin CPU pilot of at most about 8 VM-hours,
+     at its published settings (a run changed to fit is labelled as modified
+     and kept out of headline comparisons); QuickBin if time remains.
    - *Validation rule (benchmarks.md):* on multi-split Oral at ≥ 2 kb, our
      SemiBin2, COMEBin and VAMB are each within ±15% of TaxVAMB's 178, 206
      and 198, and MetaBAT2 is the lowest of the four.

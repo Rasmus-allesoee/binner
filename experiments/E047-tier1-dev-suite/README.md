@@ -91,7 +91,24 @@ dataset's ceiling (benchmarks.md: GI 265 / 240, Skin 595 / 497, MAM targets
 
 ## Results
 
-Pending.
+**Inputs (job A, `20261129t201648z-e047-split`, commit `455ce43`).**
+- Ran on n2-standard-16 with a 150 GB pd-standard disk: 7 h 20 min, exit 0,
+  about $6.2. Downloads set the pace again (Oral 164 min, GI 134, Skin 142).
+- Produced 10 split-depth files for each of the six dev datasets (Oral
+  5,928,514 halves, GI 1,040,838, Skin 2,432,222, MAM targets 77,638–212,968).
+  Each sample maps about 5.0 Gbp to its site's halves. Sizes, sha256s and
+  timings are in `split_depth.json`, and the cards name the files.
+- Read mirror: 30 MD5-checked read files, 155 GB, in
+  `binner/reads/<site>/`, each with a sha256 record.
+- Checks:
+  - every Oral file matches its recorded sha256;
+  - each contig's mean depth over its halves matches its step 5 whole-contig
+    depth (r 0.995–0.999 on log depth, median ratio 1.000);
+  - SemiBin2 2.6.1's own `generate_cov_from_abundances` reads the gzipped
+    Oral MAM files (7,027 contigs ≥ 1 kb, 10 columns).
+
+**Binners (job C, `20261130t034539z-e047-tier1`, commit `1d9707a`,
+n2-standard-32, 300 GB pd-balanced).** Running.
 
 ## Verdict and next
 

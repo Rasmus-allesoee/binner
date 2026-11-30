@@ -4,6 +4,50 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D025 — 2026-11-30: Mirror the reads; keep short contigs; tier 2 plans for COMEBin and CompleteBin
+
+**Decision.**
+- **Read mirror.** Every MD5-checked read file is kept in the bucket
+  (`binner/reads/<site>/`, about 155 GB for the dev sites, about $3/month).
+  Oral's BAMs stay until COMEBin has run; other BAMs are made from the mirror
+  when a tool needs them.
+- **Short contigs stay in.** The headline universe stays all contigs, and our
+  binner keeps a low minimum contig length (500 bp in dl_binner) during
+  research. The length cut-off is tuned once, near the end, as an ordinary
+  hyperparameter on dev data. The ≥ 2 kb universe stays the secondary score.
+- **COMEBin (tier 2):** on multi-split Oral with contigs ≥ 2 kb (the
+  pre-filter TaxVAMB's benchmark used for every binner) and on the three MAM
+  targets at its default. Not on the full GI and Skin sites unless a run there
+  is cheap.
+- **CompleteBin (tier 2, optional):** only at its published settings for
+  headline numbers. A run with fewer epochs or other source changes to fit
+  memory or time is labelled as modified and kept out of headline
+  comparisons.
+
+**Why.**
+- `--aemb` keeps only mean depth. Variance across a contig, read-pair links
+  and BAMs for COMEBin all need the reads again, and CAMI's server gives about
+  8 MB/s (hours per site). From the bucket a site copies in minutes.
+- A ≥ 2 kb score is easier, not better: on Oral 43% of assembled bp is in
+  contigs under 2 kb (Skin 24%, GI 13%). A binner that drops them gives up
+  genomes a stronger one can still complete. Tuning the cut-off early would
+  hide the very contigs where a better representation can win.
+- COMEBin on CPU or on all of multi-split Oral costs too much for one baseline;
+  ≥ 2 kb is an established, published protocol, and the MAM targets are small.
+- Changing a tool's training changes the tool; its numbers would not be
+  its published method's.
+
+**Alternatives.**
+- *Delete reads after mapping* (the step 5 rule): saves about $3/month but
+  makes every new input a slow CAMI download.
+- *Keep BAMs instead of reads:* larger per site, and fixed to one reference.
+- *Raise the minimum to 1–2 kb now:* faster and easier to score well, but it
+  caps recovery where short contigs matter most (Oral).
+
+**Revisit** before 2027-01-12, when the owner decides what the bucket keeps,
+or if a tier 2 run shows COMEBin's ≥ 2 kb numbers far from its published
+range.
+
 ## D024 — 2026-11-29: Harness validated without COMEBin; SemiBin2 elsewhere runs from split-contig depth
 
 **Decision.**
