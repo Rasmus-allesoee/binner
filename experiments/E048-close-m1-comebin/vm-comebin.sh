@@ -21,10 +21,13 @@ if ! nvidia-smi >/dev/null 2>&1; then
   command -v ubuntu-drivers >/dev/null || sudo -E apt-get install -y -q ubuntu-drivers-common || exit 40
   sudo ubuntu-drivers list --gpgpu
   sudo -E ubuntu-drivers install --gpgpu || exit 40
-  # --gpgpu installs the headless driver; nvidia-smi comes with the matching utils.
-  ver="$(dpkg-query -W -f='${Package}\n' 'nvidia-headless-no-dkms-*-server' 2>/dev/null |
-    sed -n 's/^nvidia-headless-no-dkms-\([0-9]*\)-server$/\1/p' | sort -n | tail -n 1)"
-  [ -n "$ver" ] && { sudo -E apt-get install -y -q "nvidia-utils-$ver-server" || exit 40; }
+  # --gpgpu installs the headless driver (on 2026-12-02 the "open" kernel modules:
+  # nvidia-headless-no-dkms-595-server-open); nvidia-smi comes with the matching
+  # nvidia-utils-<version>-server, shared by the open and closed variants.
+  ver="$(dpkg-query -W -f='${Package}\n' 'nvidia-headless-no-dkms-*' 2>/dev/null |
+    sed -n 's/^nvidia-headless-no-dkms-\([0-9]*\)-server.*$/\1/p' | sort -n | tail -n 1)"
+  [ -n "$ver" ] || exit 40
+  sudo -E apt-get install -y -q "nvidia-utils-$ver-server" || exit 40
   sudo modprobe nvidia || true
   nvidia-smi || exit 41
 fi
