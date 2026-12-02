@@ -413,9 +413,7 @@ def run_baseline(
     tool = TOOLS[tool_name]
     if min_contig_bp is not None and tool.input_min_bp is None:
         takes = ", ".join(sorted(t.name for t in TOOLS.values() if t.input_min_bp is not None))
-        raise SystemExit(
-            f"{tool.name} applies its own length rule; only {takes} take --min-contig"
-        )
+        raise SystemExit(f"{tool.name} applies its own length rule; only {takes} take --min-contig")
     out = out.resolve()  # the tool runs in out/work, so every path must be absolute
     if out.exists():
         raise SystemExit(f"{out} exists; give a new output folder")

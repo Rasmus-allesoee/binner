@@ -22,11 +22,17 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--depth", help="depth TSV: contig_id then one column per sample")
     p_run.add_argument("--config", help="YAML config (default: built-in baseline)")
     p_run.add_argument("--out", required=True, help="output directory (bins.tsv, run.json)")
+    p_run.add_argument("--refs", help="folder of declared reference files (default: $BINNER_REFS)")
+    p_run.add_argument("--cache", help="folder for reusable stage outputs (marker tables)")
+    p_run.add_argument("--threads", type=int, default=1, help="threads (default: 1)")
 
     args = parser.parse_args(argv)
     if args.command == "run":
         config = Config.from_yaml(args.config) if args.config else Config()
-        result = run(args.contigs, args.depth, config, args.out)
+        result = run(
+            args.contigs, args.depth, config, args.out,
+            refs_dir=args.refs, cache_dir=args.cache, threads=args.threads,
+        )  # fmt: skip
         json.dump(result.stats, sys.stdout, indent=1)
         sys.stdout.write("\n")
     return 0

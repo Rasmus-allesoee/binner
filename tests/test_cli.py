@@ -77,3 +77,63 @@ def test_sealed_dataset_refuses_without_milestone(workspace):
     with pytest.raises(SealedDatasetError):
         binbench_main(["run", "--dataset", "toy-test", "--config", str(config)])
     assert not (tmp_path / "results" / "runs.jsonl").exists()
+
+
+def test_refs_installs_and_checks_panels(marker_community, test_panel, tmp_path, capsys):
+    refs = tmp_path / "refs"
+    source = marker_community["panel_path"]
+    args = ["refs", "--panel", test_panel.name, "--from", str(source), "--refs", str(refs)]
+    assert binbench_main(args) == 0
+    assert (refs / test_panel.filename).read_bytes() == source.read_bytes()
+    assert "installed" in capsys.readouterr().out
+    assert binbench_main(args) == 0
+    assert "in place" in capsys.readouterr().out
+    # Another file never takes a panel's place.
+    wrong = ["refs", "--panel", test_panel.name, "--from", str(marker_community["truth"])]
+    with pytest.raises(ValueError, match="SHA-256"):
+        binbench_main([*wrong, "--refs", str(tmp_path / "x")])
+    with pytest.raises(SystemExit, match="needs --from"):
+        binbench_main(["refs", "--panel", test_panel.name, "--refs", str(tmp_path / "y")])
+    with pytest.raises(SystemExit, match="unknown panel"):
+        binbench_main(["refs", "--panel", "nope"])
+
+
+def test_run_v0_uses_refs_cache_and_threads(
+    marker_community, test_panel, tmp_path, monkeypatch, capsys
+):
+    cards, data = tmp_path / "cards", tmp_path / "data"
+    for name in ("cards", "results", "runs"):
+        (tmp_path / name).mkdir()
+    (cards / "toy-v0.yaml").write_text(
+        "id: toy-v0\ntitle: toy\nrole: dev\nstatus: ready\nkind: simulated\n"
+        "source: {}\nhistory: synthetic\n"
+        "files: {contigs: contigs.fna, depth: depth.tsv, truth: truth.tsv}\n"
+        "protocol: {min_bin_bp: 0}\n"
+    )
+    (data / "toy-v0").mkdir(parents=True)
+    for key in ("contigs", "depth", "truth"):
+        shutil.copy(marker_community[key], data / "toy-v0" / marker_community[key].name)
+    (data / "refs").mkdir()
+    shutil.copy(marker_community["panel_path"], data / "refs" / test_panel.filename)
+    monkeypatch.setenv("BINNER_DATASETS", str(cards))
+    monkeypatch.setenv("BINNER_DATA", str(data))
+    monkeypatch.delenv("BINNER_REFS", raising=False)
+    monkeypatch.setenv("BINNER_RESULTS", str(tmp_path / "results"))
+    monkeypatch.setenv("BINNER_RUNS", str(tmp_path / "runs"))
+    config = tmp_path / "v0.yaml"
+    config.write_text(
+        "method: v0\nmin_contig_length: 1000\nmarkers: test-panel\nknn_k: 10\n"
+        "leiden_percentiles: [100]\nleiden_bandwidths: [1.0]\nleiden_resolutions: [0.05]\n"
+        "min_bin_bp: 0\n"
+    )
+    argv = ["run", "--dataset", "toy-v0", "--config", str(config), "--threads", "2"]
+    assert binbench_main([*argv, "--label", "v0"]) == 0
+    record = runs(tmp_path)[0]
+    assert record["metrics"]["nc"] == 3
+    assert record["binner_stats"]["threads"] == 2
+    assert record["binner_stats"]["markers"]["cache"] == "written"
+    assert list((tmp_path / "runs" / "cache").glob("markers-*.tsv"))
+    assert (tmp_path / "runs" / record["run_id"] / "binner" / "candidates.npz").exists()
+    assert binbench_main(argv) == 0
+    assert runs(tmp_path)[1]["binner_stats"]["markers"]["cache"] == "hit"
+    capsys.readouterr()

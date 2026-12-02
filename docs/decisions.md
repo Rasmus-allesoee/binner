@@ -4,6 +4,47 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D028 — 2026-12-03: v0 becomes the default binner; E050 grows the candidate pool
+
+**Decision.**
+- **`configs/default.yaml` is v0** (E049): marker genes from SemiBin2's
+  107-family panel (a declared reference, checked by SHA-256), z-scored TNF
+  and 4×-weighted log depth, an exact kNN graph with 96 Leiden runs, intact
+  contigs ≥ 200 kb, and DAS Tool selection. `configs/v0.yaml` stays as the
+  record of E049's runs.
+- **E050 adds candidates.** In order of evidence:
+  1. long-contig groups that RBER's length node sizes cannot form;
+  2. marker-guided splitting of contaminated candidates;
+  3. breaking exact DAS Tool score ties by size.
+  This revises the "marker-guided splitting first" in E049's rule.
+
+**Why.**
+- E049's rule, stated before any run: keep if v0 beats the floor on every MAM
+  target and the three reach 52 NC. v0 reached 55, 21 and 21 (97) against the
+  floor's 12, 1 and 0, and SemiBin2's 87.
+- Selection took 97 of the pool's 105-genome ceiling (S ≥ 0.9 C), so the pool
+  is the limit.
+- Of the 87 reachable genomes the pool misses:
+  - 16 are long-contig genomes. In 6 of them, mutual nearest neighbours are
+    never joined, because of RBER's bp-squared penalty; SemiBin2 recovers all
+    6. Splitting cannot help these.
+  - 13 are non-twin contaminated genomes, which splitting can help. On
+    multi-split data splitting matters more (E047), so it stays in E050.
+  - 6 genomes were lost to the N50 tie-break, at almost no cost to fix.
+
+**Alternatives.**
+- *Splitting first, as the rule said:* it addresses fewer MAM genomes, and
+  the long-contig cause is proven.
+- *A learned representation now:* the short-contig losses (31) and
+  composition twins (27) are larger, but no simple generator fixes them; they
+  come after E050.
+- *Not promoting until the multi-split dev sites are run:* the floor is the
+  only prior config, and v0 beats it on every target.
+
+**Revisit** after the binner's first VM check on the multi-split dev sites
+(Oral, GI, Skin). If it loses a large amount to the floor there, or falls far
+below tier 1, check the promotion again.
+
 ## D027 — 2026-12-02: Milestone 1 closes without COMEBin; its published number stands
 
 **Decision.**

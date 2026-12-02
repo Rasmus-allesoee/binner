@@ -148,6 +148,7 @@ starts cost nothing.
 - *Oral's BAMs* (45 GB in the bucket, about $0.90 per month) are what COMEBin
   needs. Keeping them until the credits expire costs about $1.20. Remaking
   them from the read mirror would take about an hour on an n2-standard-32. So
-  keep them unless the owner chooses otherwise.
+  keep them unless the owner chooses otherwise. *Owner, 2026-12-02:* keep
+  them in the bucket.
 
 **Next:** M2's first experiment, E049, on the Mac (STATE.md).

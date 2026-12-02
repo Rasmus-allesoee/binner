@@ -46,3 +46,23 @@ def community(tmp_path_factory) -> dict[str, Path]:
                 dp.write(cid + "\t" + "\t".join(f"{c:.3f}" for c in cov) + "\n")
                 tr.write(f"{cid}\t{genome}\t{length}\n")
     return {"contigs": fasta, "depth": depth, "truth": truth, "root": root}
+
+
+@pytest.fixture(scope="session")
+def marker_community(tmp_path_factory) -> dict:
+    """Three genomes that carry one copy of every family of an 8-family test panel."""
+    from synthetic_genes import write_marker_community
+
+    return write_marker_community(tmp_path_factory.mktemp("marker-community"))
+
+
+@pytest.fixture
+def test_panel(marker_community, monkeypatch):
+    """Register the marker community's test panel next to the real ones."""
+    from types import MappingProxyType
+
+    from binner import markers
+
+    panel = marker_community["panel"]
+    monkeypatch.setattr(markers, "PANELS", MappingProxyType({**markers.PANELS, panel.name: panel}))
+    return panel

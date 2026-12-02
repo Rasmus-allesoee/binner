@@ -4,6 +4,7 @@
     binbench eval --dataset ID --bins bins.tsv          score a binning (logged)
     binbench eval --truth truth.tsv --bins bins.tsv     ad hoc scoring (not logged)
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
+    binbench refs [--panel NAME] [--from marker.hmm]    install a declared reference file
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
     binbench prepare --site oral --split-depth [--mirror-reads] [--upload]
@@ -26,7 +27,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from binbench.datasets import Dataset, load_registry, runs_dir
+from binbench.datasets import Dataset, cache_dir, load_registry, refs_dir, runs_dir
 from binbench.metrics import evaluate_universes, summary
 from binbench.runlog import check_access, git_state, log_run, new_run_id, read_runs
 from binbench.truth import load_truth
@@ -129,6 +130,8 @@ def cmd_eval(args) -> int:
 
 
 def cmd_run(args) -> int:
+    import os
+
     from binner.pipeline import Config, run
 
     ds = _dataset(load_registry(), args.dataset)
@@ -138,13 +141,51 @@ def cmd_run(args) -> int:
     run_id = new_run_id()
     out = runs_dir() / run_id / "binner"
     depth = ds.path("depth") if "depth" in ds.files else None
-    result = run(ds.path("contigs"), depth, config, out)
+    result = run(
+        ds.path("contigs"), depth, config, out,
+        refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,
+    )  # fmt: skip
     reports = _score(ds, out / "bins.tsv", args)
     extra = {
         "config": {"path": args.config, "digest": config.digest()},
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
+    return 0
+
+
+def cmd_refs(args) -> int:
+    """Install a marker panel's HMM file into the refs folder, checking its SHA-256.
+
+    Without --from, panel semibin2-107 is taken from the `semibin2` pixi
+    environment (SemiBin2's own `marker.hmm`), where the declared reference
+    comes from.
+    """
+    from binbench.datasets import repo_root
+    from binner.markers import PANELS, install_reference
+    from binner.pipeline import sha256_file
+
+    if args.panel not in PANELS:
+        raise SystemExit(f"unknown panel {args.panel!r}; available: {sorted(PANELS)}")
+    panel = PANELS[args.panel]
+    dest_root = Path(args.refs) if args.refs else refs_dir()
+    dest = dest_root / panel.filename
+    if dest.exists() and sha256_file(dest) == panel.sha256:
+        print(f"{panel.name}: {dest} is in place")
+        return 0
+    if args.source:
+        source = Path(args.source)
+    elif panel.name == "semibin2-107":
+        pattern = ".pixi/envs/semibin2/lib/python3*/site-packages/SemiBin/marker.hmm"
+        found = sorted(repo_root().glob(pattern))
+        if not found:
+            raise SystemExit(
+                "no SemiBin2 environment: run `pixi install -e semibin2` or use --from"
+            )
+        source = found[0]
+    else:
+        raise SystemExit(f"panel {panel.name!r} needs --from PATH")
+    print(f"{panel.name}: installed {install_reference(panel, source, dest_root)}")
     return 0
 
 
@@ -280,8 +321,17 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="run the binner on a dataset and score it")
     p_run.add_argument("--dataset", required=True)
     p_run.add_argument("--config", required=True, help="binner YAML config")
+    p_run.add_argument("--threads", type=int, help="binner threads (default: all CPUs)")
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
+
+    p_refs = sub.add_parser("refs", help="install a declared reference file (marker HMM)")
+    p_refs.add_argument(
+        "--panel", default="semibin2-107", help="marker panel (default: %(default)s)"
+    )
+    p_refs.add_argument("--from", dest="source", help="HMM file to install (default: SemiBin2's)")
+    p_refs.add_argument("--refs", help="target folder (default: $BINNER_REFS or <data>/refs)")
+    p_refs.set_defaults(func=cmd_refs)
 
     from binbench.prepare import SITES
 

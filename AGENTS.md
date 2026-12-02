@@ -123,9 +123,10 @@ The loop is: question → quick test on dev data → note → decision.
 Use only these record types. If something seems to need a new type of record,
 put it in one of these instead.
 
-- **`STATE.md`:** overwrite it at the end of every session, in 60 lines or
-  fewer. It holds the current best, what is in flight, cloud status, and the
-  next step with a copy-ready prompt.
+- **`STATE.md`:** overwrite it at the end of every session. It holds the
+  current best, what is in flight, cloud status, and the next step with a
+  copy-ready prompt. Aim for about 60 lines, but treat that as a soft guide with
+  a wide margin: never drop useful, valid information to meet it.
 - **`experiments/E###-slug.md`:** one per experiment, using the template in
   `experiments/README.md`, plus a line in `INDEX.md`. Numbering continues from
   dl_binner's E043, so every E-number is unique across both repos.

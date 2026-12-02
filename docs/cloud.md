@@ -213,8 +213,9 @@ attached, which costs nothing while it is stopped. The next job without
 5. **Clean up.** Archive results to the bucket (prepared inputs, metrics, bins;
    not BAMs, which can be regenerated). Two exceptions:
    - multi-split Oral's BAMs (`binner/datasets/cami2-oral/bam/`, 45 GB, about
-     $0.90/month): kept while COMEBin may still run (D027), and remade
-     from the read mirror if deleted;
+     $0.90/month): the owner chose to keep them (2026-12-02), so COMEBin can
+     still run (D027). If they are ever deleted, they can be remade from the
+     read mirror;
    - the read mirror (`binner/reads/`, D025): CAMI's server gives about 8 MB/s,
      so a fresh download costs hours per site, while the mirror copies at
      hundreds of MB/s inside Google Cloud.

@@ -1,8 +1,27 @@
-"""The binning pipeline: config -> features -> clustering -> bins.
+"""The binning pipeline: config -> contigs -> method -> bins.
 
-A config is a small YAML file (see configs/). Unknown keys are an error, so a
-typo can never silently fall back to a default. Every run writes `bins.tsv` and
-`run.json` (config, version, input checksums, counts and stage timings).
+Two methods:
+- `baseline-hdbscan`, the floor: standardized log TNF and log1p depth clustered
+  with HDBSCAN. A transparent reference, not the product.
+- `v0` (E049), M2's first binner:
+  1. contigs of at least `min_contig_length` bp;
+  2. marker genes (`binner.markers`, a declared reference panel, cached);
+  3. features: log TNF and log(1 + depth), each z-scored and divided by the
+     square root of its width, the depth block times `depth_weight`;
+  4. an exact kNN graph and a grid of Leiden runs (`binner.graph`), every
+     cluster with a marker gene being a candidate bin, plus every contig of at
+     least `singleton_min_bp` as a candidate on its own;
+  5. DAS Tool selection over that pool (`binner.select`).
+
+A config is a small YAML file (see configs/). Unknown keys are an error, and so
+is a key the chosen method does not use, so a typo or a stray setting can never
+silently fall back to a default.
+
+Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, and for
+`v0` the reference directory holding the marker panel. Outputs in the run
+folder: `bins.tsv` and `run.json` (config, version, input checksums, counts and
+stage timings); `v0` also writes `candidates.npz` (every Leiden labelling, for
+diagnostics) and `selection.tsv` (each selected bin's source and marker quality).
 """
 
 from __future__ import annotations
@@ -10,7 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from dataclasses import asdict, dataclass, fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import numpy as np
@@ -21,27 +40,116 @@ from binner.cluster import hdbscan_bins, standardize
 from binner.features import abundance_features, kmer_frequencies
 from binner.io import read_depth, read_fasta, write_bins
 
-METHODS = ("baseline-hdbscan",)
+COMMON_KEYS = ("method", "min_contig_length", "kmer_k", "kmer_pseudocount", "min_bin_bp")
+METHOD_KEYS = {
+    "baseline-hdbscan": (
+        *COMMON_KEYS,
+        "abundance_transform",
+        "abundance_weight",
+        "min_cluster_size",
+    ),
+    "v0": (
+        *COMMON_KEYS,
+        "depth_weight",
+        "markers",
+        "marker_min_hmm_coverage",
+        "knn_k",
+        "leiden_percentiles",
+        "leiden_bandwidths",
+        "leiden_resolutions",
+        "leiden_fix_seeds",
+        "seed",
+        "singleton_min_bp",
+        "dastool_score_threshold",
+        "dastool_duplicate_penalty",
+        "dastool_megabin_penalty",
+        "dastool_max_iter_post_threshold",
+    ),
+}
+METHODS = tuple(METHOD_KEYS)
+TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
 
 
 @dataclass(frozen=True)
 class Config:
-    """All settings of one binning run. Field defaults are the `baseline-hdbscan` floor."""
+    """All settings of one binning run.
+
+    Defaults are the `baseline-hdbscan` floor for its keys and E049's v0 values
+    for the v0 keys. Only the keys of the chosen method are part of the config's
+    identity (`as_dict`, `digest`).
+    """
 
     method: str = "baseline-hdbscan"
     min_contig_length: int = 1500
     kmer_k: int = 4
     kmer_pseudocount: float = 1.0
+    min_bin_bp: int = 200_000
+    # baseline-hdbscan
     abundance_transform: str = "log1p"
     abundance_weight: float = 1.0
     min_cluster_size: int = 10
-    min_bin_bp: int = 200_000
+    # v0
+    depth_weight: float = 4.0
+    markers: str = "semibin2-107"
+    marker_min_hmm_coverage: float = 0.5
+    knn_k: int = 100
+    leiden_percentiles: tuple[float, ...] = (50.0, 80.0, 100.0)
+    leiden_bandwidths: tuple[float, ...] = (0.25, 0.5, 1.0, 2.0)
+    leiden_resolutions: tuple[float, ...] = (1.0, 5.0, 10.0, 30.0, 50.0, 70.0, 90.0, 110.0)
+    leiden_fix_seeds: bool = True
+    seed: int = 0
+    singleton_min_bp: int = 200_000
+    dastool_score_threshold: float = 0.5
+    dastool_duplicate_penalty: float = 0.6
+    dastool_megabin_penalty: float = 0.5
+    dastool_max_iter_post_threshold: int = 10
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
             raise ValueError(f"unknown method {self.method!r}; available: {METHODS}")
+        for key in TUPLE_KEYS:
+            object.__setattr__(self, key, tuple(float(x) for x in getattr(self, key)))
         if self.min_contig_length < 1 or self.min_bin_bp < 0 or self.min_cluster_size < 2:
             raise ValueError("min_contig_length >= 1, min_bin_bp >= 0 and min_cluster_size >= 2")
+        foreign = [
+            f.name
+            for f in fields(self)
+            if f.name not in METHOD_KEYS[self.method] and getattr(self, f.name) != f.default
+        ]
+        if foreign:
+            raise ValueError(f"settings {foreign} do not apply to method {self.method!r}")
+        if self.method == "v0":
+            self._check_v0()
+
+    def _check_v0(self) -> None:
+        if self.depth_weight < 0 or self.knn_k < 1 or self.singleton_min_bp < 0:
+            raise ValueError("depth_weight >= 0, knn_k >= 1 and singleton_min_bp >= 0")
+        if not 0 < self.marker_min_hmm_coverage <= 1:
+            raise ValueError("marker_min_hmm_coverage must be in (0, 1]")
+        if not (self.leiden_percentiles and self.leiden_bandwidths and self.leiden_resolutions):
+            raise ValueError("the Leiden grid needs at least one value per axis")
+        self.leiden_runs()  # LeidenRun and DasToolParams validate their own values
+        self.dastool_params()
+
+    def leiden_runs(self):
+        from binner.graph import LeidenRun
+
+        return [
+            LeidenRun(p, b, r)
+            for p in self.leiden_percentiles
+            for b in self.leiden_bandwidths
+            for r in self.leiden_resolutions
+        ]
+
+    def dastool_params(self):
+        from binner.select import DasToolParams
+
+        return DasToolParams(
+            score_threshold=self.dastool_score_threshold,
+            duplicate_penalty=self.dastool_duplicate_penalty,
+            megabin_penalty=self.dastool_megabin_penalty,
+            max_iter_post_threshold=self.dastool_max_iter_post_threshold,
+        )
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> Config:
@@ -50,11 +158,24 @@ class Config:
         unknown = sorted(set(data) - known)
         if unknown:
             raise ValueError(f"{path}: unknown config keys {unknown}")
+        method = data.get("method", cls.method)
+        if method in METHOD_KEYS:
+            unused = sorted(set(data) - set(METHOD_KEYS[method]))
+            if unused:
+                raise ValueError(f"{path}: keys {unused} do not apply to method {method!r}")
         return cls(**data)
 
+    def as_dict(self) -> dict:
+        """The chosen method's settings (lists for tuples), as recorded in run.json."""
+        out = {}
+        for key in METHOD_KEYS[self.method]:
+            value = getattr(self, key)
+            out[key] = list(value) if isinstance(value, tuple) else value
+        return out
+
     def digest(self) -> str:
-        """Short stable hash of the settings, for logs and caches."""
-        payload = json.dumps(asdict(self), sort_keys=True).encode()
+        """Short stable hash of the method's settings, for logs and caches."""
+        payload = json.dumps(self.as_dict(), sort_keys=True).encode()
         return hashlib.sha256(payload).hexdigest()[:12]
 
 
@@ -70,24 +191,21 @@ def sha256_file(path: str | Path) -> str:
 class RunResult:
     binning: dict[str, str]
     stats: dict
+    artifacts: dict = field(default_factory=dict)
 
 
-def bin_contigs(
-    contigs_path: str | Path, depth_path: str | Path | None, config: Config
-) -> RunResult:
-    """Run the configured method; return the binning and run statistics (no files written)."""
-    timings: dict[str, float] = {}
-    t0 = time.perf_counter()
+def _read_contigs(contigs_path, min_length: int):
     ids, seqs, total, total_bp = [], [], 0, 0
     for name, seq in read_fasta(contigs_path):
         total += 1
         total_bp += len(seq)
-        if len(seq) >= config.min_contig_length:
+        if len(seq) >= min_length:
             ids.append(name)
             seqs.append(seq)
-    lengths = np.array([len(s) for s in seqs], dtype=np.int64)
-    timings["read"] = time.perf_counter() - t0
+    return ids, seqs, total, total_bp
 
+
+def _floor(ids, seqs, lengths, depth_path, config: Config, timings: dict):
     t0 = time.perf_counter()
     comp = np.log(kmer_frequencies(seqs, config.kmer_k, config.kmer_pseudocount))
     blocks = [standardize(comp)]
@@ -98,7 +216,6 @@ def bin_contigs(
         abun = abundance_features(depth.rows(ids), config.abundance_transform)
         blocks.append(standardize(abun) * config.abundance_weight)
     features = np.hstack(blocks) if ids else np.zeros((0, 1))
-    del seqs
     timings["features"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
@@ -114,18 +231,184 @@ def bin_contigs(
     for new, lab in enumerate(sorted(kept, key=lambda lab: -lengths[labels == lab].sum()), start=1):
         for i in np.flatnonzero(labels == lab):
             binning[ids[i]] = f"bin_{new:05d}"
+    return binning, {"samples": n_samples, "bins": len(kept)}, {}
+
+
+def v0_features(seqs, depth: np.ndarray, config: Config) -> np.ndarray:
+    """Log TNF and log(1 + depth), z-scored, block-scaled, depth weighted (float32)."""
+    tnf = standardize(np.log(kmer_frequencies(seqs, config.kmer_k, config.kmer_pseudocount)))
+    dep = standardize(np.log1p(depth))
+    return np.hstack(
+        [tnf / np.sqrt(tnf.shape[1]), config.depth_weight * dep / np.sqrt(dep.shape[1])]
+    ).astype(np.float32)
+
+
+def candidate_pool(
+    labels: np.ndarray, has_marker: np.ndarray, lengths: np.ndarray, singleton_min_bp: int
+) -> list[tuple[str, np.ndarray]]:
+    """Every cluster with a marker gene from each Leiden run, then the long contigs alone.
+
+    Names: `L<run>.<cluster>` and `S.<contig index>`. Earlier candidates win ties
+    of identical contig sets in selection.
+    """
+    pool: list[tuple[str, np.ndarray]] = []
+    for r, row in enumerate(labels):
+        if not len(row):
+            continue
+        marked = np.bincount(row, weights=has_marker.astype(np.float64)) > 0
+        order = np.argsort(row, kind="stable")
+        bounds = np.flatnonzero(np.diff(row[order])) + 1
+        for members in np.split(order, bounds):
+            label = row[members[0]]
+            if marked[label]:
+                pool.append((f"L{r}.{label}", members))
+    for i in np.flatnonzero(lengths >= singleton_min_bp):
+        pool.append((f"S.{i}", np.array([i])))
+    return pool
+
+
+def _v0(
+    ids, seqs, lengths, depth_path, config: Config, timings: dict, *, refs_dir, cache_dir, threads
+):
+    from binner.graph import knn, knn_edges, leiden_grid
+    from binner.markers import PANELS, find_markers, reference_path
+    from binner.select import dastool
+
+    if depth_path is None:
+        raise ValueError("method v0 needs a depth table")
+    if config.markers not in PANELS:
+        raise ValueError(f"unknown marker panel {config.markers!r}; available: {sorted(PANELS)}")
+    n = len(ids)
+    stats: dict = {}
+
+    t0 = time.perf_counter()
+    panel = PANELS[config.markers]
+    table, stats["markers"] = find_markers(
+        ids,
+        seqs,
+        panel,
+        reference_path(panel, refs_dir),
+        min_hmm_coverage=config.marker_min_hmm_coverage,
+        threads=threads,
+        cache_dir=cache_dir,
+    )
+    counts = table.counts(n)
+    has_marker = np.asarray(counts.sum(axis=1)).ravel() > 0
+    timings["markers"] = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    depth = read_depth(depth_path)
+    stats["samples"] = len(depth.samples)
+    x = v0_features(seqs, depth.rows(ids), config)
+    timings["features"] = time.perf_counter() - t0
+
+    runs = config.leiden_runs()
+    seeds = table.seed_contigs()
+    if n >= 2:
+        t0 = time.perf_counter()
+        u, v, d = knn_edges(*knn(x, min(config.knn_k, n - 1), threads=threads))
+        timings["knn"] = time.perf_counter() - t0
+        t0 = time.perf_counter()
+        fixed = None
+        if config.leiden_fix_seeds and len(seeds):
+            fixed = np.zeros(n, dtype=bool)
+            fixed[seeds] = True
+        labels = leiden_grid(
+            n, u, v, d, lengths, runs, seed=config.seed, fixed=fixed, threads=threads
+        )
+        timings["leiden"] = time.perf_counter() - t0
+        stats["graph_edges"] = int(len(u))
+    else:
+        labels = np.zeros((len(runs), n), dtype=np.int32)
+    del x
+
+    t0 = time.perf_counter()
+    pool = candidate_pool(labels, has_marker, lengths, config.singleton_min_bp)
+    selected, stats["selection"] = dastool(pool, counts, lengths, config.dastool_params())
+    timings["select"] = time.perf_counter() - t0
+
+    binning: dict[str, str] = {}
+    rows = []
+    kept = [s for s in selected if s.size >= config.min_bin_bp]
+    for number, s in enumerate(kept, start=1):
+        bin_id = f"bin_{number:05d}"
+        for i in s.contigs:
+            binning[ids[i]] = bin_id
+        rows.append((bin_id, s))
+    stats.update(
+        seeds=int(len(seeds)),
+        leiden_runs=len(runs),
+        clusters_per_run=[int(len(np.unique(r))) for r in labels],
+        bins=len(kept),
+    )
+    artifacts = {"labels": labels, "runs": runs, "seeds": seeds, "selection": rows}
+    return binning, stats, artifacts
+
+
+def bin_contigs(
+    contigs_path: str | Path,
+    depth_path: str | Path | None,
+    config: Config,
+    *,
+    refs_dir: str | Path | None = None,
+    cache_dir: str | Path | None = None,
+    threads: int = 1,
+) -> RunResult:
+    """Run the configured method; return the binning and run statistics (no files written)."""
+    timings: dict[str, float] = {}
+    t0 = time.perf_counter()
+    ids, seqs, total, total_bp = _read_contigs(contigs_path, config.min_contig_length)
+    lengths = np.array([len(s) for s in seqs], dtype=np.int64)
+    timings["read"] = time.perf_counter() - t0
+    if config.method == "baseline-hdbscan":
+        binning, method_stats, artifacts = _floor(ids, seqs, lengths, depth_path, config, timings)
+    else:
+        binning, method_stats, artifacts = _v0(
+            ids,
+            seqs,
+            lengths,
+            depth_path,
+            config,
+            timings,
+            refs_dir=refs_dir,
+            cache_dir=cache_dir,
+            threads=threads,
+        )
+    index = {c: i for i, c in enumerate(ids)}
+    artifacts.update(ids=ids, lengths=lengths)
     stats = {
         "contigs_total": total,
         "bp_total": total_bp,
         "contigs_eligible": len(ids),
         "bp_eligible": int(lengths.sum()),
-        "samples": n_samples,
-        "bins": len(kept),
+        **method_stats,
         "contigs_binned": len(binning),
-        "bp_binned": int(sum(lengths[i] for i, c in enumerate(ids) if c in binning)),
+        "bp_binned": int(sum(lengths[index[c]] for c in binning)),
+        "threads": threads,
         "seconds": {k: round(v, 3) for k, v in timings.items()},
     }
-    return RunResult(binning, stats)
+    return RunResult(binning, stats, artifacts)
+
+
+def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
+    runs = artifacts["runs"]
+    np.savez_compressed(
+        out / "candidates.npz",
+        ids=np.array(artifacts["ids"]),
+        lengths=artifacts["lengths"],
+        labels=artifacts["labels"],
+        runs=np.array([[r.percentile, r.bandwidth, r.resolution] for r in runs]),
+        seeds=artifacts["seeds"],
+    )
+    with open(out / "selection.tsv", "w") as fh:
+        fh.write(
+            "bin_id\tsource\ttrimmed\tcontigs\tsize\tn50\tcompleteness\tcontamination\tscore\n"
+        )
+        for bin_id, s in artifacts["selection"]:
+            fh.write(
+                f"{bin_id}\t{s.name}\t{int(s.trimmed)}\t{len(s.contigs)}\t{s.size}\t{s.n50}\t"
+                f"{s.quality.completeness:.2f}\t{s.quality.contamination:.2f}\t{s.score:.4f}\n"
+            )
 
 
 def run(
@@ -133,15 +416,23 @@ def run(
     depth_path: str | Path | None,
     config: Config,
     out_dir: str | Path,
+    *,
+    refs_dir: str | Path | None = None,
+    cache_dir: str | Path | None = None,
+    threads: int = 1,
 ) -> RunResult:
-    """Bin contigs and write `bins.tsv` and `run.json` into `out_dir`."""
+    """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    result = bin_contigs(contigs_path, depth_path, config)
+    result = bin_contigs(
+        contigs_path, depth_path, config, refs_dir=refs_dir, cache_dir=cache_dir, threads=threads
+    )
     write_bins(out / "bins.tsv", result.binning)
+    if config.method == "v0":
+        _write_v0_artifacts(out, result.artifacts)
     record = {
         "binner_version": __version__,
-        "config": asdict(config),
+        "config": config.as_dict(),
         "config_digest": config.digest(),
         "inputs": {
             "contigs": {"path": str(contigs_path), "sha256": sha256_file(contigs_path)},

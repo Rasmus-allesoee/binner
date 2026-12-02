@@ -19,8 +19,19 @@ depth.tsv ────────┘                         (composition,  (le
                                              abundance)     embedding)     multi-resolution)  refinement)
 ```
 
-Today only the first stages and a floor clustering exist (`baseline-hdbscan`).
-The representation and selection stages are milestone 2 ([plan.md](plan.md)).
+Two methods exist (`binner.pipeline`, chosen by the config's `method`):
+- `baseline-hdbscan`, the floor: z-scored log TNF and log depth, HDBSCAN.
+- `v0` (E049), M2's first binner. Its stages and modules:
+  - markers (`binner.markers`): pyrodigal genes and a pyhmmer search against
+    a declared marker panel;
+  - features: z-scored log TNF and log depth, the depth block weighted;
+  - graph and clusterings (`binner.graph`): an exact kNN graph and a grid of
+    Leiden runs;
+  - candidate pool: every cluster with a marker gene from every run, plus
+    every long contig alone;
+  - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults.
+
+  It has no learned representation yet.
 
 **Contracts:**
 - **Contigs:** FASTA, ids unique and without whitespace. Multi-sample datasets
@@ -32,15 +43,38 @@ The representation and selection stages are milestone 2 ([plan.md](plan.md)).
 - **`run.json`:** written next to `bins.tsv`. It holds the full config, the
   config digest, the binner version, input SHA-256s, counts and stage timings.
 - **Config:** a YAML file mapped onto `binner.pipeline.Config`. Unknown keys
-  are errors. Every new behaviour enters as a key whose default keeps the old
-  behaviour.
+  are errors, and so are keys the chosen method does not use. The config digest
+  covers only the method's own keys, so adding a method never changes an older
+  config's digest. Every new behaviour enters as a key whose default keeps the
+  old behaviour.
+- **Declared references:** files the binner may read that are not inputs, such
+  as marker HMMs. They live in a refs folder: `binner run --refs`, or
+  `$BINNER_REFS`, or for the harness `<data root>/refs`. Each is checked
+  against the SHA-256 in its `binner.markers.Panel`, and none is committed.
+  `binbench refs` installs SemiBin2's `marker.hmm` from the `semibin2`
+  environment.
+- **Marker cache:** `markers-<key>.tsv` in the cache folder (`binner run
+  --cache`; the harness uses `runs/cache/`). The first line is
+  `# binner marker cache v1 key=<key>`; then `contig_id<TAB>family`, one line
+  per gene copy. The key hashes the contig ids and sequences, the panel's
+  checksum and aliases, the coverage filter and the pyrodigal and pyhmmer
+  versions. A changed input therefore never reuses a stale table.
+- **`v0` diagnostics,** written next to `bins.tsv`:
+  - `candidates.npz`: `ids`, `lengths`, `labels` (Leiden runs × eligible
+    contigs, int32), `runs` (percentile, bandwidth, resolution per run) and
+    `seeds` (contig indices). Pool candidates are named `L<run>.<label>` and
+    `S.<contig index>`.
+  - `selection.tsv`: one row per bin, giving its source candidate, whether it
+    was trimmed, contig count, size, N50, marker completeness and
+    contamination, and its DAS Tool score.
 
-**Planned conventions:**
-- Each expensive stage (features, embedding, clustering) writes its output to
-  `runs/<id>/<stage>.npz`, keyed by the digest of its inputs and settings, so
-  that later stages can be iterated without recomputing earlier ones.
-- One `--threads` setting applies to every native library.
+**Conventions:**
+- One `--threads` setting covers every stage: gene calls, kNN and Leiden
+  workers. The results do not depend on it; tests check this.
 - Fixed seeds make runs deterministic on one machine.
+- Expensive stages that do not depend on the config's later settings are
+  cached by content key; today that is the marker table. Planned: features and
+  embeddings the same way.
 - CPU first; GPU is optional later.
 
 ## The harness

@@ -106,6 +106,37 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   low.** On Oral every number was 3–8% below the BAM run (one run each). Where
   a comparison with SemiBin2 is close, use the BAM route.
 
+## v0 on the MAM targets (E049, 2026-12-03)
+
+- **Established parts already beat SemiBin2 on single assemblies.** z-scored
+  TNF plus weighted log depth, a COMEBin-style grid of 96 Leiden runs, intact
+  long contigs and DAS Tool selection recover 97 NC on all contigs (55, 21,
+  21) against SemiBin2's 87. All 48 reachable single-capable genomes are
+  recovered. On fragment-required genomes v0 still trails, 49 against 53.
+- **With ten samples, depth outweighs TNF.** kNN neighbour purity is best with
+  the depth block weighted about 4× (equal weight is 0.03–0.12 worse). Short
+  contigs gain most.
+- **Selection is not the limit on our own pool either.** DAS Tool takes 97 of
+  the pool's 105-genome whole-bin ceiling (E045 found the same on other
+  pools). The pool offers only 105 of 192 reachable genomes.
+- **RBER with contig length as node size cannot join a few long contigs.**
+  The penalty for joining two nodes grows with the product of their bp, so
+  two Mbp-scale contigs cost 17–160 against an edge weight of at most 1, even
+  at resolution 1. Genomes of 2–5 long contigs therefore stay split. In 6 of
+  them the contigs were each other's nearest neighbours, and SemiBin2
+  recovered all 6.
+- **DAS Tool's N50 tie-break drops marker-free contigs.** When a sub-bin ties a
+  bin on marker score, its higher N50 wins, so short marker-free contigs are
+  shed. That cost 6 of 9 selection losses (completeness 87–90%).
+- **Composition twins are a strain wall.** 27 reachable genomes are mixed with
+  a near-identical genome: TNF centres a few % of the genome's spread apart,
+  similar depth. CAMI gives such strains different OTU ids, so ids do not flag
+  them. SemiBin2 recovers only one of them.
+- **Short contigs of fragmented genomes are the largest open loss.** On Skin,
+  30 genomes of 400–2,000 contigs (median about 2.6 kb) are never more than
+  90% together. Their missing parts sit in other genomes' clusters, in their
+  own small clusters and below 1 kb.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
@@ -314,7 +345,10 @@ do not prove an idea is bad in general.
   - the E009 and Oral marker evidence.
 
   Its `README.txt` and `SHA256SUMS` describe the contents.
-- **Local, in `../dl_binner/artifacts/`.**
+- **Local, in `../dl_binner/artifacts/`.** On 2026-12-02, at the owner's
+  request, 30 artifact folders were deleted to free disk space (70 GB → 25
+  GB). Their evidence archives are in the bucket under `e0NN/`, so nothing
+  was lost. Kept:
   - The E043 candidate banks (`e043-competitive-genome-assignment/`).
   - The E040 SemiBin2 and taxonomy outputs.
   - The Oral GSA inputs (`e014-multiview-reconstruction/`).

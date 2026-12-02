@@ -57,6 +57,16 @@ def runs_dir() -> Path:
     return _env_path("BINNER_RUNS", repo_root() / "runs")
 
 
+def refs_dir() -> Path:
+    """Declared reference files (marker HMMs): $BINNER_REFS, default <data root>/refs."""
+    return _env_path("BINNER_REFS", data_root() / "refs")
+
+
+def cache_dir() -> Path:
+    """Reusable stage outputs (marker tables): <runs dir>/cache."""
+    return runs_dir() / "cache"
+
+
 @dataclass(frozen=True)
 class Dataset:
     id: str

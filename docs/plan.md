@@ -175,11 +175,20 @@ count.
   the floor's 12, 1 and 0.
 - Use the VM only to check a winner on the multi-split dev sites, with Spot
   VMs.
-- *E049, first:* the v0 pipeline in `src/binner`. It covers marker genes
-  (gene calls plus SemiBin2's 107-family HMM), a candidate pool of intact
-  long contigs and several clusterings of TNF and depth, and DAS Tool-style
-  selection. It also measures the pool's truth ceiling against what
-  selection recovers.
+- *E049 (done 2026-12-03, D028):* the v0 pipeline in `src/binner`.
+  - What it is: marker genes, a candidate pool of intact long contigs plus 96
+    Leiden runs over TNF and weighted depth, and DAS Tool selection.
+  - Result: 97 NC on all contigs (55, 21, 21) against SemiBin2's 87, and now
+    `configs/default.yaml`.
+  - Selection takes 97 of the pool's 105-genome ceiling, so the pool is the
+    limit.
+  - On fragment-required genomes v0 trails SemiBin2 (49 against 53); the gate
+    is not met yet.
+- *E050, next:* grow the candidate pool where E049's loss table points:
+  long-contig groups that RBER's length node sizes block, marker-guided
+  splitting of contaminated candidates, and a size tie-break in selection.
+- *Before the milestone run:* check the winner on the multi-split dev sites
+  (Oral, GI, Skin) on a Spot VM.
 - *M2's first milestone run:* our binner and tier 1 (SemiBin2 from split
   depth, VAMB, MetaBAT2) on Airways and Urogenital in one VM job, opening the
   sealed sets once.
