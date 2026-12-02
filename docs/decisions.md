@@ -4,6 +4,36 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D027 — 2026-12-02: Milestone 1 closes without COMEBin; its published number stands
+
+**Decision.**
+- **COMEBin is deferred.** The harness validation stands on SemiBin2 and
+  VAMB within 15% of TaxVAMB 2026's numbers, with MetaBAT2 the lowest (E046).
+- **COMEBin's 206** on multi-split Oral at ≥ 2 kb is used as a published
+  reference, labelled as such.
+- **Milestone 1 is done.** M2 starts on the Mac.
+
+**Why.**
+- In E048 the GPU set-up worked, but the Spot T4 was preempted 30 seconds
+  into COMEBin. No on-demand T4 was free in us-central1-a for 3 hours (18
+  tries). On 2026-11-29, none was free for 3 hours either.
+- Two tools reproducing their published numbers in TaxVAMB's own protocol
+  already show the harness is right; a third adds confidence, not a
+  decision.
+- Waiting for a T4 holds up M2, which is where the remaining time and credits
+  should go (D026).
+
+**Alternatives.**
+- *Move the VM to a zone with T4s* (a second VM from a disk snapshot, plus
+  SSH and runner changes): about an hour of work for one validation number.
+- *COMEBin on CPU:* an estimated 15–30 VM-hours (E046).
+- *Keep retrying in us-central1-a:* it costs nothing per try, but it keeps the
+  milestone open with no end date.
+
+**Revisit** if a claim needs our own COMEBin number, for example if our
+binner lands within 15% of 206 on multi-split Oral. Then try a T4 in another
+zone or region.
+
 ## D026 — 2026-12-02: Close milestone 1 lean; Spot VMs; credits go to our binner
 
 **Decision.**

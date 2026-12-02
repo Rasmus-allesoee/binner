@@ -146,9 +146,10 @@ token. The power-off and Google's runtime limit remain as backstops.
   10-sample Oral concatenation.
 - *Cost:* the whole step 4 session used about $1–2 of credits.
 
-**GPU jobs** (added 2026-11-29 for COMEBin). Attaching and removing the T4
-work; no GPU job has run yet, because no T4 was free. E046's CPU job removed
-the GPU again, so the VM is back to a plain machine type.
+**GPU jobs** (added 2026-11-29 for COMEBin; first run in E048, 2026-12-02).
+Attaching and removing the T4 work. The VM is stopped with the T4 still
+attached, which costs nothing while it is stopped. The next job without
+`--gpu` removes it.
 - `run --gpu nvidia-tesla-t4 --machine-type n1-standard-16` attaches one T4 to
   the same VM for that job. GPUs need an N1 machine type and the maintenance
   policy TERMINATE (no live migration), which the runner sets. The next job
@@ -158,14 +159,20 @@ the GPU again, so the VM is back to a plain machine type.
   this VM's pd-standard disk. The quota allows one GPU at a time.
 - Price: an n1-standard-16 with a T4 costs about $1.11/hour (T4 about
   $0.35/hour).
-- The NVIDIA driver has to be installed once on the boot disk; it is not yet.
-  CUDA itself comes from the `comebin` pixi environment (PyTorch 2.13 built
-  for CUDA 12.9, which needs driver 575 or newer). SemiBin2 and VAMB use CPU
-  builds: E046 found their training is bound by single-threaded Python.
-- *Stockouts:* on 2026-11-29 us-central1-a had no free T4 for over 3 hours
-  ("not enough resources"). Starting simply fails, costing nothing; retry
-  later. The VM keeps its n1 machine type and T4 setting until a job without
-  `--gpu` resets them.
+- *NVIDIA driver:* installed on the boot disk by E048's job script
+  (`experiments/E048-close-m1-comebin/vm-comebin.sh`, Ubuntu's packages): the
+  open kernel module 620.70.06 for kernel 7.0.0-1018-gcp. A kernel update
+  needs the matching `linux-modules-nvidia-620-server-open-<kernel>` package,
+  which that script installs. CUDA itself comes from the `comebin` pixi
+  environment (PyTorch 2.13 built for CUDA 12.9); E048 confirmed that PyTorch
+  sees the T4. With that environment installed, the 30 GB boot disk has
+  6.6 GB free. SemiBin2 and VAMB use CPU builds: E046 found their training is
+  bound by single-threaded Python.
+- *Stockouts:* us-central1-a had no free on-demand T4 for over 3 hours on
+  2026-11-29 and again on 2026-12-02 ("not enough resources"). A Spot T4 was
+  free on 2026-12-02 but was preempted within minutes. Starting simply fails,
+  costing nothing. A GPU job that must run should use another zone, which
+  needs a VM there (D027).
 
 **Spot VMs** (added 2026-12-02, D026). `run --spot` runs the job as a Spot VM.
 - *Prices* (us-central1, measured on Google's Spot price page 2026-12-02):
@@ -206,7 +213,8 @@ the GPU again, so the VM is back to a plain machine type.
 5. **Clean up.** Archive results to the bucket (prepared inputs, metrics, bins;
    not BAMs, which can be regenerated). Two exceptions:
    - multi-split Oral's BAMs (`binner/datasets/cami2-oral/bam/`, 45 GB, about
-     $0.90/month): delete them once COMEBin has run (tier 2, E047);
+     $0.90/month): kept while COMEBin may still run (D027), and remade
+     from the read mirror if deleted;
    - the read mirror (`binner/reads/`, D025): CAMI's server gives about 8 MB/s,
      so a fresh download costs hours per site, while the mirror copies at
      hundreds of MB/s inside Google Cloud.

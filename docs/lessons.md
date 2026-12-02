@@ -279,11 +279,18 @@ do not prove an idea is bad in general.
   (E046, 2026-11-29), and run sites in parallel too: in E047 three SemiBin2
   sites one after another left the 32-vCPU VM running only one SemiBin2 for
   4.7 hours.
-- **GPUs on Google Cloud can be out of stock for hours.** No T4 was free in
-  us-central1-a for over 3 hours on 2026-11-29, and a stockout leaves a job
-  waiting with nothing to show. Have a CPU route, or try another zone.
-  gcloud cannot set zero accelerators; removing a GPU needs the Compute API's
-  `setMachineResources` with an empty list.
+- **GPUs on Google Cloud can be out of stock for hours.** No on-demand T4
+  was free in us-central1-a for over 3 hours on 2026-11-29 or on 2026-12-02
+  (18 tries). The one Spot T4 we got was preempted 30 seconds into the job.
+  A stockout leaves a job waiting with nothing to show. Plan a GPU job with a
+  CPU route, or for a zone with GPUs, and don't hold a milestone on one
+  (E048, D027). gcloud cannot set zero accelerators; removing a GPU needs the
+  Compute API's `setMachineResources` with an empty list.
+- **Pin NVIDIA driver parts to one version.** `ubuntu-drivers install
+  --gpgpu` picked version 595 one hour and 620 the next. It can also install
+  the open kernel-module variant (`...-server-open`). Derive the kernel
+  module and `nvidia-utils` from the installed library version and reload
+  the module, or nvidia-smi fails with a version mismatch (E048).
 - **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
   needrestart restarted a running service mid-run (E043). Mask the apt timers
   for the boot before unattended science.

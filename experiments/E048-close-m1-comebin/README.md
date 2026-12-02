@@ -1,6 +1,6 @@
 # E048 — Close milestone 1: COMEBin on multi-split Oral, on a lean budget
 
-Status: running (2026-12-02) · Verdict: pending
+Status: done (2026-12-02) · Verdict: defer COMEBin (no T4 held long enough to run it); milestone 1 closes
 Branch: none (harness code in `src/binbench`, no `src/binner` change) · Datasets: `cami2-oral` (multi-split, contigs ≥ 2 kb)
 
 ## Question
@@ -91,9 +91,63 @@ about $0.30/day (bucket and boot disk).
 - 15:45 UTC, on-demand T4 in us-central1-a: stockout as well, as on
   2026-11-29 (E046).
 - 15:47 UTC: the retry loop (`scratch/E048-retry.sh`, not committed; Spot,
-  then on-demand, every 15 minutes) got a Spot T4 on its first attempt. Job
-  `20261202t154709z-e048-comebin` (commit `5014417`) started at 15:49 UTC.
+  then on-demand, every 15 minutes) got a Spot T4 on its first attempt.
+
+**GPU jobs** (all Spot, n1-standard-16 with one T4, us-central1-a).
+
+| Job | Commit | Ran | Outcome |
+| --- | --- | --- | --- |
+| `20261202t154709z-e048-comebin` | `5014417` | 2 min | exit 41: driver set-up failed (below) |
+| (no id; launched 15:55 UTC) | `5a8e437` | 4 min | no SSH after 4 minutes; the runner cleaned up |
+| `20261202t162535z-e048-comebin` | `5a8e437` | 2 min | exit 41: driver and library versions differed (below) |
+| `20261202t163526z-e048-comebin` | `f4efffa` | 6 min | set-up passed; COMEBin started 16:42:38 UTC; Spot VM preempted at 16:43 (exit 143) |
+
+- *Job 1:* `ubuntu-drivers install --gpgpu` chose the open kernel-module
+  variant (`nvidia-headless-no-dkms-595-server-open`). The script's pattern
+  expected a package name ending in `-server`, so it never installed
+  `nvidia-utils` and `nvidia-smi` was missing. Fixed in `5a8e437`.
+- *Job 2:* this time ubuntu-drivers recommended version 620, so 620
+  libraries sat beside the 595 kernel module still loaded from job 1
+  ("Driver/library version mismatch"). Fixed in `f4efffa`: the kernel module
+  and `nvidia-smi` follow the highest installed library version, and the
+  module is reloaded.
+- *Job 3:* the driver works and stays on the boot disk: NVIDIA open kernel
+  module 620.70.06, Tesla T4 with 15 GB. PyTorch 2.13.0 in the `comebin`
+  environment sees the GPU. Fetching Oral's inputs and BAMs (46 GB) and
+  installing the environments took about 5 minutes. The boot disk has 6.6 GB free with the `comebin` environment
+  installed. About 30 seconds after COMEBin started, Google preempted the
+  Spot VM, and `gcp.sh wait` reported `PREEMPTED`.
+
+**On-demand retry.** As planned, the job then ran on-demand. A loop tried
+18 times, about every 10 minutes from 16:45 to 19:49 UTC. Every attempt
+failed with "not enough resources" in us-central1-a, as on 2026-11-29.
+
+**Cost.** About 20 minutes of Spot GPU VM time in all, under $0.50. Failed
+starts cost nothing.
+
+**COMEBin number:** none. Nothing was scored and no run was logged.
 
 ## Verdict and next
 
-Pending.
+**Defer COMEBin; milestone 1 closes without it (D027).**
+- The harness validation stands on two tools in their published order:
+  SemiBin2 172 against 178, and VAMB 181 against 198, at ≥ 2 kb (E046). For
+  MetaBAT2, the rule's second part held among the tools that ran: it is the
+  lowest of the three (121).
+- COMEBin's 206 on multi-split Oral at ≥ 2 kb stays in our tables, labelled
+  as published (TaxVAMB 2026, Fig. 2). Our multi-split Oral protocol is the
+  one TaxVAMB used, and two tools reproduce their numbers within 15% in it.
+  So that published number is a fair reference for our binner, with this
+  caveat stated.
+- The GPU route now works: set-up passed on job 3. Moving our VM to another
+  zone (a second VM from a disk snapshot, plus SSH and runner changes) is not
+  worth it for one validation number.
+- *Run COMEBin later* only if a claim needs our own COMEBin number, for
+  example if our binner lands within 15% of 206. Then try a T4 in another
+  zone or region, Spot first, about $2–4.
+- *Oral's BAMs* (45 GB in the bucket, about $0.90 per month) are what COMEBin
+  needs. Keeping them until the credits expire costs about $1.20. Remaking
+  them from the read mirror would take about an hour on an n2-standard-32. So
+  keep them unless the owner chooses otherwise.
+
+**Next:** M2's first experiment, E049, on the Mac (STATE.md).

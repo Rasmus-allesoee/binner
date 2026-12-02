@@ -4,57 +4,57 @@ Overwrite this file at the end of every session (≤ 60 lines).
 
 ## Where we are
 
-Milestone 1 steps 1–5 are done; step 6 has tier 1 done, tier 2 left.
-- E044/E045: complementary tools; marker selection recovers 252 of 253 (D022).
-  Protocol: D023 and [benchmarks.md](docs/benchmarks.md); all eight CAMI II
-  datasets prepared, ceilings in benchmarks.md.
-- E046 (D024): the harness passes on multi-split Oral (SemiBin2 172, VAMB 181
-  against TaxVAMB's 178 and 198 at ≥ 2 kb). COMEBin waits for a free T4.
-- **E047 done** ([note](experiments/E047-tier1-dev-suite/README.md), keep).
-  SemiBin2 from split-contig depth is within 5% of its BAM run on Oral
-  (167 vs 172), slightly low. NC on all contigs / ≥ 2 kb:
-  - multi-split: SemiBin2 Oral 156 / 167, GI 153 / 159, Skin 142 / 165; VAMB
-    and MetaBAT2 behind (table in benchmarks.md);
-  - MAM targets: SemiBin2 52, 21, 14 (ceilings 87, 67, 90).
-  - SemiBin2's marker-guided reclustering raises its multi-split NC 42–129%.
+**Milestone 1 is done** (D026, D027). M2, our own binner, starts now.
+- E044–E046: marker selection recovers 252 of a 253-genome union (D022); the
+  harness passes on Oral (SemiBin2 172, VAMB 181 against 178 and 198).
+- E047 ([benchmarks.md](docs/benchmarks.md)): SemiBin2 leads on all contigs:
+  multi-split Oral 156, GI 153, Skin 142; MAM targets 52, 21, 14 (ceilings 87,
+  67, 90; floor 12, 1, 0); marker-guided reclustering adds 42–129%.
+- **E048** ([note](experiments/E048-close-m1-comebin/README.md)): COMEBin
+  deferred. The GPU set-up works (driver on the boot disk), but the Spot T4
+  was preempted 30 s into COMEBin and no on-demand T4 was free for 3 hours.
+  COMEBin's published 206 stands, labelled as published.
 
 ## Current best and in flight
 
-No binner of ours yet. **E048** ([note](experiments/E048-close-m1-comebin/README.md),
-D026): COMEBin on multi-split Oral at ≥ 2 kb on a Spot T4, job
-`20261202t154709z-e048-comebin`, started 15:49 UTC, 10-hour cap. New:
-`binbench baseline --min-contig`, `scripts/gcp.sh run --spot` (about 40% off).
+No binner of ours yet; only the floor. Nothing in flight. The VM is stopped
+(its T4 stays attached, at no cost, until the next CPU job removes it).
 
 ## Cloud
 
-- Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU (T4 or L4). The binner
-  repo's VM jobs used about $39 (E047 about $25). D026: credits now go to our
-  binner; external tools only when a claim needs them; Spot for every job.
-- Bucket 397 GB (about $8/month): the read mirror of all 49 samples (254 GB,
-  D025) and Oral's BAMs until COMEBin has run.
-- **Owner, before 2027-01-12:** set a budget alert; decide on bucket and disk.
+- Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU. The binner repo's VM jobs
+  used about $39 (E048 under $0.50). D026: credits go to our binner; Spot for
+  every job; external tools only when a claim needs them.
+- Bucket 397 GB (about $8/month): the read mirror (254 GB, D025) and Oral's
+  BAMs (45 GB), kept while COMEBin may still run (D027).
+- **Owner, before 2027-01-12:** set a budget alert; decide on the bucket, the
+  boot disk and Oral's BAMs.
 
 ## Next step
 
-E048: close milestone 1. COMEBin (tier 2) and the tier 1 milestone run on the
-test sites both need cloud credits and COMEBin a GPU, which can be out of
-stock for hours, so they go first. M2 starts on the Mac after them.
+E049: M2's v0 binner on the MAM targets, on the Mac. Selection takes nearly
+every NC bin a pool offers (E045), so the candidate pool decides.
 
-> Start E048 in the binner repo: close milestone 1 (docs/plan.md step 6, D025).
-> First read STATE.md, AGENTS.md, docs/benchmarks.md, docs/cloud.md (GPU jobs)
-> and the E046 and E047 notes.
-> 1. COMEBin needs BAMs. Make sorted BAMs for the three MAM targets from the
-> read mirror (`binner/reads/<site>/`, no CAMI download), recorded in the cards
-> and archived. Give `binbench baseline`'s COMEBin a min-contig setting so
-> multi-split Oral runs at ≥ 2 kb (TaxVAMB's pre-filter) and the MAM targets at
-> its 1 kb default. Tests first; `pixi run check` passes.
-> 2. Write experiments/E048 with its decision rule (COMEBin within ±15% of
-> 206 at ≥ 2 kb on Oral, benchmarks.md) and cost estimates. Install the NVIDIA
-> driver once, then run COMEBin with `run --gpu nvidia-tesla-t4`. If no T4 is
-> free for a few hours, propose a fallback and its cost before running it.
-> 3. Run tier 1 (SemiBin2 from split depth, VAMB, MetaBAT2) on Airways and
-> Urogenital as the M1 milestone: clean commit, `--milestone "M1 reference
-> numbers"`, two SemiBin2 sites at once. Score, and show `binbench table`.
-> 4. Ask the owner before deleting Oral's BAMs. Write the verdict, update
-> benchmarks.md, plan.md, INDEX.md and STATE.md, commit and push. Then
-> recommend M2's first experiment, why, and its exact prompt.
+> Start E049 in the binner repo: M2's v0 binner (docs/plan.md, M2). First read
+> STATE.md, AGENTS.md, docs/lessons.md, plan.md, architecture.md, the E044,
+> E045 and E047 notes, and src/binner. Branch exp/E049-v0-pipeline; Mac only;
+> the three MAM targets; under 5 GB free on the Mac, so keep caches small.
+> 1. Write experiments/E049 with the question, plan and decision rule before
+> any run. Suggested rule: keep and make it configs/default.yaml if it beats
+> the floor on every target and reaches at least 52 of SemiBin2's 87 NC (all
+> contigs, three targets summed); otherwise modify.
+> 2. Marker stage: gene calls (pyrodigal) and SemiBin2's 107-family HMM
+> (pyhmmer; the HMM from the semibin2 environment, sha256 recorded as a
+> declared reference), cached per dataset as a file contract. Tests first.
+> 3. Candidate pool: intact long contigs as singleton candidates, plus several
+> clusterings of z-scored TNF and log depth (for example Leiden on kNN graphs
+> over a grid of k and resolutions, as COMEBin and CompleteBin do).
+> 4. Selection: E045's DAS Tool selector moved into src/binner, scored with
+> the marker stage. No truth in src/binner.
+> 5. Score with `binbench run` (NC on all contigs and ≥ 2 kb, MQ, purity,
+> assigned fraction, runtime) against SemiBin2 and the floor. In the
+> experiment folder only, measure the pool's truth ceiling (E045's ceiling.py)
+> against what selection recovers, split into single-contig and fragmented
+> genomes. That gap decides E050: selection, or more candidates
+> (marker-guided splitting next).
+> 6. Verdict, docs, STATE; commit, push; recommend the next step's prompt.

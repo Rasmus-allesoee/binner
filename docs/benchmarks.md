@@ -305,8 +305,8 @@ mapping):
 - *Bookkeeping:* process one site at a time, keep depth tables (and Oral's
   BAMs), then delete the reads.
 - *Archive:* prepared inputs (assemblies, truth, depth), not reads. Oral's
-  BAMs (45 GB, about $0.90/month) are kept in the bucket only until COMEBin
-  has run in step 6, because remaking them means downloading Oral again.
+  BAMs (45 GB, about $0.90/month) stay in the bucket while COMEBin may still
+  run (D027); since D025 they can be remade from the read mirror.
 
 **Measured in step 5, Oral** (job `20261128t145426z-prep-oral`, commit
 `927d8d0`; per-step timings in each dataset's `prepare.json`).
@@ -353,7 +353,8 @@ CAMI served about 8 MB/s instead of the pilot's 11–14.
 - *Neither trainer uses more threads:* SemiBin2's data loader and VAMB's
   epochs are bound by single-threaded Python (Mac measurements in E046).
 - *COMEBin* needs a GPU: on CPU an estimated 15–30 hours. No T4 was free in
-  us-central1-a on 2026-11-29.
+  us-central1-a on 2026-11-29, and on 2026-12-02 only a Spot T4, preempted
+  within minutes (E048).
 - *Tier 1 elsewhere:* Gastrointestinal and Skin should take about as long as
   Oral. Each MAM target trains one SemiBin2 model, about an hour.
 
@@ -485,7 +486,11 @@ Fig. 3a, `genomeface_paper.md:140`).
 - *If not,* investigate the protocol before trusting any comparison.
 - *Result (E046, 2026-11-29, D024):* SemiBin2 172 and VAMB 181 pass, and
   MetaBAT2 is the lowest with 121, although that is 68% above its published
-  72. COMEBin has not run yet.
+  72.
+- *COMEBin (E048, 2026-12-02, D027):* not run. The GPU set-up worked, but the
+  Spot T4 was preempted and no on-demand T4 was free in us-central1-a for 3
+  hours. The validation stands on two tools; COMEBin's 206 is used as a
+  published reference.
 
 **Tier 1 on the dev suite** (E047, 2026-11-30; NC on all contigs / at ≥ 2 kb,
 distinct genomes; run ids in the E047 note). SemiBin2 uses split-contig depth
@@ -536,9 +541,10 @@ environment):
      contrastive model with marker re-clustering, and a VAE with medoid
      clustering), plus a floor that runs in minutes.
 2. **Tier 2, mainly multi-split Oral:** the two strongest published tools there.
-   - *COMEBin:* the best without taxonomy, 206 HQ assemblies. Run on Oral with
-     contigs ≥ 2 kb (the pre-filter TaxVAMB's benchmark applied to every
-     binner) and on the three MAM targets at its default (D025).
+   - *COMEBin:* the best without taxonomy, 206 HQ assemblies. Planned on Oral
+     with contigs ≥ 2 kb (the pre-filter TaxVAMB's benchmark applied to every
+     binner; D026 dropped the MAM targets). Deferred: no T4 held long enough
+     (E048, D027), so its published 206 is the reference.
    - *TaxVAMB:* the best overall, 251. It is included only if its taxonomy
      step (an MMseqs2 or Metabuli database of 100 GB or more) fits the disk
      and time.

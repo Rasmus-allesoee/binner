@@ -20,11 +20,12 @@ What was built:
 - tests and CI;
 - a distillation of dl_binner's lessons.
 
-## M1: Where do we stand?
+## M1: Where do we stand? (done 2026-12-02)
 
 Goal: trustworthy standard-metric numbers for the field and for us, so every
-later decision is anchored. Steps 1–5 and tier 1 of step 6 are done; tier 2
-and the test-site milestone run remain.
+later decision is anchored. Done with two changes (D026, D027): COMEBin is
+deferred and its published number stands, and tier 1 on the test sites moves
+to M2's first milestone run.
 
 1. **E044 (done 2026-11-27): our old best versus SemiBin2 on the standard
    metric** ([note](../experiments/E044-oral-standard-metric/README.md)).
@@ -77,7 +78,7 @@ and the test-site milestone run remain.
      Perfect bins give each dev dataset's ceiling (benchmarks.md).
    - *Changes from the plan below:* several downloads at once did not beat
      CAMI's per-client cap; the four sites without BAMs ran on n2-standard-16;
-     Oral's BAMs stay in the bucket until COMEBin has run.
+     Oral's BAMs stay in the bucket while COMEBin may still run (D027).
    - *Inputs:* per-sample reads, gold-standard assemblies and mappings.
      - Each read file comes as its 1 GiB Swift segments, each checked against
        its MD5; the server refuses byte ranges on the whole object.
@@ -101,8 +102,8 @@ and the test-site milestone run remain.
      mapping (since E047 the reads are mirrored in the bucket instead, D025).
      Record checksums and sizes in the cards. Archive the prepared inputs
      (not BAMs) to the bucket.
-6. **Baselines in tiers** (in progress; benchmarks.md says why several and
-   what they cost).
+6. **Baselines in tiers** (done 2026-12-02; benchmarks.md says why several
+   and what they cost).
    - *E046 (done 2026-11-29, D024):* the harness passes on multi-split Oral
      for SemiBin2 (172 against 178 at ≥ 2 kb), VAMB (181 against 198) and
      MetaBAT2 (lowest). COMEBin waits for a free T4.
@@ -111,8 +112,11 @@ and the test-site milestone run remain.
      contigs everywhere: multi-split Oral 156, Gastrointestinal 153, Skin 142;
      MAM targets 52, 21, 14 (benchmarks.md). The test sites' split-contig
      depth is prepared, not scored.
-   - *Next:* tier 2 (COMEBin on a GPU) and the milestone run of tier 1 on the
-     test sites, before the credits expire.
+   - *E048 (done 2026-12-02, D027):* COMEBin deferred. The GPU set-up works,
+     but the Spot T4 was preempted 30 seconds into COMEBin and no on-demand T4
+     was free for 3 hours. Its published 206 at ≥ 2 kb stands.
+   - *D026:* COMEBin on the MAM targets, TaxVAMB and tier 3 are not run; tier
+     1 on the test sites runs with our binner at M2's first milestone.
    - *Tier 1:* SemiBin2, VAMB, MetaBAT2 and our floor, on every dev site and
      MAM target.
    - *Tier 2 (D025):* COMEBin on multi-split Oral with contigs ≥ 2 kb
@@ -128,10 +132,11 @@ and the test-site milestone run remain.
      numbers.
 
 **Done when:** `binbench table` shows all baselines on every prepared dev site,
-the published-number table is filled in, and E044 and E045 have verdicts
-(both done).
+the published-number table is filled in, and E044 and E045 have verdicts.
+Met on 2026-12-02 for tier 1 (E047), with COMEBin's number taken as published
+(D027).
 
-## M2: our first real binner in this repo (rough)
+## M2: our first real binner in this repo (next)
 
 E044 sets the shape of M2. Build these core stages in `src/binner`:
 - **Representation.** Start with z-scored tetranucleotide frequencies and log
@@ -163,6 +168,21 @@ E044 sets the shape of M2. Build these core stages in `src/binner`:
 Rebuild cleanly rather than copying the old code. Gate: clearly above the floor,
 and approaching SemiBin2 on dev NC; on fragmented genomes, at least SemiBin2's
 count.
+
+**How M2 runs (D026).**
+- Iterate on the three MAM targets on the Mac: 39,000–106,000 contigs each.
+  The references there are SemiBin2's 52, 21 and 14 NC on all contigs, and
+  the floor's 12, 1 and 0.
+- Use the VM only to check a winner on the multi-split dev sites, with Spot
+  VMs.
+- *E049, first:* the v0 pipeline in `src/binner`. It covers marker genes
+  (gene calls plus SemiBin2's 107-family HMM), a candidate pool of intact
+  long contigs and several clusterings of TNF and depth, and DAS Tool-style
+  selection. It also measures the pool's truth ceiling against what
+  selection recovers.
+- *M2's first milestone run:* our binner and tier 1 (SemiBin2 from split
+  depth, VAMB, MetaBAT2) on Airways and Urogenital in one VM job, opening the
+  sealed sets once.
 
 **Where the old code lives**, under `../dl_binner/src/dl_binner/`:
 - `multiview/` and `bootstrap/`: the learner;

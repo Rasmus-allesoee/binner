@@ -35,7 +35,7 @@ notes: >
   reads mapped with strobealign 0.20.0 --aemb to the whole concatenation; 99.9%
   of every sample's bases map. bam/S<n>.bam (+ .bai) are the same mappings as
   sorted BAMs (strobealign -U, samtools 1.25 sort), only for COMEBin in step 6:
-  45 GB, kept in the bucket until COMEBin has run (tier 2). Truth keeps CAMI's genome ids;
+  45 GB, kept in the bucket while COMEBin may still run (E048 deferred it, D027). Truth keeps CAMI's genome ids;
   the harness makes them per sample. Every read segment and assembly was
   MD5-checked against CAMI's store. sha256: contigs.fna.gz
   169428b08acb996ebdf5601b6df062e0a0b608bd4d051a120ced226cc7dc2750 (1,065,674,204
