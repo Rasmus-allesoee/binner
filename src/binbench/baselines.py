@@ -16,8 +16,9 @@ strobealign `--aemb` depth on SemiBin2's contig halves; `binbench prepare
 Outputs, in the output folder:
 - `bins.tsv`: contig_id<TAB>bin_id, the tool's final binning, for `binbench eval`;
 - `bins_<name>.tsv`: other binnings a tool writes (SemiBin2's pre-reclustering bins);
-- `baseline.json`: tool, package version, command, inputs, threads, wall time,
-  peak memory, exit code and the size of each binning;
+- `baseline.json`: tool, package version, command, inputs, the length floor the
+  harness applied (`contigs_filtered`, COMEBin only; `--min-contig` overrides it),
+  threads, wall time, peak memory, exit code and the size of each binning;
 - `tool.log`: the tool's output; `tool/`: its own output folder.
 
 Bins are converted as the tool wrote them. The harness splits multi-split bins by
@@ -36,7 +37,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -179,6 +180,9 @@ class Tool:
     command: Callable[[Inputs, Path, Path, int, str], list[str]]
     collect: Callable[[Path, Inputs], dict[str, Binning]]
     min_contig: str  # the tool's own length rule, for the record
+    # The harness gives the tool only contigs of at least this many bp (None: the tool
+    # applies its own rule). `run_baseline(min_contig_bp=...)` overrides it.
+    input_min_bp: int | None = None
 
 
 def _metabat2_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, device: str):
@@ -306,11 +310,10 @@ COMEBIN_MIN_CONTIG = 1000  # COMEBin keeps contigs longer than this (its README)
 
 
 def _comebin_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, device: str):
+    # inp.contigs is already filtered by run_baseline (Tool.input_min_bp).
     _need_bams(inp, "COMEBin")
-    fasta = work / f"contigs.gt{COMEBIN_MIN_CONTIG}.fna"
-    filter_fasta(inp.contigs, fasta, COMEBIN_MIN_CONTIG)
     return [
-        "run_comebin.sh", "-a", str(fasta), "-o", str(tool_dir / "comebin"),
+        "run_comebin.sh", "-a", str(inp.contigs), "-o", str(tool_dir / "comebin"),
         "-p", str(inp.bams[0].parent), "-t", str(threads), "-d", device,
     ]  # fmt: skip
 
@@ -347,6 +350,7 @@ TOOLS: dict[str, Tool] = {
             _comebin_command,
             _comebin_collect,
             f"longer than {COMEBIN_MIN_CONTIG:,} bp (filtered here, as its README says)",
+            input_min_bp=COMEBIN_MIN_CONTIG + 1,
         ),
     )  # fmt: skip
 }
@@ -395,15 +399,23 @@ def run_baseline(
     threads: int,
     device: str = "cpu",
     ignore_bams: bool = False,
+    min_contig_bp: int | None = None,
     pixi: str | None = None,
     commit: str | None = None,
 ) -> dict:
     """Run one tool on a dataset; write the bins and baseline.json into `out`.
 
-    `out` must not exist yet. Returns the baseline record; raises SystemExit if the
-    tool fails (the record and log are written first).
+    `out` must not exist yet. `min_contig_bp` replaces the length floor of a tool whose
+    input the harness filters (COMEBin); a tool with its own length rule refuses it.
+    Returns the baseline record; raises SystemExit if the tool fails (the record and
+    log are written first).
     """
     tool = TOOLS[tool_name]
+    if min_contig_bp is not None and tool.input_min_bp is None:
+        takes = ", ".join(sorted(t.name for t in TOOLS.values() if t.input_min_bp is not None))
+        raise SystemExit(
+            f"{tool.name} applies its own length rule; only {takes} take --min-contig"
+        )
     out = out.resolve()  # the tool runs in out/work, so every path must be absolute
     if out.exists():
         raise SystemExit(f"{out} exists; give a new output folder")
@@ -412,7 +424,15 @@ def run_baseline(
     work, tool_dir = out / "work", out / "tool"
     work.mkdir(parents=True)
     tool_dir.mkdir()
-    command = tool.command(inp, work, tool_dir, threads, device)
+    floor = min_contig_bp if min_contig_bp is not None else tool.input_min_bp
+    filtered = None
+    tool_inp = inp
+    if floor is not None:
+        fasta = work / f"contigs.min{floor}.fna"
+        kept, read = filter_fasta(inp.contigs, fasta, floor - 1)
+        filtered = {"min_bp": floor, "kept": kept, "read": read}
+        tool_inp = replace(inp, contigs=fasta)
+    command = tool.command(tool_inp, work, tool_dir, threads, device)
     record = {
         "tool": tool.name,
         "package": tool.package,
@@ -427,7 +447,10 @@ def run_baseline(
             "split_separator": inp.separator,
             "ignore_bams": ignore_bams,
         },
-        "min_contig": tool.min_contig,
+        "min_contig": tool.min_contig
+        if min_contig_bp is None
+        else f"at least {min_contig_bp:,} bp (--min-contig; filtered here)",
+        "contigs_filtered": filtered,
         "command": command,
         "threads": threads,
         "device": device,

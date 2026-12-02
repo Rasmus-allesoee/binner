@@ -232,10 +232,14 @@ def cmd_baseline(args) -> int:
         threads=args.threads or os.cpu_count() or 1,
         device=args.device,
         ignore_bams=args.ignore_bams,
+        min_contig_bp=args.min_contig,
         commit=git_state().get("commit"),
     )
     if args.upload:
-        name = f"{ds.id}-{args.tool}{'-nobams' if args.ignore_bams else ''}-{started}"
+        flags = ("-nobams" if args.ignore_bams else "") + (
+            f"-min{args.min_contig}" if args.min_contig else ""
+        )
+        name = f"{ds.id}-{args.tool}{flags}-{started}"
         print(f"uploaded to {upload(Path(args.out), bucket, name)}")
     print(json.dumps({k: record[k] for k in ("tool", "version", "wall_seconds", "binnings")}))
     return 0
@@ -314,6 +318,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="device for tools that train a network")  # fmt: skip
     p_base.add_argument("--ignore-bams", action="store_true",
                         help="treat the dataset as having no BAMs")  # fmt: skip
+    p_base.add_argument("--min-contig", type=int, metavar="BP",
+                        help="give the tool only contigs of at least BP bp (COMEBin; "
+                        "default: its own rule, longer than 1,000 bp)")  # fmt: skip
     p_base.add_argument("--upload", action="store_true",
                         help="copy bins, baseline.json and tool.log to "
                         "<bucket>/binner/baselines/<dataset>-<tool>-<time>/")  # fmt: skip

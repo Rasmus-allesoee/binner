@@ -246,6 +246,39 @@ def test_tool_command_lines(workspace):
     assert comebin[comebin.index("-p") + 1].endswith("/bam") and comebin[-2:] == ["-d", "cpu"]
 
 
+def test_comebin_gets_contigs_longer_than_1kb_by_default(workspace):
+    out = workspace / "out"
+    record = run_baseline("comebin", load_registry()["toy-ms"], out, threads=1)
+    fasta = record["command"][record["command"].index("-a") + 1]
+    assert fasta.endswith("contigs.min1001.fna")
+    assert record["contigs_filtered"] == {"min_bp": 1001, "kept": 3, "read": 4}
+    assert record["min_contig"].startswith("longer than 1,000 bp")
+
+
+def test_comebin_min_contig_override(workspace):
+    out = workspace / "out"
+    record = run_baseline("comebin", load_registry()["toy-ms"], out, threads=1, min_contig_bp=2000)
+    assert record["command"][record["command"].index("-a") + 1].endswith("contigs.min2000.fna")
+    assert record["contigs_filtered"] == {"min_bp": 2000, "kept": 2, "read": 4}
+    assert record["min_contig"] == "at least 2,000 bp (--min-contig; filtered here)"
+    assert json.loads((out / "baseline.json").read_text())["contigs_filtered"]["kept"] == 2
+
+
+def test_min_contig_refused_for_tools_with_their_own_rule(workspace):
+    with pytest.raises(SystemExit, match="own length rule"):
+        run_baseline(
+            "vamb", load_registry()["toy-ms"], workspace / "out", threads=1, min_contig_bp=2000
+        )
+    assert not (workspace / "out").exists()
+
+
+def test_cli_baseline_min_contig(workspace):
+    out = workspace / "out"
+    args = ["baseline", "--tool", "comebin", "--dataset", "toy-ms", "--out", str(out)]
+    assert binbench_main([*args, "--min-contig", "2000"]) == 0
+    assert json.loads((out / "baseline.json").read_text())["contigs_filtered"]["min_bp"] == 2000
+
+
 def test_semibin2_runs_its_documented_steps_per_sample(workspace):
     out = workspace / "out"
     run_baseline("semibin2", load_registry()["toy-ms"], out, threads=12)

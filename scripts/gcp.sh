@@ -24,6 +24,8 @@
 #   --disk-type T      pd-standard (default, $0.04/GB-month) or pd-balanced (faster, $0.10)
 #   --gpu TYPE         attach one GPU for this job (nvidia-tesla-t4; needs an n1-* machine type;
 #                      the next job without --gpu removes it again)
+#   --spot             run as a Spot VM: about 40% cheaper, but Google may stop it at any time;
+#                      'wait' then says the job was preempted, and it must run again
 #   --keep-disk        keep that disk after the job (default: deleted by wait, reap or the next run)
 #   --label NAME       short name in the job id (default: job)
 #   --commit SHA       repo commit to run (default: HEAD; it must be pushed to origin)
@@ -83,7 +85,7 @@ reap() {
 
 status() {
   echo "== VM"
-  g compute instances list --format="table(name,zone.basename(),machineType.basename(),status,scheduling.maxRunDuration.seconds:label=MAX_RUN_S)"
+  g compute instances list --format="table(name,zone.basename(),machineType.basename(),scheduling.provisioningModel:label=MODEL,status,scheduling.maxRunDuration.seconds:label=MAX_RUN_S)"
   echo "== Disks (list price per month: pd-standard \$0.04/GB, pd-balanced \$0.10/GB, pd-ssd \$0.17/GB)"
   g compute disks list --format="csv[no-heading](name,sizeGb,type.basename(),users.basename())" |
     awk -F, 'BEGIN{p["pd-standard"]=0.04;p["pd-balanced"]=0.10;p["pd-ssd"]=0.17}
@@ -113,10 +115,12 @@ remove_gpu() {
   die "the GPU is still attached after 60 s"
 }
 
-# Set machine type, GPU and platform runtime limit; the VM must be stopped.
-# A GPU needs an N1 machine type and no live migration (maintenance policy TERMINATE).
+# Set machine type, GPU, provisioning model and platform runtime limit; the VM must be
+# stopped. A GPU or Spot VM needs maintenance policy TERMINATE (no live migration), and
+# a Spot VM no automatic restart; jobs never use automatic restart, since a restarted VM
+# would not resume its job.
 prepare_vm() {
-  local machine="$1" minutes="$2" gpu="${3:-}" current policy=MIGRATE
+  local machine="$1" minutes="$2" gpu="${3:-}" spot="${4:-0}" current policy=MIGRATE model=STANDARD
   [ -z "$gpu" ] || [[ "$machine" == n1-* ]] || die "--gpu needs an n1-* machine type, not $machine"
   current="$(vm_gpu)"
   if [ -n "$current" ] && [ "$current" != "$gpu" ]; then
@@ -127,8 +131,11 @@ prepare_vm() {
     echo "setting machine type $machine"
     g compute instances set-machine-type "$VM" --zone "$ZONE" --machine-type "$machine" --quiet
   fi
-  [ -z "$gpu" ] || policy=TERMINATE
+  local preempt=--no-preemptible  # the API wants the old flag to agree with the model
+  [ "$spot" = 1 ] && model=SPOT && preempt=--preemptible
+  [ -z "$gpu" ] && [ "$model" = STANDARD ] || policy=TERMINATE
   g compute instances set-scheduling "$VM" --zone "$ZONE" --maintenance-policy="$policy" \
+    --provisioning-model="$model" "$preempt" --no-restart-on-failure \
     --max-run-duration="${minutes}m" --instance-termination-action=STOP --quiet
   if [ -n "$gpu" ] && [ "$current" != "$gpu" ]; then
     echo "attaching GPU $gpu"
@@ -156,7 +163,7 @@ start() {
 }
 
 run() {
-  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type=pd-standard keep=false label=job commit="" wait=0 gpu=""
+  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type=pd-standard keep=false label=job commit="" wait=0 gpu="" spot=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --machine-type) machine="$2"; shift 2 ;;
@@ -164,6 +171,7 @@ run() {
       --disk-gb) disk_gb="$2"; shift 2 ;;
       --disk-type) disk_type="$2"; shift 2 ;;
       --gpu) gpu="$2"; shift 2 ;;
+      --spot) spot=1; shift ;;
       --keep-disk) keep=true; shift ;;
       --label) label="$2"; shift 2 ;;
       --commit) commit="$2"; shift 2 ;;
@@ -192,9 +200,9 @@ run() {
   label="$(printf '%s' "$label" | tr 'A-Z_' 'a-z-' | tr -cd 'a-z0-9-' | cut -c1-30)"
   local job_id disk=""
   job_id="$(date -u +%Y%m%dt%H%M%Sz)-${label:-job}"
-  echo "job $job_id: commit ${commit:0:7}, $machine${gpu:+ + $gpu}, at most $hours h, data disk ${disk_gb} GB $disk_type"
+  echo "job $job_id: commit ${commit:0:7}, $machine${gpu:+ + $gpu}$([ "$spot" = 1 ] && echo ' (Spot)'), at most $hours h, data disk ${disk_gb} GB $disk_type"
 
-  prepare_vm "$machine" "$((minutes + 15))" "$gpu"
+  prepare_vm "$machine" "$((minutes + 15))" "$gpu" "$spot"
   if [ "$disk_gb" -gt 0 ]; then
     disk="job-$job_id"
     g compute disks create "$disk" --zone "$ZONE" --size "${disk_gb}GB" --type "$disk_type" \
@@ -247,6 +255,18 @@ wait_job() {
   reap
   show_log "$job" | tail -n 25
   g storage cat "$BUCKET/binner/jobs/$job/status.json" 2>/dev/null || echo "(no status.json in the bucket)"
+  preempted_since "$job"
+}
+
+# Say so if Google preempted the (Spot) VM after the job started. The job id begins
+# with its UTC start time, for example 20261202t101500z-label.
+preempted_since() {
+  local t="${1%%-*}" when
+  t="${t:0:4}-${t:4:2}-${t:6:2}T${t:9:2}:${t:11:2}:${t:13:2}Z"
+  when="$(g compute operations list --zones "$ZONE" \
+    --filter="operationType=compute.instances.preempted AND targetLink~/$VM\$ AND insertTime>=$t" \
+    --format="value(insertTime)" 2>/dev/null | head -n 1)"
+  [ -z "$when" ] || echo "PREEMPTED: Google stopped the Spot VM at $when; the job did not finish. Run it again."
 }
 
 show_log() {

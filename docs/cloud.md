@@ -167,6 +167,27 @@ the GPU again, so the VM is back to a plain machine type.
   later. The VM keeps its n1 machine type and T4 setting until a job without
   `--gpu` resets them.
 
+**Spot VMs** (added 2026-12-02, D026). `run --spot` runs the job as a Spot VM.
+- *Prices* (us-central1, measured on Google's Spot price page 2026-12-02):
+
+  | Machine | On-demand | Spot |
+  | --- | ---: | ---: |
+  | n2-standard-32 | $1.55/hour | $0.93/hour |
+  | n2-standard-16 | $0.78/hour | $0.47/hour |
+  | n1-standard-16 with a T4 | $1.11/hour | $0.62/hour |
+  | e2-highmem-8 | $0.36/hour | $0.22/hour |
+
+- *Preemption:* Google may stop a Spot VM at any time. The VM then powers off
+  like any job end, and `wait` prints `PREEMPTED` if Compute Engine recorded a
+  preemption after the job started; run the job again (on-demand if it keeps
+  happening).
+- *Settings:* the runner sets the provisioning model, the matching
+  `--preemptible` flag, maintenance policy TERMINATE and no automatic restart.
+  Every job now runs without automatic restart, because a restarted VM would
+  not resume its job.
+- *Quotas:* Spot VMs use the normal 32-vCPU quota (there is no separate
+  preemptible CPU quota), and one Spot T4 or L4.
+
 ## Rules for jobs
 
 1. **Check the price.** Check the credit balance and estimate the full cost

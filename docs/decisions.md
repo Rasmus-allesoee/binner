@@ -4,6 +4,42 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D026 — 2026-12-02: Close milestone 1 lean; Spot VMs; credits go to our binner
+
+**Decision.**
+- **Milestone 1's last baseline** is COMEBin on multi-split Oral at ≥ 2 kb
+  (E048), the last tool in the harness validation rule. COMEBin on the MAM
+  targets and TaxVAMB are not run (D025 planned both where cheap).
+- **Tier 1 on the test sites moves to M2's first milestone,** in one job with
+  our binner.
+- **Spot VMs** (`scripts/gcp.sh run --spot`) for every job that can simply run
+  again.
+- **External tools from now on** only when a claim needs them. M2 iterates on
+  the MAM targets on the Mac; the VM is for multi-split checks and milestones.
+
+**Why.**
+- The owner asked (2026-12-02) whether the credits will last for developing
+  our binner. The binner repo's VM jobs used about $39 so far, mostly baselines.
+- No current decision depends on COMEBin's MAM-target numbers (M2's gate is
+  SemiBin2) or on TaxVAMB's (its taxonomy step needs 100 GB+ databases).
+- The test-site baselines cost the same later, and running them with our
+  binner opens the sealed sets once.
+- Spot prices measured for us-central1 are about 40% lower (n2-standard-32
+  $0.93/hour instead of $1.55; n1-standard-16 with a T4 $0.62 instead of
+  $1.11).
+- No deposited bins for the CAMI II human sites were found to score instead
+  (E048).
+
+**Alternatives.**
+- *Finish the full tier 2 plan now:* about $5–10 more for numbers no current
+  decision needs.
+- *Run the test-site baselines now:* fixes numbers early, but spends credits
+  before we know what M2 needs.
+- *Spot for nothing:* simpler, but every job costs about 40% more.
+
+**Revisit** if a claim needs COMEBin or TaxVAMB on another dataset, or if
+Spot VMs are preempted often.
+
 ## D025 — 2026-11-30: Mirror the reads; keep short contigs; tier 2 plans for COMEBin and CompleteBin
 
 **Decision.**
