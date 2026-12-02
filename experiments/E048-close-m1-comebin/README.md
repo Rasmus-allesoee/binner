@@ -90,9 +90,9 @@ about $0.30/day (bucket and boot disk).
   are tied to us-central1-a.
 - 15:45 UTC, on-demand T4 in us-central1-a: stockout as well, as on
   2026-11-29 (E046).
-- From 15:47 UTC, a retry loop (`scratch/E048-retry.sh`, not committed) tries
-  Spot, then on-demand, every 15 minutes for about 3 hours. A failed launch
-  stops the VM and deletes its new disk, so it costs nothing.
+- 15:47 UTC: the retry loop (`scratch/E048-retry.sh`, not committed; Spot,
+  then on-demand, every 15 minutes) got a Spot T4 on its first attempt. Job
+  `20261202t154709z-e048-comebin` (commit `5014417`) started at 15:49 UTC.
 
 ## Verdict and next
 

@@ -21,10 +21,9 @@ Milestone 1 steps 1–5 are done; step 6 has tier 1 done, tier 2 left.
 ## Current best and in flight
 
 No binner of ours yet. **E048** ([note](experiments/E048-close-m1-comebin/README.md),
-D026): COMEBin on multi-split Oral at ≥ 2 kb, the last baseline of milestone 1.
-No T4 (Spot or on-demand) in us-central1-a on 2026-12-02; a retry loop tries
-every 15 minutes until about 19:00 UTC. New: `binbench baseline --min-contig`,
-`scripts/gcp.sh run --spot` (about 40% cheaper).
+D026): COMEBin on multi-split Oral at ≥ 2 kb on a Spot T4, job
+`20261202t154709z-e048-comebin`, started 15:49 UTC, 10-hour cap. New:
+`binbench baseline --min-contig`, `scripts/gcp.sh run --spot` (about 40% off).
 
 ## Cloud
 
