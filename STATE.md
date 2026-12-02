@@ -1,4 +1,4 @@
-# State — 2026-11-30
+# State — 2026-12-02
 
 Overwrite this file at the end of every session (≤ 60 lines).
 
@@ -20,14 +20,17 @@ Milestone 1 steps 1–5 are done; step 6 has tier 1 done, tier 2 left.
 
 ## Current best and in flight
 
-No binner of ours yet. Nothing runs; the VM is TERMINATED, no job disks. Job
-B prepared the test sites' split-contig depth (Airways, Urogenital; nothing
-scored, cards updated).
+No binner of ours yet. **E048** ([note](experiments/E048-close-m1-comebin/README.md),
+D026): COMEBin on multi-split Oral at ≥ 2 kb, the last baseline of milestone 1.
+No T4 (Spot or on-demand) in us-central1-a on 2026-12-02; a retry loop tries
+every 15 minutes until about 19:00 UTC. New: `binbench baseline --min-contig`,
+`scripts/gcp.sh run --spot` (about 40% cheaper).
 
 ## Cloud
 
-- Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU (T4 or L4). E047 cost about
-  $25 (jobs A $6.2, C $13, B $6).
+- Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU (T4 or L4). The binner
+  repo's VM jobs used about $39 (E047 about $25). D026: credits now go to our
+  binner; external tools only when a claim needs them; Spot for every job.
 - Bucket 397 GB (about $8/month): the read mirror of all 49 samples (254 GB,
   D025) and Oral's BAMs until COMEBin has run.
 - **Owner, before 2027-01-12:** set a budget alert; decide on bucket and disk.

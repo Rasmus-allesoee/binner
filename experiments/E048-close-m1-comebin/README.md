@@ -84,7 +84,15 @@ about $0.30/day (bucket and boot disk).
 
 ## Results
 
-Pending.
+**Launch attempts.**
+- 2026-12-02 15:44 UTC, Spot T4 in us-central1-a: stockout. Google listed
+  us-central1-b as having Spot T4s, but our VM, its SSH alias and the runner
+  are tied to us-central1-a.
+- 15:45 UTC, on-demand T4 in us-central1-a: stockout as well, as on
+  2026-11-29 (E046).
+- From 15:47 UTC, a retry loop (`scratch/E048-retry.sh`, not committed) tries
+  Spot, then on-demand, every 15 minutes for about 3 hours. A failed launch
+  stops the VM and deletes its new disk, so it costs nothing.
 
 ## Verdict and next
 
