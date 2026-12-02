@@ -4,18 +4,26 @@ A metagenomic genome binner for human-associated microbiomes, developed as open
 research, plus `binbench`, the harness that scores it honestly against
 published binners on standard benchmarks.
 
-**Status (2026-11-27):** foundation only. The harness works and a floor
-baseline exists. The real binner is being built in milestones; see
-[STATE.md](STATE.md) and [docs/plan.md](docs/plan.md). The project continues
-[dl_binner](https://github.com/Rasmus-allesoee/dl_binner), now frozen, whose
-lessons are in [docs/lessons.md](docs/lessons.md).
+**Status (2026-12-03):** the first real binner, v0, is the default
+(`configs/default.yaml`).
+- What it is: marker genes, a candidate pool of long contigs plus graph
+  clusterings, and DAS Tool selection.
+- Result: on the three dev targets it recovers 97 near-complete genomes on all
+  contigs, against SemiBin2's 87 ([E049](experiments/E049-v0-pipeline/README.md)).
+- Next: work continues in milestones; see [STATE.md](STATE.md) and
+  [docs/plan.md](docs/plan.md).
+
+The project continues [dl_binner](https://github.com/Rasmus-allesoee/dl_binner),
+now frozen, whose lessons are in [docs/lessons.md](docs/lessons.md).
 
 ## Quick start
 
 ```bash
 pixi install          # create the environment from pixi.lock (osx-64 or linux-64)
 pixi run check        # lint + tests
-pixi run binner run --contigs contigs.fna.gz --depth depth.tsv --out out/
+pixi run binbench refs  # install the marker HMM (declared reference) into data/refs
+pixi run binner run --contigs contigs.fna.gz --depth depth.tsv \
+  --config configs/default.yaml --refs data/refs --threads 8 --out out/
 pixi run binbench datasets
 pixi run binbench eval --truth truth.tsv --bins out/bins.tsv
 ```

@@ -166,6 +166,7 @@ def test_config_digest_covers_only_the_method_keys():
         "method", "min_contig_length", "kmer_k", "kmer_pseudocount", "min_bin_bp",
         "abundance_transform", "abundance_weight", "min_cluster_size",
     }  # fmt: skip
+    assert Config.from_yaml("configs/default.yaml").method in ("baseline-hdbscan", "v0")
     v0 = Config.from_yaml("configs/v0.yaml")
     assert len(v0.leiden_runs()) == 96
     assert v0.as_dict()["leiden_resolutions"] == [1, 5, 10, 30, 50, 70, 90, 110]
