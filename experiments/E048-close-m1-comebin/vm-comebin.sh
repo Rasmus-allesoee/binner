@@ -14,23 +14,44 @@ B="$BINNER_BUCKET"
 mkdir -p "$D/logs"
 stamp() { echo "[$(date -u +%FT%TZ)] $*"; }
 
+# 1. NVIDIA driver. `ubuntu-drivers install --gpgpu` installs the recommended headless
+# server driver, and that recommendation changed between two runs on 2026-12-02
+# (595, then 620), leaving the 595 kernel module loaded under 620 libraries. So the
+# kernel module and nvidia-smi are pinned to the highest installed user-space
+# version, and the module is reloaded, which avoids a reboot.
+installed() { dpkg-query -W -f='${db:Status-Abbrev}' "$1" 2>/dev/null | grep -q '^ii'; }
+show_driver() {
+  dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' '*nvidia*' 2>/dev/null | grep '^ii'
+  echo "module on disk: $(modinfo -F version nvidia 2>/dev/null)"
+  cat /proc/driver/nvidia/version 2>/dev/null
+}
 if ! nvidia-smi >/dev/null 2>&1; then
-  stamp "installing the NVIDIA driver"
+  stamp "setting up the NVIDIA driver"
   export DEBIAN_FRONTEND=noninteractive
   sudo -E apt-get update -q || exit 40
-  command -v ubuntu-drivers >/dev/null || sudo -E apt-get install -y -q ubuntu-drivers-common || exit 40
-  sudo ubuntu-drivers list --gpgpu
-  sudo -E ubuntu-drivers install --gpgpu || exit 40
-  # --gpgpu installs the headless driver (on 2026-12-02 the "open" kernel modules:
-  # nvidia-headless-no-dkms-595-server-open); nvidia-smi comes with the matching
-  # nvidia-utils-<version>-server, shared by the open and closed variants.
-  ver="$(dpkg-query -W -f='${Package}\n' 'nvidia-headless-no-dkms-*' 2>/dev/null |
-    sed -n 's/^nvidia-headless-no-dkms-\([0-9]*\)-server.*$/\1/p' | sort -n | tail -n 1)"
-  [ -n "$ver" ] || exit 40
-  sudo -E apt-get install -y -q "nvidia-utils-$ver-server" || exit 40
+  if ! dpkg-query -W -f='${db:Status-Abbrev}\n' 'nvidia-headless-no-dkms-*' 2>/dev/null | grep -q '^ii'; then
+    command -v ubuntu-drivers >/dev/null || sudo -E apt-get install -y -q ubuntu-drivers-common || exit 40
+    sudo ubuntu-drivers list --gpgpu
+    sudo -E ubuntu-drivers install --gpgpu || exit 40
+  fi
+  ver="$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'nvidia-headless-no-dkms-*' 2>/dev/null |
+    awk '$1 == "ii" {print $2}' | sed -n 's/^nvidia-headless-no-dkms-\([0-9]*\)-server.*$/\1/p' |
+    sort -n | tail -n 1)"
+  [ -n "$ver" ] || { show_driver; exit 40; }
+  flavour=""; installed "nvidia-headless-no-dkms-$ver-server-open" && flavour="-open"
+  # nvidia-smi is in nvidia-utils-<version>-server, shared by the open and closed variants.
+  sudo -E apt-get install -y -q "nvidia-utils-$ver-server" \
+    "linux-modules-nvidia-$ver-server$flavour-$(uname -r)" || { show_driver; exit 40; }
+  sudo -E apt-get install -y -q nvidia-modprobe || true
+  sudo modprobe -r nvidia_uvm nvidia_drm nvidia_modeset nvidia 2>/dev/null || true
   sudo modprobe nvidia || true
-  nvidia-smi || exit 41
+  nvidia-smi || { show_driver; exit 41; }
 fi
+# CUDA also needs the UVM module and its device node, which only root can create.
+sudo modprobe nvidia_uvm || true
+command -v nvidia-modprobe >/dev/null && sudo nvidia-modprobe -u -c=0
+sudo nvidia-smi >/dev/null
+show_driver
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 
 stamp "fetching cami2-oral"
