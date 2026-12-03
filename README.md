@@ -4,12 +4,13 @@ A metagenomic genome binner for human-associated microbiomes, developed as open
 research, plus `binbench`, the harness that scores it honestly against
 published binners on standard benchmarks.
 
-**Status (2026-12-03):** the first real binner, v0, is the default
+**Status (2026-12-03):** the binner v0 is the default
 (`configs/default.yaml`).
-- What it is: marker genes, a candidate pool of long contigs plus graph
-  clusterings, and DAS Tool selection.
-- Result: on the three dev targets it recovers 97 near-complete genomes on all
-  contigs, against SemiBin2's 87 ([E049](experiments/E049-v0-pipeline/README.md)).
+- What it is: marker genes, a candidate pool, and DAS Tool selection. The
+  pool holds long contigs, graph clusterings and groups of long contigs.
+- Result: on the three dev targets it recovers 113 near-complete genomes on
+  all contigs, against SemiBin2's 87 ([E049](experiments/E049-v0-pipeline/README.md),
+  [E050](experiments/E050-pool-growth/README.md)).
 - Next: work continues in milestones; see [STATE.md](STATE.md) and
   [docs/plan.md](docs/plan.md).
 

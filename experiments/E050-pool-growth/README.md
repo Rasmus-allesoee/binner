@@ -1,6 +1,6 @@
 # E050 — Grow v0's candidate pool where E049's loss table points
 
-Status: running · Verdict: —
+Status: done (2026-12-03) · Verdict: keep (`configs/e050.yaml` becomes `configs/default.yaml`, D029)
 Branch: exp/E050-pool-growth · Datasets: `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1`
 
 ## Question
@@ -133,8 +133,8 @@ GI, Skin):
 - *Groups of long contigs are the strongest option, at no cost.* Every
   union formed by single linkage over the kNN graph's edges between contigs
   ≥ 100 kb, with shared marker families as cannot-links, makes 10 of the 16
-  long-contig genomes NC in the pool (all 4 on Skin, 1 on Oral, 5 of 11 on
-  GI). Selection takes all 10, loses no E049 genome, and purity holds. The
+  long-contig genomes NC in the pool (1 on Oral, 6 of 11 on GI, 3 of 4
+  on Skin). Selection takes all 10, loses no E049 genome, and purity holds. The
   groups number 40–99 per target and take well under a second.
 - *All pairs instead of kNN edges* adds one genome (Skin 27214.0). Its two
   contigs are not graph neighbours, so it joined them only because nothing
@@ -176,4 +176,130 @@ N50 tie-break.
 
 ## Results
 
+**Scored runs.** Commit `c5f0c3b` (clean), `configs/e050.yaml` (digest
+`44806faecb64`), on the Mac with 8 threads.
+
+| Target | NC | NC ≥ 2 kb | MQ | Purity | Assigned | Wall | Run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Oral s6 | **57** | 58 | 61 | 93.6% | 87.3% | 36 s | `20261203T030542Z-f1eb05` |
+| GI s0 | **28** | 37 | 45 | 99.4% | 66.4% | 4.3 min | `20261203T030617Z-1aa9bb` |
+| Skin s1 | **28** | 36 | 47 | 96.2% | 59.5% | 7.0 min | `20261203T031038Z-84c0a8` |
+| Sum | **113** | 131 | 153 | | | | |
+| E049 v0 | 55 + 21 + 21 = 97 | 120 | 149 | 93.6 / 99.1 / 96.4% | 86.4 / 61.3 / 57.0% | | E049 |
+| SemiBin2 (E047) | 52 + 21 + 14 = 87 | 90 | 131 | 77–90% | 70–93% | | E047 |
+
+- The scored numbers equal the offline design expectation (113: 57, 28,
+  28) genome for genome.
+- *Runtime.* The marker tables were cached, so these times leave out that
+  stage: about 3 minutes per large target uncached (E049). The groups take
+  under a second, and the size tie-break changes nothing measurable. Leiden
+  still dominates: 210 s on GI and 355 s on Skin. Peak memory was 2.9 GB.
+- *Purity holds and coverage rises.* Purity stays within 0.3 points of
+  E049's (93.6, 99.4 and 96.2% against 93.6, 99.1 and 96.4%). The assigned
+  fraction rises by 0.9, 5.1 and 2.5 points.
+
+**NC by genome class** (all contigs; single-capable / fragment-required):
+
+| Target | E050 | E049 | SemiBin2 |
+| --- | --- | --- | --- |
+| Oral s6 | 23 / 34 | 23 / 32 | 17 / 35 |
+| GI s0 | 14 / 14 | 14 / 7 | 9 / 12 |
+| Skin s1 | 11 / 17 | 11 / 10 | 8 / 6 |
+| Sum | **48 / 65** | 48 / 49 | 34 / 53 |
+
+- **M2's gate on fragment-required genomes is met on the MAM targets:** 65
+  against SemiBin2's 53. Most of the gain comes from genomes of a few long
+  contigs, which count as fragment-required (their longest contig holds at
+  most 90%). The many-short-contig genomes of Skin are still the gap.
+- *Against SemiBin2:* both recover 81 genomes, E050 alone 32, SemiBin2 alone
+  6 (E049: 74, 23 and 13). E050's status for those 6:
+  - 2 are lost in selection to marker estimates (GI 17701.0, 23934.0);
+  - 1 long-contig genome is never together (GI 44483.0);
+  - 1 short-contig genome is never together (Oral 43496.0);
+  - 1 is contaminated (Oral 23272.0) and 1 is a composition twin (Oral
+    39998.0).
+
+**Attribution** (`attribution.py`: offline re-selection on each run's own
+pool; the full pool reproduces each run's bins exactly):
+
+| Target | E049 | E050 | without groups | with N50 tie-break |
+| --- | ---: | ---: | ---: | ---: |
+| Oral s6 | 55 | 57 | 56 | 56 |
+| GI s0 | 21 | 28 | 21 | 28 |
+| Skin s1 | 21 | 28 | 25 | 24 |
+
+| E049 loss class | Recovered | Lost without groups | Lost with the N50 tie-break |
+| --- | ---: | ---: | ---: |
+| long-contig (16) | 10 | 10 | 0 |
+| tie-break (6) | 5 | 0 | 5 |
+| twin (27) | 1 | 1 | 0 |
+
+- Each change recovers genomes in its own class, so neither is dropped. They
+  do not overlap: every recovered genome needs exactly one of them.
+- The twin (GI 18731.0) is recovered indirectly. Once its twin's long
+  contigs went to a group, a trimmed Leiden cluster held 18731.0 alone.
+- E050 loses no genome that E049 recovered.
+
+**Pool ceiling and selection** (`rerun_e049.py`: E049's `ceiling.py` and
+`selection_loss.py` on the new runs; `ceiling.json`, `selection_loss.json`):
+
+| Target | Reachable | Union | Ceiling C | Selected S |
+| --- | ---: | ---: | ---: | ---: |
+| Oral s6 | 75 | 56 | 56 | 57 |
+| GI s0 | 40 | 29 | 29 | 28 |
+| Skin s1 | 77 | 30 | 30 | 28 |
+| Sum | 192 | 115 | 115 | **113** |
+
+- S/C = 113/115 = 0.98 (E049: 0.92). One Oral genome comes from a trimmed
+  bin outside the ceiling.
+- *Selection now loses 4 ceiling genomes.* Three are marker estimates that
+  disagree with truth (GI 17701.0, 23934.0; Skin 91.0). The fourth, Skin
+  179.0, was a tie-break loss in E049 and is now lost the other way: under
+  the size rule, a larger bin with the same score but 10.4% truth
+  contamination wins.
+- *What the pool still misses* (77 reachable genomes; E049 loss classes):
+
+  | Class | Oral | GI | Skin | Sum |
+  | --- | ---: | ---: | ---: | ---: |
+  | long-contig | 0 | 5 | 1 | 6 |
+  | short-contig | 1 | 0 | 30 | 31 |
+  | twin | 15 | 6 | 6 | 27 |
+  | contaminated | 3 | 0 | 10 | 13 |
+
+  The 5 GI long-contig genomes left are mixtures of near-identical long
+  genomes (18909.1, 584.0, 326.0, 365.0) and 44483.0, whose contigs are not
+  graph neighbours. Skin's one is 27214.0, which only the all-pairs version
+  joined.
+
 ## Verdict and next
+
+**Keep.** The summed NC on all contigs rises from 97 to 113 (rule: at least
+103), and no target drops (+2, +7, +7). Both changes recover genomes in
+their own loss class.
+- `configs/e050.yaml` becomes `configs/default.yaml` (D029). The branch
+  merges.
+- *Dropped at the design stage:*
+  - the unit and √length node-size grids. They add nothing on top of the
+    groups, cost a second 96-run grid, and their extra candidates mislead
+    selection;
+  - marker-guided splitting. Its parts are too impure on short contigs to
+    recover any of its 13 genomes.
+- M2's fragment gate is met on the MAM targets (65 against 53).
+
+**What E051 works on.** E050's winner has only run on single-sample MAM
+targets. M2's milestone needs a check on the multi-split dev sites (Oral,
+GI, Skin: SemiBin2 156, 153 and 142 NC on all contigs), and v0 cannot run
+there as it is. A multi-split bin holds one genome from several samples, so
+DAS Tool would read every marker copy beyond the first as contamination, and
+the long groups' cannot-links would block a genome's own contigs across
+samples. E051 therefore:
+- designs v0's multi-split mode: cluster the concatenation, then split
+  candidates by sample before marker scoring and selection, with groups
+  formed within a sample;
+- measures scaling on the Mac (0.5–3 million contigs per site; exact kNN,
+  Leiden memory per worker, selection over a far larger pool);
+- runs the three sites on a Spot VM, with the decision rule stated first.
+
+The pool's remaining losses are short-contig genomes (31), twins (27) and
+contaminated genomes (13). They need a better representation of short
+contigs, which comes after the multi-split check.
