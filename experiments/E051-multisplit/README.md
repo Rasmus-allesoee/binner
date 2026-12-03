@@ -133,16 +133,74 @@ a preemption loses only the run in progress.
    (D030). It changes nothing on single-sample inputs; the MAM check above
    shows that.
 
-**Cost estimate** (credits, Spot n2-standard-32 at $0.93/hour). Provisional;
-it is refined from the Mac measurements before the VM run.
-- About 3–5 VM-hours for nine runs and their scoring, plus a 100 GB
-  pd-balanced disk: about $3–5.
-- Maximum-runtime cap 10 hours: at most about $10.
+**Cost estimate** (credits, Spot n2-standard-32 at $0.93/hour). It was
+provisional, then refined from the Mac measurements before the VM run (see
+Results).
+- First estimate: about 3–5 VM-hours for nine runs and their scoring, plus a
+  job disk: about $3–5. Cap 10 hours, at most about $10.
+- Refined: about 4.5 VM-hours, about $4–5. Cap 9 hours, at most about
+  $8.5.
 - The owner approved the spend in advance (2026-12-03).
 
 ## Results
 
-Pending.
+**Single-sample check: passed** (commit `7313837`, `configs/e051-sc.yaml`,
+label `E051-mam-check`).
+- On each MAM target the SC config gives bins byte-identical to E050's runs:
+  Oral s6 `20261203T134433Z-ace29d` (57 NC), Gastrointestinal s0
+  `20261203T134514Z-19678e` (28) and Skin s1 `20261203T135107Z-7d507c` (28).
+- So are `selection.tsv`, all 96 Leiden labellings, the seed contigs and the
+  long-contig groups. This also checks the leaner Leiden workers (one graph
+  at a time, edges added from NumPy, weights passed directly).
+- The largest Leiden worker on Skin s1 (3.97 million edges) peaked at
+  0.89 GB, about 175 bytes per edge with the interpreter. The memory cap
+  assumes 200 bytes per edge plus 0.5 GB.
+- kNN with OpenBLAS limited to one thread per chunk was no faster on the Mac
+  (8.0 s against 8.7 s for 30,000 contigs), so kNN is unchanged.
+
+**Scaling on the Mac** (`scaling.py`, Skin S1 + S13 + S15, 99,472 contigs,
+497 Mbp; 8 threads; runs logged only in a scratch run log):
+
+| Stage | SC | CS |
+| --- | ---: | ---: |
+| markers (once per input, then cached) | 384 s | (cached) |
+| features | 42 s | 43 s |
+| kNN | 43 s (3 graphs) | 120 s (1 graph) |
+| graph edges | 8.28 million | 8.51 million |
+| Leiden, 96 runs | 694 s, 8 workers | 1,073 s, 5 workers (memory cap) |
+| selection | 24 s | 22 s |
+| whole run | 20 min | 21 min |
+| largest Leiden worker | 0.89 GB | 1.58 GB |
+| summed peak, all processes | 5.1 GB | 5.5 GB |
+
+- Leiden costs the same per edge in both modes: 6.6–7.0 µs per edge and
+  run on one Mac thread. Per-sample graphs only make it more parallel,
+  because each worker needs less memory.
+- kNN grows with the square of the contigs in a graph: about 1.2 × 10⁻⁸ s
+  per contig pair on 8 Mac threads.
+- Markers run at about 1.3 Mbp/s on 8 Mac threads.
+- A Leiden worker peaks at about 186 bytes per edge including the
+  interpreter. The cap's 200 bytes plus 0.5 GB holds.
+- The subset was scored ad hoc as a sanity check only (it chooses nothing):
+  SC 62 NC distinct (81 pairs, purity 96.9%), CS 58 (79, 94.8%).
+
+**Extrapolated to the full sites on n2-standard-32** (32 vCPUs, 128 GB,
+taken as 4× the Mac's 8 threads; edges about 83 per contig):
+
+| Site | Contigs ≥ 1 kb | Edges | Markers | SC Leiden | CS kNN | CS Leiden workers | CS Leiden |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gastrointestinal | 154,716 | 13 M | 6 min | 5 min | 1 min | 28 | 5 min |
+| Skin | 330,931 | 28 M | 7 min | 10 min | 6 min | 14 | 23 min |
+| Oral | 541,954 | 46 M | 8 min | 16 min | 15 min | 9 | 50–60 min |
+
+- Everything fits in 128 GB. The largest is CS on Oral: 9 workers of about
+  9 GB, plus the main process, about 85 GB.
+- Features (single-threaded, 2.5–3.5 min per run), reading the assembly,
+  selection and scoring add about 6–10 minutes per run.
+- Per site, three runs: Gastrointestinal about 40 minutes, Skin about 80,
+  Oral about 140. With setup, **about 4.5 VM-hours**.
+- *Cost:* Spot n2-standard-32 at $0.93/hour, plus a 50 GB pd-balanced job
+  disk (under $0.10). **About $4–5; at most about $8.5 at the 9-hour cap.**
 
 ## Verdict and next
 

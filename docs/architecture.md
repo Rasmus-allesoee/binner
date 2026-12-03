@@ -33,19 +33,32 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     along the kNN graph with marker cannot-links;
   - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults,
     or with exact score ties ranked by size before N50
-    (`dastool_tie_break`).
+    (`dastool_tie_break`);
+  - multi-split inputs (`binner.multisplit`, E051): with a sample separator
+    and `multisplit` on, no candidate mixes samples and DAS Tool runs once
+    per sample. `split-and-cluster` builds the graph, Leiden grid, seeds and
+    long-contig groups per sample on features z-scored over all samples;
+    `cluster-and-split` builds one graph and grid over all samples, splits
+    every cluster by sample, and follows only same-sample edges for groups.
+    With one sample both are the single-sample pipeline, bin for bin.
 
   It has no learned representation yet.
 
 **Contracts:**
 - **Contigs:** FASTA, ids unique and without whitespace. Multi-sample datasets
-  prefix ids with the sample (`S1C123`).
+  prefix ids with the sample (`S1C123`). The binner takes the separator as an
+  input (`binner run --separator C`; `binbench run` passes the card's
+  `split_separator`), and `run.json` records it. The sample is the id up to
+  the first separator, as in the harness, SemiBin2 and VAMB.
 - **Depth:** TSV with header `contig_id<TAB>sample...`; one row per contig;
   finite, non-negative mean depth.
 - **Bins:** TSV `contig_id<TAB>bin_id` with a header. Unbinned contigs are
   absent. `binner.io.read_bins` also reads the CAMI binning format.
 - **`run.json`:** written next to `bins.tsv`. It holds the full config, the
-  config digest, the binner version, input SHA-256s, counts and stage timings.
+  config digest, the binner version, input SHA-256s and separator, counts,
+  stage timings and, for `v0`, peak memory per stage (`peak_memory_mb`: the
+  main process, and its largest finished child such as a Leiden worker) and
+  per-sample and per-graph counts (`multisplit`).
 - **Config:** a YAML file mapped onto `binner.pipeline.Config`. Unknown keys
   are errors, and so are keys the chosen method does not use. The config digest
   covers only the method's own keys, so adding a method never changes an older
@@ -67,8 +80,10 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   versions. A changed input therefore never reuses a stale table.
 - **`v0` diagnostics,** written next to `bins.tsv`:
   - `candidates.npz`: `ids`, `lengths`, `labels` (Leiden runs × eligible
-    contigs, int32), `runs` (percentile, bandwidth, resolution per run),
-    `seeds` (contig indices), `has_marker` (per contig), and the candidates
+    contigs, int32; in multi-split mode already split by sample, so no label
+    spans samples), `runs` (percentile, bandwidth, resolution per run),
+    `seeds` (contig indices), `has_marker` (per contig), `samples` (each
+    contig's sample code, int32) and `sample_names`, and the candidates
     that are neither Leiden clusters nor single long contigs, as
     `extra_names`, `extra_offsets` and
     `extra_members` (contig indices of candidate k at
@@ -76,7 +91,8 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     `binner.pipeline.load_pool` rebuilds the pool from it, in pipeline order.
     Pool candidates are named `L<run>.<label>`, `S.<contig index>` and, for
     groups of long contigs, `G.<i>`. Files from E049's runs lack the fields
-    added in E050 (`has_marker`, `extra_*`).
+    added in E050 (`has_marker`, `extra_*`), and older files those added in
+    E051 (`samples`, `sample_names`).
   - `selection.tsv`: one row per bin, giving its source candidate, whether it
     was trimmed, contig count, size, N50, marker completeness and
     contamination, and its DAS Tool score.
@@ -84,6 +100,10 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
 **Conventions:**
 - One `--threads` setting covers every stage: gene calls, kNN and Leiden
   workers. The results do not depend on it; tests check this.
+- Leiden workers are also capped by memory (`binner.graph.leiden_workers`):
+  each holds one graph at a time, about 175 bytes per edge at its peak
+  (E051), and together they stay within 70% of physical memory. A graph over
+  a whole multi-split site can have tens of millions of edges.
 - Fixed seeds make runs deterministic on one machine.
 - Expensive stages that do not depend on the config's later settings are
   cached by content key; today that is the marker table. Planned: features and
