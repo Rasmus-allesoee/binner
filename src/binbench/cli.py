@@ -141,9 +141,11 @@ def cmd_run(args) -> int:
     run_id = new_run_id()
     out = runs_dir() / run_id / "binner"
     depth = ds.path("depth") if "depth" in ds.files else None
+    separator = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
     result = run(
         ds.path("contigs"), depth, config, out,
         refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,
+        separator=separator,
     )  # fmt: skip
     reports = _score(ds, out / "bins.tsv", args)
     extra = {

@@ -66,3 +66,23 @@ def test_panel(marker_community, monkeypatch):
     panel = marker_community["panel"]
     monkeypatch.setattr(markers, "PANELS", MappingProxyType({**markers.PANELS, panel.name: panel}))
     return panel
+
+
+@pytest.fixture(scope="session")
+def multisplit_community(tmp_path_factory) -> dict:
+    """Two samples' assemblies concatenated; two genomes were assembled in both."""
+    from synthetic_genes import write_multisplit_community
+
+    return write_multisplit_community(tmp_path_factory.mktemp("multisplit-community"))
+
+
+@pytest.fixture
+def multisplit_panel(multisplit_community, monkeypatch):
+    """Register the multi-split community's test panel next to the real ones."""
+    from types import MappingProxyType
+
+    from binner import markers
+
+    panel = multisplit_community["panel"]
+    monkeypatch.setattr(markers, "PANELS", MappingProxyType({**markers.PANELS, panel.name: panel}))
+    return panel

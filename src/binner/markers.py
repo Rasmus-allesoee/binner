@@ -171,15 +171,20 @@ class MarkerTable:
         shape = (n_contigs, len(self.families))
         return sparse.csr_matrix((data, (self.contig, self.family)), shape=shape)
 
-    def seed_contigs(self) -> np.ndarray:
+    def seed_contigs(self, within: np.ndarray | None = None) -> np.ndarray:
         """Contigs carrying the family with the median contig count (SemiBin2's seeds).
 
         Each such contig presumably comes from a different genome, which is why
         SemiBin2 and COMEBin use them as seeds. Ties go to the shortest profile.
+        `within` restricts the count to those contig indices (one sample of a
+        multi-split concatenation, where every genome copy brings its own seed).
         """
-        if len(self.contig) == 0:
+        keep = np.ones(len(self.contig), dtype=bool)
+        if within is not None:
+            keep = np.isin(self.contig, within)
+        if not keep.any():
             return np.zeros(0, dtype=np.int64)
-        pairs = np.unique(np.stack([self.family, self.contig], axis=1), axis=0)
+        pairs = np.unique(np.stack([self.family[keep], self.contig[keep]], axis=1), axis=0)
         per_family = np.bincount(pairs[:, 0], minlength=len(self.families))
         present = np.flatnonzero(per_family)
         ordered = np.sort(per_family[present])

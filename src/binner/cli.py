@@ -25,6 +25,10 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--refs", help="folder of declared reference files (default: $BINNER_REFS)")
     p_run.add_argument("--cache", help="folder for reusable stage outputs (marker tables)")
     p_run.add_argument("--threads", type=int, default=1, help="threads (default: 1)")
+    p_run.add_argument(
+        "--separator",
+        help="multi-split input: separator between sample and contig name in the ids (e.g. C)",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "run":
@@ -32,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
         result = run(
             args.contigs, args.depth, config, args.out,
             refs_dir=args.refs, cache_dir=args.cache, threads=args.threads,
+            separator=args.separator,
         )  # fmt: skip
         json.dump(result.stats, sys.stdout, indent=1)
         sys.stdout.write("\n")
