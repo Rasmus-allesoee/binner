@@ -4,6 +4,52 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D030 — 2026-12-03: v0 bins multi-split data split-and-cluster; v0 is ready for M2's milestone run
+
+**Decision.**
+- **`configs/default.yaml` is E051's split-and-cluster config**
+  (`configs/e051-sc.yaml`): D029's default plus `multisplit:
+  split-and-cluster`. On a multi-split input (`binner run --separator`;
+  `binbench run` passes the card's `split_separator`) features are z-scored
+  over all samples, then each sample gets its own kNN graph, Leiden grid,
+  seed contigs, long-contig groups and DAS Tool selection. On single-sample
+  inputs it bins exactly as before.
+- **Fixed Leiden seeds stay.** Without them v0 had 544 NC against 543.
+- **`cluster-and-split` stays as an option, not the default.** It tied on
+  distinct genomes, but its pool complements SC's (see Why). It must run
+  without fixed seeds, which the config enforces.
+- **v0 is ready for M2's first milestone run** on the sealed test sites.
+
+**Why.**
+- E051's rule, stated before the VM run. SC summed 543 NC on all contigs
+  over Oral, Gastrointestinal and Skin (196, 161, 186), against the 406
+  needed (90% of SemiBin2's 451); it is 120%. Fragment-required NC is 367
+  against SemiBin2's 323. At ≥ 2 kb: 611 against 491.
+- CS reached 539 and did not beat SC without seeds (544) by more than 1%;
+  CS also costs more: with the marker table cached, Oral took 106 minutes
+  against 22 for SC, because one graph over all samples limits the Leiden
+  workers by memory.
+- v0's purity is 95.7–98.2% against SemiBin2's 80.9–89.6%; its assigned
+  fraction is lower (46–79% against 53–86%).
+- *Why keep CS as an option:* each architecture recovers 7–11 genomes per
+  site that the other misses. DAS Tool on the union of both pools gains
+  4–5 genomes per site offline (557 against 543, E051 diagnostics), and CS
+  recovers the most genome-sample pairs.
+
+**Alternatives.**
+- *CS as the default:* the thesis's niche for it (genomes in few samples)
+  did not show as more distinct genomes for v0; it takes 1.6–4.8 times as
+  long as SC.
+- *Dropping CS from `src/`:* the union result makes it the cheapest measured
+  gain on hand. If a combined pool is not adopted, CS is deleted then.
+- *Improving v0 before the milestone run:* the gate is met by a wide margin;
+  M2's plan closes with the milestone run, and the improvements the
+  diagnostics name (combined pool, tolerant cannot-links, short contigs,
+  twins) are M3's work.
+
+**Revisit** if the milestone run on Airways and Urogenital puts v0 below
+SemiBin2 there, or when a combined SC + CS pool is tested.
+
 ## D029 — 2026-12-03: groups of long contigs and the size tie-break join the default; E051 makes v0 multi-split
 
 **Decision.**

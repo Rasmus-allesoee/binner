@@ -17,22 +17,32 @@ Two methods:
   6. DAS Tool selection over that pool (`binner.select`), with its N50
      tie-break or optionally size first (`dastool_tie_break`).
 
+  Multi-split inputs (E051): with a sample separator and `multisplit` on,
+  candidates never mix samples and each sample is selected on its own
+  (`binner.multisplit`). `split-and-cluster` builds steps 4-5 per sample;
+  `cluster-and-split` builds them over all samples and splits every cluster by
+  sample. With one sample both are the steps above.
+
 A config is a small YAML file (see configs/). Unknown keys are an error, and so
 is a key the chosen method does not use, so a typo or a stray setting can never
 silently fall back to a default.
 
-Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, and for
-`v0` the reference directory holding the marker panel. Outputs in the run
-folder: `bins.tsv` and `run.json` (config, version, input checksums, counts and
-stage timings); `v0` also writes `candidates.npz` (every Leiden labelling and
-the extra candidates, from which `load_pool` rebuilds the pool for diagnostics)
-and `selection.tsv` (each selected bin's source and marker quality).
+Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, for `v0`
+the reference directory holding the marker panel, and for multi-split inputs
+the separator between sample and contig name in the ids. Outputs in the run
+folder: `bins.tsv` and `run.json` (config, version, input checksums, counts,
+stage timings and peak memory); `v0` also writes `candidates.npz` (every
+Leiden labelling, each contig's sample and the extra candidates, from which
+`load_pool` rebuilds the pool for diagnostics) and `selection.tsv` (each
+selected bin's source and marker quality).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import resource
+import sys
 import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -71,6 +81,7 @@ METHOD_KEYS = {
         "dastool_max_iter_post_threshold",
         "dastool_tie_break",
         "long_groups_min_bp",
+        "multisplit",
     ),
 }
 METHODS = tuple(METHOD_KEYS)
@@ -79,7 +90,7 @@ METHODS = tuple(METHOD_KEYS)
 # older runs keep the digest they were logged with.
 ADDED_KEYS = {
     "baseline-hdbscan": (),
-    "v0": ("dastool_tie_break", "long_groups_min_bp"),
+    "v0": ("dastool_tie_break", "long_groups_min_bp", "multisplit"),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
 
@@ -119,6 +130,7 @@ class Config:
     dastool_megabin_penalty: float = 0.5
     dastool_max_iter_post_threshold: int = 10
     dastool_tie_break: str = "n50"
+    multisplit: str = "off"  # off: the input is one sample, even with a separator
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -146,6 +158,15 @@ class Config:
             raise ValueError("the Leiden grid needs at least one value per axis")
         if self.long_groups_min_bp < 0:
             raise ValueError("long_groups_min_bp must be >= 0 (0 turns long-contig groups off)")
+        from binner.multisplit import MODES
+
+        if self.multisplit not in MODES:
+            raise ValueError(f"multisplit must be one of {MODES}, not {self.multisplit!r}")
+        if self.multisplit == "cluster-and-split" and self.leiden_fix_seeds:
+            raise ValueError(
+                "multisplit cluster-and-split needs leiden_fix_seeds: false; every genome "
+                "copy brings its own seed, and fixed seeds would hold the copies apart"
+            )
         self.leiden_runs()  # LeidenRun and DasToolParams validate their own values
         self.dastool_params()
 
@@ -305,12 +326,37 @@ def load_pool(path: str | Path, singleton_min_bp: int) -> list[tuple[str, np.nda
     return pool
 
 
+def _peak_mb() -> dict[str, float]:
+    """Peak resident memory so far (MB): this process, and its largest finished child."""
+    unit = 1 if sys.platform == "darwin" else 1024  # ru_maxrss: bytes on macOS, KiB on Linux
+    own = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit / 1e6
+    child = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * unit / 1e6
+    return {"self": round(own, 1), "children": round(child, 1)}
+
+
 def _v0(
-    ids, seqs, lengths, depth_path, config: Config, timings: dict, *, refs_dir, cache_dir, threads
+    ids,
+    seqs,
+    lengths,
+    depth_path,
+    config: Config,
+    timings: dict,
+    *,
+    refs_dir,
+    cache_dir,
+    threads,
+    separator,
 ):
-    from binner.graph import knn, knn_edges, leiden_grid
+    from binner.graph import knn, knn_edges, leiden_grid, leiden_workers
     from binner.groups import long_contig_groups
     from binner.markers import PANELS, find_markers, reference_path
+    from binner.multisplit import (
+        pool_by_sample,
+        same_sample_edges,
+        sample_index,
+        split_labels,
+        stack_labels,
+    )
     from binner.select import dastool
 
     if depth_path is None:
@@ -319,6 +365,8 @@ def _v0(
         raise ValueError(f"unknown marker panel {config.markers!r}; available: {sorted(PANELS)}")
     n = len(ids)
     stats: dict = {}
+    memory: dict = {}
+    samples, sample_names = sample_index(ids, None if config.multisplit == "off" else separator)
 
     t0 = time.perf_counter()
     panel = PANELS[config.markers]
@@ -334,43 +382,100 @@ def _v0(
     counts = table.counts(n)
     has_marker = np.asarray(counts.sum(axis=1)).ravel() > 0
     timings["markers"] = time.perf_counter() - t0
+    memory["markers"] = _peak_mb()
 
     t0 = time.perf_counter()
     depth = read_depth(depth_path)
     stats["samples"] = len(depth.samples)
     x = v0_features(seqs, depth.rows(ids), config)
+    del depth
     timings["features"] = time.perf_counter() - t0
+    memory["features"] = _peak_mb()
 
+    # Graphs: one per sample (split-and-cluster, and `off` with its single sample),
+    # or one over every sample (cluster-and-split).
     runs = config.leiden_runs()
-    seeds = table.seed_contigs()
-    if n >= 2:
-        t0 = time.perf_counter()
-        u, v, d = knn_edges(*knn(x, min(config.knn_k, n - 1), threads=threads))
-        timings["knn"] = time.perf_counter() - t0
-        t0 = time.perf_counter()
-        fixed = None
-        if config.leiden_fix_seeds and len(seeds):
-            fixed = np.zeros(n, dtype=bool)
-            fixed[seeds] = True
-        labels = leiden_grid(
-            n, u, v, d, lengths, runs, seed=config.seed, fixed=fixed, threads=threads
-        )
-        timings["leiden"] = time.perf_counter() - t0
-        stats["graph_edges"] = int(len(u))
+    if config.multisplit == "cluster-and-split":
+        graph_sets = [np.arange(n)]
     else:
-        labels = np.zeros((len(runs), n), dtype=np.int32)
-
+        graph_sets = [np.flatnonzero(samples == s) for s in range(len(sample_names))]
+    timings["knn"] = timings["leiden"] = 0.0
+    parts, edges, seed_sets, graphs = [], [], [], []
+    for idx in graph_sets:
+        m = len(idx)
+        seeds = table.seed_contigs(within=idx)
+        seed_sets.append(seeds)
+        entry = {"contigs": int(m), "edges": 0}
+        if m >= 2:
+            t0 = time.perf_counter()
+            xs = x if m == n else x[idx]
+            lu, lv, ld = knn_edges(*knn(xs, min(config.knn_k, m - 1), threads=threads))
+            del xs
+            entry["knn_seconds"] = round(time.perf_counter() - t0, 3)
+            timings["knn"] += time.perf_counter() - t0
+            t0 = time.perf_counter()
+            fixed = None
+            if config.leiden_fix_seeds and len(seeds):
+                fixed = np.zeros(m, dtype=bool)
+                fixed[np.searchsorted(idx, seeds)] = True
+            labels = leiden_grid(
+                m, lu, lv, ld, lengths[idx], runs, seed=config.seed, fixed=fixed, threads=threads
+            )
+            entry["leiden_seconds"] = round(time.perf_counter() - t0, 3)
+            entry["leiden_workers"] = leiden_workers(len(lu), len(runs), threads)
+            timings["leiden"] += time.perf_counter() - t0
+            entry["edges"] = int(len(lu))
+            edges.append((lu, lv, ld) if m == n else (idx[lu], idx[lv], ld))
+        else:
+            labels = np.zeros((len(runs), m), dtype=np.int32)
+        parts.append((idx, labels))
+        graphs.append(entry)
     del x
+    memory["graph"] = _peak_mb()
+    labels = stack_labels(parts, len(runs), n)
+    del parts
+    if config.multisplit == "cluster-and-split":
+        labels = split_labels(labels, samples)
+    if edges:
+        u, v, d = (np.concatenate(e) for e in zip(*edges, strict=True))
+    else:
+        u, v, d = np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0, np.float64)
+    del edges
+    if n >= 2:
+        stats["graph_edges"] = int(len(u))
+
     pool = candidate_pool(labels, has_marker, lengths, config.singleton_min_bp)
     extra: list[tuple[str, np.ndarray]] = []
     if config.long_groups_min_bp and n >= 2:
-        extra += long_contig_groups(lengths, counts, u, v, d, config.long_groups_min_bp)
+        gu, gv, gd = same_sample_edges(u, v, d, samples)
+        extra += long_contig_groups(lengths, counts, gu, gv, gd, config.long_groups_min_bp)
         stats["long_groups"] = len(extra)
     pool += extra
+    del u, v, d
 
+    # Selection, one sample at a time: candidates of different samples share no
+    # contig, and each sample gets DAS Tool's full stopping rule.
     t0 = time.perf_counter()
-    selected, stats["selection"] = dastool(pool, counts, lengths, config.dastool_params())
+    selected = []
+    stats["selection"] = {}
+    per_sample = []
+    for s, part in enumerate(pool_by_sample(pool, samples, len(sample_names))):
+        chosen, part_stats = dastool(part, counts, lengths, config.dastool_params())
+        selected += chosen
+        for key, value in part_stats.items():
+            stats["selection"][key] = stats["selection"].get(key, 0) + value
+        members = samples == s
+        per_sample.append(
+            {
+                "name": sample_names[s],
+                "contigs": int(members.sum()),
+                "bp": int(lengths[members].sum()),
+                "candidates": len(part),
+                "selected": len(chosen),
+            }
+        )
     timings["select"] = time.perf_counter() - t0
+    memory["select"] = _peak_mb()
 
     binning: dict[str, str] = {}
     rows = []
@@ -380,11 +485,19 @@ def _v0(
         for i in s.contigs:
             binning[ids[i]] = bin_id
         rows.append((bin_id, s))
+    seeds = np.sort(np.concatenate(seed_sets)) if seed_sets else np.zeros(0, dtype=np.int64)
     stats.update(
         seeds=int(len(seeds)),
         leiden_runs=len(runs),
         clusters_per_run=[int(len(np.unique(r))) for r in labels],
         bins=len(kept),
+        multisplit={
+            "mode": config.multisplit,
+            "samples": list(sample_names),
+            "per_sample": per_sample,
+            "graphs": graphs,
+        },
+        peak_memory_mb=memory,
     )
     artifacts = {
         "labels": labels,
@@ -393,6 +506,8 @@ def _v0(
         "has_marker": has_marker,
         "extra": extra,
         "selection": rows,
+        "samples": samples,
+        "sample_names": sample_names,
     }
     return binning, stats, artifacts
 
@@ -405,8 +520,13 @@ def bin_contigs(
     refs_dir: str | Path | None = None,
     cache_dir: str | Path | None = None,
     threads: int = 1,
+    separator: str | None = None,
 ) -> RunResult:
-    """Run the configured method; return the binning and run statistics (no files written)."""
+    """Run the configured method; return the binning and run statistics (no files written).
+
+    `separator` marks a multi-split input (contig ids `<sample><separator><name>`);
+    v0 uses it when `config.multisplit` is on, and the floor ignores it.
+    """
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
     ids, seqs, total, total_bp = _read_contigs(contigs_path, config.min_contig_length)
@@ -425,6 +545,7 @@ def bin_contigs(
             refs_dir=refs_dir,
             cache_dir=cache_dir,
             threads=threads,
+            separator=separator,
         )
     index = {c: i for i, c in enumerate(ids)}
     artifacts.update(ids=ids, lengths=lengths)
@@ -454,6 +575,8 @@ def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
         runs=np.array([[r.percentile, r.bandwidth, r.resolution] for r in runs]).reshape(-1, 3),
         seeds=artifacts["seeds"],
         has_marker=artifacts["has_marker"],
+        samples=artifacts["samples"].astype(np.int32),
+        sample_names=np.array(artifacts["sample_names"], dtype=str),
         extra_names=np.array([name for name, _ in extra], dtype=str),
         extra_offsets=np.concatenate([[0], np.cumsum(sizes)]).astype(np.int64),
         extra_members=(
@@ -482,13 +605,15 @@ def run(
     refs_dir: str | Path | None = None,
     cache_dir: str | Path | None = None,
     threads: int = 1,
+    separator: str | None = None,
 ) -> RunResult:
     """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     result = bin_contigs(
-        contigs_path, depth_path, config, refs_dir=refs_dir, cache_dir=cache_dir, threads=threads
-    )
+        contigs_path, depth_path, config,
+        refs_dir=refs_dir, cache_dir=cache_dir, threads=threads, separator=separator,
+    )  # fmt: skip
     write_bins(out / "bins.tsv", result.binning)
     if config.method == "v0":
         _write_v0_artifacts(out, result.artifacts)
@@ -501,6 +626,7 @@ def run(
             "depth": None
             if depth_path is None
             else {"path": str(depth_path), "sha256": sha256_file(depth_path)},
+            "separator": separator,
         },
         "stats": result.stats,
     }

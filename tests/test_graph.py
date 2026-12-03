@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from binner.graph import LeidenRun, knn, knn_edges, leiden_grid
+from binner.graph import LeidenRun, knn, knn_edges, leiden_grid, leiden_workers
 
 
 def blobs(n_per: int = 60, dim: int = 5, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -103,3 +103,13 @@ def test_leiden_run_validates():
         LeidenRun(0, 1.0, 1.0)
     with pytest.raises(ValueError):
         LeidenRun(50, 0.0, 1.0)
+
+
+def test_leiden_workers_are_capped_by_memory():
+    # Each worker holds one graph: about 150 bytes per edge at its peak (E051).
+    assert leiden_workers(1_000, n_runs=96, threads=8, memory_bytes=64e9) == 8
+    assert leiden_workers(1_000, n_runs=4, threads=8, memory_bytes=64e9) == 4
+    # Cluster-and-split on all of Oral: about 43 million edges on a 128 GB VM.
+    oral = leiden_workers(43_000_000, n_runs=96, threads=32, memory_bytes=128e9)
+    assert 4 <= oral < 32
+    assert leiden_workers(10**12, n_runs=96, threads=32, memory_bytes=1e9) == 1

@@ -136,7 +136,7 @@ the published-number table is filled in, and E044 and E045 have verdicts.
 Met on 2026-12-02 for tier 1 (E047), with COMEBin's number taken as published
 (D027).
 
-## M2: our first real binner in this repo (next)
+## M2: our first real binner in this repo (gate met; milestone run next)
 
 E044 sets the shape of M2. Build these core stages in `src/binner`:
 - **Representation.** Start with z-scored tetranucleotide frequencies and log
@@ -193,16 +193,22 @@ count.
   - Dropped: node-size grids and marker-guided splitting.
   - The pool still misses short-contig genomes (31), composition twins (27)
     and contaminated genomes (13).
-- *E051, next:* v0's multi-split mode, then the check on the multi-split dev
-  sites (Oral, GI, Skin; SemiBin2 156, 153, 142) on a Spot VM.
-  - The mode: candidates split by sample before marker scoring and
-    selection, and long-contig groups formed within a sample.
-  - Scaling: 0.5–3 million contigs per site; measure on the Mac first.
-- *Then:* a better representation of short contigs (learned or recruited),
-  which the remaining pool losses point to.
-- *M2's first milestone run:* our binner and tier 1 (SemiBin2 from split
-  depth, VAMB, MetaBAT2) on Airways and Urogenital in one VM job, opening the
-  sealed sets once.
+- *E051 (done 2026-12-03, D030):* v0's multi-split mode and its check on
+  the multi-split dev sites, one Spot VM job (about $4).
+  - Split-and-cluster (features over all samples, graph, Leiden grid and
+    selection per sample) became the default; cluster-and-split stays an
+    option.
+  - Result: 543 NC on all contigs (Oral 196, Gastrointestinal 161, Skin
+    186) against SemiBin2's 451, and 611 against 491 at ≥ 2 kb.
+    Fragment-required 367 against 323. **M2's gate is met** on every dev
+    dataset.
+  - The diagnostics name M3's first targets: a combined SC + CS pool, marker
+    cannot-links that tolerate a few duplicated families, composition twins
+    and short contigs.
+- *Next: M2's first milestone run:* our binner and tier 1 (SemiBin2 from
+  split depth, VAMB, MetaBAT2) on Airways and Urogenital in one VM job,
+  opening the sealed sets once.
+- *Then (M3):* the targets above, measured offline on the logged pools first.
 
 **Where the old code lives**, under `../dl_binner/src/dl_binner/`:
 - `multiview/` and `bootstrap/`: the learner;

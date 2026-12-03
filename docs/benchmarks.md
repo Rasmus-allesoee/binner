@@ -509,6 +509,19 @@ everywhere (D024); on Oral its BAM run gives 163 / 172.
   against TaxVAMB 2026's 160. MetaBAT2 is far above every published number,
   partly from our depth input (E047).
 
+**Our binner on the dev suite** (same protocol; run ids in the E050 and E051
+notes). v0 with `configs/default.yaml` (split-and-cluster on the multi-split
+sites; the MAM targets bin identically with E050's config):
+
+| Dataset | v0 | SemiBin2 |
+| --- | ---: | ---: |
+| Oral, multi-split | 196 / 228 | 156 / 167 |
+| Gastrointestinal, multi-split | 161 / 171 | 153 / 159 |
+| Skin, multi-split | 186 / 212 | 142 / 165 |
+| Oral s6, MAM | 57 / 58 | 52 / 53 |
+| Gastrointestinal s0, MAM | 28 / 37 | 21 / 21 |
+| Skin s1, MAM | 28 / 36 | 14 / 16 |
+
 ## Baselines and the tool audit
 
 **Why several baselines, not only the strongest one.**

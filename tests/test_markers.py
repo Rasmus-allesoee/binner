@@ -144,6 +144,23 @@ def test_seed_contigs_use_the_median_family():
     assert empty.seed_contigs().tolist() == []
 
 
+def test_seed_contigs_within_a_sample_use_its_own_median():
+    # Whole table: F0 on 2 contigs, F1 on 3, F2 on 2; the median count 2 ties F0 and
+    # F2, and F0 has the shorter HMM. Within contigs {1, 2, 4, 5, 6} (one sample of a
+    # concatenation) the counts are 1, 2, 2, so F1 (shorter than F2) gives the seeds.
+    table = MarkerTable(
+        families=("F0", "F1", "F2"),
+        family_hmm_length=np.array([100, 200, 300]),
+        contig=np.array([0, 1, 2, 3, 4, 5, 6]),
+        family=np.array([0, 1, 1, 1, 2, 2, 0]),
+    )
+    assert table.seed_contigs().tolist() == [0, 6]
+    assert table.seed_contigs(within=np.arange(7)).tolist() == [0, 6]
+    assert table.seed_contigs(within=np.array([1, 2, 4, 5, 6])).tolist() == [1, 2]
+    assert table.seed_contigs(within=np.array([3])).tolist() == [3]
+    assert table.seed_contigs(within=np.array([], dtype=int)).tolist() == []
+
+
 def test_reference_path_comes_from_refs_dir(tmp_path, monkeypatch):
     panel = markers.PANELS["semibin2-107"]
     assert markers.reference_path(panel, tmp_path) == tmp_path / "semibin2-marker.hmm"

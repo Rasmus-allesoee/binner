@@ -1,6 +1,8 @@
-# Current best (D029, 2026-12-03): E050's config, identical to configs/e050.yaml:
-# v0 (E049) plus groups of long contigs and DAS Tool's size tie-break.
-# configs/e050.yaml stays as the record of E050's runs; this file follows the best.
+# Current best (D030, 2026-12-03): E051's split-and-cluster config, identical to
+# configs/e051-sc.yaml: v0 (E049) plus groups of long contigs and DAS Tool's size
+# tie-break (E050, D029), binning multi-split inputs one sample at a time (E051).
+# On single-sample inputs it bins exactly as configs/e050.yaml (checked in E051).
+# The e0NN configs stay as the record of their runs; this file follows the best.
 method: v0
 min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
 kmer_k: 4
@@ -22,3 +24,4 @@ dastool_megabin_penalty: 0.5
 dastool_max_iter_post_threshold: 10
 dastool_tie_break: size        # E050: exact score ties go to the larger bin, then N50
 min_bin_bp: 200000
+multisplit: split-and-cluster    # E051: graph, Leiden grid and selection per sample

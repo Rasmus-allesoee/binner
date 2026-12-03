@@ -133,3 +133,60 @@ def write_marker_community(
                 dp.write(cid + "\t" + "\t".join(f"{c:.3f}" for c in cov) + "\n")
                 tr.write(f"{cid}\t{genome}\t{len(seq)}\n")
     return {**paths, "root": root, "panel": panel, "panel_path": root / "panel.hmm"}
+
+
+# Multi-split: genome -> (GC fraction, depth per read sample S1, S2, the samples it
+# was assembled in). Reads of a genome assembled in two samples split between its two
+# copies in the concatenation, so each copy shows half the depth.
+MULTISPLIT_GENOMES = {
+    "gA": (0.32, (12.0, 3.0), ("S1", "S2")),
+    "gB": (0.50, (2.0, 15.0), ("S1", "S2")),
+    "gC": (0.68, (6.0, 8.0), ("S1",)),
+}
+
+
+def write_multisplit_community(
+    root: Path, n_families: int = 8, contigs_per_genome: int = 24, seed: int = 11
+) -> dict:
+    """A two-sample concatenation: S1 assembled gA, gB and gC; S2 assembled gA and gB.
+
+    Each genome's contigs are written once per sample that assembled it, with the
+    same sequence and ids `S<sample>C<n>`, as in a CAMI multi-split dataset. Every
+    genome carries one copy of each family of a test panel. Writes contigs.fna,
+    depth.tsv (columns S1 and S2), truth.tsv and panel.hmm under `root`.
+    """
+    rng = np.random.default_rng(seed)
+    proteins = {f"FAM{i}": protein(rng, int(rng.integers(140, 220))) for i in range(n_families)}
+    panel = write_panel(root / "panel.hmm", proteins, name="test-panel")
+    genomes = {}
+    for genome, (gc, _, _) in MULTISPLIT_GENOMES.items():
+        seqs = []
+        for i in range(contigs_per_genome):
+            seq = _background(rng, int(rng.integers(2500, 6000)), gc)
+            if i < n_families:
+                orf = gene(rng, proteins[f"FAM{i}"])
+                orf = orf if i % 2 == 0 else revcomp(orf)
+                middle = len(seq) // 2
+                seq = seq[:middle] + flank(rng, 120) + orf + flank(rng, 120) + seq[middle:]
+            seqs.append(seq)
+        genomes[genome] = seqs
+    paths = {k: root / f for k, f in (("contigs", "contigs.fna"), ("depth", "depth.tsv"),
+                                       ("truth", "truth.tsv"))}  # fmt: skip
+    with open(paths["contigs"], "w") as fa, open(paths["depth"], "w") as dp, \
+            open(paths["truth"], "w") as tr:  # fmt: skip
+        dp.write("contig_id\tS1\tS2\n")
+        tr.write("contig_id\tgenome_id\tlength\n")
+        for sample in ("S1", "S2"):
+            n = 0
+            for genome, (_, means, samples) in MULTISPLIT_GENOMES.items():
+                if sample not in samples:
+                    continue
+                for seq in genomes[genome]:
+                    n += 1
+                    cid = f"{sample}C{n}"
+                    fa.write(f">{cid}\n{seq}\n")
+                    share = 1.0 / len(samples)
+                    cov = [max(0.0, m * share * rng.normal(1.0, 0.08)) for m in means]
+                    dp.write(cid + "\t" + "\t".join(f"{c:.3f}" for c in cov) + "\n")
+                    tr.write(f"{cid}\t{genome}\t{len(seq)}\n")
+    return {**paths, "root": root, "panel": panel, "panel_path": root / "panel.hmm"}

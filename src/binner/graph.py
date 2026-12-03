@@ -21,11 +21,18 @@ Method, for each grid point:
   (COMEBin fixes marker seed contigs this way, so two seeds never merge).
 Output: an (n_runs, n_contigs) int32 label matrix. Results do not depend on the
 number of worker processes.
+
+Memory (E051): a worker holds one graph at a time, built from NumPy edges, and
+each run's edge weights only while its partition is made. That peaks at about
+150 bytes per kept edge. Workers are capped so that they fit in about 70% of
+the machine's memory (`leiden_workers`); a graph over a whole multi-split site
+can have tens of millions of edges.
 """
 
 from __future__ import annotations
 
 import multiprocessing
+import os
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -100,6 +107,29 @@ def knn_edges(indices: np.ndarray, sqdist: np.ndarray) -> tuple[np.ndarray, np.n
     return u[first], v[first], d[first]
 
 
+# Bytes a Leiden worker needs at its peak: a base plus a share per graph edge.
+# Measured on Skin s1 (3.97 million edges, E051): about 150 bytes per edge for the
+# edge arrays, the igraph graph, one run's weights and the partition; rounded up.
+WORKER_BASE_BYTES = 500e6
+WORKER_EDGE_BYTES = 200
+MEMORY_SHARE = 0.7  # of physical memory, for all workers together
+
+
+def physical_memory() -> float:
+    """Total physical memory in bytes."""
+    return float(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+
+
+def leiden_workers(
+    n_edges: int, n_runs: int, threads: int, memory_bytes: float | None = None
+) -> int:
+    """Worker processes for a Leiden grid: at most `threads`, one per run, and what fits."""
+    memory = physical_memory() if memory_bytes is None else memory_bytes
+    per_worker = WORKER_BASE_BYTES + WORKER_EDGE_BYTES * n_edges
+    fit = int(MEMORY_SHARE * memory // per_worker)
+    return max(1, min(threads, n_runs, fit))
+
+
 # Worker state for the Leiden runs, built once per process.
 _STATE: dict = {}
 
@@ -115,37 +145,39 @@ def _init(n, u, v, d, node_sizes, fixed, seed) -> None:
         node_sizes=[int(s) for s in node_sizes],
         fixed=None if fixed is None else [bool(f) for f in fixed],
         seed=seed,
-        graphs={},
+        graph=None,  # (percentile, igraph graph, kept edge distances): one at a time
     )
 
 
 def _graph(percentile: float):
     import igraph
 
-    graphs = _STATE["graphs"]
-    if percentile not in graphs:
+    cached = _STATE["graph"]
+    if cached is None or cached[0] != percentile:
+        _STATE["graph"] = None  # free the previous graph before building the next
         d = _STATE["d"]
         keep = d <= np.percentile(d, percentile) if len(d) else np.zeros(0, dtype=bool)
-        edges = np.column_stack([_STATE["u"][keep], _STATE["v"][keep]])
-        graph = igraph.Graph(n=_STATE["n"], edges=edges.tolist(), directed=False)
-        graphs[percentile] = (graph, d[keep], set())
-    return graphs[percentile]
+        edges = np.ascontiguousarray(
+            np.column_stack([_STATE["u"][keep], _STATE["v"][keep]]), dtype=np.int64
+        )
+        graph = igraph.Graph(n=_STATE["n"], directed=False)
+        graph.add_edges(edges)  # an int64 array takes igraph's fast path, without Python ints
+        _STATE["graph"] = (percentile, graph, d[keep])
+    return _STATE["graph"][1:]
 
 
 def _run(run: LeidenRun) -> np.ndarray:
     import leidenalg
 
-    graph, dist, weighted = _graph(run.percentile)
-    attr = f"w{run.bandwidth!r}"
-    if attr not in weighted:
-        graph.es[attr] = np.exp(-dist / (run.bandwidth * _STATE["scale"])).tolist()
-        weighted.add(attr)
+    graph, dist = _graph(run.percentile)
+    weights = np.exp(-dist / (run.bandwidth * _STATE["scale"])).tolist()
     partition = leidenalg.RBERVertexPartition(
         graph,
-        weights=attr,
+        weights=weights,
         node_sizes=_STATE["node_sizes"],
         resolution_parameter=run.resolution,
     )
+    del weights
     optimiser = leidenalg.Optimiser()
     optimiser.consider_comms = leidenalg.ALL_NEIGH_COMMS
     optimiser.refine_consider_comms = leidenalg.ALL_NEIGH_COMMS
@@ -175,20 +207,22 @@ def leiden_grid(
     if len(node_sizes) != n or (fixed is not None and len(fixed) != n):
         raise ValueError("node_sizes and fixed must have one entry per node")
     args = (n, u, v, d, node_sizes, fixed, seed)
-    if threads <= 1 or len(runs) <= 1:
+    workers = leiden_workers(len(u), len(runs), threads)
+    if workers <= 1:
         _init(*args)
         labels = [_run(r) for r in runs]
+        _STATE.clear()
     else:
         # Grid points that share a percentile share a graph, so give each worker a
         # contiguous block of the (percentile-sorted) grid.
         context = multiprocessing.get_context("spawn")
         with ProcessPoolExecutor(
-            max_workers=min(threads, len(runs)),
+            max_workers=workers,
             mp_context=context,
             initializer=_init,
             initargs=args,
         ) as pool:
-            labels = list(pool.map(_run, runs, chunksize=max(1, len(runs) // (4 * threads))))
+            labels = list(pool.map(_run, runs, chunksize=max(1, len(runs) // (4 * workers))))
     if not labels:
         return np.zeros((0, n), dtype=np.int32)
     return np.vstack(labels)
