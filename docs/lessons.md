@@ -137,6 +137,30 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   90% together. Their missing parts sit in other genomes' clusters, in their
   own small clusters and below 1 kb.
 
+## Growing v0's pool (E050, 2026-12-03)
+
+- **Join long contigs without the bp penalty, along the graph.** Single
+  linkage over the kNN graph's edges between contigs ≥ 100 kb, with shared
+  marker families as cannot-links, made 10 of 16 long-contig genomes NC.
+  It cost no runtime and lost no genome. Restricting merges to graph
+  neighbours gave up one genome against all pairs, but made fewer chimeric
+  bins.
+- **More candidates can make selection worse.** A second 96-run Leiden
+  grid (unit node sizes) added 28,000 distinct candidates on Skin. The union
+  grew, but DAS Tool then lost 4–5 genomes it had recovered before, and
+  purity fell. Add candidates aimed at a measured loss, not breadth.
+- **DAS Tool's N50 tie-break is a real loss; size first fixes most of it.**
+  Ranking exact score ties by size recovered 5 of 6 such genomes. In one
+  case a larger, contaminated bin with the same score then won instead.
+- **Seeded k-means cannot split short-contig mixtures in TNF plus depth
+  space.** SemiBin2's median-family rule picks the right candidates and k,
+  but on Skin the parts were only 25–81% pure. Splitting needs a better
+  representation of short contigs; on these targets it is not a substitute
+  for one.
+- **Measure options offline on the logged pool first.** Re-running
+  selection on a run's own pool reproduces its bins exactly, so design
+  variants can be scored in minutes, before any scored run.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

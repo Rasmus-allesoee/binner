@@ -184,11 +184,22 @@ count.
     limit.
   - On fragment-required genomes v0 trails SemiBin2 (49 against 53); the gate
     is not met yet.
-- *E050, next:* grow the candidate pool where E049's loss table points:
-  long-contig groups that RBER's length node sizes block, marker-guided
-  splitting of contaminated candidates, and a size tie-break in selection.
-- *Before the milestone run:* check the winner on the multi-split dev sites
-  (Oral, GI, Skin) on a Spot VM.
+- *E050 (done 2026-12-03, D029):* grew the pool where E049's loss table
+  pointed.
+  - Kept: groups of long contigs along the kNN graph with marker
+    cannot-links, and DAS Tool's size tie-break. Result: 113 NC (57, 28,
+    28), and fragment-required 65 against SemiBin2's 53. The fragment gate
+    is met on the MAM targets.
+  - Dropped: node-size grids and marker-guided splitting.
+  - The pool still misses short-contig genomes (31), composition twins (27)
+    and contaminated genomes (13).
+- *E051, next:* v0's multi-split mode, then the check on the multi-split dev
+  sites (Oral, GI, Skin; SemiBin2 156, 153, 142) on a Spot VM.
+  - The mode: candidates split by sample before marker scoring and
+    selection, and long-contig groups formed within a sample.
+  - Scaling: 0.5–3 million contigs per site; measure on the Mac first.
+- *Then:* a better representation of short contigs (learned or recruited),
+  which the remaining pool losses point to.
 - *M2's first milestone run:* our binner and tier 1 (SemiBin2 from split
   depth, VAMB, MetaBAT2) on Airways and Urogenital in one VM job, opening the
   sealed sets once.

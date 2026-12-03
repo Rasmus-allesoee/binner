@@ -11,7 +11,11 @@ Two methods:
   4. an exact kNN graph and a grid of Leiden runs (`binner.graph`), every
      cluster with a marker gene being a candidate bin, plus every contig of at
      least `singleton_min_bp` as a candidate on its own;
-  5. DAS Tool selection over that pool (`binner.select`).
+  5. optionally (`long_groups_min_bp`, E050), groups of long contigs joined
+     along the kNN graph with marker cannot-links (`binner.groups`), which the
+     Leiden runs cannot form;
+  6. DAS Tool selection over that pool (`binner.select`), with its N50
+     tie-break or optionally size first (`dastool_tie_break`).
 
 A config is a small YAML file (see configs/). Unknown keys are an error, and so
 is a key the chosen method does not use, so a typo or a stray setting can never
@@ -20,8 +24,9 @@ silently fall back to a default.
 Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, and for
 `v0` the reference directory holding the marker panel. Outputs in the run
 folder: `bins.tsv` and `run.json` (config, version, input checksums, counts and
-stage timings); `v0` also writes `candidates.npz` (every Leiden labelling, for
-diagnostics) and `selection.tsv` (each selected bin's source and marker quality).
+stage timings); `v0` also writes `candidates.npz` (every Leiden labelling and
+the extra candidates, from which `load_pool` rebuilds the pool for diagnostics)
+and `selection.tsv` (each selected bin's source and marker quality).
 """
 
 from __future__ import annotations
@@ -64,9 +69,18 @@ METHOD_KEYS = {
         "dastool_duplicate_penalty",
         "dastool_megabin_penalty",
         "dastool_max_iter_post_threshold",
+        "dastool_tie_break",
+        "long_groups_min_bp",
     ),
 }
 METHODS = tuple(METHOD_KEYS)
+# Keys added after a method's first logged runs. Their defaults keep the old
+# behaviour and never change, so at the default they are left out of the digest:
+# older runs keep the digest they were logged with.
+ADDED_KEYS = {
+    "baseline-hdbscan": (),
+    "v0": ("dastool_tie_break", "long_groups_min_bp"),
+}
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
 
 
@@ -99,10 +113,12 @@ class Config:
     leiden_fix_seeds: bool = True
     seed: int = 0
     singleton_min_bp: int = 200_000
+    long_groups_min_bp: int = 0  # 0: off
     dastool_score_threshold: float = 0.5
     dastool_duplicate_penalty: float = 0.6
     dastool_megabin_penalty: float = 0.5
     dastool_max_iter_post_threshold: int = 10
+    dastool_tie_break: str = "n50"
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -128,6 +144,8 @@ class Config:
             raise ValueError("marker_min_hmm_coverage must be in (0, 1]")
         if not (self.leiden_percentiles and self.leiden_bandwidths and self.leiden_resolutions):
             raise ValueError("the Leiden grid needs at least one value per axis")
+        if self.long_groups_min_bp < 0:
+            raise ValueError("long_groups_min_bp must be >= 0 (0 turns long-contig groups off)")
         self.leiden_runs()  # LeidenRun and DasToolParams validate their own values
         self.dastool_params()
 
@@ -149,6 +167,7 @@ class Config:
             duplicate_penalty=self.dastool_duplicate_penalty,
             megabin_penalty=self.dastool_megabin_penalty,
             max_iter_post_threshold=self.dastool_max_iter_post_threshold,
+            tie_break=self.dastool_tie_break,
         )
 
     @classmethod
@@ -174,8 +193,17 @@ class Config:
         return out
 
     def digest(self) -> str:
-        """Short stable hash of the method's settings, for logs and caches."""
-        payload = json.dumps(self.as_dict(), sort_keys=True).encode()
+        """Short stable hash of the method's settings, for logs and caches.
+
+        Keys in `ADDED_KEYS` count only when they differ from their default.
+        """
+        defaults = {f.name: f.default for f in fields(self)}
+        settings = {
+            k: v
+            for k, v in self.as_dict().items()
+            if not (k in ADDED_KEYS[self.method] and getattr(self, k) == defaults[k])
+        }
+        payload = json.dumps(settings, sort_keys=True).encode()
         return hashlib.sha256(payload).hexdigest()[:12]
 
 
@@ -267,10 +295,21 @@ def candidate_pool(
     return pool
 
 
+def load_pool(path: str | Path, singleton_min_bp: int) -> list[tuple[str, np.ndarray]]:
+    """A v0 run's candidate pool, in pipeline order, rebuilt from its `candidates.npz`."""
+    npz = np.load(path)
+    pool = candidate_pool(npz["labels"], npz["has_marker"], npz["lengths"], singleton_min_bp)
+    offsets, members = npz["extra_offsets"], npz["extra_members"]
+    for k, name in enumerate(npz["extra_names"]):
+        pool.append((str(name), members[offsets[k] : offsets[k + 1]].astype(np.int64)))
+    return pool
+
+
 def _v0(
     ids, seqs, lengths, depth_path, config: Config, timings: dict, *, refs_dir, cache_dir, threads
 ):
     from binner.graph import knn, knn_edges, leiden_grid
+    from binner.groups import long_contig_groups
     from binner.markers import PANELS, find_markers, reference_path
     from binner.select import dastool
 
@@ -320,10 +359,16 @@ def _v0(
         stats["graph_edges"] = int(len(u))
     else:
         labels = np.zeros((len(runs), n), dtype=np.int32)
+
     del x
+    pool = candidate_pool(labels, has_marker, lengths, config.singleton_min_bp)
+    extra: list[tuple[str, np.ndarray]] = []
+    if config.long_groups_min_bp and n >= 2:
+        extra += long_contig_groups(lengths, counts, u, v, d, config.long_groups_min_bp)
+        stats["long_groups"] = len(extra)
+    pool += extra
 
     t0 = time.perf_counter()
-    pool = candidate_pool(labels, has_marker, lengths, config.singleton_min_bp)
     selected, stats["selection"] = dastool(pool, counts, lengths, config.dastool_params())
     timings["select"] = time.perf_counter() - t0
 
@@ -341,7 +386,14 @@ def _v0(
         clusters_per_run=[int(len(np.unique(r))) for r in labels],
         bins=len(kept),
     )
-    artifacts = {"labels": labels, "runs": runs, "seeds": seeds, "selection": rows}
+    artifacts = {
+        "labels": labels,
+        "runs": runs,
+        "seeds": seeds,
+        "has_marker": has_marker,
+        "extra": extra,
+        "selection": rows,
+    }
     return binning, stats, artifacts
 
 
@@ -392,13 +444,23 @@ def bin_contigs(
 
 def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
     runs = artifacts["runs"]
+    extra = artifacts["extra"]
+    sizes = [len(m) for _, m in extra]
     np.savez_compressed(
         out / "candidates.npz",
         ids=np.array(artifacts["ids"]),
         lengths=artifacts["lengths"],
         labels=artifacts["labels"],
-        runs=np.array([[r.percentile, r.bandwidth, r.resolution] for r in runs]),
+        runs=np.array([[r.percentile, r.bandwidth, r.resolution] for r in runs]).reshape(-1, 3),
         seeds=artifacts["seeds"],
+        has_marker=artifacts["has_marker"],
+        extra_names=np.array([name for name, _ in extra], dtype=str),
+        extra_offsets=np.concatenate([[0], np.cumsum(sizes)]).astype(np.int64),
+        extra_members=(
+            np.concatenate([m for _, m in extra]).astype(np.int32)
+            if extra
+            else np.zeros(0, dtype=np.int32)
+        ),
     )
     with open(out / "selection.tsv", "w") as fh:
         fh.write(

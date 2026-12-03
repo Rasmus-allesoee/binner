@@ -1,0 +1,3439 @@
+{
+ "cami2-gastrointestinal-mam-s0": {
+  ">=2 kb": {
+   "ceiling": {
+    "fragment": 25,
+    "single": 14,
+    "total": 39
+   },
+   "genomes": {
+    "fragment": 50,
+    "single": 14,
+    "total": 64
+   },
+   "lost": {
+    "own bin, contaminated": 1,
+    "own bin, incomplete": 2
+   },
+   "lost_by_class": {
+    "fragment": {
+     "own bin, contaminated": 1,
+     "own bin, incomplete": 2
+    },
+    "single": {}
+   },
+   "nc_candidates": 333,
+   "pool_lost": {
+    "never together": 5,
+    "together but contaminated": 20
+   },
+   "pool_lost_by_class": {
+    "fragment": {
+     "never together": 5,
+     "together but contaminated": 20
+    },
+    "single": {}
+   },
+   "pool_lost_composition_twins": 17,
+   "pool_lost_genomes": {
+    "OTU_97.10592.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9849449670087845,
+     "cover_candidate": "L88.21693",
+     "depth_max_log2_ratio": 1.5082357092880263,
+     "mixed_share": 0.2501150989646879,
+     "mixed_with": "OTU_97.43183.0",
+     "own_share": 0.2502418269524222,
+     "pure": 0.40015245263876137,
+     "sibling": false,
+     "tnf_distance": 0.19283085295620703,
+     "tnf_spread": 7.0090136550769975
+    },
+    "OTU_97.10661.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.976956691557027,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.4735309029711752,
+     "mixed_share": 0.12846602738028468,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.12584902312764487,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.040231560009363204,
+     "tnf_spread": 2.9337904329498885
+    },
+    "OTU_97.10984.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.1889876812808305,
+     "mixed_share": 0.12846602738028468,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.07155595406660398,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.409109508572147,
+     "tnf_spread": 6.76295504940813
+    },
+    "OTU_97.13948.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L88.15228",
+     "depth_max_log2_ratio": 0.020133698694577,
+     "mixed_share": 0.12917970456259545,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.07045783383694795,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.4288483726669203,
+     "tnf_spread": 6.794005135987095
+    },
+    "OTU_97.13948.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.982119020971071,
+     "cover_candidate": "L80.34768",
+     "depth_max_log2_ratio": 0.9590815743753249,
+     "mixed_share": 0.4954436102475328,
+     "mixed_with": "OTU_97.3310.0",
+     "own_share": 0.2527339221218378,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 5.627046051666896,
+     "tnf_spread": 5.666898321887413
+    },
+    "OTU_97.18731.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9905474410788163,
+     "cover_candidate": "L88.9881",
+     "depth_max_log2_ratio": 0.021554005021458898,
+     "mixed_share": 0.4402878442784826,
+     "mixed_with": "OTU_97.18736.0",
+     "own_share": 0.5597121557215173,
+     "pure": 0.6395987446142162,
+     "sibling": false,
+     "tnf_distance": 0.25397962019747466,
+     "tnf_spread": 3.380708515455301
+    },
+    "OTU_97.18909.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.7482231429807359,
+     "cover_candidate": "L0.3165",
+     "depth_max_log2_ratio": 0.1129190439864281,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.7482231429807359,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.25177685701926417,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.25177685701926417,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.25177685701926417
+     },
+     "tnf_distance": 0.0779966187696275,
+     "tnf_spread": 0.28336282544031915
+    },
+    "OTU_97.20552.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9975022120298308,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.062065967757062725,
+     "mixed_share": 0.12846602738028468,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.06974554644491288,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.4056522448131785,
+     "tnf_spread": 6.752527130371126
+    },
+    "OTU_97.29950.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9922829576128154,
+     "cover_candidate": "L88.21693",
+     "depth_max_log2_ratio": 0.9511912839541026,
+     "mixed_share": 0.2502418269524222,
+     "mixed_with": "OTU_97.10592.0",
+     "own_share": 0.2468628299437473,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.21015917951661112,
+     "tnf_spread": 7.038858645734565
+    },
+    "OTU_97.326.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8264916729763275,
+     "cover_candidate": "L0.22937",
+     "depth_max_log2_ratio": 6.4078130213694156,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.8264916729763275,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.17350832702367247,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.17350832702367247,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.17350832702367247
+     },
+     "tnf_distance": 22.062437713303254,
+     "tnf_spread": 0.37945761637358677
+    },
+    "OTU_97.3310.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9725752106902908,
+     "cover_candidate": "L88.34768",
+     "depth_max_log2_ratio": 0.9590815743753249,
+     "mixed_share": 0.24892696506547507,
+     "mixed_with": "OTU_97.13948.1",
+     "own_share": 0.4910849731390398,
+     "pure": 0.4105861939870804,
+     "sibling": false,
+     "tnf_distance": 5.627046051666896,
+     "tnf_spread": 5.630789873661967
+    },
+    "OTU_97.3641.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9943931559361427,
+     "cover_candidate": "L88.21693",
+     "depth_max_log2_ratio": 1.465814583392344,
+     "mixed_share": 0.2502418269524222,
+     "mixed_with": "OTU_97.10592.0",
+     "own_share": 0.2496869240088158,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.14028463084303935,
+     "tnf_spread": 7.079485450155608
+    },
+    "OTU_97.365.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8253210573324279,
+     "cover_candidate": "L0.7040",
+     "depth_max_log2_ratio": 6.387282083338728,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.8253210573324279,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.17293307990117365,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0017458627663985153
+      },
+      "missing_clusters": 2,
+      "missing_in_other_clusters": 0.17293307990117365,
+      "missing_in_own_clusters": 0.0017458627663985153,
+      "missing_share": 0.17467894266757217
+     },
+     "tnf_distance": 22.16297036225596,
+     "tnf_spread": 0.35039954203040075
+    },
+    "OTU_97.36636.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L88.15228",
+     "depth_max_log2_ratio": 0.5325708181947908,
+     "mixed_share": 0.12917970456259545,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.07340823406567729,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.3907327348745684,
+     "tnf_spread": 6.722650786093812
+    },
+    "OTU_97.38148.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.12010709361831076,
+     "mixed_share": 0.12846602738028468,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.11995714943561436,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.4752985474214669,
+     "tnf_spread": 4.687549162670716
+    },
+    "OTU_97.40119.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9835363106570362,
+     "cover_candidate": "L0.15228",
+     "depth_max_log2_ratio": 0.12230062020292096,
+     "mixed_share": 0.12371452467768221,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.12342888460393316,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.07343950217147789,
+     "tnf_spread": 2.1664649608496926
+    },
+    "OTU_97.40136.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9948089667322733,
+     "cover_candidate": "L16.15228",
+     "depth_max_log2_ratio": 0.20064186340071008,
+     "mixed_share": 0.1212526076976446,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.12061559420470852,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.06621201923704005,
+     "tnf_spread": 2.8720536028576693
+    },
+    "OTU_97.43183.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9937030177284617,
+     "cover_candidate": "L88.21693",
+     "depth_max_log2_ratio": 1.5082357092880263,
+     "mixed_share": 0.2502418269524222,
+     "mixed_with": "OTU_97.10592.0",
+     "own_share": 0.2501150989646879,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.19283085295620703,
+     "tnf_spread": 7.091750591308174
+    },
+    "OTU_97.44483.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.5835962760254428,
+     "cover_candidate": "G.1",
+     "depth_max_log2_ratio": 8.286292713932323,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.5835962760254428,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0
+     },
+     "tnf_distance": 14.936908251840974,
+     "tnf_spread": 0.6192651648304146
+    },
+    "OTU_97.45058.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9421422770328598,
+     "cover_candidate": "L80.34768",
+     "depth_max_log2_ratio": 1.0831560252872872,
+     "mixed_share": 0.4954436102475328,
+     "mixed_with": "OTU_97.3310.0",
+     "own_share": 0.22322842023045625,
+     "pure": 0.7041279350106495,
+     "sibling": false,
+     "tnf_distance": 9.318765435540245,
+     "tnf_spread": 6.202391270064566
+    },
+    "OTU_97.4731.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9973942551081348,
+     "cover_candidate": "L0.15228",
+     "depth_max_log2_ratio": 0.122300620202921,
+     "mixed_share": 0.12342888460393316,
+     "mixed_with": "OTU_97.40119.1",
+     "own_share": 0.12371452467768221,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.07343950217147789,
+     "tnf_spread": 2.7591914755932074
+    },
+    "OTU_97.4731.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9453258301308876,
+     "cover_candidate": "L80.21714",
+     "depth_max_log2_ratio": 0.05107584092096864,
+     "mixed_share": 0.4727398154254457,
+     "mixed_with": "OTU_97.4902.0",
+     "own_share": 0.5090181635250107,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.09841732744499741,
+     "tnf_spread": 6.130720433408354
+    },
+    "OTU_97.4902.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9386112425491645,
+     "cover_candidate": "L88.21714",
+     "depth_max_log2_ratio": 0.051075840920968466,
+     "mixed_share": 0.49916281317248856,
+     "mixed_with": "OTU_97.4731.1",
+     "own_share": 0.46476595290402695,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.09841732744499741,
+     "tnf_spread": 6.180214791104425
+    },
+    "OTU_97.584.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.5499274451799265,
+     "cover_candidate": "L0.2325",
+     "depth_max_log2_ratio": 0.5958131254347032,
+     "mixed_share": 0.009234327956331237,
+     "mixed_with": "OTU_97.40136.0",
+     "own_share": 0.9907656720436687,
+     "pure": 0.5499274451799265,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.4500725548200735,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.0,
+      "missing_in_own_clusters": 0.4500725548200735,
+      "missing_share": 0.4500725548200735
+     },
+     "tnf_distance": 0.20189822828290785,
+     "tnf_spread": 0.25928521873522836
+    },
+    "OTU_97.6958.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9985354583107144,
+     "cover_candidate": "L88.15228",
+     "depth_max_log2_ratio": 0.04192130898077193,
+     "mixed_share": 0.12917970456259545,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.07362063647467355,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.3809009812726685,
+     "tnf_spread": 6.697976542323241
+    }
+   },
+   "pool_lost_sibling_mixed": 0,
+   "reachable": {
+    "fragment": 50,
+    "single": 14,
+    "total": 64
+   },
+   "selected": {
+    "fragment": 23,
+    "single": 14,
+    "total": 37
+   },
+   "selected_from_trimmed_bins": 3,
+   "selected_outside_ceiling": 1,
+   "union": {
+    "fragment": 25,
+    "single": 14,
+    "total": 39
+   },
+   "union_outside_reachable": 0
+  },
+  "all": {
+   "ceiling": {
+    "fragment": 15,
+    "single": 14,
+    "total": 29
+   },
+   "genomes": {
+    "fragment": 55,
+    "single": 14,
+    "total": 69
+   },
+   "lost": {
+    "own bin, incomplete": 2
+   },
+   "lost_by_class": {
+    "fragment": {
+     "own bin, incomplete": 2
+    },
+    "single": {}
+   },
+   "nc_candidates": 115,
+   "pool_lost": {
+    "never together": 5,
+    "together but contaminated": 6
+   },
+   "pool_lost_by_class": {
+    "fragment": {
+     "never together": 5,
+     "together but contaminated": 6
+    },
+    "single": {}
+   },
+   "pool_lost_composition_twins": 6,
+   "pool_lost_genomes": {
+    "OTU_97.10661.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.975874049654813,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.4735309029711752,
+     "mixed_share": 0.11002493770968017,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.10808921678757841,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.040231560009363204,
+     "tnf_spread": 2.9337904329498885
+    },
+    "OTU_97.18731.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9882249661043393,
+     "cover_candidate": "L88.9881",
+     "depth_max_log2_ratio": 0.021554005021458898,
+     "mixed_share": 0.439789788200655,
+     "mixed_with": "OTU_97.18736.0",
+     "own_share": 0.5599547518354829,
+     "pure": 0.6377844873240117,
+     "sibling": false,
+     "tnf_distance": 0.25397962019747466,
+     "tnf_spread": 3.380708515455301
+    },
+    "OTU_97.18909.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.7482231429807359,
+     "cover_candidate": "L0.3165",
+     "depth_max_log2_ratio": 0.1129190439864281,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.7482231429807359,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.25177685701926417,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.25177685701926417,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.25177685701926417
+     },
+     "tnf_distance": 0.0779966187696275,
+     "tnf_spread": 0.28336282544031915
+    },
+    "OTU_97.326.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8264916729763275,
+     "cover_candidate": "L0.22937",
+     "depth_max_log2_ratio": 6.4078130213694156,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.8264916729763275,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.17350832702367247,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.17350832702367247,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.17350832702367247
+     },
+     "tnf_distance": 22.062437713303254,
+     "tnf_spread": 0.37945761637358677
+    },
+    "OTU_97.365.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8253210573324279,
+     "cover_candidate": "L0.7040",
+     "depth_max_log2_ratio": 6.387282083338728,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.8253210573324279,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.17293307990117365,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0017458627663985153
+      },
+      "missing_clusters": 2,
+      "missing_in_other_clusters": 0.17293307990117365,
+      "missing_in_own_clusters": 0.0017458627663985153,
+      "missing_share": 0.17467894266757217
+     },
+     "tnf_distance": 22.16297036225596,
+     "tnf_spread": 0.35039954203040075
+    },
+    "OTU_97.38148.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9793535200620505,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.12010709361831076,
+     "mixed_share": 0.11002493770968017,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.10736620125627354,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.4752985474214669,
+     "tnf_spread": 4.687549162670716
+    },
+    "OTU_97.40119.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9833955691213777,
+     "cover_candidate": "L0.15228",
+     "depth_max_log2_ratio": 0.12230062020292096,
+     "mixed_share": 0.10788919752593916,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.1076302578417376,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.07343950217147789,
+     "tnf_spread": 2.1664649608496926
+    },
+    "OTU_97.40136.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9929511202474628,
+     "cover_candidate": "L56.15228",
+     "depth_max_log2_ratio": 0.20064186340071008,
+     "mixed_share": 0.11002493770968017,
+     "mixed_with": "OTU_97.4731.0",
+     "own_share": 0.1097188545703128,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.06621201923704005,
+     "tnf_spread": 2.8720536028576693
+    },
+    "OTU_97.44483.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.5835962760254428,
+     "cover_candidate": "G.1",
+     "depth_max_log2_ratio": 8.286292713932323,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.10120.0",
+     "own_share": 1.0,
+     "pure": 0.5835962760254428,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0
+     },
+     "tnf_distance": 14.936908251840974,
+     "tnf_spread": 0.6192651648304146
+    },
+    "OTU_97.4731.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9961148909802799,
+     "cover_candidate": "L16.15228",
+     "depth_max_log2_ratio": 0.122300620202921,
+     "mixed_share": 0.10500683232069925,
+     "mixed_with": "OTU_97.40119.1",
+     "own_share": 0.10529687064040508,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.07343950217147789,
+     "tnf_spread": 2.7591914755932074
+    },
+    "OTU_97.584.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.5499274451799265,
+     "cover_candidate": "L0.2325",
+     "depth_max_log2_ratio": 0.5958131254347032,
+     "mixed_share": 0.009234327956331237,
+     "mixed_with": "OTU_97.40136.0",
+     "own_share": 0.9907656720436687,
+     "pure": 0.5499274451799265,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.4500725548200735,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.0,
+      "missing_in_own_clusters": 0.4500725548200735,
+      "missing_share": 0.4500725548200735
+     },
+     "tnf_distance": 0.20189822828290785,
+     "tnf_spread": 0.25928521873522836
+    }
+   },
+   "pool_lost_sibling_mixed": 0,
+   "reachable": {
+    "fragment": 26,
+    "single": 14,
+    "total": 40
+   },
+   "selected": {
+    "fragment": 14,
+    "single": 14,
+    "total": 28
+   },
+   "selected_from_trimmed_bins": 2,
+   "selected_outside_ceiling": 1,
+   "semibin2": {
+    "both": 18,
+    "nc": 21,
+    "semibin2_only": 3,
+    "semibin2_only_status": {
+     "OTU_97.17701.0": "selection: own bin, incomplete",
+     "OTU_97.23934.0": "selection: own bin, incomplete",
+     "OTU_97.44483.0": "pool: never together"
+    },
+    "v0_only": 10,
+    "v0_only_genomes": [
+     "OTU_97.10120.0",
+     "OTU_97.1154.0",
+     "OTU_97.1367.0",
+     "OTU_97.14013.0",
+     "OTU_97.18731.0",
+     "OTU_97.18736.0",
+     "OTU_97.3498.0",
+     "OTU_97.38148.1",
+     "OTU_97.498.0",
+     "OTU_97.740.0"
+    ]
+   },
+   "union": {
+    "fragment": 15,
+    "single": 14,
+    "total": 29
+   },
+   "union_outside_reachable": 0
+  },
+  "marker_cache": "hit",
+  "pool_candidates": 49034,
+  "pool_distinct": 14150,
+  "run_id": "20261203T030617Z-1aa9bb"
+ },
+ "cami2-oral-mam-s6": {
+  ">=2 kb": {
+   "ceiling": {
+    "fragment": 34,
+    "single": 23,
+    "total": 57
+   },
+   "genomes": {
+    "fragment": 56,
+    "single": 23,
+    "total": 79
+   },
+   "lost": {},
+   "lost_by_class": {
+    "fragment": {},
+    "single": {}
+   },
+   "nc_candidates": 445,
+   "pool_lost": {
+    "together but contaminated": 19
+   },
+   "pool_lost_by_class": {
+    "fragment": {
+     "together but contaminated": 19
+    },
+    "single": {}
+   },
+   "pool_lost_composition_twins": 16,
+   "pool_lost_genomes": {
+    "OTU_97.13959.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9765039853830061,
+     "cover_candidate": "L48.2613",
+     "depth_max_log2_ratio": 1.0146995221065753,
+     "mixed_share": 0.3315049129819941,
+     "mixed_with": "OTU_97.2518.0",
+     "own_share": 0.3244573852980712,
+     "pure": 0.745644369351387,
+     "sibling": false,
+     "tnf_distance": 0.25114568142075777,
+     "tnf_spread": 2.954142376225435
+    },
+    "OTU_97.16729.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9457756488093569,
+     "cover_candidate": "L56.6938",
+     "depth_max_log2_ratio": 0.30118166393576296,
+     "mixed_share": 0.36434708282978073,
+     "mixed_with": "OTU_97.360.1",
+     "own_share": 0.2943799417873333,
+     "pure": 0.804560267611618,
+     "sibling": false,
+     "tnf_distance": 7.072813099520102,
+     "tnf_spread": 2.9256635246311014
+    },
+    "OTU_97.17212.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9902727544099578,
+     "cover_candidate": "L0.2613",
+     "depth_max_log2_ratio": 0.01660435976731166,
+     "mixed_share": 0.33668566400566435,
+     "mixed_with": "OTU_97.2518.0",
+     "own_share": 0.3342931210405828,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.1908330514184762,
+     "tnf_spread": 4.055785614061041
+    },
+    "OTU_97.20249.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9975509309744364,
+     "cover_candidate": "L48.6963",
+     "depth_max_log2_ratio": 0.30004186279152173,
+     "mixed_share": 0.49160408758740465,
+     "mixed_with": "OTU_97.23623.0",
+     "own_share": 0.506319927809794,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.295269476507622,
+     "tnf_spread": 2.911344124833561
+    },
+    "OTU_97.21068.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9967616113278049,
+     "cover_candidate": "L40.860",
+     "depth_max_log2_ratio": 0.5280438656688508,
+     "mixed_share": 0.49383369741818484,
+     "mixed_with": "OTU_97.23363.0",
+     "own_share": 0.5042355953610851,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.24138294406694075,
+     "tnf_spread": 3.896576293919719
+    },
+    "OTU_97.23272.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9386537961840797,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 2.891728183515849,
+     "mixed_share": 0.2127996553935124,
+     "mixed_with": "OTU_97.2889.1",
+     "own_share": 0.18744345062001935,
+     "pure": 0.8532314723168257,
+     "sibling": false,
+     "tnf_distance": 6.002456311015125,
+     "tnf_spread": 2.634283238667599
+    },
+    "OTU_97.23363.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9930162543612422,
+     "cover_candidate": "L32.860",
+     "depth_max_log2_ratio": 0.5280438656688508,
+     "mixed_share": 0.502752116187089,
+     "mixed_with": "OTU_97.21068.1",
+     "own_share": 0.4959791228536702,
+     "pure": 0.30580939383993505,
+     "sibling": false,
+     "tnf_distance": 0.24138294406694075,
+     "tnf_spread": 2.7077222875082985
+    },
+    "OTU_97.23623.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9698969165080045,
+     "cover_candidate": "L8.3036",
+     "depth_max_log2_ratio": 0.30004186279152173,
+     "mixed_share": 0.49301617001790415,
+     "mixed_with": "OTU_97.20249.0",
+     "own_share": 0.5049081521963523,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.295269476507622,
+     "tnf_spread": 3.458587196745432
+    },
+    "OTU_97.23667.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.959812959345709,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 0.30892839396635985,
+     "mixed_share": 0.2127996553935124,
+     "mixed_with": "OTU_97.2889.1",
+     "own_share": 0.027054084898957515,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.6163320279920912,
+     "tnf_spread": 9.131320588069308
+    },
+    "OTU_97.2518.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9972226091882233,
+     "cover_candidate": "L48.2613",
+     "depth_max_log2_ratio": 0.01660435976731159,
+     "mixed_share": 0.32582536533393525,
+     "mixed_with": "OTU_97.17212.0",
+     "own_share": 0.3315049129819941,
+     "pure": 0.19544140724824735,
+     "sibling": false,
+     "tnf_distance": 0.1908330514184762,
+     "tnf_spread": 2.748086135322542
+    },
+    "OTU_97.25547.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L80.255",
+     "depth_max_log2_ratio": 0.5051957412626523,
+     "mixed_share": 0.20058060718260756,
+     "mixed_with": "OTU_97.37887.0",
+     "own_share": 0.2086069840018534,
+     "pure": 0.13158073866634384,
+     "sibling": false,
+     "tnf_distance": 0.18630175214536224,
+     "tnf_spread": 2.746567063133452
+    },
+    "OTU_97.28595.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9918548535496139,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 0.5795165509608596,
+     "mixed_share": 0.2127996553935124,
+     "mixed_with": "OTU_97.2889.1",
+     "own_share": 0.19855532642304902,
+     "pure": 0.3842885635535118,
+     "sibling": false,
+     "tnf_distance": 0.4510756061630986,
+     "tnf_spread": 2.6280539345932663
+    },
+    "OTU_97.2889.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9414314897248497,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 2.5427623872591814,
+     "mixed_share": 0.2070198718123281,
+     "mixed_with": "OTU_97.39998.0",
+     "own_share": 0.2127996553935124,
+     "pure": 0.10910072227676426,
+     "sibling": false,
+     "tnf_distance": 5.914578916881119,
+     "tnf_spread": 2.925124619827916
+    },
+    "OTU_97.31069.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9470664496604807,
+     "cover_candidate": "L48.255",
+     "depth_max_log2_ratio": 0.2574295701449718,
+     "mixed_share": 0.20794303360711583,
+     "mixed_with": "OTU_97.25547.0",
+     "own_share": 0.19697507438939746,
+     "pure": 0.17266345743317268,
+     "sibling": false,
+     "tnf_distance": 0.1380077722252788,
+     "tnf_spread": 2.9675305615967305
+    },
+    "OTU_97.32705.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L32.2646",
+     "depth_max_log2_ratio": 0.4043700178930579,
+     "mixed_share": 0.20071985551163624,
+     "mixed_with": "OTU_97.37887.0",
+     "own_share": 0.20655743829142797,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.05866249680469107,
+     "tnf_spread": 2.984178912741548
+    },
+    "OTU_97.37108.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9735550307054498,
+     "cover_candidate": "L40.4105",
+     "depth_max_log2_ratio": 2.2207037634178723,
+     "mixed_share": 0.472768671909784,
+     "mixed_with": "OTU_97.43673.1",
+     "own_share": 0.48549215182214256,
+     "pure": 0.4630221999564328,
+     "sibling": false,
+     "tnf_distance": 0.28834904694397867,
+     "tnf_spread": 2.6855234535689823
+    },
+    "OTU_97.37887.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9789309132650735,
+     "cover_candidate": "L48.255",
+     "depth_max_log2_ratio": 0.5051957412626523,
+     "mixed_share": 0.20794303360711583,
+     "mixed_with": "OTU_97.25547.0",
+     "own_share": 0.2007488871277466,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.18630175214536224,
+     "tnf_spread": 2.9623253207251024
+    },
+    "OTU_97.3995.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L57.6254",
+     "depth_max_log2_ratio": 0.3531496362037876,
+     "mixed_share": 0.20201676951239492,
+     "mixed_with": "OTU_97.31069.0",
+     "own_share": 0.21182797103066536,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.15119519740047066,
+     "tnf_spread": 3.7405796562145346
+    },
+    "OTU_97.39998.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 1.0,
+     "cover_candidate": "L40.5488",
+     "depth_max_log2_ratio": 0.7011201207890306,
+     "mixed_share": 0.4403399257831861,
+     "mixed_with": "OTU_97.23272.0",
+     "own_share": 0.4981833796449091,
+     "pure": 0.8907810330318693,
+     "sibling": false,
+     "tnf_distance": 0.27233731198600686,
+     "tnf_spread": 2.4979311914253564
+    }
+   },
+   "pool_lost_sibling_mixed": 0,
+   "reachable": {
+    "fragment": 53,
+    "single": 23,
+    "total": 76
+   },
+   "selected": {
+    "fragment": 35,
+    "single": 23,
+    "total": 58
+   },
+   "selected_from_trimmed_bins": 5,
+   "selected_outside_ceiling": 1,
+   "union": {
+    "fragment": 34,
+    "single": 23,
+    "total": 57
+   },
+   "union_outside_reachable": 0
+  },
+  "all": {
+   "ceiling": {
+    "fragment": 33,
+    "single": 23,
+    "total": 56
+   },
+   "genomes": {
+    "fragment": 66,
+    "single": 23,
+    "total": 89
+   },
+   "lost": {},
+   "lost_by_class": {
+    "fragment": {},
+    "single": {}
+   },
+   "nc_candidates": 395,
+   "pool_lost": {
+    "never together": 1,
+    "together but contaminated": 18
+   },
+   "pool_lost_by_class": {
+    "fragment": {
+     "never together": 1,
+     "together but contaminated": 18
+    },
+    "single": {}
+   },
+   "pool_lost_composition_twins": 15,
+   "pool_lost_genomes": {
+    "OTU_97.13959.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.976156193701227,
+     "cover_candidate": "L48.2613",
+     "depth_max_log2_ratio": 1.0146995221065753,
+     "mixed_share": 0.3315100064560744,
+     "mixed_with": "OTU_97.2518.0",
+     "own_share": 0.3239338788973937,
+     "pure": 0.7453788006357364,
+     "sibling": false,
+     "tnf_distance": 0.25114568142075777,
+     "tnf_spread": 2.954142376225435
+    },
+    "OTU_97.16729.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9448998388953314,
+     "cover_candidate": "L56.6938",
+     "depth_max_log2_ratio": 0.30118166393576296,
+     "mixed_share": 0.3638778247079507,
+     "mixed_with": "OTU_97.360.1",
+     "own_share": 0.29380638680332,
+     "pure": 0.8024415041737823,
+     "sibling": false,
+     "tnf_distance": 7.072813099520102,
+     "tnf_spread": 2.9256635246311014
+    },
+    "OTU_97.17212.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.989714287295973,
+     "cover_candidate": "L32.2613",
+     "depth_max_log2_ratio": 0.01660435976731166,
+     "mixed_share": 0.335348105469849,
+     "mixed_with": "OTU_97.2518.0",
+     "own_share": 0.3325631190979286,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.1908330514184762,
+     "tnf_spread": 4.055785614061041
+    },
+    "OTU_97.20249.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9970782404832833,
+     "cover_candidate": "L48.6963",
+     "depth_max_log2_ratio": 0.30004186279152173,
+     "mixed_share": 0.4913906658454704,
+     "mixed_with": "OTU_97.23623.0",
+     "own_share": 0.5057599611593848,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.295269476507622,
+     "tnf_spread": 2.911344124833561
+    },
+    "OTU_97.21068.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9916534385424298,
+     "cover_candidate": "L40.860",
+     "depth_max_log2_ratio": 0.5280438656688508,
+     "mixed_share": 0.49197477538407824,
+     "mixed_with": "OTU_97.23363.0",
+     "own_share": 0.5050615675083447,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.24138294406694075,
+     "tnf_spread": 3.896576293919719
+    },
+    "OTU_97.23272.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9387185640086513,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 2.891728183515849,
+     "mixed_share": 0.20048534183952163,
+     "mixed_with": "OTU_97.2889.1",
+     "own_share": 0.17733486415395988,
+     "pure": 0.8523223757952734,
+     "sibling": false,
+     "tnf_distance": 6.002456311015125,
+     "tnf_spread": 2.634283238667599
+    },
+    "OTU_97.23363.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9923352381087047,
+     "cover_candidate": "L32.860",
+     "depth_max_log2_ratio": 0.5280438656688508,
+     "mixed_share": 0.5038531340202917,
+     "mixed_with": "OTU_97.21068.1",
+     "own_share": 0.494379791376447,
+     "pure": 0.3058940808206854,
+     "sibling": false,
+     "tnf_distance": 0.24138294406694075,
+     "tnf_spread": 2.7077222875082985
+    },
+    "OTU_97.23623.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9673798086971296,
+     "cover_candidate": "L8.3036",
+     "depth_max_log2_ratio": 0.30004186279152173,
+     "mixed_share": 0.49301617001790415,
+     "mixed_with": "OTU_97.20249.0",
+     "own_share": 0.5049081521963523,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.295269476507622,
+     "tnf_spread": 3.458587196745432
+    },
+    "OTU_97.2518.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9967382508444368,
+     "cover_candidate": "L48.2613",
+     "depth_max_log2_ratio": 0.01660435976731159,
+     "mixed_share": 0.32616525866475765,
+     "mixed_with": "OTU_97.17212.0",
+     "own_share": 0.3315100064560744,
+     "pure": 0.1950282951906001,
+     "sibling": false,
+     "tnf_distance": 0.1908330514184762,
+     "tnf_spread": 2.748086135322542
+    },
+    "OTU_97.25547.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9980498420280914,
+     "cover_candidate": "L80.255",
+     "depth_max_log2_ratio": 0.38605880513758944,
+     "mixed_share": 0.19783375167254294,
+     "mixed_with": "OTU_97.3995.1",
+     "own_share": 0.20570249808986393,
+     "pure": 0.13123606297734444,
+     "sibling": false,
+     "tnf_distance": 0.19209620467381996,
+     "tnf_spread": 2.746567063133452
+    },
+    "OTU_97.28595.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9915571343522891,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 0.5795165509608596,
+     "mixed_share": 0.20048534183952163,
+     "mixed_with": "OTU_97.2889.1",
+     "own_share": 0.18720190960522218,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.4510756061630986,
+     "tnf_spread": 2.6280539345932663
+    },
+    "OTU_97.2889.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9399248465252441,
+     "cover_candidate": "L56.4634",
+     "depth_max_log2_ratio": 2.5427623872591814,
+     "mixed_share": 0.1948399204194466,
+     "mixed_with": "OTU_97.39998.0",
+     "own_share": 0.20048534183952163,
+     "pure": 0.10881436654796496,
+     "sibling": false,
+     "tnf_distance": 5.914578916881119,
+     "tnf_spread": 2.925124619827916
+    },
+    "OTU_97.31069.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9456708541219835,
+     "cover_candidate": "L48.255",
+     "depth_max_log2_ratio": 0.2574295701449718,
+     "mixed_share": 0.20513678352577913,
+     "mixed_with": "OTU_97.25547.0",
+     "own_share": 0.19444288511936547,
+     "pure": 0.1721812419684546,
+     "sibling": false,
+     "tnf_distance": 0.1380077722252788,
+     "tnf_spread": 2.9675305615967305
+    },
+    "OTU_97.32705.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9996548863232608,
+     "cover_candidate": "L32.2646",
+     "depth_max_log2_ratio": 0.12273566821429795,
+     "mixed_share": 0.19910896844521767,
+     "mixed_with": "OTU_97.3995.1",
+     "own_share": 0.20410305049298613,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.1107098762692375,
+     "tnf_spread": 2.984178912741548
+    },
+    "OTU_97.37108.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.973013100660895,
+     "cover_candidate": "L40.4105",
+     "depth_max_log2_ratio": 2.2207037634178723,
+     "mixed_share": 0.4175568836669373,
+     "mixed_with": "OTU_97.43673.1",
+     "own_share": 0.4295219743419559,
+     "pure": 0.404224575912207,
+     "sibling": false,
+     "tnf_distance": 0.28834904694397867,
+     "tnf_spread": 2.6855234535689823
+    },
+    "OTU_97.37887.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9784175905910792,
+     "cover_candidate": "L48.255",
+     "depth_max_log2_ratio": 0.5051957412626523,
+     "mixed_share": 0.20513678352577913,
+     "mixed_with": "OTU_97.25547.0",
+     "own_share": 0.19790637335808947,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.18630175214536224,
+     "tnf_spread": 2.9623253207251024
+    },
+    "OTU_97.3995.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9968977708900887,
+     "cover_candidate": "L89.6254",
+     "depth_max_log2_ratio": 0.3531496362037876,
+     "mixed_share": 0.20279549173583625,
+     "mixed_with": "OTU_97.31069.0",
+     "own_share": 0.21183920474794443,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.15119519740047066,
+     "tnf_spread": 3.7405796562145346
+    },
+    "OTU_97.39998.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9993251535489235,
+     "cover_candidate": "L40.5488",
+     "depth_max_log2_ratio": 0.7011201207890306,
+     "mixed_share": 0.41435272790808453,
+     "mixed_with": "OTU_97.23272.0",
+     "own_share": 0.4663104143243824,
+     "pure": 0.8901798926130415,
+     "sibling": false,
+     "tnf_distance": 0.27233731198600686,
+     "tnf_spread": 2.4979311914253564
+    },
+    "OTU_97.43496.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8937052234711313,
+     "cover_candidate": "L72.910",
+     "depth_max_log2_ratio": 5.9393422967927005,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.1148.0",
+     "own_share": 1.0,
+     "pure": 0.8937052234711313,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.041388895420840566,
+      "missing_by_band": {
+       "0-1500": 0.001525047421969305,
+       "10000-inf": 0.014987889761557635,
+       "1500-2500": 0.005448137609932747,
+       "2500-5000": 0.01348047860916459,
+       "5000-10000": 0.029464327705403755
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.010076678580946559,
+      "missing_in_own_clusters": 0.05482920252708147,
+      "missing_share": 0.06490588110802803
+     },
+     "tnf_distance": 10.913775542280218,
+     "tnf_spread": 5.835995174621633
+    }
+   },
+   "pool_lost_sibling_mixed": 0,
+   "reachable": {
+    "fragment": 52,
+    "single": 23,
+    "total": 75
+   },
+   "selected": {
+    "fragment": 34,
+    "single": 23,
+    "total": 57
+   },
+   "selected_from_trimmed_bins": 4,
+   "selected_outside_ceiling": 1,
+   "semibin2": {
+    "both": 49,
+    "nc": 52,
+    "semibin2_only": 3,
+    "semibin2_only_status": {
+     "OTU_97.23272.0": "pool: together but contaminated",
+     "OTU_97.39998.0": "pool: together but contaminated, composition twin",
+     "OTU_97.43496.0": "pool: never together"
+    },
+    "v0_only": 8,
+    "v0_only_genomes": [
+     "OTU_97.20226.0",
+     "OTU_97.36692.0",
+     "OTU_97.38106.0",
+     "OTU_97.3838.0",
+     "OTU_97.39153.1",
+     "OTU_97.41293.0",
+     "OTU_97.44958.0",
+     "OTU_97.45058.0"
+    ]
+   },
+   "union": {
+    "fragment": 33,
+    "single": 23,
+    "total": 56
+   },
+   "union_outside_reachable": 0
+  },
+  "marker_cache": "hit",
+  "pool_candidates": 42692,
+  "pool_distinct": 5777,
+  "run_id": "20261203T030542Z-f1eb05"
+ },
+ "cami2-skin-mam-s1": {
+  ">=2 kb": {
+   "ceiling": {
+    "fragment": 29,
+    "single": 11,
+    "total": 40
+   },
+   "genomes": {
+    "fragment": 73,
+    "single": 11,
+    "total": 84
+   },
+   "lost": {
+    "own bin, contaminated": 4
+   },
+   "lost_by_class": {
+    "fragment": {
+     "own bin, contaminated": 4
+    },
+    "single": {}
+   },
+   "nc_candidates": 464,
+   "pool_lost": {
+    "never together": 14,
+    "together but contaminated": 27
+   },
+   "pool_lost_by_class": {
+    "fragment": {
+     "never together": 14,
+     "together but contaminated": 27
+    },
+    "single": {}
+   },
+   "pool_lost_composition_twins": 21,
+   "pool_lost_genomes": {
+    "OTU_97.11223.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8868446196455793,
+     "cover_candidate": "L88.35282",
+     "depth_max_log2_ratio": 1.2718451809314884,
+     "mixed_share": 0.28336075975160235,
+     "mixed_with": "OTU_97.4563.0",
+     "own_share": 0.15626181900625022,
+     "pure": 0.7857747856051732,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.0,
+       "1500-2500": 0.008132886776030315,
+       "2500-5000": 0.05556533293207689,
+       "5000-10000": 0.04945716064631354
+      },
+      "missing_clusters": 7,
+      "missing_in_other_clusters": 0.10801011719204853,
+      "missing_in_own_clusters": 0.005145263162372213,
+      "missing_share": 0.11315538035442074
+     },
+     "tnf_distance": 10.006033570982625,
+     "tnf_spread": 5.69666034136431
+    },
+    "OTU_97.11734.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8887713291183095,
+     "cover_candidate": "L72.9048",
+     "depth_max_log2_ratio": 0.6249183328163026,
+     "mixed_share": 0.2732045983243069,
+     "mixed_with": "OTU_97.28992.0",
+     "own_share": 0.3045801549120999,
+     "pure": 0.22572176638615815,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.005191314902141223,
+       "1500-2500": 0.015883804234175947,
+       "2500-5000": 0.05866660749751061,
+       "5000-10000": 0.031486944247862705
+      },
+      "missing_clusters": 13,
+      "missing_in_other_clusters": 0.10687039541345615,
+      "missing_in_own_clusters": 0.004358275468234338,
+      "missing_share": 0.1112286708816905
+     },
+     "tnf_distance": 5.316219564592529,
+     "tnf_spread": 6.03329055177069
+    },
+    "OTU_97.12795.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9272109879500857,
+     "cover_candidate": "L88.39251",
+     "depth_max_log2_ratio": 0.9426048818326,
+     "mixed_share": 0.3238356202412347,
+     "mixed_with": "OTU_97.508.0",
+     "own_share": 0.558818859529414,
+     "pure": 0.6450541863076462,
+     "sibling": false,
+     "tnf_distance": 8.34597190960132,
+     "tnf_spread": 6.518106944450523
+    },
+    "OTU_97.13934.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9064849329568383,
+     "cover_candidate": "L72.44518",
+     "depth_max_log2_ratio": 0.12531880076969562,
+     "mixed_share": 0.3246398197122093,
+     "mixed_with": "OTU_97.34725.0",
+     "own_share": 0.2399236145019125,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.6270134698858005,
+     "tnf_spread": 5.6052008161348645
+    },
+    "OTU_97.14936.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9551887680899829,
+     "cover_candidate": "L72.7293",
+     "depth_max_log2_ratio": 0.33719734745942276,
+     "mixed_share": 0.2578139721951124,
+     "mixed_with": "OTU_97.34305.0",
+     "own_share": 0.2597972230470142,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.272294080520626,
+     "tnf_spread": 6.025006983713027
+    },
+    "OTU_97.16660.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9600015252039961,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.952930388805654,
+     "mixed_share": 0.1772593390055401,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.1276476279254837,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.6565864172536652,
+     "tnf_spread": 5.705540216053126
+    },
+    "OTU_97.18044.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.7815984581155669,
+     "cover_candidate": "L88.47669",
+     "depth_max_log2_ratio": 1.698822741290156,
+     "mixed_share": 0.3303158069679135,
+     "mixed_with": "OTU_97.45310.0",
+     "own_share": 0.2581596413074502,
+     "pure": 0.6781119353843663,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.0119962021688766,
+       "1500-2500": 0.030830031743392626,
+       "2500-5000": 0.11533669654322987,
+       "5000-10000": 0.06023861142893396
+      },
+      "missing_clusters": 10,
+      "missing_in_other_clusters": 0.21840154188443306,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.21840154188443306
+     },
+     "tnf_distance": 8.03634911711908,
+     "tnf_spread": 5.186702806604368
+    },
+    "OTU_97.1906.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9431387656509398,
+     "cover_candidate": "L80.7293",
+     "depth_max_log2_ratio": 0.4406609012786389,
+     "mixed_share": 0.2036318431019061,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.1496616306827959,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 9.03175885564878,
+     "tnf_spread": 6.1753176702641355
+    },
+    "OTU_97.20680.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8362639212838526,
+     "cover_candidate": "L89.38763",
+     "depth_max_log2_ratio": 0.7267220787862668,
+     "mixed_share": 0.33447465064197807,
+     "mixed_with": "OTU_97.42098.0",
+     "own_share": 0.3094086374976747,
+     "pure": 0.35229365671241525,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.015760859172737954,
+       "1500-2500": 0.02073495330694475,
+       "2500-5000": 0.08236708115119147,
+       "5000-10000": 0.04487318508527318
+      },
+      "missing_clusters": 16,
+      "missing_in_other_clusters": 0.16373607871614737,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.16373607871614737
+     },
+     "tnf_distance": 0.20526607861430912,
+     "tnf_spread": 5.585681927591872
+    },
+    "OTU_97.20774.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9523462147465853,
+     "cover_candidate": "L88.18482",
+     "depth_max_log2_ratio": 1.7774158361864185,
+     "mixed_share": 0.22497397774005304,
+     "mixed_with": "OTU_97.32128.0",
+     "own_share": 0.762962943330004,
+     "pure": 0.8643629549780041,
+     "sibling": false,
+     "tnf_distance": 2.5715215016914064,
+     "tnf_spread": 6.910565812688244
+    },
+    "OTU_97.26944.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.7498664419540118,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.7499333684518911,
+     "mixed_share": 0.1772593390055401,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.11296218510989567,
+     "pure": 0.18212375612087792,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.03974235864787283,
+       "1500-2500": 0.02677679063636681,
+       "2500-5000": 0.08993036236619699,
+       "5000-10000": 0.09368404639555164
+      },
+      "missing_clusters": 6,
+      "missing_in_other_clusters": 0.20933977592921893,
+      "missing_in_own_clusters": 0.04079378211676935,
+      "missing_share": 0.25013355804598825
+     },
+     "tnf_distance": 0.7332259259794702,
+     "tnf_spread": 5.841580878383403
+    },
+    "OTU_97.27108.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8999907355496064,
+     "cover_candidate": "L88.2528",
+     "depth_max_log2_ratio": 5.54593773779682,
+     "mixed_share": 0.03540920039349243,
+     "mixed_with": "OTU_97.34817.0",
+     "own_share": 0.9645907996065076,
+     "pure": 0.8999907355496064,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.02231299897900026,
+       "1500-2500": 0.010942557542265474,
+       "2500-5000": 0.034593648789461064,
+       "5000-10000": 0.032160059139666845
+      },
+      "missing_clusters": 13,
+      "missing_in_other_clusters": 0.07467576811367194,
+      "missing_in_own_clusters": 0.025333496336721703,
+      "missing_share": 0.10000926445039364
+     },
+     "tnf_distance": 4.761571435787024,
+     "tnf_spread": 5.36829194248883
+    },
+    "OTU_97.27214.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8934604717262246,
+     "cover_candidate": "L0.10360",
+     "depth_max_log2_ratio": 9.011920517239291,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.11223.0",
+     "own_share": 1.0,
+     "pure": 0.8934604717262246,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.10653952827377541,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.10653952827377541,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.10653952827377541
+     },
+     "tnf_distance": 15.045780321289364,
+     "tnf_spread": 0.2726722101442457
+    },
+    "OTU_97.28992.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9271880033412164,
+     "cover_candidate": "L88.35282",
+     "depth_max_log2_ratio": 1.4777981418384079,
+     "mixed_share": 0.28336075975160235,
+     "mixed_with": "OTU_97.4563.0",
+     "own_share": 0.1971667643337582,
+     "pure": 0.4769705423132637,
+     "sibling": false,
+     "tnf_distance": 8.0583118910652,
+     "tnf_spread": 5.307187959663068
+    },
+    "OTU_97.32128.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9708928994688216,
+     "cover_candidate": "L88.18482",
+     "depth_max_log2_ratio": 1.7774158361864185,
+     "mixed_share": 0.762962943330004,
+     "mixed_with": "OTU_97.20774.0",
+     "own_share": 0.22497397774005304,
+     "pure": 0.3447671082456244,
+     "sibling": false,
+     "tnf_distance": 2.5715215016914064,
+     "tnf_spread": 8.293311184165718
+    },
+    "OTU_97.32238.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9876096039326439,
+     "cover_candidate": "L80.37395",
+     "depth_max_log2_ratio": 1.4348282503092715,
+     "mixed_share": 0.3336484083816972,
+     "mixed_with": "OTU_97.35354.0",
+     "own_share": 0.3417809152596235,
+     "pure": 0.15997402235613561,
+     "sibling": false,
+     "tnf_distance": 0.20765095687301374,
+     "tnf_spread": 5.820208781972085
+    },
+    "OTU_97.34014.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9092194878187096,
+     "cover_candidate": "L81.28311",
+     "depth_max_log2_ratio": 2.481815033739163,
+     "mixed_share": 0.01724269945156605,
+     "mixed_with": "OTU_97.13934.0",
+     "own_share": 0.9252917305211094,
+     "pure": 0.8930954907608604,
+     "sibling": false,
+     "tnf_distance": 0.32451177988272695,
+     "tnf_spread": 6.37402832672464
+    },
+    "OTU_97.34032.1": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.865052453476498,
+     "cover_candidate": "L72.44518",
+     "depth_max_log2_ratio": 0.0837143272473269,
+     "mixed_share": 0.3246398197122093,
+     "mixed_with": "OTU_97.34725.0",
+     "own_share": 0.09086813622266134,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.0,
+       "1500-2500": 0.0466214705414545,
+       "2500-5000": 0.08832607598204756,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 6,
+      "missing_in_other_clusters": 0.13494754652350205,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.13494754652350205
+     },
+     "tnf_distance": 1.1689388891899657,
+     "tnf_spread": 7.100259269760725
+    },
+    "OTU_97.34173.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9921147744593577,
+     "cover_candidate": "L80.47669",
+     "depth_max_log2_ratio": 2.8911685144742663,
+     "mixed_share": 0.3809607628070868,
+     "mixed_with": "OTU_97.18044.0",
+     "own_share": 0.3881846460638856,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 3.5852186523547003,
+     "tnf_spread": 5.452473512615776
+    },
+    "OTU_97.343.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8075883058361799,
+     "cover_candidate": "L80.39045",
+     "depth_max_log2_ratio": 1.8555800019646569,
+     "mixed_share": 0.013070084611879015,
+     "mixed_with": "OTU_97.12795.0",
+     "own_share": 0.9804202403226183,
+     "pure": 0.8075883058361799,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.007378079802311214,
+       "1500-2500": 0.02046224289555927,
+       "2500-5000": 0.09187204738716477,
+       "5000-10000": 0.0726993240787848
+      },
+      "missing_clusters": 6,
+      "missing_in_other_clusters": 0.19241169416382004,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.19241169416382004
+     },
+     "tnf_distance": 4.055528208775885,
+     "tnf_spread": 6.480738708257492
+    },
+    "OTU_97.34305.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9849166403810725,
+     "cover_candidate": "L80.7293",
+     "depth_max_log2_ratio": 1.2240334521966627,
+     "mixed_share": 0.2036318431019061,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.17216919691160418,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 8.165986435147715,
+     "tnf_spread": 6.049964153326943
+    },
+    "OTU_97.34725.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9609867110110814,
+     "cover_candidate": "L0.44518",
+     "depth_max_log2_ratio": 0.12531880076969568,
+     "mixed_share": 0.2043363034639746,
+     "mixed_with": "OTU_97.13934.0",
+     "own_share": 0.2853826511036802,
+     "pure": 0.3559886463007297,
+     "sibling": false,
+     "tnf_distance": 0.6270134698858005,
+     "tnf_spread": 1.8914497831069788
+    },
+    "OTU_97.34908.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9705986643407684,
+     "cover_candidate": "L80.35276",
+     "depth_max_log2_ratio": 0.15462593324067947,
+     "mixed_share": 0.17704167649871458,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.13651203442665708,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.6308018739709775,
+     "tnf_spread": 5.601876840880623
+    },
+    "OTU_97.35057.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8826903078449901,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.6650763012758744,
+     "mixed_share": 0.1772593390055401,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.11929822084383569,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.00996709292331654,
+       "1500-2500": 0.014513777760894237,
+       "2500-5000": 0.05868381190257986,
+       "5000-10000": 0.03414500956821927
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.10689149211987103,
+      "missing_in_own_clusters": 0.01041820003513887,
+      "missing_share": 0.1173096921550099
+     },
+     "tnf_distance": 0.6794270515795995,
+     "tnf_spread": 5.67815579206945
+    },
+    "OTU_97.35124.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8187313242697368,
+     "cover_candidate": "L80.35276",
+     "depth_max_log2_ratio": 0.6832423114518233,
+     "mixed_share": 0.17704167649871458,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.10850195295520312,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.010261218616719593,
+       "1500-2500": 0.01813662947058301,
+       "2500-5000": 0.09545720335301658,
+       "5000-10000": 0.057413624289943975
+      },
+      "missing_clusters": 6,
+      "missing_in_other_clusters": 0.17491563280036626,
+      "missing_in_own_clusters": 0.006353042929896885,
+      "missing_share": 0.18126867573026315
+     },
+     "tnf_distance": 0.6771811036302172,
+     "tnf_spread": 5.764673526010364
+    },
+    "OTU_97.35354.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9824228983030354,
+     "cover_candidate": "L80.37395",
+     "depth_max_log2_ratio": 1.4348282503092717,
+     "mixed_share": 0.3417809152596235,
+     "mixed_with": "OTU_97.32238.0",
+     "own_share": 0.3336484083816972,
+     "pure": 0.6891855820220939,
+     "sibling": false,
+     "tnf_distance": 0.20765095687301374,
+     "tnf_spread": 5.865455126593097
+    },
+    "OTU_97.36183.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9360147295264768,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.9172200572262456,
+     "mixed_share": 0.1772593390055401,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.12740503759989602,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.6645534003809768,
+     "tnf_spread": 5.766185588265152
+    },
+    "OTU_97.36233.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8904759464758135,
+     "cover_candidate": "L48.44518",
+     "depth_max_log2_ratio": 0.11419153567002105,
+     "mixed_share": 0.3260065738162237,
+     "mixed_with": "OTU_97.34725.0",
+     "own_share": 0.23452900922850972,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.0,
+       "1500-2500": 0.019931005925845912,
+       "2500-5000": 0.05357404168357358,
+       "5000-10000": 0.03601900591476698
+      },
+      "missing_clusters": 10,
+      "missing_in_other_clusters": 0.09035010822735638,
+      "missing_in_own_clusters": 0.019173945296830086,
+      "missing_share": 0.10952405352418647
+     },
+     "tnf_distance": 0.6611403063008632,
+     "tnf_spread": 5.669910652804216
+    },
+    "OTU_97.37310.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9988616566104377,
+     "cover_candidate": "L88.31183",
+     "depth_max_log2_ratio": 0.20335877867020122,
+     "mixed_share": 0.3219703887961291,
+     "mixed_with": "OTU_97.37567.0",
+     "own_share": 0.328897843050397,
+     "pure": 0.6762763545898264,
+     "sibling": false,
+     "tnf_distance": 4.671420768621469,
+     "tnf_spread": 5.458797833372304
+    },
+    "OTU_97.37567.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9520669892327938,
+     "cover_candidate": "L88.31183",
+     "depth_max_log2_ratio": 0.2033587786702011,
+     "mixed_share": 0.328897843050397,
+     "mixed_with": "OTU_97.37310.0",
+     "own_share": 0.3219703887961291,
+     "pure": 0.6163087002170369,
+     "sibling": false,
+     "tnf_distance": 4.671420768621469,
+     "tnf_spread": 5.263372631795776
+    },
+    "OTU_97.37739.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9003516170783834,
+     "cover_candidate": "L89.5",
+     "depth_max_log2_ratio": 1.3177830155489405,
+     "mixed_share": 0.04320638574352856,
+     "mixed_with": "OTU_97.35057.0",
+     "own_share": 0.9343309924959553,
+     "pure": 0.8991129819532546,
+     "sibling": false,
+     "tnf_distance": 0.17051447968702657,
+     "tnf_spread": 5.641619032962216
+    },
+    "OTU_97.38234.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9852962022232886,
+     "cover_candidate": "L80.5169",
+     "depth_max_log2_ratio": 0.6447031210546149,
+     "mixed_share": 0.3453559676735896,
+     "mixed_with": "OTU_97.40372.0",
+     "own_share": 0.33626114120721456,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.1587712082715729,
+     "tnf_spread": 6.785047189665368
+    },
+    "OTU_97.40372.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9929200002266589,
+     "cover_candidate": "L80.5169",
+     "depth_max_log2_ratio": 0.6447031210546149,
+     "mixed_share": 0.33626114120721456,
+     "mixed_with": "OTU_97.38234.0",
+     "own_share": 0.3453559676735896,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.1587712082715729,
+     "tnf_spread": 6.808819924329121
+    },
+    "OTU_97.42098.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9537753792207385,
+     "cover_candidate": "L88.23847",
+     "depth_max_log2_ratio": 0.5485989320273053,
+     "mixed_share": 0.3085857337176295,
+     "mixed_with": "OTU_97.7004.0",
+     "own_share": 0.32680817682539975,
+     "pure": 0.2670781413878931,
+     "sibling": false,
+     "tnf_distance": 0.3561215982214685,
+     "tnf_spread": 5.539984574375899
+    },
+    "OTU_97.42301.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9547517482337565,
+     "cover_candidate": "L88.47669",
+     "depth_max_log2_ratio": 3.205510795137377,
+     "mixed_share": 0.3303158069679135,
+     "mixed_with": "OTU_97.45310.0",
+     "own_share": 0.13407290187619905,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 6.068706746875991,
+     "tnf_spread": 6.489875451147818
+    },
+    "OTU_97.42478.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9863074560771802,
+     "cover_candidate": "L0.35276",
+     "depth_max_log2_ratio": 0.15462593324067941,
+     "mixed_share": 0.1345412787466195,
+     "mixed_with": "OTU_97.34908.0",
+     "own_share": 0.1940931038309336,
+     "pure": 0.34283775296227725,
+     "sibling": false,
+     "tnf_distance": 0.6308018739709775,
+     "tnf_spread": 1.9930688603183213
+    },
+    "OTU_97.43537.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9801261671535774,
+     "cover_candidate": "L80.5169",
+     "depth_max_log2_ratio": 0.534339367616101,
+     "mixed_share": 0.3453559676735896,
+     "mixed_with": "OTU_97.40372.0",
+     "own_share": 0.2943036392743848,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.9793609376404201,
+     "tnf_spread": 6.632727652363541
+    },
+    "OTU_97.4559.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9842697939542364,
+     "cover_candidate": "L64.7293",
+     "depth_max_log2_ratio": 0.49022853270105016,
+     "mixed_share": 0.2602946114440275,
+     "mixed_with": "OTU_97.34305.0",
+     "own_share": 0.2546650141927502,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.32119186519778054,
+     "tnf_spread": 6.007077926536384
+    },
+    "OTU_97.57.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9671169880375138,
+     "cover_candidate": "L81.39750",
+     "depth_max_log2_ratio": 2.5362312251650816,
+     "mixed_share": 0.04480515514894338,
+     "mixed_with": "OTU_97.37567.0",
+     "own_share": 0.7579559267073673,
+     "pure": 0.7614842632601608,
+     "sibling": false,
+     "tnf_distance": 6.537022267623048,
+     "tnf_spread": 5.69995857898797
+    },
+    "OTU_97.58.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.864412689115742,
+     "cover_candidate": "L80.21980",
+     "depth_max_log2_ratio": 4.645972588780001,
+     "mixed_share": 0.012885916584461669,
+     "mixed_with": "OTU_97.11223.0",
+     "own_share": 0.9438186122185077,
+     "pure": 0.8159875294871825,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.010721228234827504,
+       "1500-2500": 0.021374200704233473,
+       "2500-5000": 0.0776958144918981,
+       "5000-10000": 0.02579606745329899
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.13320896640940086,
+      "missing_in_own_clusters": 0.002378344474857205,
+      "missing_share": 0.13558731088425804
+     },
+     "tnf_distance": 8.532973425925903,
+     "tnf_spread": 5.063856266489506
+    },
+    "OTU_97.7004.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8515231085392043,
+     "cover_candidate": "L88.23847",
+     "depth_max_log2_ratio": 0.5485989320273053,
+     "mixed_share": 0.32680817682539975,
+     "mixed_with": "OTU_97.42098.0",
+     "own_share": 0.3085857337176295,
+     "pure": 0.19097101609487172,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.010902440479687029,
+       "1500-2500": 0.017776190764724954,
+       "2500-5000": 0.07797851334393775,
+       "5000-10000": 0.04181974687244593
+      },
+      "missing_clusters": 12,
+      "missing_in_other_clusters": 0.14847689146079565,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.14847689146079565
+     },
+     "tnf_distance": 0.3561215982214685,
+     "tnf_spread": 5.87689002239553
+    }
+   },
+   "pool_lost_sibling_mixed": 0,
+   "reachable": {
+    "fragment": 70,
+    "single": 11,
+    "total": 81
+   },
+   "selected": {
+    "fragment": 25,
+    "single": 11,
+    "total": 36
+   },
+   "selected_from_trimmed_bins": 3,
+   "selected_outside_ceiling": 0,
+   "union": {
+    "fragment": 29,
+    "single": 11,
+    "total": 40
+   },
+   "union_outside_reachable": 0
+  },
+  "all": {
+   "ceiling": {
+    "fragment": 19,
+    "single": 11,
+    "total": 30
+   },
+   "genomes": {
+    "fragment": 79,
+    "single": 11,
+    "total": 90
+   },
+   "lost": {
+    "own bin, contaminated": 2
+   },
+   "lost_by_class": {
+    "fragment": {
+     "own bin, contaminated": 2
+    },
+    "single": {}
+   },
+   "nc_candidates": 110,
+   "pool_lost": {
+    "never together": 31,
+    "together but contaminated": 16
+   },
+   "pool_lost_by_class": {
+    "fragment": {
+     "never together": 31,
+     "together but contaminated": 16
+    },
+    "single": {}
+   },
+   "pool_lost_composition_twins": 19,
+   "pool_lost_genomes": {
+    "OTU_97.11223.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8220062154436301,
+     "cover_candidate": "L88.35282",
+     "depth_max_log2_ratio": 1.2718451809314884,
+     "mixed_share": 0.27422591115705663,
+     "mixed_with": "OTU_97.4563.0",
+     "own_share": 0.15313681385871789,
+     "pure": 0.7114145443387542,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07146756874486326,
+      "missing_by_band": {
+       "0-1500": 0.009584023450465823,
+       "10000-inf": 0.0,
+       "1500-2500": 0.014369764550567574,
+       "2500-5000": 0.04368744528879573,
+       "5000-10000": 0.038884982521677554
+      },
+      "missing_clusters": 8,
+      "missing_in_other_clusters": 0.10248082651855729,
+      "missing_in_own_clusters": 0.004045389292949393,
+      "missing_share": 0.10652621581150667
+     },
+     "tnf_distance": 10.006033570982625,
+     "tnf_spread": 5.69666034136431
+    },
+    "OTU_97.11734.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.824965347957997,
+     "cover_candidate": "L88.35282",
+     "depth_max_log2_ratio": 1.0036778813314975,
+     "mixed_share": 0.27422591115705663,
+     "mixed_with": "OTU_97.4563.0",
+     "own_share": 0.209604946044188,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07233832163347975,
+      "missing_by_band": {
+       "0-1500": 0.007826365223020604,
+       "10000-inf": 0.007620384044550787,
+       "1500-2500": 0.01934016136418392,
+       "2500-5000": 0.041057688829873644,
+       "5000-10000": 0.02685173094689425
+      },
+      "missing_clusters": 12,
+      "missing_in_other_clusters": 0.10051697597560594,
+      "missing_in_own_clusters": 0.0021793544329172638,
+      "missing_share": 0.1026963304085232
+     },
+     "tnf_distance": 8.608802428549154,
+     "tnf_spread": 6.03329055177069
+    },
+    "OTU_97.12795.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8538612506115502,
+     "cover_candidate": "L88.39251",
+     "depth_max_log2_ratio": 0.9426048818326,
+     "mixed_share": 0.33406101180621195,
+     "mixed_with": "OTU_97.508.0",
+     "own_share": 0.5489103486474933,
+     "pure": 0.5437060723460972,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06385706996882501,
+      "missing_by_band": {
+       "0-1500": 0.012846111140663643,
+       "10000-inf": 0.0,
+       "1500-2500": 0.023336864652815602,
+       "2500-5000": 0.029028682355814652,
+       "5000-10000": 0.017070021270331
+      },
+      "missing_clusters": 4,
+      "missing_in_other_clusters": 0.0822816794196249,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.0822816794196249
+     },
+     "tnf_distance": 8.34597190960132,
+     "tnf_spread": 6.518106944450523
+    },
+    "OTU_97.13934.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8337889115758813,
+     "cover_candidate": "L72.44518",
+     "depth_max_log2_ratio": 0.12531880076969562,
+     "mixed_share": 0.26321835842185326,
+     "mixed_with": "OTU_97.34725.0",
+     "own_share": 0.22508028074431266,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06556108487864476,
+      "missing_by_band": {
+       "0-1500": 0.014986263561437608,
+       "10000-inf": 0.004404387660296329,
+       "1500-2500": 0.020751022278303336,
+       "2500-5000": 0.04159840871859301,
+       "5000-10000": 0.0189099213268436
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.09862308339863672,
+      "missing_in_own_clusters": 0.0020269201468371646,
+      "missing_share": 0.10065000354547389
+     },
+     "tnf_distance": 0.6270134698858005,
+     "tnf_spread": 5.6052008161348645
+    },
+    "OTU_97.14936.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8868102133749223,
+     "cover_candidate": "L88.7293",
+     "depth_max_log2_ratio": 1.5612307996560852,
+     "mixed_share": 0.2031300010410203,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.1698293247769373,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07269150656890022,
+      "missing_by_band": {
+       "0-1500": 0.002214333598474454,
+       "10000-inf": 0.0,
+       "1500-2500": 0.01300001968296532,
+       "2500-5000": 0.016799989811170892,
+       "5000-10000": 0.008483936963566831
+      },
+      "missing_clusters": 4,
+      "missing_in_other_clusters": 0.0404982800561775,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.0404982800561775
+     },
+     "tnf_distance": 8.237597957992989,
+     "tnf_spread": 6.025006983713027
+    },
+    "OTU_97.16660.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8833146028951672,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.952930388805654,
+     "mixed_share": 0.15120325252989655,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.12778127470791817,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07226872574137166,
+      "missing_by_band": {
+       "0-1500": 0.005551421956108361,
+       "10000-inf": 0.0,
+       "1500-2500": 0.010139402121387614,
+       "2500-5000": 0.016880090269237914,
+       "5000-10000": 0.01184575701672727
+      },
+      "missing_clusters": 2,
+      "missing_in_other_clusters": 0.04228287664729822,
+      "missing_in_own_clusters": 0.002133794716162937,
+      "missing_share": 0.044416671363461155
+     },
+     "tnf_distance": 0.6565864172536652,
+     "tnf_spread": 5.705540216053126
+    },
+    "OTU_97.18044.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.7101464922891098,
+     "cover_candidate": "L88.47669",
+     "depth_max_log2_ratio": 1.698822741290156,
+     "mixed_share": 0.3079042465799887,
+     "mixed_with": "OTU_97.45310.0",
+     "own_share": 0.23234572178940163,
+     "pure": 0.6009397082886693,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06501176033352207,
+      "missing_by_band": {
+       "0-1500": 0.027038443472111578,
+       "10000-inf": 0.009434936191372544,
+       "1500-2500": 0.050279512242963155,
+       "2500-5000": 0.09071157330378482,
+       "5000-10000": 0.0473772821671361
+      },
+      "missing_clusters": 10,
+      "missing_in_other_clusters": 0.2248417473773682,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.2248417473773682
+     },
+     "tnf_distance": 8.03634911711908,
+     "tnf_spread": 5.186702806604368
+    },
+    "OTU_97.1906.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8690628091259235,
+     "cover_candidate": "L80.7293",
+     "depth_max_log2_ratio": 0.4406609012786389,
+     "mixed_share": 0.20622488422825214,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.1487345590767977,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.073066844863511,
+      "missing_by_band": {
+       "0-1500": 0.0038956443499673773,
+       "10000-inf": 0.0,
+       "1500-2500": 0.010952923410435038,
+       "2500-5000": 0.030124650095763265,
+       "5000-10000": 0.012897128154399848
+      },
+      "missing_clusters": 6,
+      "missing_in_other_clusters": 0.054554148338349505,
+      "missing_in_own_clusters": 0.003316197672216025,
+      "missing_share": 0.05787034601056553
+     },
+     "tnf_distance": 9.03175885564878,
+     "tnf_spread": 6.1753176702641355
+    },
+    "OTU_97.20680.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.7626792927630484,
+     "cover_candidate": "L88.23847",
+     "depth_max_log2_ratio": 0.7267220787862668,
+     "mixed_share": 0.32275137984735636,
+     "mixed_with": "OTU_97.42098.0",
+     "own_share": 0.29280167796708356,
+     "pure": 0.2810189147346456,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06589829640900391,
+      "missing_by_band": {
+       "0-1500": 0.01980088896515964,
+       "10000-inf": 0.00462605101378865,
+       "1500-2500": 0.03839126745957013,
+       "2500-5000": 0.06676965683341113,
+       "5000-10000": 0.0418345465560182
+      },
+      "missing_clusters": 11,
+      "missing_in_other_clusters": 0.17142241082794774,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.17142241082794774
+     },
+     "tnf_distance": 0.20526607861430912,
+     "tnf_spread": 5.585681927591872
+    },
+    "OTU_97.20774.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8760708838345617,
+     "cover_candidate": "L88.18482",
+     "depth_max_log2_ratio": 1.7774158361864185,
+     "mixed_share": 0.3467463278352166,
+     "mixed_with": "OTU_97.32128.0",
+     "own_share": 0.5625831129342628,
+     "pure": 0.7785833188925587,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06650961452582727,
+      "missing_by_band": {
+       "0-1500": 0.00932905299636814,
+       "10000-inf": 0.0,
+       "1500-2500": 0.01914550918844482,
+       "2500-5000": 0.017031552936128104,
+       "5000-10000": 0.01191338651867001
+      },
+      "missing_clusters": 9,
+      "missing_in_other_clusters": 0.05710711918883873,
+      "missing_in_own_clusters": 0.0003123824507723494,
+      "missing_share": 0.05741950163961108
+     },
+     "tnf_distance": 2.5715215016914064,
+     "tnf_spread": 6.910565812688244
+    },
+    "OTU_97.26944.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.688691952639509,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.7499333684518911,
+     "mixed_share": 0.15120325252989655,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.11277817671904729,
+     "pure": 0.164503958235941,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07066080201936698,
+      "missing_by_band": {
+       "0-1500": 0.019115016569087765,
+       "10000-inf": 0.031172340232859422,
+       "1500-2500": 0.046339980906369364,
+       "2500-5000": 0.07053783288963086,
+       "5000-10000": 0.07348207474317664
+      },
+      "missing_clusters": 7,
+      "missing_in_other_clusters": 0.20401748166573716,
+      "missing_in_own_clusters": 0.036629763675386895,
+      "missing_share": 0.24064724534112406
+     },
+     "tnf_distance": 0.7332259259794702,
+     "tnf_spread": 5.841580878383403
+    },
+    "OTU_97.27108.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8296899697692729,
+     "cover_candidate": "L88.2528",
+     "depth_max_log2_ratio": 5.54593773779682,
+     "mixed_share": 0.036230245307000856,
+     "mixed_with": "OTU_97.34817.0",
+     "own_share": 0.9624538281914159,
+     "pure": 0.8296899697692729,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07481541526681768,
+      "missing_by_band": {
+       "0-1500": 0.006993860698251666,
+       "10000-inf": 0.017550950494930495,
+       "1500-2500": 0.018442696845306424,
+       "2500-5000": 0.027210659486618546,
+       "5000-10000": 0.02529644743880231
+      },
+      "missing_clusters": 13,
+      "missing_in_other_clusters": 0.07093740797057463,
+      "missing_in_own_clusters": 0.024557206993334815,
+      "missing_share": 0.09549461496390944
+     },
+     "tnf_distance": 4.761571435787024,
+     "tnf_spread": 5.36829194248883
+    },
+    "OTU_97.27214.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8934604717262246,
+     "cover_candidate": "L0.10360",
+     "depth_max_log2_ratio": 9.011920517239291,
+     "mixed_share": 0.0,
+     "mixed_with": "OTU_97.11223.0",
+     "own_share": 1.0,
+     "pure": 0.8934604717262246,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.10653952827377541,
+       "1500-2500": 0.0,
+       "2500-5000": 0.0,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 1,
+      "missing_in_other_clusters": 0.10653952827377541,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.10653952827377541
+     },
+     "tnf_distance": 15.045780321289364,
+     "tnf_spread": 0.2726722101442457
+    },
+    "OTU_97.28992.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8651064373460934,
+     "cover_candidate": "L88.35282",
+     "depth_max_log2_ratio": 1.4777981418384079,
+     "mixed_share": 0.27422591115705663,
+     "mixed_with": "OTU_97.4563.0",
+     "own_share": 0.19247764970380027,
+     "pure": 0.41732155577218927,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07052465219499138,
+      "missing_by_band": {
+       "0-1500": 0.004081425488607187,
+       "10000-inf": 0.0,
+       "1500-2500": 0.007056735664693044,
+       "2500-5000": 0.03286562624153568,
+       "5000-10000": 0.02036512306407943
+      },
+      "missing_clusters": 9,
+      "missing_in_other_clusters": 0.05428295899847559,
+      "missing_in_own_clusters": 0.010085951460439752,
+      "missing_share": 0.06436891045891534
+     },
+     "tnf_distance": 8.0583118910652,
+     "tnf_spread": 5.307187959663068
+    },
+    "OTU_97.32238.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9114498925011874,
+     "cover_candidate": "L80.37395",
+     "depth_max_log2_ratio": 1.4348282503092715,
+     "mixed_share": 0.3347181869450356,
+     "mixed_with": "OTU_97.35354.0",
+     "own_share": 0.33635652992401005,
+     "pure": 0.14838960252631272,
+     "sibling": false,
+     "tnf_distance": 0.20765095687301374,
+     "tnf_spread": 5.820208781972085
+    },
+    "OTU_97.34173.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8936675245918253,
+     "cover_candidate": "L88.47669",
+     "depth_max_log2_ratio": 3.4454372730713483,
+     "mixed_share": 0.3079042465799887,
+     "mixed_with": "OTU_97.45310.0",
+     "own_share": 0.2444801947347807,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.09965084520975787,
+      "missing_by_band": {
+       "0-1500": 0.0,
+       "10000-inf": 0.0,
+       "1500-2500": 0.0008745589264943511,
+       "2500-5000": 0.0013519652110747969,
+       "5000-10000": 0.004455106060847694
+      },
+      "missing_clusters": 3,
+      "missing_in_other_clusters": 0.005329664987342045,
+      "missing_in_own_clusters": 0.0013519652110747969,
+      "missing_share": 0.006681630198416843
+     },
+     "tnf_distance": 6.125354086985313,
+     "tnf_spread": 5.452473512615776
+    },
+    "OTU_97.343.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.7459544346581858,
+     "cover_candidate": "L80.39045",
+     "depth_max_log2_ratio": 1.8555800019646569,
+     "mixed_share": 0.015898233662490005,
+     "mixed_with": "OTU_97.12795.0",
+     "own_share": 0.9770253152492148,
+     "pure": 0.7459544346581858,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06831647892165249,
+      "missing_by_band": {
+       "0-1500": 0.01630268909114595,
+       "10000-inf": 0.005793943313072272,
+       "1500-2500": 0.034395955797317856,
+       "2500-5000": 0.07214633737769773,
+       "5000-10000": 0.05709016084092796
+      },
+      "missing_clusters": 8,
+      "missing_in_other_clusters": 0.18572908642016178,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.18572908642016178
+     },
+     "tnf_distance": 4.055528208775885,
+     "tnf_spread": 6.480738708257492
+    },
+    "OTU_97.34305.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9155548309644144,
+     "cover_candidate": "L80.7293",
+     "depth_max_log2_ratio": 1.2240334521966627,
+     "mixed_share": 0.20622488422825214,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.1738360352369353,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 8.165986435147715,
+     "tnf_spread": 6.049964153326943
+    },
+    "OTU_97.34725.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9605247415301928,
+     "cover_candidate": "L0.44518",
+     "depth_max_log2_ratio": 0.114191535670021,
+     "mixed_share": 0.1990614701342802,
+     "mixed_with": "OTU_97.36233.0",
+     "own_share": 0.24004603575021918,
+     "pure": 0.355817513975746,
+     "sibling": false,
+     "tnf_distance": 0.6611403063008632,
+     "tnf_spread": 1.8914497831069788
+    },
+    "OTU_97.34817.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8592950964593435,
+     "cover_candidate": "L80.12990",
+     "depth_max_log2_ratio": 1.9782704736641537,
+     "mixed_share": 0.1756992851994672,
+     "mixed_with": "OTU_97.26944.0",
+     "own_share": 0.7441842272425263,
+     "pure": 0.8526420634519173,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0871486301705332,
+      "missing_by_band": {
+       "0-1500": 0.0040009731445818245,
+       "10000-inf": 0.004255901696338744,
+       "1500-2500": 0.0068493480653933885,
+       "2500-5000": 0.025913989113948648,
+       "5000-10000": 0.012536061349860734
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.053556273370123336,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.053556273370123336
+     },
+     "tnf_distance": 1.3494517077385444,
+     "tnf_spread": 5.571453049426324
+    },
+    "OTU_97.34908.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8926465783316705,
+     "cover_candidate": "L80.35276",
+     "depth_max_log2_ratio": 0.15462593324067947,
+     "mixed_share": 0.15101182540767602,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.13500237615573904,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07603723605981572,
+      "missing_by_band": {
+       "0-1500": 0.0018185544333782593,
+       "10000-inf": 0.004018177521835781,
+       "1500-2500": 0.008841886774839113,
+       "2500-5000": 0.007512704719562642,
+       "5000-10000": 0.009124862158897972
+      },
+      "missing_clusters": 9,
+      "missing_in_other_clusters": 0.026098279976428444,
+      "missing_in_own_clusters": 0.005217905632085324,
+      "missing_share": 0.031316185608513764
+     },
+     "tnf_distance": 0.6308018739709775,
+     "tnf_spread": 5.601876840880623
+    },
+    "OTU_97.35057.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8095563367622831,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.6650763012758744,
+     "mixed_share": 0.15120325252989655,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.11952376499192137,
+     "pure": 0.07586583917230798,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07067219400282787,
+      "missing_by_band": {
+       "0-1500": 0.013369753956943856,
+       "10000-inf": 0.007779534154526974,
+       "1500-2500": 0.02616725442486486,
+       "2500-5000": 0.04580399947370469,
+       "5000-10000": 0.02665092722484855
+      },
+      "missing_clusters": 6,
+      "missing_in_other_clusters": 0.11054907055136846,
+      "missing_in_own_clusters": 0.00922239868352047,
+      "missing_share": 0.11977146923488893
+     },
+     "tnf_distance": 0.6794270515795995,
+     "tnf_spread": 5.67815579206945
+    },
+    "OTU_97.35124.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.7473625197492483,
+     "cover_candidate": "L80.35276",
+     "depth_max_log2_ratio": 0.6832423114518233,
+     "mixed_share": 0.15101182540767602,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.10998669827079727,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0721960564461247,
+      "missing_by_band": {
+       "0-1500": 0.017815545768789142,
+       "10000-inf": 0.007878338634776065,
+       "1500-2500": 0.03737667025425939,
+       "2500-5000": 0.07328994744526422,
+       "5000-10000": 0.04408092170153827
+      },
+      "missing_clusters": 8,
+      "missing_in_other_clusters": 0.1784698717160785,
+      "missing_in_own_clusters": 0.001971552088548584,
+      "missing_share": 0.1804414238046271
+     },
+     "tnf_distance": 0.6771811036302172,
+     "tnf_spread": 5.764673526010364
+    },
+    "OTU_97.35354.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9184089467295923,
+     "cover_candidate": "L88.37395",
+     "depth_max_log2_ratio": 1.4348282503092717,
+     "mixed_share": 0.33593184038607793,
+     "mixed_with": "OTU_97.32238.0",
+     "own_share": 0.3346750694155497,
+     "pure": 0.6399356626073054,
+     "sibling": false,
+     "tnf_distance": 0.20765095687301374,
+     "tnf_spread": 5.865455126593097
+    },
+    "OTU_97.36183.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8598212845881672,
+     "cover_candidate": "L88.35276",
+     "depth_max_log2_ratio": 0.9172200572262456,
+     "mixed_share": 0.15120325252989655,
+     "mixed_with": "OTU_97.42478.0",
+     "own_share": 0.1289581438529504,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07463112400552518,
+      "missing_by_band": {
+       "0-1500": 0.0072987134854540165,
+       "10000-inf": 0.0,
+       "1500-2500": 0.01990773813215688,
+       "2500-5000": 0.023078236516990442,
+       "5000-10000": 0.015262903271706239
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.06287620024707267,
+      "missing_in_own_clusters": 0.0026713911592349065,
+      "missing_share": 0.06554759140630757
+     },
+     "tnf_distance": 0.6645534003809768,
+     "tnf_spread": 5.766185588265152
+    },
+    "OTU_97.36228.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8531188877817701,
+     "cover_candidate": "L89.6106",
+     "depth_max_log2_ratio": 0.5925613971162854,
+     "mixed_share": 0.003560086213867272,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.9926472843468296,
+     "pure": 0.8531188877817701,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0642694429946461,
+      "missing_by_band": {
+       "0-1500": 0.006312973371157495,
+       "10000-inf": 0.013007926682856481,
+       "1500-2500": 0.010843533443853502,
+       "2500-5000": 0.02788789056490376,
+       "5000-10000": 0.024559345160812596
+      },
+      "missing_clusters": 15,
+      "missing_in_other_clusters": 0.07114460265219648,
+      "missing_in_own_clusters": 0.011467066571387354,
+      "missing_share": 0.08261166922358383
+     },
+     "tnf_distance": 13.717916112760594,
+     "tnf_spread": 6.1391378538742325
+    },
+    "OTU_97.36233.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8139048485984312,
+     "cover_candidate": "L72.44518",
+     "depth_max_log2_ratio": 0.11419153567002105,
+     "mixed_share": 0.26321835842185326,
+     "mixed_with": "OTU_97.34725.0",
+     "own_share": 0.22381445957485488,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07369584036125765,
+      "missing_by_band": {
+       "0-1500": 0.017298956743683792,
+       "10000-inf": 0.0,
+       "1500-2500": 0.025817782656421515,
+       "2500-5000": 0.04142896664971041,
+       "5000-10000": 0.027853604990495568
+      },
+      "missing_clusters": 10,
+      "missing_in_other_clusters": 0.10137988273406334,
+      "missing_in_own_clusters": 0.011019428306247936,
+      "missing_share": 0.11239931104031128
+     },
+     "tnf_distance": 0.6611403063008632,
+     "tnf_spread": 5.669910652804216
+    },
+    "OTU_97.37310.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9230259616909923,
+     "cover_candidate": "L88.31183",
+     "depth_max_log2_ratio": 0.20335877867020122,
+     "mixed_share": 0.3216516225532944,
+     "mixed_with": "OTU_97.37567.0",
+     "own_share": 0.3312137655859777,
+     "pure": 0.6373518619670597,
+     "sibling": false,
+     "tnf_distance": 4.671420768621469,
+     "tnf_spread": 5.458797833372304
+    },
+    "OTU_97.37567.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8814748510979732,
+     "cover_candidate": "L88.31183",
+     "depth_max_log2_ratio": 0.2033587786702011,
+     "mixed_share": 0.3312137655859777,
+     "mixed_with": "OTU_97.37310.0",
+     "own_share": 0.3216516225532944,
+     "pure": 0.5787292698279974,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06811496596019906,
+      "missing_by_band": {
+       "0-1500": 0.004130906473259719,
+       "10000-inf": 0.0,
+       "1500-2500": 0.013103142600950426,
+       "2500-5000": 0.01964037184052257,
+       "5000-10000": 0.0135357620270951
+      },
+      "missing_clusters": 5,
+      "missing_in_other_clusters": 0.04880112158845594,
+      "missing_in_own_clusters": 0.0016090613533718775,
+      "missing_share": 0.050410182941827815
+     },
+     "tnf_distance": 4.671420768621469,
+     "tnf_spread": 5.263372631795776
+    },
+    "OTU_97.37739.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8287982312288122,
+     "cover_candidate": "L89.5",
+     "depth_max_log2_ratio": 1.3177830155489405,
+     "mixed_share": 0.04706955240815758,
+     "mixed_with": "OTU_97.35057.0",
+     "own_share": 0.9293324275993404,
+     "pure": 0.7719245298650269,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06487503874179945,
+      "missing_by_band": {
+       "0-1500": 0.012925891653148645,
+       "10000-inf": 0.008449595716839793,
+       "1500-2500": 0.026648810303136553,
+       "2500-5000": 0.03328318165780136,
+       "5000-10000": 0.02501925069846194
+      },
+      "missing_clusters": 10,
+      "missing_in_other_clusters": 0.10455366858027115,
+      "missing_in_own_clusters": 0.001773061449117131,
+      "missing_share": 0.10632673002938829
+     },
+     "tnf_distance": 0.17051447968702657,
+     "tnf_spread": 5.641619032962216
+    },
+    "OTU_97.38234.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.905625956880603,
+     "cover_candidate": "L80.5169",
+     "depth_max_log2_ratio": 0.6447031210546149,
+     "mixed_share": 0.3407530019562212,
+     "mixed_with": "OTU_97.40372.0",
+     "own_share": 0.33551837891712116,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.1587712082715729,
+     "tnf_spread": 6.785047189665368
+    },
+    "OTU_97.40372.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9140843753556969,
+     "cover_candidate": "L80.5169",
+     "depth_max_log2_ratio": 0.6447031210546149,
+     "mixed_share": 0.33551837891712116,
+     "mixed_with": "OTU_97.38234.0",
+     "own_share": 0.3407530019562212,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 1.1587712082715729,
+     "tnf_spread": 6.808819924329121
+    },
+    "OTU_97.40935.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.916345172874831,
+     "cover_candidate": "L88.31837",
+     "depth_max_log2_ratio": 1.1707993740183031,
+     "mixed_share": 0.3584004955336494,
+     "mixed_with": "OTU_97.45053.0",
+     "own_share": 0.2851760791139729,
+     "pure": 0.8594151340644759,
+     "sibling": false,
+     "tnf_distance": 5.532299075355338,
+     "tnf_spread": 5.359155560839902
+    },
+    "OTU_97.42098.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.8756556604064324,
+     "cover_candidate": "L88.23847",
+     "depth_max_log2_ratio": 0.5485989320273053,
+     "mixed_share": 0.3098028513626951,
+     "mixed_with": "OTU_97.7004.0",
+     "own_share": 0.32275137984735636,
+     "pure": 0.11254322273654625,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07100740564962005,
+      "missing_by_band": {
+       "0-1500": 0.006737276644004906,
+       "10000-inf": 0.004545706695594825,
+       "1500-2500": 0.015291295048723811,
+       "2500-5000": 0.02448864651968368,
+       "5000-10000": 0.0022740090359403605
+      },
+      "missing_clusters": 3,
+      "missing_in_other_clusters": 0.05333693394394758,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.05333693394394758
+     },
+     "tnf_distance": 0.3561215982214685,
+     "tnf_spread": 5.539984574375899
+    },
+    "OTU_97.42478.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9856722673999144,
+     "cover_candidate": "L72.35276",
+     "depth_max_log2_ratio": 0.15462593324067941,
+     "mixed_share": 0.13557137907448244,
+     "mixed_with": "OTU_97.34908.0",
+     "own_share": 0.1593761672389394,
+     "pure": 0.34247419541497226,
+     "sibling": false,
+     "tnf_distance": 0.6308018739709775,
+     "tnf_spread": 1.9930688603183213
+    },
+    "OTU_97.43000.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8951888539995934,
+     "cover_candidate": "L80.45821",
+     "depth_max_log2_ratio": 4.306089928159927,
+     "mixed_share": 0.006589713626787016,
+     "mixed_with": "OTU_97.20774.0",
+     "own_share": 0.9784832732388489,
+     "pure": 0.8951888539995934,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06877922606004472,
+      "missing_by_band": {
+       "0-1500": 0.003709874172634242,
+       "10000-inf": 0.0,
+       "1500-2500": 0.011670657600469876,
+       "2500-5000": 0.020651388167257777,
+       "5000-10000": 0.0
+      },
+      "missing_clusters": 4,
+      "missing_in_other_clusters": 0.036031919940361895,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.036031919940361895
+     },
+     "tnf_distance": 17.469098949161353,
+     "tnf_spread": 5.351954696592393
+    },
+    "OTU_97.43537.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9123254685449962,
+     "cover_candidate": "L88.5169",
+     "depth_max_log2_ratio": 0.534339367616101,
+     "mixed_share": 0.34060548592392537,
+     "mixed_with": "OTU_97.40372.0",
+     "own_share": 0.2941819699309507,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 0.9793609376404201,
+     "tnf_spread": 6.632727652363541
+    },
+    "OTU_97.44706.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8489931628915505,
+     "cover_candidate": "L88.27225",
+     "depth_max_log2_ratio": 3.5128888080612093,
+     "mixed_share": 0.006945323856491844,
+     "mixed_with": "OTU_97.7004.0",
+     "own_share": 0.9803117726271481,
+     "pure": 0.8489931628915505,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.0685606930947329,
+      "missing_by_band": {
+       "0-1500": 0.0072526254612296755,
+       "10000-inf": 0.0,
+       "1500-2500": 0.015766090181865925,
+       "2500-5000": 0.028557140347049384,
+       "5000-10000": 0.03087028802357171
+      },
+      "missing_clusters": 8,
+      "missing_in_other_clusters": 0.0824461440137167,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.0824461440137167
+     },
+     "tnf_distance": 2.6943636297922784,
+     "tnf_spread": 5.433978376854726
+    },
+    "OTU_97.44994.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.9220894574573062,
+     "cover_candidate": "L88.30527",
+     "depth_max_log2_ratio": 0.9639442222127241,
+     "mixed_share": 0.09339721730458403,
+     "mixed_with": "OTU_97.42301.0",
+     "own_share": 0.8913827954866637,
+     "pure": 0.8135472783157617,
+     "sibling": false,
+     "tnf_distance": 0.9435096086272031,
+     "tnf_spread": 5.180709525573503
+    },
+    "OTU_97.45053.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9238723078664123,
+     "cover_candidate": "L88.31837",
+     "depth_max_log2_ratio": 1.2555905399067033,
+     "mixed_share": 0.31170268220773184,
+     "mixed_with": "OTU_97.5736.0",
+     "own_share": 0.3584004955336494,
+     "pure": 0.8633830435704544,
+     "sibling": false,
+     "tnf_distance": 4.566722547330411,
+     "tnf_spread": 5.386043613217854
+    },
+    "OTU_97.4559.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9127505470002005,
+     "cover_candidate": "L88.7293",
+     "depth_max_log2_ratio": 1.3259553153948644,
+     "mixed_share": 0.2031300010410203,
+     "mixed_with": "OTU_97.57.1",
+     "own_share": 0.16455238288881915,
+     "pure": 0.0,
+     "sibling": false,
+     "tnf_distance": 8.076027221705809,
+     "tnf_spread": 6.007077926536384
+    },
+    "OTU_97.4563.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9021436450684791,
+     "cover_candidate": "L56.35282",
+     "depth_max_log2_ratio": 1.0036778813314975,
+     "mixed_share": 0.1749492000054805,
+     "mixed_with": "OTU_97.11734.0",
+     "own_share": 0.23514910378059461,
+     "pure": 0.8865241613375637,
+     "sibling": false,
+     "tnf_distance": 8.608802428549154,
+     "tnf_spread": 5.557518247539801
+    },
+    "OTU_97.508.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.9119710416092787,
+     "cover_candidate": "L88.39251",
+     "depth_max_log2_ratio": 0.9426048818326,
+     "mixed_share": 0.5489103486474933,
+     "mixed_with": "OTU_97.12795.0",
+     "own_share": 0.33406101180621195,
+     "pure": 0.8260468391188097,
+     "sibling": false,
+     "tnf_distance": 8.34597190960132,
+     "tnf_spread": 5.630385202633193
+    },
+    "OTU_97.57.1": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.8780786563801409,
+     "cover_candidate": "L81.39750",
+     "depth_max_log2_ratio": 2.5362312251650816,
+     "mixed_share": 0.04840765298213484,
+     "mixed_with": "OTU_97.37567.0",
+     "own_share": 0.7363338463234906,
+     "pure": 0.6554644349231774,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.08110334470898706,
+      "missing_by_band": {
+       "0-1500": 0.008655851299259098,
+       "10000-inf": 0.0,
+       "1500-2500": 0.015834281039788425,
+       "2500-5000": 0.009574415880113983,
+       "5000-10000": 0.006753450691710574
+      },
+      "missing_clusters": 11,
+      "missing_in_other_clusters": 0.04081799891087208,
+      "missing_in_own_clusters": 0.0,
+      "missing_share": 0.04081799891087208
+     },
+     "tnf_distance": 6.537022267623048,
+     "tnf_spread": 5.69995857898797
+    },
+    "OTU_97.5736.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.923533874674647,
+     "cover_candidate": "L80.31837",
+     "depth_max_log2_ratio": 1.255590539906703,
+     "mixed_share": 0.3615855467121072,
+     "mixed_with": "OTU_97.45053.0",
+     "own_share": 0.31465374398219564,
+     "pure": 0.8244791576491208,
+     "sibling": false,
+     "tnf_distance": 4.566722547330411,
+     "tnf_spread": 5.15236658526034
+    },
+    "OTU_97.58.0": {
+     "class": "fragment",
+     "composition_twin": false,
+     "cover": 0.7618608398427202,
+     "cover_candidate": "L80.21980",
+     "depth_max_log2_ratio": 4.645972588780001,
+     "mixed_share": 0.01281396302498035,
+     "mixed_with": "OTU_97.11223.0",
+     "own_share": 0.9258244199159348,
+     "pure": 0.7162340862451869,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.07054989584746696,
+      "missing_by_band": {
+       "0-1500": 0.027312358473123164,
+       "10000-inf": 0.0081715623864182,
+       "1500-2500": 0.05322535402370446,
+       "2500-5000": 0.059218606429968935,
+       "5000-10000": 0.019661382996598083
+      },
+      "missing_clusters": 7,
+      "missing_in_other_clusters": 0.16517368480624395,
+      "missing_in_own_clusters": 0.002415579503568885,
+      "missing_share": 0.16758926430981283
+     },
+     "tnf_distance": 8.532973425925903,
+     "tnf_spread": 5.063856266489506
+    },
+    "OTU_97.7004.0": {
+     "class": "fragment",
+     "composition_twin": true,
+     "cover": 0.7767435667772156,
+     "cover_candidate": "L88.23847",
+     "depth_max_log2_ratio": 0.5485989320273053,
+     "mixed_share": 0.32275137984735636,
+     "mixed_with": "OTU_97.42098.0",
+     "own_share": 0.3098028513626951,
+     "pure": 0.0,
+     "sibling": false,
+     "split": {
+      "below_min_length_share": 0.06960312024298931,
+      "missing_by_band": {
+       "0-1500": 0.022861774887398132,
+       "10000-inf": 0.008391206587939105,
+       "1500-2500": 0.03019602621847112,
+       "2500-5000": 0.06001718753782469,
+       "5000-10000": 0.032187117748161985
+      },
+      "missing_clusters": 14,
+      "missing_in_other_clusters": 0.1531289293174967,
+      "missing_in_own_clusters": 0.0005243836622983455,
+      "missing_share": 0.15365331297979504
+     },
+     "tnf_distance": 0.3561215982214685,
+     "tnf_spread": 5.87689002239553
+    }
+   },
+   "pool_lost_sibling_mixed": 0,
+   "reachable": {
+    "fragment": 66,
+    "single": 11,
+    "total": 77
+   },
+   "selected": {
+    "fragment": 17,
+    "single": 11,
+    "total": 28
+   },
+   "selected_from_trimmed_bins": 2,
+   "selected_outside_ceiling": 0,
+   "semibin2": {
+    "both": 14,
+    "nc": 14,
+    "semibin2_only": 0,
+    "semibin2_only_status": {},
+    "v0_only": 14,
+    "v0_only_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.29.0",
+     "OTU_97.34305.1",
+     "OTU_97.35048.0",
+     "OTU_97.35920.0",
+     "OTU_97.37297.1",
+     "OTU_97.38169.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42074.0",
+     "OTU_97.42477.0",
+     "OTU_97.44585.0",
+     "OTU_97.45310.0",
+     "OTU_97.81.0"
+    ]
+   },
+   "union": {
+    "fragment": 19,
+    "single": 11,
+    "total": 30
+   },
+   "union_outside_reachable": 0
+  },
+  "marker_cache": "hit",
+  "pool_candidates": 60674,
+  "pool_distinct": 23946,
+  "run_id": "20261203T031038Z-84c0a8"
+ }
+}

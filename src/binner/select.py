@@ -22,6 +22,11 @@ in E045, with its defaults:
   and rescore those; stop when the best score is <= 0 or after 11 picks below
   the threshold. Bins without markers are never scored.
 
+One option departs from DAS Tool: `tie_break="size"` ranks exact score ties by
+size before N50. Marker scores cannot see marker-free contigs, so under DAS
+Tool's rule a part of a genome that drops its short marker-free contigs ties the
+whole genome and wins on N50 (E049 lost 6 genomes this way).
+
 Output: the selected bins in pick order, each with its marker quality, and pool
 statistics. Identical candidate contig sets are merged first (the first name is
 kept), which changes nothing in the result but saves work.
@@ -36,6 +41,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import sparse
 
+TIE_BREAKS = ("n50", "size")
+
 
 @dataclass(frozen=True)
 class DasToolParams:
@@ -43,12 +50,15 @@ class DasToolParams:
     duplicate_penalty: float = 0.6
     megabin_penalty: float = 0.5
     max_iter_post_threshold: int = 10
+    tie_break: str = "n50"  # rank of exact score ties: "n50" (DAS Tool) or "size" first
 
     def __post_init__(self) -> None:
         if not 0 <= self.score_threshold <= 1 or self.max_iter_post_threshold < 0:
             raise ValueError("score_threshold must be in [0, 1], max_iter_post_threshold >= 0")
         if self.duplicate_penalty < 0 or self.megabin_penalty < 0:
             raise ValueError("DAS Tool penalties must be non-negative")
+        if self.tie_break not in TIE_BREAKS:
+            raise ValueError(f"tie_break must be one of {TIE_BREAKS}, not {self.tie_break!r}")
 
 
 @dataclass(frozen=True)
@@ -144,6 +154,7 @@ def dastool(
     family_counts = {n: bin_counts[i] for i, n in enumerate(names)}
     del membership, bin_counts
 
+    size_second = p.tie_break == "n50"
     evals: dict[str, tuple[Quality, float, int, int]] = {}
     version: dict[str, int] = dict.fromkeys(names, 0)
     trimmed: set[str] = set()
@@ -161,7 +172,8 @@ def dastool(
         ls = lengths[np.fromiter(members, dtype=np.int64, count=len(members))]
         e = (q, dastool_score(q, p), n50(ls), int(ls.sum()))
         evals[name] = e
-        heapq.heappush(heap, (-e[1], -e[2], -e[3], name, version[name]))
+        first, second = (e[2], e[3]) if size_second else (e[3], e[2])
+        heapq.heappush(heap, (-e[1], -first, -second, name, version[name]))
 
     for name in names:
         rescore(name)

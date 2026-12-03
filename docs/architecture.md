@@ -28,8 +28,12 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   - graph and clusterings (`binner.graph`): an exact kNN graph and a grid of
     Leiden runs;
   - candidate pool: every cluster with a marker gene from every run, plus
-    every long contig alone;
-  - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults.
+    every long contig alone, plus optionally (`long_groups_min_bp`,
+    `binner.groups`) every group of long contigs formed by single linkage
+    along the kNN graph with marker cannot-links;
+  - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults,
+    or with exact score ties ranked by size before N50
+    (`dastool_tie_break`).
 
   It has no learned representation yet.
 
@@ -46,7 +50,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   are errors, and so are keys the chosen method does not use. The config digest
   covers only the method's own keys, so adding a method never changes an older
   config's digest. Every new behaviour enters as a key whose default keeps the
-  old behaviour.
+  old behaviour. Keys added to a method after its first logged runs are listed
+  in `ADDED_KEYS`; at their default they are left out of the digest, so older
+  runs keep the digest they were logged with (`run.json` still shows them).
 - **Declared references:** files the binner may read that are not inputs, such
   as marker HMMs. They live in a refs folder: `binner run --refs`, or
   `$BINNER_REFS`, or for the harness `<data root>/refs`. Each is checked
@@ -61,9 +67,16 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   versions. A changed input therefore never reuses a stale table.
 - **`v0` diagnostics,** written next to `bins.tsv`:
   - `candidates.npz`: `ids`, `lengths`, `labels` (Leiden runs × eligible
-    contigs, int32), `runs` (percentile, bandwidth, resolution per run) and
-    `seeds` (contig indices). Pool candidates are named `L<run>.<label>` and
-    `S.<contig index>`.
+    contigs, int32), `runs` (percentile, bandwidth, resolution per run),
+    `seeds` (contig indices), `has_marker` (per contig), and the candidates
+    that are neither Leiden clusters nor single long contigs, as
+    `extra_names`, `extra_offsets` and
+    `extra_members` (contig indices of candidate k at
+    `extra_members[extra_offsets[k]:extra_offsets[k + 1]]`).
+    `binner.pipeline.load_pool` rebuilds the pool from it, in pipeline order.
+    Pool candidates are named `L<run>.<label>`, `S.<contig index>` and, for
+    groups of long contigs, `G.<i>`. Files from E049's runs lack the fields
+    added in E050 (`has_marker`, `extra_*`).
   - `selection.tsv`: one row per bin, giving its source candidate, whether it
     was trimmed, contig count, size, N50, marker completeness and
     contamination, and its DAS Tool score.

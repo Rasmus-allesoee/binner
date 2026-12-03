@@ -1,0 +1,368 @@
+{
+ "cami2-gastrointestinal-mam-s0": {
+  "OTU_97.10661.0": {
+   "best_part_completeness": 0.477,
+   "best_part_purity": 0.297,
+   "best_pure_part_completeness": 0.006,
+   "class": "twin",
+   "cover_candidate_split_into": 9,
+   "e049_cover": 0.976,
+   "e049_own_share": 0.108
+  },
+  "OTU_97.18731.0": {
+   "best_part_completeness": 0.803,
+   "best_part_purity": 0.564,
+   "best_pure_part_completeness": 0.5,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.988,
+   "e049_own_share": 0.56
+  },
+  "OTU_97.38148.0": {
+   "best_part_completeness": 0.296,
+   "best_part_purity": 0.139,
+   "best_pure_part_completeness": 0.001,
+   "class": "twin",
+   "cover_candidate_split_into": 9,
+   "e049_cover": 0.979,
+   "e049_own_share": 0.107
+  },
+  "OTU_97.40119.1": {
+   "best_part_completeness": 0.287,
+   "best_part_purity": 0.15,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 9,
+   "e049_cover": 0.983,
+   "e049_own_share": 0.108
+  },
+  "OTU_97.40136.0": {
+   "best_part_completeness": 0.349,
+   "best_part_purity": 0.181,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 9,
+   "e049_cover": 0.993,
+   "e049_own_share": 0.11
+  },
+  "OTU_97.4731.0": {
+   "best_part_completeness": 0.303,
+   "best_part_purity": 0.143,
+   "best_pure_part_completeness": 0.011,
+   "class": "twin",
+   "cover_candidate_split_into": 9,
+   "e049_cover": 0.996,
+   "e049_own_share": 0.105
+  }
+ },
+ "cami2-oral-mam-s6": {
+  "OTU_97.13959.0": {
+   "best_part_completeness": 0.891,
+   "best_part_purity": 0.93,
+   "best_pure_part_completeness": 0.018,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.976,
+   "e049_own_share": 0.324
+  },
+  "OTU_97.16729.0": {
+   "best_part_completeness": 0.932,
+   "best_part_purity": 0.956,
+   "best_pure_part_completeness": 0.932,
+   "class": "contaminated",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.945,
+   "e049_own_share": 0.294
+  },
+  "OTU_97.17212.0": {
+   "best_part_completeness": 0.657,
+   "best_part_purity": 0.557,
+   "best_pure_part_completeness": 0.084,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.99,
+   "e049_own_share": 0.333
+  },
+  "OTU_97.20249.0": {
+   "best_part_completeness": 0.997,
+   "best_part_purity": 0.507,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.997,
+   "e049_own_share": 0.506
+  },
+  "OTU_97.21068.1": {
+   "best_part_completeness": 0.792,
+   "best_part_purity": 0.983,
+   "best_pure_part_completeness": 0.792,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.992,
+   "e049_own_share": 0.505
+  },
+  "OTU_97.23272.0": {
+   "best_part_completeness": 0.923,
+   "best_part_purity": 0.461,
+   "best_pure_part_completeness": 0.923,
+   "class": "contaminated",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.939,
+   "e049_own_share": 0.177
+  },
+  "OTU_97.23363.0": {
+   "best_part_completeness": 0.795,
+   "best_part_purity": 0.529,
+   "best_pure_part_completeness": 0.465,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.992,
+   "e049_own_share": 0.494
+  },
+  "OTU_97.23623.0": {
+   "best_part_completeness": 0.956,
+   "best_part_purity": 0.501,
+   "best_pure_part_completeness": 0.033,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.967,
+   "e049_own_share": 0.505
+  },
+  "OTU_97.2518.0": {
+   "best_part_completeness": 0.608,
+   "best_part_purity": 0.475,
+   "best_pure_part_completeness": 0.009,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.997,
+   "e049_own_share": 0.332
+  },
+  "OTU_97.25547.0": {
+   "best_part_completeness": 0.543,
+   "best_part_purity": 0.277,
+   "best_pure_part_completeness": 0.008,
+   "class": "twin",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.998,
+   "e049_own_share": 0.206
+  },
+  "OTU_97.28595.0": {
+   "best_part_completeness": 0.822,
+   "best_part_purity": 0.525,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.992,
+   "e049_own_share": 0.187
+  },
+  "OTU_97.2889.1": {
+   "best_part_completeness": 0.536,
+   "best_part_purity": 0.568,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.94,
+   "e049_own_share": 0.2
+  },
+  "OTU_97.31069.0": {
+   "best_part_completeness": 0.664,
+   "best_part_purity": 0.383,
+   "best_pure_part_completeness": 0.012,
+   "class": "twin",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.946,
+   "e049_own_share": 0.194
+  },
+  "OTU_97.32705.0": {
+   "best_part_completeness": 0.575,
+   "best_part_purity": 0.324,
+   "best_pure_part_completeness": 0.022,
+   "class": "twin",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 1.0,
+   "e049_own_share": 0.204
+  },
+  "OTU_97.37108.0": {
+   "best_part_completeness": 0.973,
+   "best_part_purity": 0.773,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.973,
+   "e049_own_share": 0.43
+  },
+  "OTU_97.37887.0": {
+   "best_part_completeness": 0.633,
+   "best_part_purity": 0.372,
+   "best_pure_part_completeness": 0.029,
+   "class": "twin",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.978,
+   "e049_own_share": 0.198
+  },
+  "OTU_97.3995.1": {
+   "best_part_completeness": 0.583,
+   "best_part_purity": 0.339,
+   "best_pure_part_completeness": 0.022,
+   "class": "twin",
+   "cover_candidate_split_into": 5,
+   "e049_cover": 0.997,
+   "e049_own_share": 0.212
+  },
+  "OTU_97.39998.0": {
+   "best_part_completeness": 0.992,
+   "best_part_purity": 0.498,
+   "best_pure_part_completeness": 0.958,
+   "class": "twin",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.999,
+   "e049_own_share": 0.466
+  }
+ },
+ "cami2-skin-mam-s1": {
+  "OTU_97.32238.0": {
+   "best_part_completeness": 0.899,
+   "best_part_purity": 0.783,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.911,
+   "e049_own_share": 0.336
+  },
+  "OTU_97.34305.0": {
+   "best_part_completeness": 0.522,
+   "best_part_purity": 0.269,
+   "best_pure_part_completeness": 0.002,
+   "class": "contaminated",
+   "cover_candidate_split_into": 4,
+   "e049_cover": 0.916,
+   "e049_own_share": 0.174
+  },
+  "OTU_97.34725.0": {
+   "best_part_completeness": 0.745,
+   "best_part_purity": 0.398,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.961,
+   "e049_own_share": 0.24
+  },
+  "OTU_97.35354.0": {
+   "best_part_completeness": 0.7,
+   "best_part_purity": 0.494,
+   "best_pure_part_completeness": 0.656,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.918,
+   "e049_own_share": 0.335
+  },
+  "OTU_97.37310.0": {
+   "best_part_completeness": 0.897,
+   "best_part_purity": 0.495,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.923,
+   "e049_own_share": 0.331
+  },
+  "OTU_97.38234.0": {
+   "best_part_completeness": 0.492,
+   "best_part_purity": 0.479,
+   "best_pure_part_completeness": 0.002,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.906,
+   "e049_own_share": 0.336
+  },
+  "OTU_97.40372.0": {
+   "best_part_completeness": 0.595,
+   "best_part_purity": 0.505,
+   "best_pure_part_completeness": 0.002,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.914,
+   "e049_own_share": 0.341
+  },
+  "OTU_97.40935.0": {
+   "best_part_completeness": 0.887,
+   "best_part_purity": 0.439,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.916,
+   "e049_own_share": 0.285
+  },
+  "OTU_97.42478.0": {
+   "best_part_completeness": 0.929,
+   "best_part_purity": 0.575,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 6,
+   "e049_cover": 0.986,
+   "e049_own_share": 0.159
+  },
+  "OTU_97.43537.0": {
+   "best_part_completeness": 0.404,
+   "best_part_purity": 0.343,
+   "best_pure_part_completeness": 0.001,
+   "class": "twin",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.912,
+   "e049_own_share": 0.294
+  },
+  "OTU_97.44994.0": {
+   "best_part_completeness": 0.003,
+   "best_part_purity": 0.002,
+   "best_pure_part_completeness": 0.0,
+   "class": "twin",
+   "cover_candidate_split_into": 0,
+   "e049_cover": 0.922,
+   "e049_own_share": 0.891
+  },
+  "OTU_97.45053.0": {
+   "best_part_completeness": 0.853,
+   "best_part_purity": 0.526,
+   "best_pure_part_completeness": 0.8,
+   "class": "contaminated",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.924,
+   "e049_own_share": 0.358
+  },
+  "OTU_97.4559.0": {
+   "best_part_completeness": 0.493,
+   "best_part_purity": 0.245,
+   "best_pure_part_completeness": 0.001,
+   "class": "contaminated",
+   "cover_candidate_split_into": 4,
+   "e049_cover": 0.913,
+   "e049_own_share": 0.165
+  },
+  "OTU_97.4563.0": {
+   "best_part_completeness": 0.858,
+   "best_part_purity": 0.997,
+   "best_pure_part_completeness": 0.858,
+   "class": "contaminated",
+   "cover_candidate_split_into": 3,
+   "e049_cover": 0.902,
+   "e049_own_share": 0.235
+  },
+  "OTU_97.508.0": {
+   "best_part_completeness": 0.807,
+   "best_part_purity": 0.702,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.912,
+   "e049_own_share": 0.334
+  },
+  "OTU_97.5736.0": {
+   "best_part_completeness": 0.888,
+   "best_part_purity": 0.809,
+   "best_pure_part_completeness": 0.0,
+   "class": "contaminated",
+   "cover_candidate_split_into": 2,
+   "e049_cover": 0.924,
+   "e049_own_share": 0.315
+  }
+ }
+}

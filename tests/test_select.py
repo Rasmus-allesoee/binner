@@ -76,6 +76,22 @@ def test_ties_break_by_n50_then_size_then_name():
     assert [s.name for s in selected] == ["long", "a", "b"]
 
 
+def test_size_tie_break_keeps_marker_free_contigs():
+    # Genome: contigs 0 and 1 carry all ten families; contigs 2-4 are short and
+    # marker-free. "part" ties "whole" on marker score and has the higher N50.
+    counts = counts_matrix([[0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [], [], []])
+    lengths = np.array([500_000, 400_000, 100_000, 100_000, 100_000])
+    pool = [("whole", np.arange(5)), ("part", np.array([0, 1]))]  # N50 400 kb and 500 kb
+    by_n50, _ = dastool(pool, counts, lengths)
+    assert [s.name for s in by_n50] == ["part"]  # DAS Tool's rule: score, N50, size
+    by_size, _ = dastool(pool, counts, lengths, DasToolParams(tie_break="size"))
+    assert [(s.name, s.size) for s in by_size] == [("whole", 1_200_000)]
+    # Only exact score ties are affected: a cleaner part still wins on score.
+    counts = counts_matrix([[0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [0], [], []])
+    by_size, _ = dastool(pool, counts, lengths, DasToolParams(tie_break="size"))
+    assert [s.name for s in by_size] == ["part"]
+
+
 def test_duplicate_candidates_are_merged_before_selection():
     counts = counts_matrix([list(range(10)), []])
     lengths = np.array([1_000_000, 50_000])
@@ -89,3 +105,5 @@ def test_duplicate_candidates_are_merged_before_selection():
 def test_params_validate():
     with pytest.raises(ValueError):
         DasToolParams(score_threshold=1.5)
+    with pytest.raises(ValueError, match="tie_break"):
+        DasToolParams(tie_break="length")

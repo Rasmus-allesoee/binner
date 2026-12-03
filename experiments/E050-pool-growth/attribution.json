@@ -1,0 +1,207 @@
+{
+ "cami2-gastrointestinal-mam-s0": {
+  "e049_nc": 21,
+  "gained": {
+   "OTU_97.1367.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.15115.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.18731.0": {
+    "class": "twin",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "Leiden cluster"
+   },
+   "OTU_97.18736.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.27397.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.3498.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.38031.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   }
+  },
+  "gained_without": {
+   "n50": [],
+   "no-groups": []
+  },
+  "lost_vs_e049": {},
+  "lost_without": {
+   "n50": [],
+   "no-groups": [
+    "OTU_97.1367.0",
+    "OTU_97.15115.0",
+    "OTU_97.18731.0",
+    "OTU_97.18736.0",
+    "OTU_97.27397.0",
+    "OTU_97.3498.0",
+    "OTU_97.38031.0"
+   ]
+  },
+  "nc": {
+   "full": 28,
+   "n50": 28,
+   "no-groups": 21
+  },
+  "run_id": "20261203T030617Z-1aa9bb",
+  "selected_sources": {
+   "Leiden cluster": 21,
+   "group": 7
+  }
+ },
+ "cami2-oral-mam-s6": {
+  "e049_nc": 55,
+  "gained": {
+   "OTU_97.26568.1": {
+    "class": "tie-break",
+    "needs": [
+     "n50"
+    ],
+    "source": "Leiden cluster"
+   },
+   "OTU_97.42986.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   }
+  },
+  "gained_without": {
+   "n50": [],
+   "no-groups": []
+  },
+  "lost_vs_e049": {},
+  "lost_without": {
+   "n50": [
+    "OTU_97.26568.1"
+   ],
+   "no-groups": [
+    "OTU_97.42986.0"
+   ]
+  },
+  "nc": {
+   "full": 57,
+   "n50": 56,
+   "no-groups": 56
+  },
+  "run_id": "20261203T030542Z-f1eb05",
+  "selected_sources": {
+   "Leiden cluster": 56,
+   "group": 1
+  }
+ },
+ "cami2-skin-mam-s1": {
+  "e049_nc": 21,
+  "gained": {
+   "OTU_97.150.0": {
+    "class": "tie-break",
+    "needs": [
+     "n50"
+    ],
+    "source": "Leiden cluster"
+   },
+   "OTU_97.35048.0": {
+    "class": "tie-break",
+    "needs": [
+     "n50"
+    ],
+    "source": "Leiden cluster"
+   },
+   "OTU_97.37297.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.38699.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.41511.0": {
+    "class": "tie-break",
+    "needs": [
+     "n50"
+    ],
+    "source": "Leiden cluster"
+   },
+   "OTU_97.42457.0": {
+    "class": "long-contig",
+    "needs": [
+     "no-groups"
+    ],
+    "source": "group"
+   },
+   "OTU_97.42477.0": {
+    "class": "tie-break",
+    "needs": [
+     "n50"
+    ],
+    "source": "Leiden cluster"
+   }
+  },
+  "gained_without": {
+   "n50": [],
+   "no-groups": []
+  },
+  "lost_vs_e049": {},
+  "lost_without": {
+   "n50": [
+    "OTU_97.150.0",
+    "OTU_97.35048.0",
+    "OTU_97.41511.0",
+    "OTU_97.42477.0"
+   ],
+   "no-groups": [
+    "OTU_97.37297.0",
+    "OTU_97.38699.0",
+    "OTU_97.42457.0"
+   ]
+  },
+  "nc": {
+   "full": 28,
+   "n50": 24,
+   "no-groups": 25
+  },
+  "run_id": "20261203T031038Z-84c0a8",
+  "selected_sources": {
+   "Leiden cluster": 23,
+   "group": 5
+  }
+ }
+}

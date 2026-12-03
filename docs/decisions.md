@@ -4,6 +4,58 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D029 — 2026-12-03: groups of long contigs and the size tie-break join the default; E051 makes v0 multi-split
+
+**Decision.**
+- **`configs/default.yaml` is E050's config:** v0 plus groups of long
+  contigs (`long_groups_min_bp: 100000`, `binner.groups`) and DAS Tool's
+  size tie-break (`dastool_tie_break: size`). `configs/e050.yaml` stays as
+  the record of E050's runs.
+- **Dropped:** Leiden grids with unit or √length node sizes, and SemiBin2-style
+  marker-guided splitting. Neither enters `src/binner`; the prototypes stay in
+  E050's folder.
+- **Config digests:** keys added to a method after its first logged runs
+  leave the digest unchanged at their default (`ADDED_KEYS`), so logged
+  runs keep their digest.
+- **E051 makes v0 run on the multi-split dev sites:** per-sample candidates
+  for marker scoring and selection, then a Spot VM check against SemiBin2.
+
+**Why.**
+- E050's rule, stated before any scored run: keep if the summed NC on all
+  contigs reaches 103 and no target drops by more than 2. It reached 113 (57,
+  28, 28) against 97, with no target dropping and no E049 genome lost.
+  Purity held (93.6–99.4%).
+- Leave-one-out attribution: the groups recover 10 of the 16 long-contig
+  genomes (plus a twin), and the size tie-break recovers 5 of the 6 tie-break
+  genomes. Every recovered genome needs exactly one of the two changes.
+- Fragment-required NC is 65 against SemiBin2's 53, so M2's fragment gate is
+  met on the MAM targets.
+- *Why the node-size grids were dropped:* added to the groups, they gave 113
+  or 114 against 113, at the cost of a second 96-run grid (6–8 minutes per
+  large target). Unit sizes also lost 4–5 of E049's Skin genomes, because
+  selection fell for their extra candidates.
+- *Why splitting was dropped:* its parts were only 25–81% pure on Skin, so
+  it recovered none of its 13 contaminated genomes, and it cost 1.1 points
+  of Skin purity.
+- *Why E051 must change v0 before the VM check:* on a multi-split
+  concatenation, one genome's contigs from several samples carry several
+  copies of each marker. DAS Tool would read those copies as contamination,
+  and the groups' cannot-links would block them.
+
+**Alternatives.**
+- *Groups from all long-contig pairs* (one more genome): they also join
+  contigs the graph does not call neighbours, made one more chimeric bin on
+  GI, and need O(m²) distances.
+- *Keeping splitting for its one twin:* the pre-stated rule drops a change
+  that recovers nothing in its own class.
+- *A learned representation for short contigs next:* the remaining pool
+  losses (31 short-contig, 27 twins, 13 contaminated) point there. But M2's
+  milestone needs the multi-split check first, and the check may change what
+  matters.
+
+**Revisit** after E051's multi-split check. If v0 loses a large amount to
+SemiBin2 there, the MAM-target promotions (D028, D029) are reconsidered.
+
 ## D028 — 2026-12-03: v0 becomes the default binner; E050 grows the candidate pool
 
 **Decision.**
