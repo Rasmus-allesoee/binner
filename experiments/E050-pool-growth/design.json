@@ -1,0 +1,6808 @@
+{
+ "cami2-gastrointestinal-mam-s0": {
+  "e049_nc": 21,
+  "generators": {
+   "A": {
+    "candidates": 54909,
+    "distinct": 22592,
+    "nc": 598
+   },
+   "B": {
+    "candidates": 63809,
+    "distinct": 25555,
+    "nc": 148
+   },
+   "C1": {
+    "candidates": 9,
+    "distinct": 9,
+    "nc": 2
+   },
+   "C3": {
+    "candidates": 25,
+    "distinct": 25,
+    "nc": 3
+   },
+   "C5": {
+    "candidates": 33,
+    "distinct": 33,
+    "nc": 5
+   },
+   "Call": {
+    "candidates": 47,
+    "distinct": 47,
+    "nc": 10
+   },
+   "Cknn": {
+    "candidates": 40,
+    "distinct": 40,
+    "nc": 10
+   },
+   "Cknn200": {
+    "candidates": 24,
+    "distinct": 24,
+    "nc": 6
+   },
+   "Cknn50": {
+    "candidates": 166,
+    "distinct": 166,
+    "nc": 12
+   },
+   "D": {
+    "candidates": 1812,
+    "distinct": 1666,
+    "nc": 0
+   },
+   "DA": {
+    "candidates": 3489,
+    "distinct": 2703,
+    "nc": 5
+   },
+   "DB": {
+    "candidates": 3824,
+    "distinct": 2963,
+    "nc": 0
+   },
+   "S": {
+    "candidates": 53,
+    "distinct": 53,
+    "nc": 14
+   },
+   "base": {
+    "candidates": 48994,
+    "distinct": 14110,
+    "nc": 105
+   }
+  },
+  "run_id": "20261202T222838Z-be1fa6",
+  "timings": {
+   "C1": 0.0,
+   "C3": 0.0,
+   "C5": 0.0,
+   "Call": 0.0,
+   "D": 15.9,
+   "DA": 13.5,
+   "DB": 11.6,
+   "leiden-sqrt": 349.7,
+   "leiden-unit": 456.3
+  },
+  "variants": {
+   "+A unit": {
+    "ceiling": 26,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 5
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 11,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "U20.6243"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "U87.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 25,
+     "pool_distinct": 35229,
+     "purity": 0.9747,
+     "seconds": 14.2
+    },
+    "size": {
+     "bins": 49,
+     "by_class": {
+      "long-contig": 5,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 4,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "U20.6243"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "U87.5399"
+      }
+     },
+     "lost": {},
+     "nc": 27,
+     "pool_distinct": 35229,
+     "purity": 0.9672,
+     "seconds": 14.4
+    },
+    "union": 26,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+A+C3+D": {
+    "ceiling": 26,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 5,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "K.U20.6243.1"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 26,
+     "pool_distinct": 39208,
+     "purity": 0.9748,
+     "seconds": 17.0
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 5,
+      "marker-estimate": 2
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "K.U20.6243.1"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 39208,
+     "purity": 0.9742,
+     "seconds": 17.2
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+A+Call+D": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 49,
+     "by_class": {
+      "long-contig": 7,
+      "marker-estimate": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 4,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "U80.6243"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 29,
+     "pool_distinct": 39230,
+     "purity": 0.9697,
+     "seconds": 17.4
+    },
+    "size": {
+     "bins": 49,
+     "by_class": {
+      "long-contig": 7,
+      "marker-estimate": 2,
+      "twin": 1
+     },
+     "chimeric_bins": 4,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "U80.6243"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {},
+     "nc": 31,
+     "pool_distinct": 39230,
+     "purity": 0.969,
+     "seconds": 18.1
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 7,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+A+DA": {
+    "ceiling": 26,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 5,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "K.U20.6243.1"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 26,
+     "pool_distinct": 39184,
+     "purity": 0.9748,
+     "seconds": 16.9
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 5,
+      "marker-estimate": 2
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "K.U20.6243.1"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 39184,
+     "purity": 0.9742,
+     "seconds": 17.0
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+B sqrt": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 24,
+     "pool_distinct": 37087,
+     "purity": 0.9852,
+     "seconds": 13.6
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 4,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "Q89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 37087,
+     "purity": 0.9853,
+     "seconds": 13.5
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+B+C3+D": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 24,
+     "pool_distinct": 41223,
+     "purity": 0.9847,
+     "seconds": 17.0
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 4,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "Q89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 41223,
+     "purity": 0.9848,
+     "seconds": 16.5
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+B+Call+D": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 7,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 49,
+     "by_class": {
+      "long-contig": 7,
+      "twin": 1
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 28,
+     "pool_distinct": 41245,
+     "purity": 0.979,
+     "seconds": 16.3
+    },
+    "size": {
+     "bins": 49,
+     "by_class": {
+      "long-contig": 7,
+      "marker-estimate": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "Q89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {},
+     "nc": 30,
+     "pool_distinct": 41245,
+     "purity": 0.9791,
+     "seconds": 16.8
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 7,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+B+DB": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 24,
+     "pool_distinct": 41201,
+     "purity": 0.9853,
+     "seconds": 16.5
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 4,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "Q89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 41201,
+     "purity": 0.9854,
+     "seconds": 16.8
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+C1": {
+    "ceiling": 25,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 2
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 9,
+     "gained": {
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "G1.5"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "G1.8"
+      }
+     },
+     "lost": {},
+     "nc": 23,
+     "pool_distinct": 14116,
+     "purity": 0.991,
+     "seconds": 5.9
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 2
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 9,
+     "gained": {
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "G1.5"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "G1.8"
+      }
+     },
+     "lost": {},
+     "nc": 23,
+     "pool_distinct": 14116,
+     "purity": 0.9912,
+     "seconds": 5.9
+    },
+    "union": 25,
+    "union_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+C3": {
+    "ceiling": 25,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 2
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 9,
+     "gained": {
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "G3.19"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "G3.23"
+      }
+     },
+     "lost": {},
+     "nc": 23,
+     "pool_distinct": 14132,
+     "purity": 0.9923,
+     "seconds": 6.3
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 2
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 9,
+     "gained": {
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "G3.19"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "G3.23"
+      }
+     },
+     "lost": {},
+     "nc": 23,
+     "pool_distinct": 14132,
+     "purity": 0.9924,
+     "seconds": 6.4
+    },
+    "union": 25,
+    "union_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+C5": {
+    "ceiling": 26,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "G5.3"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "G5.26"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "G5.31"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 14140,
+     "purity": 0.991,
+     "seconds": 8.1
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "G5.3"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "G5.26"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "G5.31"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 14140,
+     "purity": 0.991,
+     "seconds": 6.7
+    },
+    "union": 26,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Call": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gall.41"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gall.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gall.38"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 14154,
+     "purity": 0.9866,
+     "seconds": 6.2
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gall.41"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gall.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gall.38"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 14154,
+     "purity": 0.9867,
+     "seconds": 6.3
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Call+D": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gall.41"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gall.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gall.38"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 15688,
+     "purity": 0.9866,
+     "seconds": 6.8
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gall.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gall.41"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gall.39"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gall.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gall.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gall.38"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 15688,
+     "purity": 0.9867,
+     "seconds": 6.9
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Cknn": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gknn.39"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.36"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 14147,
+     "purity": 0.9936,
+     "seconds": 7.9
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gknn.39"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.36"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 14147,
+     "purity": 0.9937,
+     "seconds": 7.3
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Cknn+A": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 7,
+      "twin": 1
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "U80.6243"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "U87.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 28,
+     "pool_distinct": 35268,
+     "purity": 0.976,
+     "seconds": 16.0
+    },
+    "size": {
+     "bins": 49,
+     "by_class": {
+      "long-contig": 7,
+      "marker-estimate": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 4,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "U80.6243"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "U87.5399"
+      }
+     },
+     "lost": {},
+     "nc": 30,
+     "pool_distinct": 35268,
+     "purity": 0.9684,
+     "seconds": 16.9
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Cknn+B": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 7,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 7,
+      "twin": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 28,
+     "pool_distinct": 37124,
+     "purity": 0.9856,
+     "seconds": 14.7
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 7,
+      "marker-estimate": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 2,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "Q89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {},
+     "nc": 30,
+     "pool_distinct": 37124,
+     "purity": 0.9857,
+     "seconds": 14.6
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 7,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "+Cknn+D": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gknn.39"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.36"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 15681,
+     "purity": 0.9936,
+     "seconds": 7.0
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 6,
+      "twin": 1
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.3"
+      },
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gknn.39"
+      },
+      "OTU_97.18731.0": {
+       "class": "twin",
+       "source": "L88.9881"
+      },
+      "OTU_97.18736.0": {
+       "class": "long-contig",
+       "source": "Gknn.37"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.28"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.27"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.36"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 15681,
+     "purity": 0.9937,
+     "seconds": 7.3
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 6,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.18736.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Cknn200": {
+    "ceiling": 28,
+    "ceiling_by_class": {
+     "long-contig": 5,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 5
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.2"
+      },
+      "OTU_97.18909.1": {
+       "class": "long-contig",
+       "source": "Gknn.15"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.19"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.18"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.22"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 14131,
+     "purity": 0.9932,
+     "seconds": 6.8
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 5
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.1367.0": {
+       "class": "long-contig",
+       "source": "Gknn.2"
+      },
+      "OTU_97.18909.1": {
+       "class": "long-contig",
+       "source": "Gknn.15"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.19"
+      },
+      "OTU_97.3498.0": {
+       "class": "long-contig",
+       "source": "Gknn.18"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.22"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 14131,
+     "purity": 0.9933,
+     "seconds": 6.7
+    },
+    "union": 28,
+    "union_by_class": {
+     "long-contig": 5,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.1367.0",
+     "OTU_97.17701.0",
+     "OTU_97.18909.1",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.3498.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+Cknn50": {
+    "ceiling": 26,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gknn.156"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.110"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.151"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 14267,
+     "purity": 0.9859,
+     "seconds": 7.1
+    },
+    "size": {
+     "bins": 48,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 3,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Gknn.157"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Gknn.110"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Gknn.151"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 14267,
+     "purity": 0.986,
+     "seconds": 7.2
+    },
+    "union": 26,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "+D split": {
+    "ceiling": 23,
+    "ceiling_by_class": {
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {},
+     "chimeric_bins": 2,
+     "fragment_nc": 7,
+     "gained": {},
+     "lost": {},
+     "nc": 21,
+     "pool_distinct": 15641,
+     "purity": 0.9908,
+     "seconds": 7.0
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {},
+     "chimeric_bins": 2,
+     "fragment_nc": 7,
+     "gained": {},
+     "lost": {},
+     "nc": 21,
+     "pool_distinct": 15641,
+     "purity": 0.991,
+     "seconds": 7.1
+    },
+    "union": 23,
+    "union_by_class": {
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.17701.0",
+     "OTU_97.23934.0"
+    ]
+   },
+   "base": {
+    "ceiling": 23,
+    "ceiling_by_class": {
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {},
+     "chimeric_bins": 2,
+     "fragment_nc": 7,
+     "gained": {},
+     "lost": {},
+     "nc": 21,
+     "pool_distinct": 14107,
+     "purity": 0.9908,
+     "seconds": 6.0
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {},
+     "chimeric_bins": 2,
+     "fragment_nc": 7,
+     "gained": {},
+     "lost": {},
+     "nc": 21,
+     "pool_distinct": 14107,
+     "purity": 0.991,
+     "seconds": 6.0
+    },
+    "union": 23,
+    "union_by_class": {
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.17701.0",
+     "OTU_97.23934.0"
+    ]
+   },
+   "sqrt only": {
+    "ceiling": 26,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "n50": {
+     "bins": 45,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 10,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 24,
+     "pool_distinct": 25555,
+     "purity": 0.9932,
+     "seconds": 7.0
+    },
+    "size": {
+     "bins": 45,
+     "by_class": {
+      "long-contig": 4,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 1,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "Q80.5073"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "Q89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "Q0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "Q0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "Q2.5399"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 25555,
+     "purity": 0.9933,
+     "seconds": 7.1
+    },
+    "union": 26,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.17701.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   },
+   "unit only": {
+    "ceiling": 24,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1
+    },
+    "n50": {
+     "bins": 43,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 4,
+     "fragment_nc": 9,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 23,
+     "pool_distinct": 22622,
+     "purity": 0.9644,
+     "seconds": 7.0
+    },
+    "size": {
+     "bins": 43,
+     "by_class": {
+      "long-contig": 3,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 4,
+     "fragment_nc": 11,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 22622,
+     "purity": 0.9641,
+     "seconds": 6.9
+    },
+    "union": 24,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0"
+    ]
+   },
+   "unit only +DA": {
+    "ceiling": 25,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1
+    },
+    "n50": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 4,
+      "marker-estimate": 1
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 11,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U11.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {
+      "OTU_97.740.0": "e049-nc"
+     },
+     "nc": 25,
+     "pool_distinct": 25087,
+     "purity": 0.9579,
+     "seconds": 8.3
+    },
+    "size": {
+     "bins": 47,
+     "by_class": {
+      "long-contig": 4,
+      "marker-estimate": 2
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.15115.0": {
+       "class": "long-contig",
+       "source": "U88.5073"
+      },
+      "OTU_97.17701.0": {
+       "class": "marker-estimate",
+       "source": "U75.17923"
+      },
+      "OTU_97.23934.0": {
+       "class": "marker-estimate",
+       "source": "U89.34303"
+      },
+      "OTU_97.27397.0": {
+       "class": "long-contig",
+       "source": "U0.19688"
+      },
+      "OTU_97.38031.0": {
+       "class": "long-contig",
+       "source": "U0.20422"
+      },
+      "OTU_97.44483.0": {
+       "class": "long-contig",
+       "source": "K.U87.5399.0"
+      }
+     },
+     "lost": {},
+     "nc": 27,
+     "pool_distinct": 25087,
+     "purity": 0.9577,
+     "seconds": 8.2
+    },
+    "union": 25,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.15115.0",
+     "OTU_97.23934.0",
+     "OTU_97.27397.0",
+     "OTU_97.38031.0",
+     "OTU_97.44483.0"
+    ]
+   }
+  }
+ },
+ "cami2-oral-mam-s6": {
+  "e049_nc": 55,
+  "generators": {
+   "A": {
+    "candidates": 33651,
+    "distinct": 8003,
+    "nc": 702
+   },
+   "B": {
+    "candidates": 65141,
+    "distinct": 9739,
+    "nc": 418
+   },
+   "C1": {
+    "candidates": 40,
+    "distinct": 40,
+    "nc": 1
+   },
+   "C3": {
+    "candidates": 91,
+    "distinct": 91,
+    "nc": 2
+   },
+   "C5": {
+    "candidates": 97,
+    "distinct": 97,
+    "nc": 2
+   },
+   "Call": {
+    "candidates": 113,
+    "distinct": 113,
+    "nc": 2
+   },
+   "Cknn": {
+    "candidates": 99,
+    "distinct": 99,
+    "nc": 2
+   },
+   "Cknn200": {
+    "candidates": 3,
+    "distinct": 3,
+    "nc": 2
+   },
+   "Cknn50": {
+    "candidates": 609,
+    "distinct": 609,
+    "nc": 6
+   },
+   "D": {
+    "candidates": 1064,
+    "distinct": 881,
+    "nc": 126
+   },
+   "DA": {
+    "candidates": 1365,
+    "distinct": 1075,
+    "nc": 161
+   },
+   "DB": {
+    "candidates": 968,
+    "distinct": 789,
+    "nc": 109
+   },
+   "S": {
+    "candidates": 33,
+    "distinct": 33,
+    "nc": 23
+   },
+   "base": {
+    "candidates": 42593,
+    "distinct": 5678,
+    "nc": 393
+   }
+  },
+  "run_id": "20261202T222650Z-ef80fe",
+  "timings": {
+   "C1": 0.0,
+   "C3": 0.0,
+   "C5": 0.0,
+   "Call": 0.0,
+   "D": 7.8,
+   "DA": 5.7,
+   "DB": 3.5,
+   "leiden-sqrt": 38.5,
+   "leiden-unit": 31.0
+  },
+  "variants": {
+   "+A unit": {
+    "ceiling": 58,
+    "ceiling_by_class": {
+     "contaminated": 1,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "n50": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "U4.765"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "U37.860"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "L9.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 58,
+     "pool_distinct": 12280,
+     "purity": 0.9294,
+     "seconds": 5.3
+    },
+    "size": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 36,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "U4.765"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "U37.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "L9.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 59,
+     "pool_distinct": 12280,
+     "purity": 0.9293,
+     "seconds": 4.9
+    },
+    "union": 58,
+    "union_by_class": {
+     "contaminated": 1,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+A+C3+D": {
+    "ceiling": 60,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "n50": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U3.860.0"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "U49.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 58,
+     "pool_distinct": 14162,
+     "purity": 0.9297,
+     "seconds": 5.7
+    },
+    "size": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 2,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 37,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U12.860.0"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {},
+     "nc": 60,
+     "pool_distinct": 14162,
+     "purity": 0.9298,
+     "seconds": 5.7
+    },
+    "union": 60,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+A+Call+D": {
+    "ceiling": 60,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "n50": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U3.860.0"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "U49.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 58,
+     "pool_distinct": 14184,
+     "purity": 0.9297,
+     "seconds": 5.7
+    },
+    "size": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 2,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 37,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U12.860.0"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {},
+     "nc": 60,
+     "pool_distinct": 14184,
+     "purity": 0.9298,
+     "seconds": 5.7
+    },
+    "union": 60,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+A+DA": {
+    "ceiling": 60,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "n50": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U3.860.0"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "U49.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 58,
+     "pool_distinct": 14073,
+     "purity": 0.9297,
+     "seconds": 5.7
+    },
+    "size": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 2,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 37,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U12.860.0"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {},
+     "nc": 60,
+     "pool_distinct": 14073,
+     "purity": 0.9298,
+     "seconds": 5.9
+    },
+    "union": 60,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+B sqrt": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 32,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 55,
+     "pool_distinct": 13543,
+     "purity": 0.9337,
+     "seconds": 5.3
+    },
+    "size": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 56,
+     "pool_distinct": 13543,
+     "purity": 0.9337,
+     "seconds": 5.4
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+B+C3+D": {
+    "ceiling": 61,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 3
+    },
+    "n50": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 3
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.21068.1": {
+       "class": "twin",
+       "source": "K.Q1.860.0"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "Q33.860"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.Q42.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 58,
+     "pool_distinct": 15081,
+     "purity": 0.936,
+     "seconds": 5.8
+    },
+    "size": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 3
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 36,
+     "gained": {
+      "OTU_97.21068.1": {
+       "class": "twin",
+       "source": "K.Q1.860.0"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "Q33.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 59,
+     "pool_distinct": 15081,
+     "purity": 0.9359,
+     "seconds": 5.9
+    },
+    "union": 61,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 3
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.21068.1",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+B+Call+D": {
+    "ceiling": 61,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 3
+    },
+    "n50": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 3
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.21068.1": {
+       "class": "twin",
+       "source": "K.Q1.860.0"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "Q33.860"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.Q42.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 58,
+     "pool_distinct": 15103,
+     "purity": 0.936,
+     "seconds": 5.8
+    },
+    "size": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 3
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 36,
+     "gained": {
+      "OTU_97.21068.1": {
+       "class": "twin",
+       "source": "K.Q1.860.0"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "Q33.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 59,
+     "pool_distinct": 15103,
+     "purity": 0.9359,
+     "seconds": 6.4
+    },
+    "union": 61,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 3
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.21068.1",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+B+DB": {
+    "ceiling": 61,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 3
+    },
+    "n50": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 3
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.21068.1": {
+       "class": "twin",
+       "source": "K.Q1.860.0"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "Q33.860"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.Q42.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 58,
+     "pool_distinct": 14991,
+     "purity": 0.936,
+     "seconds": 5.9
+    },
+    "size": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 3
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 36,
+     "gained": {
+      "OTU_97.21068.1": {
+       "class": "twin",
+       "source": "K.Q1.860.0"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "Q33.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 59,
+     "pool_distinct": 14991,
+     "purity": 0.9359,
+     "seconds": 5.8
+    },
+    "union": 61,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 3
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.21068.1",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+C1": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "G1.0"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5717,
+     "purity": 0.9362,
+     "seconds": 2.2
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "G1.0"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 5717,
+     "purity": 0.936,
+     "seconds": 2.2
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+C3": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "G3.68"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5768,
+     "purity": 0.9363,
+     "seconds": 2.4
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "G3.68"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 5768,
+     "purity": 0.9361,
+     "seconds": 2.2
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+C5": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "G5.69"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5774,
+     "purity": 0.9363,
+     "seconds": 2.2
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "G5.69"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 5774,
+     "purity": 0.9361,
+     "seconds": 2.3
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Call": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gall.69"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5790,
+     "purity": 0.9363,
+     "seconds": 2.2
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gall.69"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 5790,
+     "purity": 0.9361,
+     "seconds": 2.2
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Call+D": {
+    "ceiling": 59,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gall.69"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 6633,
+     "purity": 0.9365,
+     "seconds": 2.8
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gall.69"
+      }
+     },
+     "lost": {},
+     "nc": 58,
+     "pool_distinct": 6633,
+     "purity": 0.9363,
+     "seconds": 2.9
+    },
+    "union": 59,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Cknn": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5776,
+     "purity": 0.9363,
+     "seconds": 2.3
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 5776,
+     "purity": 0.9361,
+     "seconds": 2.4
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Cknn+A": {
+    "ceiling": 58,
+    "ceiling_by_class": {
+     "contaminated": 1,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "n50": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "U4.765"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "U37.860"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "L9.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 58,
+     "pool_distinct": 12377,
+     "purity": 0.9294,
+     "seconds": 4.9
+    },
+    "size": {
+     "bins": 74,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 36,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "U4.765"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "U37.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "L9.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 59,
+     "pool_distinct": 12377,
+     "purity": 0.9293,
+     "seconds": 5.3
+    },
+    "union": 58,
+    "union_by_class": {
+     "contaminated": 1,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Cknn+B": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 32,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 55,
+     "pool_distinct": 13641,
+     "purity": 0.9337,
+     "seconds": 5.2
+    },
+    "size": {
+     "bins": 73,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 56,
+     "pool_distinct": 13641,
+     "purity": 0.9337,
+     "seconds": 5.6
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Cknn+D": {
+    "ceiling": 59,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 6619,
+     "purity": 0.9365,
+     "seconds": 2.9
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.69"
+      }
+     },
+     "lost": {},
+     "nc": 58,
+     "pool_distinct": 6619,
+     "purity": 0.9363,
+     "seconds": 2.9
+    },
+    "union": 59,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Cknn200": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.2"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5680,
+     "purity": 0.9363,
+     "seconds": 2.4
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.2"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 5680,
+     "purity": 0.9361,
+     "seconds": 2.4
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+Cknn50": {
+    "ceiling": 56,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 70,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.478"
+      }
+     },
+     "lost": {
+      "OTU_97.38106.0": "e049-nc",
+      "OTU_97.39153.1": "e049-nc"
+     },
+     "nc": 54,
+     "pool_distinct": 6277,
+     "purity": 0.9562,
+     "seconds": 2.5
+    },
+    "size": {
+     "bins": 70,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Gknn.478"
+      }
+     },
+     "lost": {
+      "OTU_97.38106.0": "e049-nc",
+      "OTU_97.39153.1": "e049-nc"
+     },
+     "nc": 55,
+     "pool_distinct": 6277,
+     "purity": 0.9558,
+     "seconds": 2.4
+    },
+    "union": 56,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "+D split": {
+    "ceiling": 58,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 6520,
+     "purity": 0.9361,
+     "seconds": 2.6
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "tie-break": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.L82.5488.0"
+      }
+     },
+     "lost": {},
+     "nc": 57,
+     "pool_distinct": 6520,
+     "purity": 0.9358,
+     "seconds": 2.7
+    },
+    "union": 58,
+    "union_by_class": {
+     "contaminated": 2,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0"
+    ]
+   },
+   "base": {
+    "ceiling": 55,
+    "ceiling_by_class": {
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 32,
+     "gained": {},
+     "lost": {},
+     "nc": 55,
+     "pool_distinct": 5677,
+     "purity": 0.9358,
+     "seconds": 2.3
+    },
+    "size": {
+     "bins": 72,
+     "by_class": {
+      "contaminated": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 33,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "L63.356"
+      }
+     },
+     "lost": {},
+     "nc": 56,
+     "pool_distinct": 5677,
+     "purity": 0.9356,
+     "seconds": 2.6
+    },
+    "union": 55,
+    "union_by_class": {
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1"
+    ]
+   },
+   "sqrt only": {
+    "ceiling": 55,
+    "ceiling_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "n50": {
+     "bins": 67,
+     "by_class": {
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 5,
+     "fragment_nc": 30,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "Q89.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated",
+      "OTU_97.360.1": "e049-nc",
+      "OTU_97.40838.0": "e049-nc",
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 53,
+     "pool_distinct": 9739,
+     "purity": 0.9754,
+     "seconds": 2.7
+    },
+    "size": {
+     "bins": 67,
+     "by_class": {
+      "long-contig": 1,
+      "tie-break": 1
+     },
+     "chimeric_bins": 5,
+     "fragment_nc": 30,
+     "gained": {
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "Q88.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "Q0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated",
+      "OTU_97.360.1": "e049-nc",
+      "OTU_97.40838.0": "e049-nc",
+      "OTU_97.44061.0": "e049-nc"
+     },
+     "nc": 53,
+     "pool_distinct": 9739,
+     "purity": 0.9749,
+     "seconds": 2.6
+    },
+    "union": 55,
+    "union_by_class": {
+     "long-contig": 1,
+     "tie-break": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "unit only": {
+    "ceiling": 57,
+    "ceiling_by_class": {
+     "contaminated": 1,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "n50": {
+     "bins": 69,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 35,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "U4.765"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "U37.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "U40.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "U0.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated",
+      "OTU_97.360.1": "e049-nc"
+     },
+     "nc": 58,
+     "pool_distinct": 8003,
+     "purity": 0.9634,
+     "seconds": 2.1
+    },
+    "size": {
+     "bins": 69,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 1
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 34,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "U4.765"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "U37.860"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "U88.356"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated",
+      "OTU_97.360.1": "e049-nc"
+     },
+     "nc": 57,
+     "pool_distinct": 8003,
+     "purity": 0.9625,
+     "seconds": 2.1
+    },
+    "union": 57,
+    "union_by_class": {
+     "contaminated": 1,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 1
+    },
+    "union_class_genomes": [
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.42986.0"
+    ]
+   },
+   "unit only +DA": {
+    "ceiling": 60,
+    "ceiling_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "n50": {
+     "bins": 69,
+     "by_class": {
+      "contaminated": 1,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 5,
+     "fragment_nc": 36,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U3.860.0"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "U40.356"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "U49.5488"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {
+      "OTU_97.16729.0": "contaminated"
+     },
+     "nc": 59,
+     "pool_distinct": 9018,
+     "purity": 0.9639,
+     "seconds": 2.6
+    },
+    "size": {
+     "bins": 69,
+     "by_class": {
+      "contaminated": 2,
+      "long-contig": 1,
+      "tie-break": 1,
+      "twin": 2
+     },
+     "chimeric_bins": 5,
+     "fragment_nc": 37,
+     "gained": {
+      "OTU_97.23272.0": {
+       "class": "contaminated",
+       "source": "K.U59.765.1"
+      },
+      "OTU_97.23363.0": {
+       "class": "twin",
+       "source": "K.U12.860.0"
+      },
+      "OTU_97.26568.1": {
+       "class": "tie-break",
+       "source": "K.U88.356.1"
+      },
+      "OTU_97.39998.0": {
+       "class": "twin",
+       "source": "K.U49.5488.0"
+      },
+      "OTU_97.42986.0": {
+       "class": "long-contig",
+       "source": "U0.537"
+      }
+     },
+     "lost": {},
+     "nc": 60,
+     "pool_distinct": 9018,
+     "purity": 0.9637,
+     "seconds": 2.8
+    },
+    "union": 60,
+    "union_by_class": {
+     "contaminated": 2,
+     "long-contig": 1,
+     "tie-break": 1,
+     "twin": 2
+    },
+    "union_class_genomes": [
+     "OTU_97.16729.0",
+     "OTU_97.23272.0",
+     "OTU_97.23363.0",
+     "OTU_97.26568.1",
+     "OTU_97.39998.0",
+     "OTU_97.42986.0"
+    ]
+   }
+  }
+ },
+ "cami2-skin-mam-s1": {
+  "e049_nc": 21,
+  "generators": {
+   "A": {
+    "candidates": 64366,
+    "distinct": 27576,
+    "nc": 330
+   },
+   "B": {
+    "candidates": 66225,
+    "distinct": 29339,
+    "nc": 176
+   },
+   "C1": {
+    "candidates": 22,
+    "distinct": 22,
+    "nc": 5
+   },
+   "C3": {
+    "candidates": 50,
+    "distinct": 50,
+    "nc": 7
+   },
+   "C5": {
+    "candidates": 59,
+    "distinct": 59,
+    "nc": 8
+   },
+   "Call": {
+    "candidates": 66,
+    "distinct": 66,
+    "nc": 8
+   },
+   "Cknn": {
+    "candidates": 61,
+    "distinct": 61,
+    "nc": 7
+   },
+   "Cknn200": {
+    "candidates": 8,
+    "distinct": 8,
+    "nc": 3
+   },
+   "Cknn50": {
+    "candidates": 163,
+    "distinct": 163,
+    "nc": 7
+   },
+   "D": {
+    "candidates": 1433,
+    "distinct": 1352,
+    "nc": 0
+   },
+   "DA": {
+    "candidates": 2080,
+    "distinct": 1836,
+    "nc": 36
+   },
+   "DB": {
+    "candidates": 1766,
+    "distinct": 1609,
+    "nc": 11
+   },
+   "S": {
+    "candidates": 28,
+    "distinct": 28,
+    "nc": 11
+   },
+   "base": {
+    "candidates": 60613,
+    "distinct": 23885,
+    "nc": 103
+   }
+  },
+  "run_id": "20261202T223814Z-2eafc8",
+  "timings": {
+   "C1": 0.0,
+   "C3": 0.0,
+   "C5": 0.0,
+   "Call": 0.0,
+   "D": 14.7,
+   "DA": 13.1,
+   "DB": 14.0,
+   "leiden-sqrt": 400.5,
+   "leiden-unit": 380.5
+  },
+  "variants": {
+   "+A unit": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 2
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "U6.43410"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.38169.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 20,
+     "pool_distinct": 49311,
+     "purity": 0.9331,
+     "seconds": 22.6
+    },
+    "size": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 4
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "U6.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 23,
+     "pool_distinct": 49311,
+     "purity": 0.9319,
+     "seconds": 22.6
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+A+C3+D": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G3.49"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G3.44"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G3.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 23,
+     "pool_distinct": 52397,
+     "purity": 0.9369,
+     "seconds": 26.3
+    },
+    "size": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G3.49"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G3.44"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G3.0"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 25,
+     "pool_distinct": 52397,
+     "purity": 0.9355,
+     "seconds": 25.0
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+A+Call+D": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 2
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 23,
+     "pool_distinct": 52413,
+     "purity": 0.9366,
+     "seconds": 25.3
+    },
+    "size": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 25,
+     "pool_distinct": 52413,
+     "purity": 0.9344,
+     "seconds": 26.0
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+A+DA": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 1,
+      "tie-break": 2
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 20,
+     "pool_distinct": 52349,
+     "purity": 0.9223,
+     "seconds": 25.1
+    },
+    "size": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 1,
+      "tie-break": 4
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 22,
+     "pool_distinct": 52349,
+     "purity": 0.921,
+     "seconds": 25.6
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+B sqrt": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 59,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 12,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Q2.43410"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.38169.0": "e049-nc"
+     },
+     "nc": 23,
+     "pool_distinct": 49883,
+     "purity": 0.9336,
+     "seconds": 22.6
+    },
+    "size": {
+     "bins": 59,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 4
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Q2.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 27,
+     "pool_distinct": 49883,
+     "purity": 0.9321,
+     "seconds": 22.8
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+B+C3+D": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G3.49"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G3.44"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G3.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 52729,
+     "purity": 0.945,
+     "seconds": 24.9
+    },
+    "size": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 18,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G3.49"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G3.44"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G3.0"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 29,
+     "pool_distinct": 52729,
+     "purity": 0.9434,
+     "seconds": 24.6
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+B+Call+D": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 26,
+     "pool_distinct": 52745,
+     "purity": 0.9521,
+     "seconds": 25.3
+    },
+    "size": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 18,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 29,
+     "pool_distinct": 52745,
+     "purity": 0.9496,
+     "seconds": 25.4
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+B+DB": {
+    "ceiling": 29,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 1
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Q2.43410"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 52681,
+     "purity": 0.9349,
+     "seconds": 24.6
+    },
+    "size": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 4
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Q2.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 27,
+     "pool_distinct": 52681,
+     "purity": 0.9332,
+     "seconds": 24.9
+    },
+    "union": 29,
+    "union_by_class": {
+     "long-contig": 2,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+C1": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G1.21"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G1.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "G1.17"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 23905,
+     "purity": 0.9642,
+     "seconds": 10.5
+    },
+    "size": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G1.21"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G1.0"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "G1.17"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 23905,
+     "purity": 0.9628,
+     "seconds": 10.6
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+C3": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G3.49"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G3.44"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G3.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "G3.37"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 23933,
+     "purity": 0.9645,
+     "seconds": 10.7
+    },
+    "size": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 18,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G3.49"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G3.44"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G3.0"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "G3.37"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 29,
+     "pool_distinct": 23933,
+     "purity": 0.9632,
+     "seconds": 10.4
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+C5": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G5.58"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G5.52"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G5.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "G5.42"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 23942,
+     "purity": 0.9645,
+     "seconds": 10.5
+    },
+    "size": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 18,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "G5.58"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "G5.52"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "G5.49"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "G5.42"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 29,
+     "pool_distinct": 23942,
+     "purity": 0.9623,
+     "seconds": 10.4
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Call": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 55,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gall.43"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 23949,
+     "purity": 0.9639,
+     "seconds": 10.3
+    },
+    "size": {
+     "bins": 55,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 8,
+     "fragment_nc": 18,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gall.43"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 29,
+     "pool_distinct": 23949,
+     "purity": 0.9617,
+     "seconds": 10.3
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Call+D": {
+    "ceiling": 31,
+    "ceiling_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 56,
+     "by_class": {
+      "long-contig": 4
+     },
+     "chimeric_bins": 8,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gall.43"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 25266,
+     "purity": 0.9535,
+     "seconds": 11.7
+    },
+    "size": {
+     "bins": 56,
+     "by_class": {
+      "long-contig": 4,
+      "tie-break": 4
+     },
+     "chimeric_bins": 9,
+     "fragment_nc": 18,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.27214.0": {
+       "class": "long-contig",
+       "source": "Gall.62"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gall.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gall.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gall.43"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 29,
+     "pool_distinct": 25266,
+     "purity": 0.9517,
+     "seconds": 12.2
+    },
+    "union": 31,
+    "union_by_class": {
+     "long-contig": 4,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.27214.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Cknn": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.43"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 23944,
+     "purity": 0.9645,
+     "seconds": 11.7
+    },
+    "size": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.43"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 23944,
+     "purity": 0.9622,
+     "seconds": 11.4
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Cknn+A": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 2
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.38169.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 21,
+     "pool_distinct": 49370,
+     "purity": 0.9471,
+     "seconds": 24.1
+    },
+    "size": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 24,
+     "pool_distinct": 49370,
+     "purity": 0.945,
+     "seconds": 23.9
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Cknn+B": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 59,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 1
+     },
+     "chimeric_bins": 10,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.38169.0": "e049-nc"
+     },
+     "nc": 24,
+     "pool_distinct": 49942,
+     "purity": 0.9453,
+     "seconds": 25.4
+    },
+    "size": {
+     "bins": 59,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 49942,
+     "purity": 0.9428,
+     "seconds": 24.7
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Cknn+D": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 55,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.43"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 25261,
+     "purity": 0.954,
+     "seconds": 12.1
+    },
+    "size": {
+     "bins": 55,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 8,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.54"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.50"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.43"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 25261,
+     "purity": 0.952,
+     "seconds": 12.2
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Cknn200": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.5"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.0"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.6"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 23892,
+     "purity": 0.9654,
+     "seconds": 13.3
+    },
+    "size": {
+     "bins": 54,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.5"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.0"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.6"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 23892,
+     "purity": 0.964,
+     "seconds": 11.5
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+Cknn50": {
+    "ceiling": 30,
+    "ceiling_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 56,
+     "by_class": {
+      "long-contig": 3
+     },
+     "chimeric_bins": 6,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.150"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.44"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.100"
+      }
+     },
+     "lost": {},
+     "nc": 24,
+     "pool_distinct": 24043,
+     "purity": 0.964,
+     "seconds": 12.9
+    },
+    "size": {
+     "bins": 56,
+     "by_class": {
+      "long-contig": 3,
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 17,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Gknn.150"
+      },
+      "OTU_97.38699.0": {
+       "class": "long-contig",
+       "source": "Gknn.44"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Gknn.100"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 28,
+     "pool_distinct": 24043,
+     "purity": 0.9626,
+     "seconds": 12.6
+    },
+    "union": 30,
+    "union_by_class": {
+     "long-contig": 3,
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.38699.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "+D split": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 54,
+     "by_class": {},
+     "chimeric_bins": 7,
+     "fragment_nc": 10,
+     "gained": {},
+     "lost": {},
+     "nc": 21,
+     "pool_distinct": 25201,
+     "purity": 0.9533,
+     "seconds": 11.7
+    },
+    "size": {
+     "bins": 54,
+     "by_class": {
+      "tie-break": 4
+     },
+     "chimeric_bins": 8,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 25201,
+     "purity": 0.9522,
+     "seconds": 12.1
+    },
+    "union": 27,
+    "union_by_class": {
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.41511.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "base": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 53,
+     "by_class": {},
+     "chimeric_bins": 6,
+     "fragment_nc": 10,
+     "gained": {},
+     "lost": {},
+     "nc": 21,
+     "pool_distinct": 23884,
+     "purity": 0.9643,
+     "seconds": 11.6
+    },
+    "size": {
+     "bins": 53,
+     "by_class": {
+      "tie-break": 4
+     },
+     "chimeric_bins": 7,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "L89.10"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "L89.7363"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "L80.25062"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "L89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 25,
+     "pool_distinct": 23884,
+     "purity": 0.9628,
+     "seconds": 10.6
+    },
+    "union": 27,
+    "union_by_class": {
+     "marker-estimate": 1,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.41511.0",
+     "OTU_97.42477.0",
+     "OTU_97.91.0"
+    ]
+   },
+   "sqrt only": {
+    "ceiling": 28,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 4
+     },
+     "chimeric_bins": 14,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "Q80.4"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Q2.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.38169.0": "e049-nc"
+     },
+     "nc": 26,
+     "pool_distinct": 29339,
+     "purity": 0.9257,
+     "seconds": 11.9
+    },
+    "size": {
+     "bins": 58,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 4
+     },
+     "chimeric_bins": 14,
+     "fragment_nc": 16,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "Q80.4"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "Q88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "Q2.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "Q88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "Q72.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "Q89.3975"
+      }
+     },
+     "lost": {},
+     "nc": 27,
+     "pool_distinct": 29339,
+     "purity": 0.9249,
+     "seconds": 11.7
+    },
+    "union": 28,
+    "union_by_class": {
+     "long-contig": 2,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0"
+    ]
+   },
+   "unit only": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 56,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 3
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "U6.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.38169.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 21,
+     "pool_distinct": 27591,
+     "purity": 0.9303,
+     "seconds": 10.6
+    },
+    "size": {
+     "bins": 56,
+     "by_class": {
+      "long-contig": 2,
+      "tie-break": 4
+     },
+     "chimeric_bins": 11,
+     "fragment_nc": 15,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.37297.0": {
+       "class": "long-contig",
+       "source": "U6.43410"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 23,
+     "pool_distinct": 27591,
+     "purity": 0.9292,
+     "seconds": 10.9
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 2,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0"
+    ]
+   },
+   "unit only +DA": {
+    "ceiling": 27,
+    "ceiling_by_class": {
+     "long-contig": 2,
+     "tie-break": 5
+    },
+    "n50": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 1,
+      "tie-break": 3
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 13,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 21,
+     "pool_distinct": 29351,
+     "purity": 0.9191,
+     "seconds": 12.6
+    },
+    "size": {
+     "bins": 57,
+     "by_class": {
+      "long-contig": 1,
+      "tie-break": 4
+     },
+     "chimeric_bins": 12,
+     "fragment_nc": 14,
+     "gained": {
+      "OTU_97.150.0": {
+       "class": "tie-break",
+       "source": "U89.9"
+      },
+      "OTU_97.35048.0": {
+       "class": "tie-break",
+       "source": "U88.7363"
+      },
+      "OTU_97.41511.0": {
+       "class": "tie-break",
+       "source": "U88.25062"
+      },
+      "OTU_97.42457.0": {
+       "class": "long-contig",
+       "source": "U90.13860"
+      },
+      "OTU_97.42477.0": {
+       "class": "tie-break",
+       "source": "U89.3975"
+      }
+     },
+     "lost": {
+      "OTU_97.35712.0": "e049-nc",
+      "OTU_97.35920.0": "e049-nc",
+      "OTU_97.44585.0": "e049-nc",
+      "OTU_97.81.0": "e049-nc"
+     },
+     "nc": 22,
+     "pool_distinct": 29351,
+     "purity": 0.9178,
+     "seconds": 12.3
+    },
+    "union": 27,
+    "union_by_class": {
+     "long-contig": 2,
+     "tie-break": 5
+    },
+    "union_class_genomes": [
+     "OTU_97.150.0",
+     "OTU_97.179.0",
+     "OTU_97.35048.0",
+     "OTU_97.37297.0",
+     "OTU_97.41511.0",
+     "OTU_97.42457.0",
+     "OTU_97.42477.0"
+    ]
+   }
+  }
+ }
+}

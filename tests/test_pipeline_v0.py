@@ -15,7 +15,7 @@ from binbench.metrics import evaluate
 from binbench.truth import load_truth
 from binner.cli import main as binner_main
 from binner.io import read_bins
-from binner.pipeline import Config, candidate_pool, run
+from binner.pipeline import Config, candidate_pool, load_pool, run
 
 # All edges kept: on this toy graph every such run gives one cluster per genome.
 # (With half the edges, a 19-contig part of one genome ties the whole genome on
@@ -69,6 +69,39 @@ def test_v0_recovers_the_marker_community(marker_community, test_panel, tmp_path
     for row in rows[1:]:
         fields = row.split("\t")
         assert float(fields[6]) == 100.0 and float(fields[7]) == 0.0  # completeness, contam.
+
+
+def test_v0_grown_pool_runs_and_can_be_rebuilt(marker_community, test_panel, tmp_path):
+    # E050's options: groups of long contigs and the size tie-break. On this toy
+    # community "long" means at least 5 kb; the community stays fully recovered.
+    config = small(long_groups_min_bp=5000, dastool_tie_break="size")
+    out = tmp_path / "grown"
+    result = run(
+        marker_community["contigs"], marker_community["depth"], config, out,
+        refs_dir=marker_community["root"],
+    )  # fmt: skip
+    report = evaluate(result.binning, load_truth(marker_community["truth"]))
+    assert report["nc"] == 3
+    stats = result.stats
+    assert stats["long_groups"] > 0
+
+    npz = np.load(out / "candidates.npz")
+    assert npz["has_marker"].sum() == 24  # every marker copy sits on its own contig here
+    assert len(npz["extra_offsets"]) == len(npz["extra_names"]) + 1 == stats["long_groups"] + 1
+    pool = load_pool(out / "candidates.npz", config.singleton_min_bp)
+    assert len(pool) == stats["selection"]["candidates"]
+    names = [name for name, _ in pool]
+    assert len(names) == len(set(names))
+    assert sum(name.startswith("G.") for name in names) == stats["long_groups"]
+    lengths = npz["lengths"]
+    for name, members in pool:
+        if name.startswith("G."):
+            assert len(members) >= 2 and (lengths[members] >= 5000).all()
+    rows = [r.split("\t") for r in (out / "selection.tsv").read_text().splitlines()[1:]]
+    members = dict(pool)
+    for row in rows:  # untrimmed bins are their source candidate, contig for contig
+        if row[2] == "0":
+            assert len(members[row[1]]) == int(row[3])
 
 
 def test_v0_threads_and_cache_do_not_change_bins(marker_community, test_panel, tmp_path):
@@ -139,6 +172,27 @@ def test_candidate_pool_handles_gaps_in_labels():
     assert [(name, m.tolist()) for name, m in pool] == [("L0.3", [2, 3]), ("L0.7", [0, 1])]
 
 
+def test_load_pool_follows_the_candidates_file_contract(tmp_path):
+    path = tmp_path / "candidates.npz"
+    np.savez(
+        path,
+        labels=np.array([[0, 0, 1, 1]], dtype=np.int32),
+        lengths=np.array([100, 300_000, 50, 60]),
+        has_marker=np.array([True, False, False, True]),
+        extra_names=np.array(["G.0", "G.1"]),
+        extra_offsets=np.array([0, 1, 3]),
+        extra_members=np.array([0, 1, 3], dtype=np.int32),
+    )
+    pool = load_pool(path, singleton_min_bp=200_000)
+    assert [(name, m.tolist()) for name, m in pool] == [
+        ("L0.0", [0, 1]),
+        ("L0.1", [2, 3]),
+        ("S.1", [1]),
+        ("G.0", [0]),
+        ("G.1", [1, 3]),
+    ]
+
+
 def test_config_keys_belong_to_their_method(tmp_path):
     cfg = tmp_path / "c.yaml"
     cfg.write_text("method: v0\nmin_cluster_size: 5\n")
@@ -171,3 +225,28 @@ def test_config_digest_covers_only_the_method_keys():
     assert len(v0.leiden_runs()) == 96
     assert v0.as_dict()["leiden_resolutions"] == [1, 5, 10, 30, 50, 70, 90, 110]
     assert v0.digest() != small().digest()
+
+
+def test_long_groups_are_a_config_key():
+    v0 = Config.from_yaml("configs/v0.yaml")
+    assert v0.as_dict()["long_groups_min_bp"] == 0  # off: E049's pool
+    on = Config(**{**v0.__dict__, "long_groups_min_bp": 100_000})
+    assert on.digest() != v0.digest()
+    with pytest.raises(ValueError, match="long_groups_min_bp"):
+        small(long_groups_min_bp=-1)
+    with pytest.raises(ValueError, match="do not apply"):
+        Config(long_groups_min_bp=100_000)
+
+
+def test_keys_added_later_keep_old_digests_at_their_default():
+    # E049's runs are logged under this digest; keys added since must not move it.
+    v0 = Config.from_yaml("configs/v0.yaml")
+    assert v0.digest() == "69243ae8fc1a"
+    assert v0.as_dict()["dastool_tie_break"] == "n50"  # run.json still shows every key
+    changed = Config(**{**v0.__dict__, "dastool_tie_break": "size"})
+    assert changed.digest() != v0.digest()
+    assert changed.dastool_params().tie_break == "size"
+    with pytest.raises(ValueError, match="tie_break"):
+        Config(method="v0", dastool_tie_break="length")
+    with pytest.raises(ValueError, match="do not apply"):
+        Config(dastool_tie_break="size")  # a v0 key on the floor

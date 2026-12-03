@@ -1,0 +1,653 @@
+{
+ "cami2-gastrointestinal-mam-s0": {
+  "OTU_97.10661.0": {
+   "class": "twin",
+   "contigs": 236,
+   "e049_cover": 0.975874049654813,
+   "e049_pure": 0.0,
+   "median_contig": 12905.0
+  },
+  "OTU_97.1367.0": {
+   "class": "long-contig",
+   "contigs": 2,
+   "e049_cover": 0.7491393382494508,
+   "e049_pure": 0.7491393382494508,
+   "median_contig": 2051619.0
+  },
+  "OTU_97.15115.0": {
+   "class": "long-contig",
+   "contigs": 23,
+   "e049_cover": 0.47703367514676626,
+   "e049_pure": 0.47703367514676626,
+   "median_contig": 194639.0
+  },
+  "OTU_97.17701.0": {
+   "class": "marker-estimate",
+   "e049_source": "L1.17923"
+  },
+  "OTU_97.18731.0": {
+   "class": "twin",
+   "contigs": 150,
+   "e049_cover": 0.9882249661043393,
+   "e049_pure": 0.6377844873240117,
+   "median_contig": 13143.0
+  },
+  "OTU_97.18736.0": {
+   "class": "long-contig",
+   "contigs": 14,
+   "e049_cover": 0.7852551121927469,
+   "e049_pure": 0.2147448878072531,
+   "median_contig": 189823.0
+  },
+  "OTU_97.18909.1": {
+   "class": "long-contig",
+   "contigs": 2,
+   "e049_cover": 0.7482231429807359,
+   "e049_pure": 0.7482231429807359,
+   "median_contig": 2062068.0
+  },
+  "OTU_97.23934.0": {
+   "class": "marker-estimate",
+   "e049_source": "L81.34303"
+  },
+  "OTU_97.27397.0": {
+   "class": "long-contig",
+   "contigs": 3,
+   "e049_cover": 0.6770039872484381,
+   "e049_pure": 0.6770039872484381,
+   "median_contig": 1016434.0
+  },
+  "OTU_97.326.0": {
+   "class": "long-contig",
+   "contigs": 2,
+   "e049_cover": 0.8264916729763275,
+   "e049_pure": 0.8264916729763275,
+   "median_contig": 2313912.0
+  },
+  "OTU_97.3498.0": {
+   "class": "long-contig",
+   "contigs": 2,
+   "e049_cover": 0.6434036660528337,
+   "e049_pure": 0.6434036660528337,
+   "median_contig": 2053762.0
+  },
+  "OTU_97.365.0": {
+   "class": "long-contig",
+   "contigs": 3,
+   "e049_cover": 0.8253210573324279,
+   "e049_pure": 0.8253210573324279,
+   "median_contig": 795000.0
+  },
+  "OTU_97.38031.0": {
+   "class": "long-contig",
+   "contigs": 3,
+   "e049_cover": 0.8178788204055826,
+   "e049_pure": 0.8178788204055826,
+   "median_contig": 649790.0
+  },
+  "OTU_97.38148.0": {
+   "class": "twin",
+   "contigs": 678,
+   "e049_cover": 0.9793535200620505,
+   "e049_pure": 0.0,
+   "median_contig": 4429.0
+  },
+  "OTU_97.40119.1": {
+   "class": "twin",
+   "contigs": 119,
+   "e049_cover": 0.9833955691213777,
+   "e049_pure": 0.0,
+   "median_contig": 22692.0
+  },
+  "OTU_97.40136.0": {
+   "class": "twin",
+   "contigs": 234,
+   "e049_cover": 0.9929511202474628,
+   "e049_pure": 0.0,
+   "median_contig": 11925.5
+  },
+  "OTU_97.44483.0": {
+   "class": "long-contig",
+   "contigs": 4,
+   "e049_cover": 0.4164037239745571,
+   "e049_pure": 0.4164037239745571,
+   "median_contig": 730553.0
+  },
+  "OTU_97.4731.0": {
+   "class": "twin",
+   "contigs": 206,
+   "e049_cover": 0.9961148909802799,
+   "e049_pure": 0.0,
+   "median_contig": 14982.0
+  },
+  "OTU_97.584.0": {
+   "class": "long-contig",
+   "contigs": 2,
+   "e049_cover": 0.5499274451799265,
+   "e049_pure": 0.5499274451799265,
+   "median_contig": 2060855.5
+  }
+ },
+ "cami2-oral-mam-s6": {
+  "OTU_97.13959.0": {
+   "class": "twin",
+   "contigs": 68,
+   "e049_cover": 0.976156193701227,
+   "e049_pure": 0.7453788006357364,
+   "median_contig": 26955.5
+  },
+  "OTU_97.16729.0": {
+   "class": "contaminated",
+   "contigs": 64,
+   "e049_cover": 0.9448998388953314,
+   "e049_pure": 0.8024415041737823,
+   "median_contig": 17958.5
+  },
+  "OTU_97.17212.0": {
+   "class": "twin",
+   "contigs": 127,
+   "e049_cover": 0.989714287295973,
+   "e049_pure": 0.0,
+   "median_contig": 14184.0
+  },
+  "OTU_97.20249.0": {
+   "class": "twin",
+   "contigs": 62,
+   "e049_cover": 0.9970782404832833,
+   "e049_pure": 0.0,
+   "median_contig": 31217.5
+  },
+  "OTU_97.21068.1": {
+   "class": "twin",
+   "contigs": 179,
+   "e049_cover": 0.9916534385424298,
+   "e049_pure": 0.0,
+   "median_contig": 9163.0
+  },
+  "OTU_97.23272.0": {
+   "class": "contaminated",
+   "contigs": 66,
+   "e049_cover": 0.9387185640086513,
+   "e049_pure": 0.8523223757952734,
+   "median_contig": 18221.5
+  },
+  "OTU_97.23363.0": {
+   "class": "twin",
+   "contigs": 77,
+   "e049_cover": 0.9923352381087047,
+   "e049_pure": 0.3058940808206854,
+   "median_contig": 23626.0
+  },
+  "OTU_97.23623.0": {
+   "class": "twin",
+   "contigs": 90,
+   "e049_cover": 0.9673798086971296,
+   "e049_pure": 0.0,
+   "median_contig": 19720.0
+  },
+  "OTU_97.2518.0": {
+   "class": "twin",
+   "contigs": 66,
+   "e049_cover": 0.9967382508444368,
+   "e049_pure": 0.10574769362205137,
+   "median_contig": 19824.5
+  },
+  "OTU_97.25547.0": {
+   "class": "twin",
+   "contigs": 65,
+   "e049_cover": 0.9980498420280914,
+   "e049_pure": 0.10224796714257205,
+   "median_contig": 17828.0
+  },
+  "OTU_97.26568.1": {
+   "class": "tie-break",
+   "e049_source": "L87.356"
+  },
+  "OTU_97.28595.0": {
+   "class": "twin",
+   "contigs": 67,
+   "e049_cover": 0.9915571343522891,
+   "e049_pure": 0.0,
+   "median_contig": 23010.0
+  },
+  "OTU_97.2889.1": {
+   "class": "contaminated",
+   "contigs": 90,
+   "e049_cover": 0.9399248465252441,
+   "e049_pure": 0.10881436654796496,
+   "median_contig": 18222.0
+  },
+  "OTU_97.31069.0": {
+   "class": "twin",
+   "contigs": 70,
+   "e049_cover": 0.9456708541219835,
+   "e049_pure": 0.0,
+   "median_contig": 20260.0
+  },
+  "OTU_97.32705.0": {
+   "class": "twin",
+   "contigs": 70,
+   "e049_cover": 0.9996548863232608,
+   "e049_pure": 0.0,
+   "median_contig": 20822.5
+  },
+  "OTU_97.37108.0": {
+   "class": "twin",
+   "contigs": 82,
+   "e049_cover": 0.973013100660895,
+   "e049_pure": 0.404224575912207,
+   "median_contig": 16798.5
+  },
+  "OTU_97.37887.0": {
+   "class": "twin",
+   "contigs": 78,
+   "e049_cover": 0.9784175905910792,
+   "e049_pure": 0.0,
+   "median_contig": 20527.0
+  },
+  "OTU_97.3995.1": {
+   "class": "twin",
+   "contigs": 126,
+   "e049_cover": 0.9968977708900887,
+   "e049_pure": 0.0,
+   "median_contig": 12107.0
+  },
+  "OTU_97.39998.0": {
+   "class": "twin",
+   "contigs": 63,
+   "e049_cover": 0.9993251535489235,
+   "e049_pure": 0.8901798926130415,
+   "median_contig": 27107.0
+  },
+  "OTU_97.42986.0": {
+   "class": "long-contig",
+   "contigs": 3,
+   "e049_cover": 0.5649117548008423,
+   "e049_pure": 0.5649117548008423,
+   "median_contig": 971912.0
+  },
+  "OTU_97.43496.0": {
+   "class": "short-contig",
+   "contigs": 411,
+   "e049_cover": 0.8937052234711313,
+   "e049_pure": 0.8937052234711313,
+   "median_contig": 3245.0
+  }
+ },
+ "cami2-skin-mam-s1": {
+  "OTU_97.11223.0": {
+   "class": "short-contig",
+   "contigs": 687,
+   "e049_cover": 0.8220062154436301,
+   "e049_pure": 0.7114145443387542,
+   "median_contig": 2579.0
+  },
+  "OTU_97.11734.0": {
+   "class": "short-contig",
+   "contigs": 885,
+   "e049_cover": 0.824965347957997,
+   "e049_pure": 0.0,
+   "median_contig": 2636.0
+  },
+  "OTU_97.12795.0": {
+   "class": "short-contig",
+   "contigs": 1481,
+   "e049_cover": 0.8538612506115502,
+   "e049_pure": 0.5437060723460972,
+   "median_contig": 2670.0
+  },
+  "OTU_97.13934.0": {
+   "class": "short-contig",
+   "contigs": 766,
+   "e049_cover": 0.8337889115758813,
+   "e049_pure": 0.0,
+   "median_contig": 2631.5
+  },
+  "OTU_97.14936.0": {
+   "class": "short-contig",
+   "contigs": 492,
+   "e049_cover": 0.8868102133749223,
+   "e049_pure": 0.0,
+   "median_contig": 2575.0
+  },
+  "OTU_97.150.0": {
+   "class": "tie-break",
+   "e049_source": "L16.4"
+  },
+  "OTU_97.16660.0": {
+   "class": "short-contig",
+   "contigs": 766,
+   "e049_cover": 0.8833146028951672,
+   "e049_pure": 0.0,
+   "median_contig": 2539.0
+  },
+  "OTU_97.179.0": {
+   "class": "tie-break",
+   "e049_source": "L8.9"
+  },
+  "OTU_97.18044.0": {
+   "class": "short-contig",
+   "contigs": 665,
+   "e049_cover": 0.7101464922891098,
+   "e049_pure": 0.6009397082886693,
+   "median_contig": 2624.0
+  },
+  "OTU_97.1906.0": {
+   "class": "short-contig",
+   "contigs": 428,
+   "e049_cover": 0.8690628091259235,
+   "e049_pure": 0.0,
+   "median_contig": 2709.0
+  },
+  "OTU_97.20680.0": {
+   "class": "short-contig",
+   "contigs": 753,
+   "e049_cover": 0.7626792927630484,
+   "e049_pure": 0.2810189147346456,
+   "median_contig": 2617.0
+  },
+  "OTU_97.20774.0": {
+   "class": "short-contig",
+   "contigs": 1955,
+   "e049_cover": 0.8760708838345617,
+   "e049_pure": 0.7785833188925587,
+   "median_contig": 2589.0
+  },
+  "OTU_97.26944.0": {
+   "class": "short-contig",
+   "contigs": 845,
+   "e049_cover": 0.688691952639509,
+   "e049_pure": 0.164503958235941,
+   "median_contig": 2597.0
+  },
+  "OTU_97.27108.0": {
+   "class": "short-contig",
+   "contigs": 751,
+   "e049_cover": 0.8296899697692729,
+   "e049_pure": 0.8296899697692729,
+   "median_contig": 2557.0
+  },
+  "OTU_97.27214.0": {
+   "class": "long-contig",
+   "contigs": 2,
+   "e049_cover": 0.8934604717262246,
+   "e049_pure": 0.8934604717262246,
+   "median_contig": 1374250.5
+  },
+  "OTU_97.28992.0": {
+   "class": "short-contig",
+   "contigs": 802,
+   "e049_cover": 0.8651064373460934,
+   "e049_pure": 0.41732155577218927,
+   "median_contig": 2717.5
+  },
+  "OTU_97.32238.0": {
+   "class": "twin",
+   "contigs": 594,
+   "e049_cover": 0.9114498925011874,
+   "e049_pure": 0.14838960252631272,
+   "median_contig": 2746.5
+  },
+  "OTU_97.34173.0": {
+   "class": "short-contig",
+   "contigs": 591,
+   "e049_cover": 0.8936675245918253,
+   "e049_pure": 0.0,
+   "median_contig": 2386.0
+  },
+  "OTU_97.343.0": {
+   "class": "short-contig",
+   "contigs": 1944,
+   "e049_cover": 0.7459544346581858,
+   "e049_pure": 0.7459544346581858,
+   "median_contig": 2633.0
+  },
+  "OTU_97.34305.0": {
+   "class": "contaminated",
+   "contigs": 494,
+   "e049_cover": 0.9155548309644144,
+   "e049_pure": 0.0,
+   "median_contig": 2482.0
+  },
+  "OTU_97.34725.0": {
+   "class": "contaminated",
+   "contigs": 63,
+   "e049_cover": 0.9605247415301928,
+   "e049_pure": 0.08012940147340865,
+   "median_contig": 22298.0
+  },
+  "OTU_97.34817.0": {
+   "class": "short-contig",
+   "contigs": 692,
+   "e049_cover": 0.8592950964593435,
+   "e049_pure": 0.8526420634519173,
+   "median_contig": 2518.5
+  },
+  "OTU_97.34908.0": {
+   "class": "short-contig",
+   "contigs": 749,
+   "e049_cover": 0.8926465783316705,
+   "e049_pure": 0.0,
+   "median_contig": 2733.0
+  },
+  "OTU_97.35048.0": {
+   "class": "tie-break",
+   "e049_source": "L64.7363"
+  },
+  "OTU_97.35057.0": {
+   "class": "short-contig",
+   "contigs": 769,
+   "e049_cover": 0.8095563367622831,
+   "e049_pure": 0.07586583917230798,
+   "median_contig": 2561.0
+  },
+  "OTU_97.35124.0": {
+   "class": "short-contig",
+   "contigs": 792,
+   "e049_cover": 0.7473625197492483,
+   "e049_pure": 0.0,
+   "median_contig": 2566.0
+  },
+  "OTU_97.35354.0": {
+   "class": "twin",
+   "contigs": 622,
+   "e049_cover": 0.9184089467295923,
+   "e049_pure": 0.6399356626073054,
+   "median_contig": 2446.0
+  },
+  "OTU_97.36183.0": {
+   "class": "short-contig",
+   "contigs": 800,
+   "e049_cover": 0.8598212845881672,
+   "e049_pure": 0.0,
+   "median_contig": 2520.5
+  },
+  "OTU_97.36228.0": {
+   "class": "short-contig",
+   "contigs": 577,
+   "e049_cover": 0.8531188877817701,
+   "e049_pure": 0.8531188877817701,
+   "median_contig": 2729.0
+  },
+  "OTU_97.36233.0": {
+   "class": "short-contig",
+   "contigs": 813,
+   "e049_cover": 0.8139048485984312,
+   "e049_pure": 0.0,
+   "median_contig": 2457.0
+  },
+  "OTU_97.37297.0": {
+   "class": "long-contig",
+   "contigs": 4,
+   "e049_cover": 0.41281194189428916,
+   "e049_pure": 0.41281194189428916,
+   "median_contig": 702445.0
+  },
+  "OTU_97.37310.0": {
+   "class": "contaminated",
+   "contigs": 721,
+   "e049_cover": 0.9230259616909923,
+   "e049_pure": 0.6373518619670597,
+   "median_contig": 2603.0
+  },
+  "OTU_97.37567.0": {
+   "class": "short-contig",
+   "contigs": 718,
+   "e049_cover": 0.8814748510979732,
+   "e049_pure": 0.5787292698279974,
+   "median_contig": 2661.0
+  },
+  "OTU_97.37739.0": {
+   "class": "short-contig",
+   "contigs": 776,
+   "e049_cover": 0.8287982312288122,
+   "e049_pure": 0.7719245298650269,
+   "median_contig": 2548.5
+  },
+  "OTU_97.38234.0": {
+   "class": "twin",
+   "contigs": 702,
+   "e049_cover": 0.905625956880603,
+   "e049_pure": 0.0,
+   "median_contig": 2582.0
+  },
+  "OTU_97.38699.0": {
+   "class": "long-contig",
+   "contigs": 5,
+   "e049_cover": 0.5365825336688048,
+   "e049_pure": 0.4907246969228647,
+   "median_contig": 136642.0
+  },
+  "OTU_97.40372.0": {
+   "class": "twin",
+   "contigs": 698,
+   "e049_cover": 0.9140843753556969,
+   "e049_pure": 0.0,
+   "median_contig": 2614.0
+  },
+  "OTU_97.40935.0": {
+   "class": "contaminated",
+   "contigs": 578,
+   "e049_cover": 0.916345172874831,
+   "e049_pure": 0.8594151340644759,
+   "median_contig": 2471.5
+  },
+  "OTU_97.41511.0": {
+   "class": "tie-break",
+   "e049_source": "L56.25062"
+  },
+  "OTU_97.42098.0": {
+   "class": "short-contig",
+   "contigs": 724,
+   "e049_cover": 0.8756556604064324,
+   "e049_pure": 0.11254322273654625,
+   "median_contig": 2574.0
+  },
+  "OTU_97.42457.0": {
+   "class": "long-contig",
+   "contigs": 3,
+   "e049_cover": 0.6922742274969984,
+   "e049_pure": 0.6922742274969984,
+   "median_contig": 529554.0
+  },
+  "OTU_97.42477.0": {
+   "class": "tie-break",
+   "e049_source": "L64.3975"
+  },
+  "OTU_97.42478.0": {
+   "class": "contaminated",
+   "contigs": 64,
+   "e049_cover": 0.9856722673999144,
+   "e049_pure": 0.0803653139835089,
+   "median_contig": 30881.0
+  },
+  "OTU_97.43000.0": {
+   "class": "short-contig",
+   "contigs": 512,
+   "e049_cover": 0.8951888539995934,
+   "e049_pure": 0.8951888539995934,
+   "median_contig": 2681.5
+  },
+  "OTU_97.43537.0": {
+   "class": "twin",
+   "contigs": 596,
+   "e049_cover": 0.9123254685449962,
+   "e049_pure": 0.0,
+   "median_contig": 2583.5
+  },
+  "OTU_97.44706.0": {
+   "class": "short-contig",
+   "contigs": 740,
+   "e049_cover": 0.8489931628915505,
+   "e049_pure": 0.8489931628915505,
+   "median_contig": 2570.5
+  },
+  "OTU_97.44994.0": {
+   "class": "twin",
+   "contigs": 476,
+   "e049_cover": 0.9220894574573062,
+   "e049_pure": 0.8135472783157617,
+   "median_contig": 2648.0
+  },
+  "OTU_97.45053.0": {
+   "class": "contaminated",
+   "contigs": 739,
+   "e049_cover": 0.9238723078664123,
+   "e049_pure": 0.8633830435704544,
+   "median_contig": 2492.0
+  },
+  "OTU_97.4559.0": {
+   "class": "contaminated",
+   "contigs": 466,
+   "e049_cover": 0.9127505470002005,
+   "e049_pure": 0.0,
+   "median_contig": 2607.5
+  },
+  "OTU_97.4563.0": {
+   "class": "contaminated",
+   "contigs": 1057,
+   "e049_cover": 0.9021436450684791,
+   "e049_pure": 0.8865241613375637,
+   "median_contig": 2674.0
+  },
+  "OTU_97.508.0": {
+   "class": "contaminated",
+   "contigs": 881,
+   "e049_cover": 0.9119710416092787,
+   "e049_pure": 0.8260468391188097,
+   "median_contig": 2466.0
+  },
+  "OTU_97.57.1": {
+   "class": "short-contig",
+   "contigs": 612,
+   "e049_cover": 0.8780786563801409,
+   "e049_pure": 0.6554644349231774,
+   "median_contig": 2430.5
+  },
+  "OTU_97.5736.0": {
+   "class": "contaminated",
+   "contigs": 620,
+   "e049_cover": 0.923533874674647,
+   "e049_pure": 0.8244791576491208,
+   "median_contig": 2629.0
+  },
+  "OTU_97.58.0": {
+   "class": "short-contig",
+   "contigs": 833,
+   "e049_cover": 0.7618608398427202,
+   "e049_pure": 0.7162340862451869,
+   "median_contig": 2551.0
+  },
+  "OTU_97.7004.0": {
+   "class": "short-contig",
+   "contigs": 839,
+   "e049_cover": 0.7767435667772156,
+   "e049_pure": 0.0,
+   "median_contig": 2551.0
+  },
+  "OTU_97.91.0": {
+   "class": "marker-estimate",
+   "e049_source": "L89.34315"
+  }
+ }
+}
