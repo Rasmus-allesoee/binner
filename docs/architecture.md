@@ -58,7 +58,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   config digest, the binner version, input SHA-256s and separator, counts,
   stage timings and, for `v0`, peak memory per stage (`peak_memory_mb`: the
   main process, and its largest finished child such as a Leiden worker) and
-  per-sample and per-graph counts (`multisplit`).
+  per-sample and per-graph counts (`multisplit`). On Linux a child's peak
+  includes the parent's memory at the time it was forked, so there the child
+  figure is no measure of a Leiden worker; use the machine's memory log.
 - **Config:** a YAML file mapped onto `binner.pipeline.Config`. Unknown keys
   are errors, and so are keys the chosen method does not use. The config digest
   covers only the method's own keys, so adding a method never changes an older

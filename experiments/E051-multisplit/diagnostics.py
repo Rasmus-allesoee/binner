@@ -13,9 +13,10 @@ and the marker cache the runs wrote (`runs/cache/`):
    bins): same assembly, but depth from the concatenation instead of from every
    sample mapped to that one assembly.
 2. *Settings by genome.* The distinct NC genomes of every setting and of
-   SemiBin2 (E047), and the genomes only one of SC and CS recovers, split by
-   fragment class (some NC copy of the genome is fragment-required) and by
-   sample presence (how many samples hold at least `min_bin_bp` of it).
+   SemiBin2 (E047), and the genomes only one of SC and CS recovers, or only
+   one of the chosen setting and SemiBin2, split by fragment class (some NC
+   copy of the genome is fragment-required) and by sample presence (how many
+   samples hold at least `min_bin_bp` of it).
 3. *Offline selection* (DAS Tool per sample with the run's own parameters, as
    the pipeline does). Each setting's own pool must give its run's bins
    exactly. Then: the union of the SC and CS pools; and, for the chosen
@@ -31,7 +32,8 @@ and the marker cache the runs wrote (`runs/cache/`):
    split by the median eligible contig (long >= 100 kb, short < 10 kb, else
    mid); or together but contaminated, split into twins (mixed mostly with a
    genome whose TNF centre is closer than a quarter of its spread) and the
-   rest. Pairs in the ceiling that selection missed are counted too.
+   rest. Long-contig losses whose long contigs share a marker family (so
+   E050's group cannot-links block them) are counted separately.
 
 Usage: pixi run python experiments/E051-multisplit/diagnostics.py [--sites ...] [--chosen sc]
 Output: diagnostics.json next to this script, and Markdown on stdout.
@@ -385,6 +387,18 @@ def site_diagnostics(ds_id: str, chosen: str, registry) -> dict:
             "only_cs": by_class(cs - sc, both, copies, presence) | {"n": len(cs - sc)},
         }
 
+    # Against SemiBin2: the genomes only one recovers.
+    if "semibin2" in pairs and chosen in pairs:
+        ours = {g for _, g in pairs[chosen]}
+        theirs = {g for _, g in pairs["semibin2"]}
+        both = pairs[chosen] | pairs["semibin2"]
+        out["against_semibin2"] = {
+            "both": len(ours & theirs),
+            "only_v0": by_class(ours - theirs, both, copies, presence) | {"n": len(ours - theirs)},
+            "only_semibin2": by_class(theirs - ours, both, copies, presence)
+            | {"n": len(theirs - ours)},
+        }
+
     # 3. Offline selection.
     base = runs.get(chosen) or next(iter(runs.values()))
     counts = marker_counts(base)
@@ -402,7 +416,7 @@ def site_diagnostics(ds_id: str, chosen: str, registry) -> dict:
         binning, source = select(runs["sc"], union, counts, runs["sc"].params())
         got = nc_pairs(score(binning, truth, min_bin_bp))
         offline["union sc+cs"] = summary(got) | {
-            "from_cs": sum(source[b].startswith("cs:") for b in got.values())
+            "from_cs": sum(source[b.split("|")[0]].startswith("cs:") for b in got.values())
         }
     pool = base.pool()
     for variant, vpool, params in (
@@ -437,7 +451,28 @@ def site_diagnostics(ds_id: str, chosen: str, registry) -> dict:
     together = {p for p in lost if best[p]["cover"] > NC_COMPLETENESS}
     partners = {(p[0], best[p].get("mixed_with")) for p in together}
     profiles = tnf_profiles(ds, base, split_truth, origin, together | partners)
+    members_of = defaultdict(list)
+    for i, c in enumerate(base.ids):
+        key = split_truth.contig_genome.get(c, UNKNOWN_GENOME)
+        if key != UNKNOWN_GENOME:
+            members_of[origin[key]].append(i)
+
+    def blocked(pair) -> bool:
+        """Do two of the copy's contigs long enough for a group share a marker family?
+
+        E050's groups refuse such joins (a family seen twice means two genomes).
+        """
+        long = [i for i in members_of[pair] if base.lengths[i] >= base.config.long_groups_min_bp]
+        seen: set[int] = set()
+        for i in long:
+            families = set(counts[i].indices.tolist())
+            if families & seen:
+                return True
+            seen |= families
+        return False
+
     classes = Counter()
+    pair_class = {}
     for p, median in lost.items():
         if p in together:
             other = (p[0], best[p].get("mixed_with"))
@@ -445,19 +480,29 @@ def site_diagnostics(ds_id: str, chosen: str, registry) -> dict:
             if p in profiles and other in profiles:
                 distance = float(np.linalg.norm(profiles[p][0] - profiles[other][0]))
                 twin = distance < TWIN_FRACTION * profiles[p][1]
-            classes["twin" if twin else "contaminated"] += 1
+            pair_class[p] = "twin" if twin else "contaminated"
         elif median >= LONG_MEDIAN:
-            classes["long-contig"] += 1
+            pair_class[p] = "long-contig"
+            classes["long-contig, long contigs share a marker family"] += blocked(p)
         elif median < SHORT_MEDIAN:
-            classes["short-contig"] += 1
+            pair_class[p] = "short-contig"
         else:
-            classes["mid-contig"] += 1
+            pair_class[p] = "mid-contig"
+        classes[pair_class[p]] += 1
+    # Distinct genomes (the headline): a genome no sample's pool recovers, classed
+    # by its copy that some candidate covers best.
+    recovered = {g for _, g in union_pairs}
+    by_genome = {}
+    for p in sorted(lost, key=lambda q: -best[q]["cover"]):
+        if p[1] not in recovered:
+            by_genome.setdefault(p[1], pair_class[p])
     out["loss_classes"] = {
         "reachable_pairs": len(reach),
         "reachable_nc": len({g for _, g in reach}),
         "not_in_pool_pairs": len(lost),
         "not_in_pool_nc": len({g for _, g in lost} - {g for _, g in union_pairs}),
         **dict(classes),
+        "not_in_pool_nc_by_class": dict(Counter(by_genome.values())),
     }
     return out
 
@@ -466,9 +511,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sites", nargs="*", default=list(SITES))
     parser.add_argument("--chosen", default="sc", choices=SETTINGS)
+    parser.add_argument("--out", type=Path, default=HERE / "diagnostics.json")
     args = parser.parse_args()
     registry = load_registry()
-    path = HERE / "diagnostics.json"
+    path = args.out
     out = json.loads(path.read_text()) if path.exists() else {}
     for ds_id in args.sites:
         out[ds_id] = site_diagnostics(ds_id, args.chosen, registry)

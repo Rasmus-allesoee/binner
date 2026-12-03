@@ -8,9 +8,12 @@ published binners on standard benchmarks.
 (`configs/default.yaml`).
 - What it is: marker genes, a candidate pool, and DAS Tool selection. The
   pool holds long contigs, graph clusterings and groups of long contigs.
-- Result: on the three dev targets it recovers 113 near-complete genomes on
-  all contigs, against SemiBin2's 87 ([E049](experiments/E049-v0-pipeline/README.md),
-  [E050](experiments/E050-pool-growth/README.md)).
+- Result: on the three single-sample dev targets it recovers 113
+  near-complete genomes on all contigs, against SemiBin2's 87
+  ([E049](experiments/E049-v0-pipeline/README.md),
+  [E050](experiments/E050-pool-growth/README.md)). On the three multi-split
+  dev sites (CAMI II Oral, Gastrointestinal, Skin) it recovers 543 against
+  SemiBin2's 451 ([E051](experiments/E051-multisplit/README.md)).
 - Next: work continues in milestones; see [STATE.md](STATE.md) and
   [docs/plan.md](docs/plan.md).
 
@@ -25,6 +28,7 @@ pixi run check        # lint + tests
 pixi run binbench refs  # install the marker HMM (declared reference) into data/refs
 pixi run binner run --contigs contigs.fna.gz --depth depth.tsv \
   --config configs/default.yaml --refs data/refs --threads 8 --out out/
+# multi-split input (samples' assemblies concatenated, ids like S1C123): add --separator C
 pixi run binbench datasets
 pixi run binbench eval --truth truth.tsv --bins out/bins.tsv
 ```

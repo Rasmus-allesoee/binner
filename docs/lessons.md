@@ -161,6 +161,52 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   selection on a run's own pool reproduces its bins exactly, so design
   variants can be scored in minutes, before any scored run.
 
+## v0 on the multi-split dev sites (E051, 2026-12-03)
+
+- **v0's lead holds on multi-split data.** Split-and-cluster recovers 543
+  NC on all contigs over Oral, Gastrointestinal and Skin, against
+  SemiBin2's 451 (611 against 491 at ≥ 2 kb). Fragment-required is 367
+  against 323. Purity is 96–98% against SemiBin2's 81–90%, but v0 assigns
+  less of the assembly (46–79% against 53–86%).
+- **For v0, split-and-cluster and cluster-and-split tie on distinct
+  genomes** (544 and 539, without seeds). The thesis's SC > CS held for
+  learned embeddings; with fixed TNF and depth features the clustering
+  scope matters little. CS recovers more genome-sample pairs (1,104
+  against 1,084) and costs 1.6–4.8 times as long, because one graph over
+  all samples limits the Leiden workers by memory.
+- **The two pools complement each other.** Each architecture recovers 7–11
+  genomes per site that the other misses (CS's lean toward genomes held at
+  ≥ 200 kb by one sample only), and DAS Tool on their union gains 4–5 per
+  site (557 against 543 offline). Unlike E050's second grid, these extra
+  candidates help.
+- **Concatenation depth barely costs v0.** The samples that are also MAM
+  targets give 26 against 28 (GI S0), 32 against 28 (Skin S1) and 57
+  against 57 (Oral S6). The coverage dilution the thesis measured does not
+  show in v0's counts.
+- **E050's changes generalise.** Without the long-contig groups NC falls by
+  13–20 per site; the N50 tie-break costs 0–5.
+- **Strict marker cannot-links block real genomes.** 70 of 100 lost
+  long-contig genome-sample pairs (43 of 51 on Gastrointestinal) have long
+  contigs that share a marker family. Genomes carry a few duplicated
+  "single-copy" markers, so a cannot-link should tolerate a few shared
+  families.
+- **What the pool misses on multi-split data:** of the reachable genomes no
+  candidate recovers, 119 are short-contig, 113 contaminated, 99 composition
+  twins (58 on Oral) and 39 long-contig. Selection takes 95% of the
+  ceiling, and every genome only SemiBin2 recovers (52) is
+  fragment-required.
+- **Fixed Leiden seeds do not matter** (±2 genomes per site). They cannot
+  be used with cluster-and-split, where every genome copy brings its own.
+- **Measure what scales before the VM run.** On a three-sample Mac subset,
+  Leiden cost the same 5–7 µs per edge and run in both modes, and a worker
+  peaked at about 186 bytes per edge. That predicted the VM run's memory
+  (55 GB peak of 128). Oral's CS Leiden still took 87 minutes against the
+  50–60 estimated: on one 46-million-edge graph, the last high-resolution
+  runs leave most of the 9 workers idle.
+- **On Linux, a child's `ru_maxrss` includes its parent's memory at the
+  fork.** Per-process peaks of spawned workers are meaningless there; use
+  the machine's memory log.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

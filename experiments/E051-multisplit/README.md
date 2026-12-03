@@ -1,6 +1,6 @@
 # E051 — v0's multi-split mode and its first check on the multi-split dev sites
 
-Status: running (2026-12-03) · Verdict: pending
+Status: done (2026-12-03) · Verdict: keep (split-and-cluster joins `configs/default.yaml`, D030; v0 is ready for M2's milestone run)
 Branch: exp/E051-multisplit · Datasets: `cami2-oral`, `cami2-gastrointestinal`, `cami2-skin` (multi-split); `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1` (single-sample check)
 
 ## Question
@@ -202,6 +202,151 @@ taken as 4× the Mac's 8 threads; edges about 83 per contig):
 - *Cost:* Spot n2-standard-32 at $0.93/hour, plus a 50 GB pd-balanced job
   disk (under $0.10). **About $4–5; at most about $8.5 at the 9-hour cap.**
 
+**VM job** `20261203t144457z-e051` (commit `daa5b0a`, Spot n2-standard-32,
+50 GB pd-balanced): 4 h 14 min, exit 0, all nine runs exit 0, no
+preemption, about $4. The machine peaked at 55 GB of 128 GB (Skin CS).
+Oral's CS run took 106 minutes: its Leiden grid on one 46-million-edge
+graph ran 87 minutes on 9 workers, against the 50–60 estimated (kNN took
+15.5 minutes, as estimated).
+
+**Scored runs** (`binbench run`, multi-split scoring; NC pairs, multi,
+fragment-required, MQ, assigned and purity on all contigs; wall = binner
+stages, the first run of a site includes its marker search; peak = main
+process):
+
+| Site | Method | NC | NC ≥ 2 kb | NC pairs | NC multi | NC frag | MQ | Assigned | Purity | Wall (min) | Peak (GB) | Run |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Oral | v0 SC | 196 | 228 | 446 | 146 | 143 | 261 | 46.2% | 96.1% | 30 | 13.4 | `20261203T161907Z-62548f` |
+| | v0 SC, no seeds | 196 | 225 | 446 | 146 | 143 | 258 | 45.7% | 96.2% | 22 | 11.3 | `20261203T165001Z-4385f9` |
+| | v0 CS | 193 | 222 | 450 | 141 | 139 | 259 | 46.2% | 95.8% | 106 | 11.6 | `20261203T171304Z-8af6c6` |
+| | SemiBin2 | 156 | 167 | 298 | 126 | 123 | 213 | 52.6% | 84.3% | 197 | | `20261130T070744Z-2ea7ca` |
+| | SemiBin2, BAMs | 163 | 172 | 323 | 136 | 133 | 213 | 52.6% | 84.0% | 140 | | `20261129T165018Z-089711` |
+| | VAMB | 146 | 181 | 305 | 117 | 113 | 191 | 50.3% | 78.6% | 77 | | `20261129T153917Z-faf99f` |
+| | MetaBAT2 | 111 | 121 | 241 | 82 | 82 | 150 | 45.8% | 73.7% | 5 | | `20261129T142728Z-3bab50` |
+| Gastrointestinal | v0 SC | 161 | 171 | 296 | 112 | 105 | 196 | 78.6% | 98.2% | 10 | 11.7 | `20261203T144742Z-d165f6` |
+| | v0 SC, no seeds | 161 | 171 | 297 | 111 | 104 | 197 | 79.3% | 97.9% | 5 | 9.0 | `20261203T145834Z-a7f402` |
+| | v0 CS | 161 | 169 | 315 | 113 | 106 | 193 | 81.1% | 97.6% | 8 | 9.3 | `20261203T150413Z-638eea` |
+| | SemiBin2 | 153 | 159 | 271 | 116 | 108 | 181 | 85.6% | 89.6% | 148 | | `20261130T120351Z-ddeff6` |
+| | VAMB | 125 | 140 | 233 | 98 | 92 | 151 | 85.4% | 79.6% | 26 | | `20261130T041644Z-114207` |
+| | MetaBAT2 | 111 | 114 | 200 | 74 | 70 | 149 | 82.4% | 80.4% | 7 | | `20261130T042405Z-30b16d` |
+| Skin | v0 SC | 186 | 212 | 337 | 123 | 119 | 255 | 57.2% | 95.7% | 21 | 12.6 | `20261203T151254Z-9bbd47` |
+| | v0 SC, no seeds | 187 | 215 | 341 | 125 | 121 | 253 | 57.6% | 95.3% | 15 | 10.4 | `20261203T153434Z-3b0657` |
+| | v0 CS | 185 | 210 | 339 | 124 | 120 | 251 | 56.5% | 95.4% | 28 | 10.3 | `20261203T155032Z-3515f7` |
+| | SemiBin2 | 142 | 165 | 214 | 98 | 92 | 249 | 71.0% | 80.9% | 146 | | `20261130T120413Z-0656dd` |
+| | VAMB | 109 | 122 | 181 | 76 | 74 | 175 | 63.0% | 70.2% | 83 | | `20261130T054737Z-4361ea` |
+| | MetaBAT2 | 88 | 93 | 145 | 64 | 62 | 152 | 60.5% | 62.1% | 25 | | `20261130T061137Z-7b58bd` |
+
+Summed over the three sites (`summary.py`):
+
+| Method | NC | NC ≥ 2 kb | NC pairs | NC fragment-required | MQ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v0 SC | **543** | **611** | 1,079 | **367** | 712 |
+| v0 SC, no seeds | 544 | 611 | 1,084 | 368 | 708 |
+| v0 CS | 539 | 601 | 1,104 | 365 | 703 |
+| SemiBin2 | 451 | 491 | 783 | 323 | 643 |
+| VAMB | 380 | 443 | 719 | 279 | 517 |
+| MetaBAT2 | 310 | 328 | 586 | 214 | 451 |
+
+**Against the decision rule.**
+1. *Architecture: SC.* CS has 539 NC against SC without seeds' 544, so it
+   does not beat SC by more than 1%.
+2. *Seeds: kept.* SC without seeds has 544 against 543 with seeds, 0.2%
+   ahead (no site lower), well under the 1% the rule asks for.
+3. *Readiness: ready.* SC has 543 NC on all contigs (rule: at least 406,
+   90% of SemiBin2's 451; it is 120%) and 367 fragment-required (rule: at
+   least SemiBin2's 323).
+4. *Default:* `multisplit: split-and-cluster` enters
+   `configs/default.yaml` (D030).
+
+**What else the numbers show.**
+- *v0 leads on every site in both universes:* Oral +40 against SemiBin2's
+  split-depth run (+33 against its BAM run), Gastrointestinal +8, Skin +44.
+  At ≥ 2 kb, v0 has 611 against SemiBin2's 491 and VAMB's 443.
+- *Purer, but less assigned.* Purity is 95.7–98.2% against SemiBin2's
+  80.9–89.6%. The assigned fraction is lower (46–79% against 53–86%): v0
+  leaves contigs unbinned rather than binning them wrongly.
+- *Genome-sample pairs:* 1,079 against SemiBin2's 783. CS finds the most
+  pairs (1,104), mostly on Gastrointestinal (315 against 296).
+- *Runtime:* SC takes 10–30 minutes per site on 32 vCPUs, marker search
+  included. SemiBin2 took 146–197 minutes per site (E047, also 32 vCPUs).
+  CS is slower because one graph over all samples limits the Leiden workers
+  by memory (9 on Oral).
+- *Seeds:* fixing the median-family contigs as Leiden seeds changes at most
+  2 genomes per site (E049 had taken them over from COMEBin untested).
+
+**Diagnostics** (`diagnostics.py`, truth after scoring; `diagnostics.json`).
+Every setting's offline selection reproduced its run's bins exactly.
+
+| | Oral | Gastrointestinal | Skin | Sum |
+| --- | ---: | ---: | ---: | ---: |
+| *Depth route:* NC in sample S6 / S0 / S1, SC | 57 | 26 | 32 | 115 |
+| the same assembly as a MAM target (E050) | 57 | 28 | 28 | 113 |
+| *By genome:* both SC (no seeds) and CS | 185 | 150 | 178 | |
+| only SC / only CS | 11 / 8 | 11 / 11 | 9 / 7 | |
+| *Offline:* DAS Tool on the SC ∪ CS pools | 200 | 166 | 191 | 557 |
+| SC pool without long-contig groups | 183 | 146 | 166 | 495 |
+| SC pool with DAS Tool's N50 tie-break | 196 | 160 | 181 | 537 |
+| *Ceiling:* genomes with an NC candidate in SC's pool | 206 | 170 | 195 | 571 |
+| most that disjoint whole candidates recover | 206 | 169 | 195 | 570 |
+| selected (SC) | 196 | 161 | 186 | 543 |
+| *Against SemiBin2:* both | 143 | 127 | 129 | 399 |
+| only v0 (SC) / only SemiBin2 | 53 / 13 | 34 / 26 | 57 / 13 | 144 / 52 |
+
+- *Depth route.* On the three samples that are also MAM targets, v0 gets
+  115 NC from concatenation depth against 113 from mapping every sample to
+  each assembly. The coverage dilution the thesis measured does not cost v0
+  genomes here.
+- *SC against CS.* CS's extra genomes lean a little toward genomes that
+  only one sample holds at ≥ 200 kb (18 of its 26, against 14 of SC's 31),
+  in line with the thesis's CS niche: pooling adds the small pieces other
+  samples hold. They are too few to make CS win. The two pools complement
+  each other: selection on their union gains 4–5 genomes per site (557
+  against 543).
+- *E050's changes carry over.* Without the long-contig groups SC loses 48
+  genomes (13–20 per site); the N50 tie-break would cost 6.
+- *Selection* takes 543 of the pools' 570-genome ceiling (95%).
+- *Against SemiBin2,* every one of the 52 genomes only SemiBin2 recovers is
+  fragment-required, most of them present in one sample.
+- *Pool losses by distinct genome:* reachable genomes (some sample's
+  eligible contigs hold over 90% of its copy) that no candidate recovers as
+  NC, classed by their best-covered copy:
+
+  | Class | Oral | Gastrointestinal | Skin | Sum |
+  | --- | ---: | ---: | ---: | ---: |
+  | short-contig (never together, median contig < 10 kb) | 28 | 2 | 89 | 119 |
+  | contaminated (together, mixed, not with a twin) | 29 | 14 | 70 | 113 |
+  | twin (together, mixed with a composition twin) | 58 | 10 | 31 | 99 |
+  | long-contig (never together, median ≥ 100 kb) | 12 | 13 | 14 | 39 |
+  | mid-contig | 5 | 4 | 5 | 14 |
+  | reachable genomes, all | 338 | 213 | 404 | |
+
+- *Strict cannot-links.* Of the long-contig genome-sample pairs lost (21,
+  51, 28), 13, 43 and 14 have long contigs that share a marker family, so
+  E050's groups refuse to join them. Example: OTU_97.326.0 has 105
+  families on its main contig, 3 of them twice, and one family on its
+  second contig that the main contig also carries. Real genomes carry a few
+  duplicated "single-copy" markers.
+
 ## Verdict and next
 
-Pending.
+**Keep.** Split-and-cluster is v0's multi-split mode and joins
+`configs/default.yaml` (D030). v0 meets M2's gate on every dev dataset:
+543 NC on all contigs on the multi-split sites against SemiBin2's 451,
+fragment-required 367 against 323, and on the MAM targets 113 against 87.
+- *Cluster-and-split* stays an option, not the default: it ties on distinct
+  genomes (539), costs more, and its pool adds 4–5 genomes per site when
+  pooled with SC's. If a combined pool is not adopted in M3, CS is deleted.
+- *Fixed seeds* stay; they change at most 2 genomes per site.
+- *Next: M2's first milestone run* on the sealed test sites Airways and
+  Urogenital (the prompt is in STATE.md).
+- *Then M3,* in the order the diagnostics give, each measured offline on the
+  logged pools first:
+  1. the combined SC + CS pool (+14 offline, no new idea needed);
+  2. cannot-links that tolerate a few shared families (70 of the 100 lost
+     long-contig pairs);
+  3. composition twins (99 genomes) and short contigs (119), which need a
+     better representation.
+
+**Cost.** The VM job: 4 h 14 min on Spot n2-standard-32, about $4,
+inside the $4–5 estimate. Downloads to the Mac for the diagnostics (Skin,
+GI and Oral contigs, Skin's depth; 2.6 GB) cost cents.

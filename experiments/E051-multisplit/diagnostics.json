@@ -1,0 +1,488 @@
+{
+ "cami2-gastrointestinal": {
+  "against_semibin2": {
+   "both": 127,
+   "only_semibin2": {
+    "fragment-required": 26,
+    "in 1 samples": 22,
+    "in 2-3 samples": 3,
+    "in 4+ samples": 1,
+    "n": 26,
+    "single-capable only": 0
+   },
+   "only_v0": {
+    "fragment-required": 19,
+    "in 1 samples": 16,
+    "in 2-3 samples": 15,
+    "in 4+ samples": 3,
+    "n": 34,
+    "single-capable only": 15
+   }
+  },
+  "ceiling": {
+   "ceiling_nc": 169,
+   "ceiling_pairs": 312,
+   "pairs_in_union_not_selected": 17,
+   "selected": {
+    "nc": 161,
+    "nc_pairs": 296
+   },
+   "union": {
+    "nc": 170,
+    "nc_pairs": 313
+   }
+  },
+  "chosen": "sc",
+  "depth_route": {
+   "cs": {
+    "nc": 27,
+    "only_here": 0,
+    "only_mam": 1
+   },
+   "mam_nc": 28,
+   "mam_target": "cami2-gastrointestinal-mam-s0",
+   "sample": "S0",
+   "sc": {
+    "nc": 26,
+    "only_here": 0,
+    "only_mam": 2
+   },
+   "sc-noseeds": {
+    "nc": 27,
+    "only_here": 1,
+    "only_mam": 2
+   }
+  },
+  "loss_classes": {
+   "contaminated": 22,
+   "long-contig": 51,
+   "long-contig, long contigs share a marker family": 43,
+   "mid-contig": 12,
+   "not_in_pool_nc": 43,
+   "not_in_pool_nc_by_class": {
+    "contaminated": 14,
+    "long-contig": 13,
+    "mid-contig": 4,
+    "short-contig": 2,
+    "twin": 10
+   },
+   "not_in_pool_pairs": 109,
+   "reachable_nc": 213,
+   "reachable_pairs": 422,
+   "short-contig": 5,
+   "twin": 19
+  },
+  "offline": {
+   "N50 tie-break": {
+    "gained_pairs": 1,
+    "lost_pairs": 3,
+    "nc": 160,
+    "nc_pairs": 294
+   },
+   "cs": {
+    "nc": 161,
+    "nc_pairs": 315
+   },
+   "sc": {
+    "nc": 161,
+    "nc_pairs": 296
+   },
+   "sc-noseeds": {
+    "nc": 161,
+    "nc_pairs": 297
+   },
+   "union sc+cs": {
+    "from_cs": 100,
+    "nc": 166,
+    "nc_pairs": 323
+   },
+   "without groups": {
+    "gained_pairs": 1,
+    "lost_pairs": 28,
+    "nc": 146,
+    "nc_pairs": 269
+   }
+  },
+  "sc_vs_cs": {
+   "both": 150,
+   "only_cs": {
+    "fragment-required": 11,
+    "in 1 samples": 7,
+    "in 2-3 samples": 4,
+    "in 4+ samples": 0,
+    "n": 11,
+    "single-capable only": 0
+   },
+   "only_sc": {
+    "fragment-required": 10,
+    "in 1 samples": 7,
+    "in 2-3 samples": 3,
+    "in 4+ samples": 1,
+    "n": 11,
+    "single-capable only": 1
+   }
+  },
+  "settings": {
+   "cs": {
+    "fragment-required": 106,
+    "in 1 samples": 63,
+    "in 2-3 samples": 60,
+    "in 4+ samples": 38,
+    "nc": 161,
+    "nc_pairs": 315,
+    "single-capable only": 55
+   },
+   "sc": {
+    "fragment-required": 105,
+    "in 1 samples": 63,
+    "in 2-3 samples": 59,
+    "in 4+ samples": 39,
+    "nc": 161,
+    "nc_pairs": 296,
+    "single-capable only": 56
+   },
+   "sc-noseeds": {
+    "fragment-required": 104,
+    "in 1 samples": 63,
+    "in 2-3 samples": 59,
+    "in 4+ samples": 39,
+    "nc": 161,
+    "nc_pairs": 297,
+    "single-capable only": 57
+   },
+   "semibin2": {
+    "fragment-required": 108,
+    "in 1 samples": 69,
+    "in 2-3 samples": 47,
+    "in 4+ samples": 37,
+    "nc": 153,
+    "nc_pairs": 271,
+    "single-capable only": 45
+   }
+  }
+ },
+ "cami2-oral": {
+  "against_semibin2": {
+   "both": 143,
+   "only_semibin2": {
+    "fragment-required": 13,
+    "in 1 samples": 8,
+    "in 2-3 samples": 3,
+    "in 4+ samples": 2,
+    "n": 13,
+    "single-capable only": 0
+   },
+   "only_v0": {
+    "fragment-required": 34,
+    "in 1 samples": 15,
+    "in 2-3 samples": 16,
+    "in 4+ samples": 22,
+    "n": 53,
+    "single-capable only": 19
+   }
+  },
+  "ceiling": {
+   "ceiling_nc": 206,
+   "ceiling_pairs": 462,
+   "pairs_in_union_not_selected": 17,
+   "selected": {
+    "nc": 196,
+    "nc_pairs": 446
+   },
+   "union": {
+    "nc": 206,
+    "nc_pairs": 462
+   }
+  },
+  "chosen": "sc",
+  "depth_route": {
+   "cs": {
+    "nc": 57,
+    "only_here": 6,
+    "only_mam": 6
+   },
+   "mam_nc": 57,
+   "mam_target": "cami2-oral-mam-s6",
+   "sample": "S6",
+   "sc": {
+    "nc": 57,
+    "only_here": 4,
+    "only_mam": 4
+   },
+   "sc-noseeds": {
+    "nc": 55,
+    "only_here": 4,
+    "only_mam": 6
+   }
+  },
+  "loss_classes": {
+   "contaminated": 57,
+   "long-contig": 21,
+   "long-contig, long contigs share a marker family": 13,
+   "mid-contig": 15,
+   "not_in_pool_nc": 132,
+   "not_in_pool_nc_by_class": {
+    "contaminated": 29,
+    "long-contig": 12,
+    "mid-contig": 5,
+    "short-contig": 28,
+    "twin": 58
+   },
+   "not_in_pool_pairs": 254,
+   "reachable_nc": 338,
+   "reachable_pairs": 716,
+   "short-contig": 55,
+   "twin": 106
+  },
+  "offline": {
+   "N50 tie-break": {
+    "gained_pairs": 3,
+    "lost_pairs": 6,
+    "nc": 196,
+    "nc_pairs": 443
+   },
+   "cs": {
+    "nc": 193,
+    "nc_pairs": 450
+   },
+   "sc": {
+    "nc": 196,
+    "nc_pairs": 446
+   },
+   "sc-noseeds": {
+    "nc": 196,
+    "nc_pairs": 446
+   },
+   "union sc+cs": {
+    "from_cs": 170,
+    "nc": 200,
+    "nc_pairs": 457
+   },
+   "without groups": {
+    "gained_pairs": 1,
+    "lost_pairs": 52,
+    "nc": 183,
+    "nc_pairs": 395
+   }
+  },
+  "sc_vs_cs": {
+   "both": 185,
+   "only_cs": {
+    "fragment-required": 7,
+    "in 1 samples": 6,
+    "in 2-3 samples": 0,
+    "in 4+ samples": 2,
+    "n": 8,
+    "single-capable only": 1
+   },
+   "only_sc": {
+    "fragment-required": 11,
+    "in 1 samples": 1,
+    "in 2-3 samples": 6,
+    "in 4+ samples": 4,
+    "n": 11,
+    "single-capable only": 0
+   }
+  },
+  "settings": {
+   "cs": {
+    "fragment-required": 139,
+    "in 1 samples": 45,
+    "in 2-3 samples": 64,
+    "in 4+ samples": 84,
+    "nc": 193,
+    "nc_pairs": 450,
+    "single-capable only": 54
+   },
+   "sc": {
+    "fragment-required": 143,
+    "in 1 samples": 44,
+    "in 2-3 samples": 68,
+    "in 4+ samples": 84,
+    "nc": 196,
+    "nc_pairs": 446,
+    "single-capable only": 53
+   },
+   "sc-noseeds": {
+    "fragment-required": 143,
+    "in 1 samples": 40,
+    "in 2-3 samples": 70,
+    "in 4+ samples": 86,
+    "nc": 196,
+    "nc_pairs": 446,
+    "single-capable only": 53
+   },
+   "semibin2": {
+    "fragment-required": 123,
+    "in 1 samples": 37,
+    "in 2-3 samples": 55,
+    "in 4+ samples": 64,
+    "nc": 156,
+    "nc_pairs": 298,
+    "single-capable only": 33
+   }
+  }
+ },
+ "cami2-skin": {
+  "against_semibin2": {
+   "both": 129,
+   "only_semibin2": {
+    "fragment-required": 13,
+    "in 1 samples": 11,
+    "in 2-3 samples": 2,
+    "in 4+ samples": 0,
+    "n": 13,
+    "single-capable only": 0
+   },
+   "only_v0": {
+    "fragment-required": 34,
+    "in 1 samples": 32,
+    "in 2-3 samples": 16,
+    "in 4+ samples": 9,
+    "n": 57,
+    "single-capable only": 23
+   }
+  },
+  "ceiling": {
+   "ceiling_nc": 195,
+   "ceiling_pairs": 355,
+   "pairs_in_union_not_selected": 19,
+   "selected": {
+    "nc": 186,
+    "nc_pairs": 337
+   },
+   "union": {
+    "nc": 195,
+    "nc_pairs": 355
+   }
+  },
+  "chosen": "sc",
+  "depth_route": {
+   "cs": {
+    "nc": 34,
+    "only_here": 7,
+    "only_mam": 1
+   },
+   "mam_nc": 28,
+   "mam_target": "cami2-skin-mam-s1",
+   "sample": "S1",
+   "sc": {
+    "nc": 32,
+    "only_here": 5,
+    "only_mam": 1
+   },
+   "sc-noseeds": {
+    "nc": 33,
+    "only_here": 5,
+    "only_mam": 0
+   }
+  },
+  "loss_classes": {
+   "contaminated": 73,
+   "long-contig": 28,
+   "long-contig, long contigs share a marker family": 14,
+   "mid-contig": 14,
+   "not_in_pool_nc": 209,
+   "not_in_pool_nc_by_class": {
+    "contaminated": 70,
+    "long-contig": 14,
+    "mid-contig": 5,
+    "short-contig": 89,
+    "twin": 31
+   },
+   "not_in_pool_pairs": 290,
+   "reachable_nc": 404,
+   "reachable_pairs": 645,
+   "short-contig": 133,
+   "twin": 42
+  },
+  "offline": {
+   "N50 tie-break": {
+    "gained_pairs": 2,
+    "lost_pairs": 12,
+    "nc": 181,
+    "nc_pairs": 327
+   },
+   "cs": {
+    "nc": 185,
+    "nc_pairs": 339
+   },
+   "sc": {
+    "nc": 186,
+    "nc_pairs": 337
+   },
+   "sc-noseeds": {
+    "nc": 187,
+    "nc_pairs": 341
+   },
+   "union sc+cs": {
+    "from_cs": 118,
+    "nc": 191,
+    "nc_pairs": 352
+   },
+   "without groups": {
+    "gained_pairs": 4,
+    "lost_pairs": 48,
+    "nc": 166,
+    "nc_pairs": 293
+   }
+  },
+  "sc_vs_cs": {
+   "both": 178,
+   "only_cs": {
+    "fragment-required": 7,
+    "in 1 samples": 5,
+    "in 2-3 samples": 2,
+    "in 4+ samples": 0,
+    "n": 7,
+    "single-capable only": 0
+   },
+   "only_sc": {
+    "fragment-required": 9,
+    "in 1 samples": 6,
+    "in 2-3 samples": 2,
+    "in 4+ samples": 1,
+    "n": 9,
+    "single-capable only": 0
+   }
+  },
+  "settings": {
+   "cs": {
+    "fragment-required": 120,
+    "in 1 samples": 93,
+    "in 2-3 samples": 57,
+    "in 4+ samples": 35,
+    "nc": 185,
+    "nc_pairs": 339,
+    "single-capable only": 65
+   },
+   "sc": {
+    "fragment-required": 119,
+    "in 1 samples": 93,
+    "in 2-3 samples": 57,
+    "in 4+ samples": 36,
+    "nc": 186,
+    "nc_pairs": 337,
+    "single-capable only": 67
+   },
+   "sc-noseeds": {
+    "fragment-required": 121,
+    "in 1 samples": 94,
+    "in 2-3 samples": 57,
+    "in 4+ samples": 36,
+    "nc": 187,
+    "nc_pairs": 341,
+    "single-capable only": 66
+   },
+   "semibin2": {
+    "fragment-required": 92,
+    "in 1 samples": 72,
+    "in 2-3 samples": 43,
+    "in 4+ samples": 27,
+    "nc": 142,
+    "nc_pairs": 214,
+    "single-capable only": 50
+   }
+  }
+ }
+}
