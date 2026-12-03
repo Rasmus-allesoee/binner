@@ -346,6 +346,11 @@ do not prove an idea is bad in general.
   the open kernel-module variant (`...-server-open`). Derive the kernel
   module and `nvidia-utils` from the installed library version and reload
   the module, or nvidia-smi fails with a version mismatch (E048).
+- **`git push` can hang on the Mac's Keychain.** If the login keychain is
+  locked or a prompt is pending, `git credential-osxkeychain get` waits
+  forever without output (2026-12-03). The `gh` CLI has its own token, so a
+  one-off push works:
+  `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`.
 - **Unattended upgrades kill long jobs.** Ubuntu's unattended-upgrades and
   needrestart restarted a running service mid-run (E043). Mask the apt timers
   for the boot before unattended science.
