@@ -1,0 +1,28 @@
+# E053: the default (D030, configs/e051-sc.yaml) plus a second set of long-contig
+# groups whose marker cannot-links tolerate up to 4 families carried by two or more
+# contigs of a group (counted over the whole group). The strict groups (tolerance 0)
+# stay in the pool beside them, and selection chooses. Offline on E051's multi-split
+# dev pools this gained 21 NC (564 against 543) and lost on no site.
+method: v0
+min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
+kmer_k: 4
+kmer_pseudocount: 1.0
+depth_weight: 4.0              # log depth block weight relative to log TNF (E049 kNN purity)
+markers: semibin2-107          # declared reference: SemiBin2 2.6.1 marker.hmm
+marker_min_hmm_coverage: 0.5   # E045's evidence rule
+knn_k: 100                     # COMEBin's max_edges
+leiden_percentiles: [50, 80, 100]           # edges kept up to this distance percentile
+leiden_bandwidths: [0.25, 0.5, 1.0, 2.0]    # times the median neighbour distance
+leiden_resolutions: [1, 5, 10, 30, 50, 70, 90, 110]   # COMEBin's grid
+leiden_fix_seeds: true         # median-family marker contigs never share a community
+seed: 0
+singleton_min_bp: 200000       # every contig this long is also a candidate on its own
+long_groups_min_bp: 100000     # E050: kNN groups of contigs this long, marker cannot-links
+dastool_score_threshold: 0.5   # DAS Tool 1.1 defaults
+dastool_duplicate_penalty: 0.6
+dastool_megabin_penalty: 0.5
+dastool_max_iter_post_threshold: 10
+dastool_tie_break: size        # E050: exact score ties go to the larger bin, then N50
+min_bin_bp: 200000
+multisplit: split-and-cluster    # E051
+long_groups_tolerances: [0, 4]   # E053: strict groups and groups tolerating 4 duplicated families

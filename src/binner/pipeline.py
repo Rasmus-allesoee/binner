@@ -13,7 +13,9 @@ Two methods:
      least `singleton_min_bp` as a candidate on its own;
   5. optionally (`long_groups_min_bp`, E050), groups of long contigs joined
      along the kNN graph with marker cannot-links (`binner.groups`), which the
-     Leiden runs cannot form;
+     Leiden runs cannot form; one set of groups per tolerance in
+     `long_groups_tolerances` (E053: families allowed on two contigs of a
+     group; 0 is E050's strict rule);
   6. DAS Tool selection over that pool (`binner.select`), with its N50
      tie-break or optionally size first (`dastool_tie_break`).
 
@@ -81,6 +83,7 @@ METHOD_KEYS = {
         "dastool_max_iter_post_threshold",
         "dastool_tie_break",
         "long_groups_min_bp",
+        "long_groups_tolerances",
         "multisplit",
     ),
 }
@@ -90,7 +93,7 @@ METHODS = tuple(METHOD_KEYS)
 # older runs keep the digest they were logged with.
 ADDED_KEYS = {
     "baseline-hdbscan": (),
-    "v0": ("dastool_tie_break", "long_groups_min_bp", "multisplit"),
+    "v0": ("dastool_tie_break", "long_groups_min_bp", "multisplit", "long_groups_tolerances"),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
 
@@ -125,6 +128,7 @@ class Config:
     seed: int = 0
     singleton_min_bp: int = 200_000
     long_groups_min_bp: int = 0  # 0: off
+    long_groups_tolerances: tuple[int, ...] = (0,)  # one group set per tolerance (E053)
     dastool_score_threshold: float = 0.5
     dastool_duplicate_penalty: float = 0.6
     dastool_megabin_penalty: float = 0.5
@@ -137,6 +141,7 @@ class Config:
             raise ValueError(f"unknown method {self.method!r}; available: {METHODS}")
         for key in TUPLE_KEYS:
             object.__setattr__(self, key, tuple(float(x) for x in getattr(self, key)))
+        object.__setattr__(self, "long_groups_tolerances", tuple(self.long_groups_tolerances))
         if self.min_contig_length < 1 or self.min_bin_bp < 0 or self.min_cluster_size < 2:
             raise ValueError("min_contig_length >= 1, min_bin_bp >= 0 and min_cluster_size >= 2")
         foreign = [
@@ -158,6 +163,13 @@ class Config:
             raise ValueError("the Leiden grid needs at least one value per axis")
         if self.long_groups_min_bp < 0:
             raise ValueError("long_groups_min_bp must be >= 0 (0 turns long-contig groups off)")
+        tolerances = self.long_groups_tolerances
+        if (
+            not tolerances
+            or any(not isinstance(t, int) or isinstance(t, bool) or t < 0 for t in tolerances)
+            or len(set(tolerances)) != len(tolerances)
+        ):
+            raise ValueError("long_groups_tolerances must be distinct integers >= 0, at least one")
         from binner.multisplit import MODES
 
         if self.multisplit not in MODES:
@@ -448,7 +460,11 @@ def _v0(
     extra: list[tuple[str, np.ndarray]] = []
     if config.long_groups_min_bp and n >= 2:
         gu, gv, gd = same_sample_edges(u, v, d, samples)
-        extra += long_contig_groups(lengths, counts, gu, gv, gd, config.long_groups_min_bp)
+        for tolerance in config.long_groups_tolerances:
+            extra += long_contig_groups(
+                lengths, counts, gu, gv, gd, config.long_groups_min_bp,
+                max_duplicated=tolerance, prefix="G" if tolerance == 0 else f"G{tolerance}",
+            )  # fmt: skip
         stats["long_groups"] = len(extra)
     pool += extra
     del u, v, d
