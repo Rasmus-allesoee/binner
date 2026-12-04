@@ -43,6 +43,16 @@ gcloud storage cp "$B/binner/datasets/cami2-taxonomy/*" "$D/cami2-taxonomy/" > /
 pixi run python "$HERE/taxonomy.py" || exit 8
 nproc; free -g
 
+# Diagnosis of the first three jobs' hang: a spawn Leiden pool from a light and from a
+# heavy main module (spawncheck.py). Logged, never fatal.
+for heavy in 0 1; do
+  E054_HEAVY_MAIN=$heavy timeout 5m pixi run python "$HERE/spawncheck.py" \
+    > "$D/logs/spawncheck-$heavy.log" 2>&1
+  echo "spawncheck heavy=$heavy exit $?: $(grep -h 'spawn pool ok\|Error' "$D/logs/spawncheck-$heavy.log" | head -2)"
+  gcloud storage cp "$D/logs/spawncheck-$heavy.log" "$OUT/spawncheck-$heavy-$BINNER_JOB_ID.log" \
+    > /dev/null 2>&1
+done
+
 ( while sleep 30; do echo "$(date -u +%FT%TZ) $(free -m | awk 'NR==2 {print $3, $7}')"; done ) \
   > "$D/logs/memory.log" &
 SAMPLER=$!
@@ -53,9 +63,9 @@ for ds in $SITES; do
     continue
   fi
   echo "[$(date -u +%FT%TZ)] start $ds"
-  # Two processes: the Leiden grids alone first (in E054's first two jobs a Leiden pool
-  # started after selection pools in one process could not open its semaphores and
-  # hung), then every selection. A hang ends at the timeout instead of the VM's cap.
+  # Two processes: the Leiden grids first (with fork workers: in E054's first three jobs
+  # the grid's spawn workers could not reopen their semaphore and the job hung), then
+  # every selection. A hang ends at the timeout instead of the VM's cap.
   timeout 90m pixi run python "$HERE/headroom.py" "$ds" --phase leiden --threads 32 \
     > "$D/logs/$ds-leiden.log" 2>&1
   rc=$?

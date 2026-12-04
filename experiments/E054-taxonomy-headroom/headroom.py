@@ -398,12 +398,27 @@ def load_graphs(path: Path, run) -> list[tuple]:
     return out
 
 
-def leiden_phase(ds, run, labs, threads: int) -> None:
-    """Graphs and Leiden labels (reproduction, then one grid per graph model), saved.
+class _ForkContext:
+    """Stands in for `multiprocessing` inside `binner.graph`: fork workers for the grid.
 
-    Runs in a process with no other worker pool: on the VM, a Leiden pool started
-    after selection pools in the same process could not open its semaphores (E054).
+    On the VM, the spawn workers of `leiden_grid` could not reopen their pool's
+    semaphore when started from this script, and three jobs hung (E054; the
+    pipeline's own spawn pools work). Fork workers ran fine on the same VM. The
+    grid's results do not depend on its workers, and the reproduction check
+    confirms the labels.
     """
+
+    @staticmethod
+    def get_context(_method: str):
+        return multiprocessing.get_context("fork")
+
+
+def leiden_phase(ds, run, labs, threads: int) -> None:
+    """Graphs and Leiden labels (reproduction, then one grid per graph model), saved."""
+    import binner.graph
+
+    if multiprocessing.get_all_start_methods()[0] == "fork":  # Linux; macOS keeps spawn
+        binner.graph.multiprocessing = _ForkContext
     graphs = sample_graphs(ds, run, threads)
     save_graphs(cache_path(run, "graphs"), graphs)
     table = marker_table(run)
