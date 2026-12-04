@@ -111,6 +111,66 @@ decision.
   - selections run in parallel.
   - About 2.5–3 VM-hours, about $3; capped at 5 hours.
 
+## Research: what a real classifier would cost, and what DNA language models offer
+
+Read 2026-12-04. Sizes are as each tool's own page states them; nothing here
+was run.
+
+**What TaxVAMB used** (Kutuzova et al. 2026, Nat. Biotechnol.; local copy
+`agent_context/papers/bin_tools/taxvamb_2026_paper.md`, methods):
+- Four classifiers, each refined with Taxometer: MMseqs2 (17.b804f) and
+  Metabuli (1.1.0) on GTDB R220; Kraken2 (2.1.3) and Centrifuge (1.0.4.2) on
+  NCBI release 229.
+- On CAMI II, Centrifuge gave the most HQ genomes on three of five sites.
+  The authors recommend MMseqs2 with GTDB.
+- A VAE given *only* taxonomic labels beat VAMB on three of five CAMI II
+  sites (Airways +33%, Skin +43%).
+- The paper discusses bias toward well-studied taxa. It does not discuss
+  that CAMI II's genomes (NCBI RefSeq complete genomes of 2017-08-07, per
+  CAMI's dataset description) are inside NCBI release 229.
+
+**Database sizes** (from each tool's own pages):
+
+| Tool | Database | Size | Labels it can give on CAMI II |
+| --- | --- | ---: | --- |
+| Metabuli | `gtdb226`: GTDB R226 species representatives (90,791 species) | 378 GB | species (one genome per species) |
+| Metabuli | `refseq_standard`: a port of Kraken2's PlusPF, RefSeq | 111 GB | the genome's own taxid |
+| Metabuli | `hrgm2` (human gut, 4,824 species) / `hrom` (human oral, 3,426 species) | 85 / 42 GB | species, human-associated |
+| Kraken2 | GTDB v226 index | 644 GB (archive 501) | species |
+| Kraken2 | Standard (RefSeq), or capped at 16 / 8 GB | 109 / 15 / 7.5 GB | the genome's own taxid; the capped indexes lose sensitivity |
+| MMseqs2 | `mmseqs databases GTDB` (protein) | not stated on the wiki | species |
+
+- Metabuli classifies contigs and keeps within a RAM cap you set (its docs
+  say 8 GiB suffices for most analyses).
+- Kraken2 holds its index in RAM unless memory-mapped.
+- MMseqs2's prefilter can split its index to fit memory, at a runtime cost.
+- None of the pages gives a contig-classification runtime for GTDB.
+
+**Reference overlap.** Any classifier built on RefSeq (Kraken2 Standard,
+Metabuli `refseq_standard`, Centrifuge on NCBI) contains CAMI II's exact
+genomes with their own taxids. That is model `N`, not `S`.
+A GTDB species-representative database gives species labels (models `S`,
+`S2k`), but most CAMI II species are still in it. Only `G2k` approximates
+novel species.
+
+**DNA and genome language models** (DNABERT-S, Bioinformatics 2025; the k-mer
+revisit, NeurIPS 2024, arXiv 2411.02125; CompleteBin, bioRxiv 2025;
+GenomeOcean, bioRxiv 2025):
+- DNABERT-S roughly doubles TNF's adjusted Rand index for *species*
+  clustering. It is trained with same-species pairs as positives, and no
+  paper evaluates strains or composition twins.
+- The k-mer paper finds small k-mer models comparable to genome foundation
+  models for binning, at orders of magnitude lower cost.
+- CompleteBin's gains (+40% NC on simulated CAMI II marine/plant, against
+  the best other tool) come from a transformer over TNF patches,
+  taxonomy-pretrained with one genome per species, plus depth and a 900 bp
+  floor. It is not a nucleotide-token language model, and it reports no
+  strain results.
+- GenomeOcean (4B parameters) has no binning benchmark yet.
+- So the documented strength of these models is separating species. Perfect
+  species labels (`S`) bound from above what species-level separation can
+  add to v0.
+
 ## Results
 
 (after the measurements)

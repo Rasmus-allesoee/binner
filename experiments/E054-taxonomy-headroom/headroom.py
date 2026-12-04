@@ -26,7 +26,9 @@ Every pool goes through v0's DAS Tool per sample (in parallel with
 `--workers`, spawn start method) and the harness's evaluator.
 
 Usage: pixi run python experiments/E054-taxonomy-headroom/headroom.py SITE
-[--graph] [--threads 8] [--workers 1]
+[--graph] [--threads 8] [--workers 1] [--phase all|leiden|select]
+On the VM, `--phase leiden` (graphs and Leiden labels, saved under scratch/E054/)
+runs first in its own process, then `--graph --phase select`.
 Output: headroom-<site>.json next to this script, and a summary on stdout.
 """
 
@@ -37,6 +39,7 @@ import csv
 import importlib.util
 import json
 import multiprocessing
+import os
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -333,15 +336,23 @@ def sample_graphs(ds, run, threads: int) -> list[tuple]:
     return out
 
 
-def rebuild(run, graphs, table, has_marker, counts, lab, threads: int):
-    """v0's Leiden grid, pool and long-contig groups on graphs without cross-label edges."""
-    runs = run.config.leiden_runs()
-    parts, us, vs, ds_ = [], [], [], []
+def filtered(graphs, lab):
+    """Each sample's graph without edges between two contigs with different labels."""
+    if lab is None:
+        return graphs
+    out = []
     for idx, lu, lv, ld in graphs:
-        if lab is not None:
-            a, b = lab[idx[lu]], lab[idx[lv]]
-            keep = ~((a >= 0) & (b >= 0) & (a != b))
-            lu, lv, ld = lu[keep], lv[keep], ld[keep]
+        a, b = lab[idx[lu]], lab[idx[lv]]
+        keep = ~((a >= 0) & (b >= 0) & (a != b))
+        out.append((idx, lu[keep], lv[keep], ld[keep]))
+    return out
+
+
+def leiden_labels(run, graphs, table, lab, threads: int) -> np.ndarray:
+    """v0's Leiden grid per sample on graphs without cross-label edges, stacked."""
+    runs = run.config.leiden_runs()
+    parts = []
+    for idx, lu, lv, ld in filtered(graphs, lab):
         seeds = table.seed_contigs(within=idx)
         fixed = None
         if run.config.leiden_fix_seeds and len(seeds):
@@ -350,17 +361,70 @@ def rebuild(run, graphs, table, has_marker, counts, lab, threads: int):
         labels = leiden_grid(len(idx), lu, lv, ld, run.lengths[idx], runs, seed=run.config.seed,
                              fixed=fixed, threads=threads)  # fmt: skip
         parts.append((idx, labels))
-        us.append(idx[lu])
-        vs.append(idx[lv])
-        ds_.append(ld)
-    labels = stack_labels(parts, len(runs), len(run.ids))
+    return stack_labels(parts, len(runs), len(run.ids))
+
+
+def graph_pool(run, labels, graphs, counts, has_marker, lab):
+    """v0's pool from Leiden labels, plus its long-contig groups on the filtered graphs."""
     pool = candidate_pool(labels, has_marker, run.lengths, run.config.singleton_min_bp)
-    u, v, d = np.concatenate(us), np.concatenate(vs), np.concatenate(ds_)
+    kept = filtered(graphs, lab)
+    u = np.concatenate([idx[lu] for idx, lu, _, _ in kept])
+    v = np.concatenate([idx[lv] for idx, _, lv, _ in kept])
+    d = np.concatenate([ld for *_, ld in kept])
     gu, gv, gd = same_sample_edges(u, v, d, run.samples)
     for t in run.config.long_groups_tolerances:
         pool += long_contig_groups(run.lengths, counts, gu, gv, gd, run.config.long_groups_min_bp,
                                    max_duplicated=t, prefix="G" if t == 0 else f"G{t}")  # fmt: skip
-    return labels, pool, (gu, gv, gd)
+    return pool, (gu, gv, gd)
+
+
+def save_graphs(path: Path, graphs) -> None:
+    np.savez(
+        path,
+        u=np.concatenate([idx[lu] for idx, lu, _, _ in graphs]),
+        v=np.concatenate([idx[lv] for idx, _, lv, _ in graphs]),
+        d=np.concatenate([ld for *_, ld in graphs]),
+    )
+
+
+def load_graphs(path: Path, run) -> list[tuple]:
+    z = np.load(path)
+    u, v, d = z["u"], z["v"], z["d"]
+    out = []
+    for s in range(len(run.sample_names)):
+        idx = np.flatnonzero(run.samples == s)
+        m = run.samples[u] == s
+        out.append((idx, np.searchsorted(idx, u[m]), np.searchsorted(idx, v[m]), d[m]))
+    return out
+
+
+def leiden_phase(ds, run, labs, threads: int) -> None:
+    """Graphs and Leiden labels (reproduction, then one grid per graph model), saved.
+
+    Runs in a process with no other worker pool: on the VM, a Leiden pool started
+    after selection pools in the same process could not open its semaphores (E054).
+    """
+    graphs = sample_graphs(ds, run, threads)
+    save_graphs(cache_path(run, "graphs"), graphs)
+    table = marker_table(run)
+    t0 = time.perf_counter()
+    labels = leiden_labels(run, graphs, table, None, threads)
+    if not np.array_equal(labels, run.npz["labels"]):
+        raise SystemExit(f"{ds.id}: rebuilt Leiden labels differ from the run's")
+    print(f"  reproduces the run's Leiden labels ({time.perf_counter() - t0:.0f} s)", flush=True)
+    for model in GRAPH_MODELS:
+        t0 = time.perf_counter()
+        labels = leiden_labels(run, graphs, table, labs[model], threads)
+        np.save(cache_path(run, f"labels-{model}", ".npy"), labels)
+        print(f"  {model} Leiden grid: {time.perf_counter() - t0:.0f} s", flush=True)
+
+
+def cache_path(run, what: str, suffix: str = ".npz") -> Path:
+    """Saved graphs and Leiden labels: $E054_CACHE (the VM's data disk), else scratch/E054."""
+    folder = Path(os.environ.get("E054_CACHE", ROOT / "scratch" / "E054"))
+    path = folder / f"{run.record['run_id']}-{what}{suffix}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 # --- main --------------------------------------------------------------------------------
@@ -373,6 +437,10 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--workers", type=int, default=1, help="parallel DAS Tool selections")
     parser.add_argument("--only-base", action="store_true", help="stop after the base check")
+    parser.add_argument(
+        "--phase", choices=("all", "leiden", "select"), default="all",
+        help="leiden: graphs and Leiden labels only; select: reuse them (with --graph)",
+    )  # fmt: skip
     args = parser.parse_args()
     t_start = time.perf_counter()
     ds = load_registry()[args.site]
@@ -383,6 +451,9 @@ def main() -> None:
     truth = load_truth(ds.path("truth"))
     split_truth, origin = truth.by_sample(d51.SEPARATOR)
     labs = contig_labels(args.site, run, truth)
+    if args.phase == "leiden":
+        leiden_phase(ds, run, labs, args.threads)
+        return
     taxa = defaultdict(dict)
     with open(TAXONOMY) as fh:
         for rec in csv.DictReader(fh, delimiter="\t"):
@@ -447,8 +518,11 @@ def main() -> None:
         z = np.load(e053_path)
         long_edges = (z["u"], z["v"], z["d"])
     graphs = None
-    if long_edges is None or args.graph:
+    if args.graph and args.phase == "select":
+        graphs = load_graphs(cache_path(run, "graphs"), run)
+    elif long_edges is None or args.graph:
         graphs = sample_graphs(ds, run, args.threads)
+    if graphs is not None:
         u = np.concatenate([idx[lu] for idx, lu, _, _ in graphs])
         v = np.concatenate([idx[lv] for idx, _, lv, _ in graphs])
         d = np.concatenate([ld for *_, ld in graphs])
@@ -473,21 +547,25 @@ def main() -> None:
             record(key, binning)
         print(f"  {model}: {time.perf_counter() - t0:.0f} s", flush=True)
 
-    # (a) and all: Leiden reruns on graphs without cross-label edges.
+    # (a) and all: Leiden reruns on graphs without cross-label edges (phase "all" runs
+    # them here; phase "select" reads the labels phase "leiden" saved).
     if args.graph:
-        table = marker_table(run)
-        t0 = time.perf_counter()
-        labels, _, _ = rebuild(run, graphs, table, has_marker, counts, None, args.threads)
-        if not np.array_equal(labels, run.npz["labels"]):
-            raise SystemExit(f"{args.site}: rebuilt Leiden labels differ from the run's")
-        print(
-            f"  reproduces the run's Leiden labels ({time.perf_counter() - t0:.0f} s)", flush=True
-        )
+        if args.phase == "all":
+            table = marker_table(run)
+            t0 = time.perf_counter()
+            labels = leiden_labels(run, graphs, table, None, args.threads)
+            if not np.array_equal(labels, run.npz["labels"]):
+                raise SystemExit(f"{args.site}: rebuilt Leiden labels differ from the run's")
+            seconds = time.perf_counter() - t0
+            print(f"  reproduces the run's Leiden labels ({seconds:.0f} s)", flush=True)
         for model in GRAPH_MODELS:
             lab = labs[model]
             t0 = time.perf_counter()
-            _, pool_a, (gu, gv, gd) = rebuild(run, graphs, table, has_marker, counts, lab,
-                                              args.threads)  # fmt: skip
+            if args.phase == "all":
+                labels = leiden_labels(run, graphs, table, lab, args.threads)
+            else:
+                labels = np.load(cache_path(run, f"labels-{model}", ".npy"))
+            pool_a, (gu, gv, gd) = graph_pool(run, labels, graphs, counts, has_marker, lab)
             groups = []
             for t in run.config.long_groups_tolerances:
                 groups += label_groups(run.lengths, counts, gu, gv, gd, min_bp, t, lab, f"C{t}")

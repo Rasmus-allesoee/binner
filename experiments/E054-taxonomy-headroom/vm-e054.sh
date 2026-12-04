@@ -17,7 +17,7 @@ D="$BINNER_DATA"
 B="$BINNER_BUCKET"
 OUT="$B/binner/runs/E054"
 HERE=experiments/E054-taxonomy-headroom
-export BINNER_RUNS="$D/runs"
+export BINNER_RUNS="$D/runs" E054_CACHE="$D/e054-cache"
 mkdir -p "$BINNER_RUNS/cache" "$D/logs" "$D/cami2-taxonomy"
 SITES="cami2-gastrointestinal cami2-skin cami2-oral"
 
@@ -53,10 +53,18 @@ for ds in $SITES; do
     continue
   fi
   echo "[$(date -u +%FT%TZ)] start $ds"
-  # A hang (E054's first job) ends after 3 hours instead of holding the VM to its cap.
-  timeout 3h pixi run python "$HERE/headroom.py" "$ds" --graph --threads 32 --workers 20 \
-    > "$D/logs/$ds.log" 2>&1
+  # Two processes: the Leiden grids alone first (in E054's first two jobs a Leiden pool
+  # started after selection pools in one process could not open its semaphores and
+  # hung), then every selection. A hang ends at the timeout instead of the VM's cap.
+  timeout 90m pixi run python "$HERE/headroom.py" "$ds" --phase leiden --threads 32 \
+    > "$D/logs/$ds-leiden.log" 2>&1
   rc=$?
+  cat "$D/logs/$ds-leiden.log" >> "$D/logs/$ds.log"
+  if [ "$rc" = 0 ]; then
+    timeout 2h pixi run python "$HERE/headroom.py" "$ds" --graph --phase select --threads 32 \
+      --workers 20 >> "$D/logs/$ds.log" 2>&1
+    rc=$?
+  fi
   gcloud storage cp "$D/logs/$ds.log" "$OUT/$ds-$BINNER_JOB_ID.log" > /dev/null 2>&1
   if [ "$rc" = 0 ]; then
     gcloud storage cp "$HERE/headroom-$ds.json" "$OUT/headroom-$ds.json" > /dev/null 2>&1
