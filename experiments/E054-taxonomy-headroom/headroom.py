@@ -391,7 +391,7 @@ def main() -> None:
                     "genus": rec["genus_taxid"],
                 }
     out_path = HERE / f"headroom-{args.site}.json"
-    out = json.loads(out_path.read_text()) if out_path.exists() else {}
+    out: dict = {}  # each run starts afresh; the file is rewritten as results come in
     out["run"] = run.record["run_id"]
     out["labelled_bp"] = {
         m: round(float(run.lengths[lab >= 0].sum() / run.lengths.sum()), 4)
