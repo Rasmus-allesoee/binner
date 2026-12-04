@@ -23,7 +23,7 @@ default):
    dropped and v0's grid, pool and groups rebuilt; and *all*: (a)'s pool with
    (b), (c), (d) applied, plus the run's pool.
 Every pool goes through v0's DAS Tool per sample (in parallel with
-`--workers`, fork start method) and the harness's evaluator.
+`--workers`, spawn start method) and the harness's evaluator.
 
 Usage: pixi run python experiments/E054-taxonomy-headroom/headroom.py SITE
 [--graph] [--threads 8] [--workers 1]
@@ -194,31 +194,31 @@ def label_candidates(lab: np.ndarray, samples: np.ndarray, has_marker: np.ndarra
 
 # --- selection and scoring --------------------------------------------------------------
 
-_TASK: dict = {}
 
-
-def _select_one(key):
-    variant, s = key
-    chosen, _ = dastool(_TASK["parts"][variant][s], _TASK["counts"], _TASK["lengths"],
-                        _TASK["params"])  # fmt: skip
-    return key, [c.contigs for c in chosen if c.size >= _TASK["min_bin_bp"]]
+def _select_part(args) -> list[np.ndarray]:
+    part, counts, lengths, params, min_bin_bp = args
+    chosen, _ = dastool(part, counts, lengths, params)
+    return [c.contigs for c in chosen if c.size >= min_bin_bp]
 
 
 def select_many(run, pools: dict, counts, workers: int) -> dict[str, dict[str, str]]:
-    """DAS Tool per sample on each pool; returns variant -> binning (contig -> bin)."""
+    """DAS Tool per sample on each pool; returns variant -> binning (contig -> bin).
+
+    Workers use the spawn start method, as the Leiden grid's do: in E054's first VM
+    job a fork pool followed by the grid's spawn pool left a Leiden worker unable to
+    open its semaphore, and the job hung.
+    """
     n_samples = len(run.sample_names)
-    _TASK.update(
-        parts={k: pool_by_sample(p, run.samples, n_samples) for k, p in pools.items()},
-        counts=counts, lengths=run.lengths, params=run.params(), min_bin_bp=run.config.min_bin_bp,
-    )  # fmt: skip
+    parts = {k: pool_by_sample(p, run.samples, n_samples) for k, p in pools.items()}
     keys = [(k, s) for k in pools for s in range(n_samples)]
+    params, floor = run.params(), run.config.min_bin_bp
+    tasks = ((parts[k][s], counts, run.lengths, params, floor) for k, s in keys)
     if workers > 1:
-        ctx = multiprocessing.get_context("fork")
+        ctx = multiprocessing.get_context("spawn")
         with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
-            results = dict(ex.map(_select_one, keys, chunksize=1))
+            results = dict(zip(keys, ex.map(_select_part, tasks), strict=True))
     else:
-        results = dict(map(_select_one, keys))
-    _TASK.clear()
+        results = dict(zip(keys, map(_select_part, tasks), strict=True))
     out = {}
     for variant in pools:
         binning, k = {}, 0
@@ -372,6 +372,7 @@ def main() -> None:
     parser.add_argument("--graph", action="store_true", help="also (a) and all (Leiden reruns)")
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--workers", type=int, default=1, help="parallel DAS Tool selections")
+    parser.add_argument("--only-base", action="store_true", help="stop after the base check")
     args = parser.parse_args()
     t_start = time.perf_counter()
     ds = load_registry()[args.site]
@@ -406,6 +407,8 @@ def main() -> None:
     base, base_pairs = score(base_bins, truth, protocol)
     out["base"] = base
     print(f"{args.site}: base reproduces the run: {base}", flush=True)
+    if args.only_base:
+        return
     classes, twin_same, n_reach = loss_classes(ds, run, base_pool, base_pairs, truth, split_truth,
                                                origin, taxa)  # fmt: skip
     out["loss_classes"] = {

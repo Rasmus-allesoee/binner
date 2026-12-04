@@ -53,7 +53,8 @@ for ds in $SITES; do
     continue
   fi
   echo "[$(date -u +%FT%TZ)] start $ds"
-  pixi run python "$HERE/headroom.py" "$ds" --graph --threads 32 --workers 20 \
+  # A hang (E054's first job) ends after 3 hours instead of holding the VM to its cap.
+  timeout 3h pixi run python "$HERE/headroom.py" "$ds" --graph --threads 32 --workers 20 \
     > "$D/logs/$ds.log" 2>&1
   rc=$?
   gcloud storage cp "$D/logs/$ds.log" "$OUT/$ds-$BINNER_JOB_ID.log" > /dev/null 2>&1
