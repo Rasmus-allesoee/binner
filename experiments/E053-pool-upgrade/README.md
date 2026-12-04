@@ -1,6 +1,6 @@
 # E053 — v0's pool upgrade: tolerant marker cannot-links and cluster-and-split candidates
 
-Status: running (2026-12-04) · Verdict: —
+Status: done (2026-12-04) · Verdict: keep tolerant cannot-links (t4 added beside the strict groups, now the default); drop cluster-and-split
 Branch: exp/E053-pool-upgrade (if code moves to `src/`) · Datasets: `cami2-oral`, `cami2-gastrointestinal`, `cami2-skin` (multi-split), the three MAM targets
 
 ## Question
@@ -187,6 +187,79 @@ workers, about 11–15 minutes, and the 32-run grid four rounds; with the
 graph that is +27 to +31 and about +57 minutes. CS's graph alone (15.5
 minutes) is over the 15-minute budget.
 
+**MAM targets on the Mac** (`configs/e053.yaml`, commit `57f3e35`, label
+`E053-mam`; against E051's `E051-mam-check` runs of the default):
+
+| Target | Default (E051) | E053 | Run id |
+| --- | ---: | ---: | --- |
+| Oral s6 | 57 / 58 | 57 / 58 | `20261204T130213Z-4ba9f1` |
+| Gastrointestinal s0 | 28 / 37 | 29 / 38 | `20261204T130303Z-3fe28e` |
+| Skin s1 | 28 / 36 | 28 / 36 | `20261204T130830Z-a975c0` |
+| Sum | 113 / 131 | 114 / 132 | |
+
+NC on all contigs / at ≥ 2 kb. No target loses a genome; fragment-required
+NC is 66 against 65 (GI 15 against 14), purity unchanged. The GI and Skin runs are marked dirty: I
+was editing `docs/lessons.md` and `docs/plan.md` while they ran; no code
+differed from the commit.
+
+**The VM job** `20261204t130040z-e053` (commit `57f3e35`, Spot
+n2-standard-32, `configs/e053.yaml`, label `E053`) ran from 13:02 to 13:45
+UTC, 43 minutes, with no preemption. All three runs exited 0; the VM
+stopped itself and the job disk was deleted. Against E051's runs of the
+default (same protocol; NC on all contigs / at ≥ 2 kb):
+
+| Site | Default (E051) | E053 | Fragment-required | Pairs | MQ | Purity | Assigned | Run id |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Gastrointestinal | 161 / 171 | 168 / 177 | 114 (105) | 324 (296) | 201 (196) | 98.3% (98.2%) | 81.3% (78.6%) | `20261204T130250Z-6a80b3` |
+| Skin | 186 / 212 | 194 / 220 | 129 (119) | 350 (337) | 258 (255) | 95.8% (95.7%) | 57.9% (57.2%) | `20261204T130828Z-765515` |
+| Oral | 196 / 228 | 202 / 234 | 150 (143) | 457 (446) | 261 (261) | 96.1% (96.1%) | 46.5% (46.2%) | `20261204T132329Z-b9b5db` |
+| Sum | 543 / 611 | **564 / 631** | 393 (367) | 1,131 (1,079) | 720 (712) | | | |
+
+Default values in brackets.
+- **The VM runs give exactly the offline numbers** on every site and
+  metric: the offline evaluation was faithful.
+- *Runtime:* without the marker search (E051's tables were reused, as the
+  plan said), the runs took 5.2, 14.3 and 20.9 minutes against the
+  default's 5.4, 15.4 and 22.8; selection 2.5 minutes against 2.7 in all.
+  The extra groups cost nothing measurable; the stage differences are
+  machine noise. The main process's peak memory stayed below the
+  default runs' (which also ran the marker search).
+- The pools hold 1,176, 830 and 618 more candidates (2,272, 1,625 and
+  1,210 groups in all), against 270,000–790,000 per site.
+
 ## Verdict and next
 
-(after the measurements)
+**Keep tolerant groups; drop cluster-and-split.** `configs/e053.yaml`
+(long-contig groups at tolerances 0 and 4) becomes `configs/default.yaml`
+(D032).
+- *Rule A:* t4-added gains 21 NC (564 against 543, +3.9%), loses on no site,
+  raises fragment-required NC (393 against 367) and NC at ≥ 2 kb (631
+  against 611). The VM job confirms it end to end at no runtime cost.
+- *Rule B:* fails on both counts. On top of the tolerant groups CS adds 3–4
+  NC (the rule asks for 6), and on Oral even its 8-run sub-grid adds about
+  27–31 minutes against a 15-minute budget (all 96 runs: +102 against
+  SC's 30). Cluster-and-split is deleted from `src/binner` (commit
+  `57f3e35`); `offline.py`'s CS step needs the commit before it,
+  `279525a`.
+- *Promotion (AGENTS.md):* wins NC on the dev suite overall (multi-split
+  564 against 543, MAM targets 114 against 113) and loses on no dev
+  dataset.
+
+**For the owner's question** (does CS's gain justify its runtime): no. With
+the tolerant groups in the pool, CS would buy 3–4 genomes (under 1%) for
+3.4× v0's runtime on the largest site.
+
+**What remains of the long-contig losses:** 42 pairs; 20 whose long
+contigs are not kNN neighbours, and 21 that single linkage joins into
+another genome's group first. An order-free grouping (for example
+marker-constrained agglomeration that compares whole groups, or a matching
+over candidate unions) could reach the second half; the first half needs a
+better representation, the same target as composition twins.
+
+**Next:** M3's targets 3–4 (plan.md): the taxonomy headroom diagnostic,
+or twins and short contigs. The headroom diagnostic is cheap, dev-only and
+decides whether a reference database is worth its cost, so it goes first.
+
+**Cost.** Offline work on the Mac (about 2 hours of runs). The VM job: 43
+minutes on Spot n2-standard-32 with a 50 GB pd-balanced disk, about $0.8
+with the VM's start and stop.

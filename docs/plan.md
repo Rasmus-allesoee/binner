@@ -235,8 +235,9 @@ TaxVAMB's published numbers. Everything is decided on dev data and
 published numbers; the test sites stay sealed until M3's milestone run.
 
 **Where v0 stands.**
-- *Dev:* 543 NC on all contigs on the multi-split sites. Selection takes 95%
-  of the pool's 570-genome ceiling, so the pool is the limit.
+- *Dev:* 543 NC on all contigs on the multi-split sites at M3's start, 564
+  after E053. Selection takes 95% of the pool's 570-genome ceiling (E051),
+  so the pool is the limit.
 - *Reachable genomes no candidate recovers (E051):* 119 short-contig, 113
   contaminated, 99 composition twins (58 on Oral), 39 long-contig.
 - *Against TaxVAMB 2026 at ≥ 2 kb (published; our evaluator gives the same
@@ -246,14 +247,16 @@ published numbers; the test sites stay sealed until M3's milestone run.
 
 **Targets, in E051's order, each measured offline on the logged dev pools
 first:**
-1. **A combined SC + CS pool.** DAS Tool on the union of both pools gains
-   4–5 genomes per site offline (557 against 543); no new idea needed. The
-   cost is CS's runtime (1.6–4.8× SC's), so share features and markers
-   between the two.
-2. **Marker cannot-links that tolerate a few duplicated families.** 70 of
-   100 lost long-contig genome-sample pairs are blocked by E050's strict
-   cannot-links. E051's logged `candidates.npz` has no graph edges, so the
-   groups are rebuilt from the dev inputs.
+1. **A combined SC + CS pool.** *Dropped (E053, D032).* On top of the
+   tolerant groups CS adds 3–4 genomes, not the 14 it added to the strict
+   pool, and on Oral it costs 102 minutes against SC's 30.
+   Cluster-and-split is deleted from `src/binner`.
+2. **Marker cannot-links that tolerate a few duplicated families.** *Done
+   (E053, D032):* groups tolerating 4 duplicated families, added beside
+   the strict ones, gain 21 NC (564 against 543), confirmed end to end by
+   the VM job at no runtime cost; they are the default. Still open: 42
+   long-contig pairs, half not kNN neighbours, half lost to single
+   linkage's join order.
 3. **Composition twins and short contigs: a better representation.**
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,

@@ -242,6 +242,32 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   whose last-written file exists, and reconcile leftovers only after the
   job ends (`fetch.py --final`).
 
+## v0's pool upgrade (E053, 2026-12-04)
+
+- **Cannot-links should tolerate a few duplicated markers.** Allowing a
+  long-contig group up to 4 marker families on two or more of its contigs
+  (counted over the whole group) brings back 56 of the 70 genome–sample
+  pairs that E050's strict rule blocked. Added beside the strict groups,
+  it gains 21 NC on the multi-split dev sites offline (564 against 543),
+  with every site gaining. Only one blocked copy has more than 4
+  duplicated families.
+- **Add a looser candidate set beside the strict one; do not replace it.**
+  Replacing the strict groups loses up to 7 of their selected pairs;
+  adding them loses 1. Selection picks the better version when both are
+  in the pool.
+- **Single linkage's greed is the next long-contig limit.** Of the 42
+  long-contig pairs still lost, 20 have long contigs that are not kNN
+  neighbours (representation), and 21 have long contigs that are
+  neighbours within the tolerance, but one of them joined another
+  genome's group first. An order-free grouping could reach them.
+- **Gains from different mechanisms overlap; measure them together.** CS
+  candidates gained 14 genomes on the strict pool (E051), but only 3–4 on
+  top of the tolerant groups: both were recovering long-contig genomes.
+- **Price a candidate source by its slowest site.** CS's single graph over
+  all of Oral's samples took 15.5 minutes, and its Leiden grid 87, against
+  30 for the whole split-and-cluster run. Memory caps the Leiden workers
+  at 9 on that graph, so the cost grows faster than the edge count.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

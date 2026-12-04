@@ -274,10 +274,12 @@ def test_tolerant_group_sets_join_the_pool(marker_community, test_panel, tmp_pat
 
 
 def test_long_group_tolerances_are_a_config_key():
-    v0 = Config.from_yaml("configs/default.yaml")
-    assert v0.as_dict()["long_groups_tolerances"] == [0]
+    # The key's default keeps D030's config and its logged digest; D032 turns it on.
+    v0 = Config.from_yaml("configs/e051-sc.yaml")
+    assert v0.as_dict()["long_groups_tolerances"] == [0] and v0.digest() == "d45935f0fe6d"
     on = Config(**{**v0.__dict__, "long_groups_tolerances": [0, 4]})
     assert on.long_groups_tolerances == (0, 4) and on.digest() != v0.digest()
+    assert on.digest() == Config.from_yaml("configs/default.yaml").digest()
     for bad in ([], [-1], [0, 0], [1.5], [True]):
         with pytest.raises(ValueError, match="long_groups_tolerances"):
             small(long_groups_tolerances=bad)

@@ -4,6 +4,41 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D032 — 2026-12-04: tolerant long-contig cannot-links join the default; cluster-and-split is deleted
+
+**Decision.**
+- `configs/default.yaml` becomes `configs/e053.yaml` (digest
+  `60372490793e`): the D030 default plus a second set of long-contig groups
+  whose marker cannot-links tolerate up to 4 families carried by two or
+  more contigs of a group (`long_groups_tolerances: [0, 4]`). The strict
+  groups stay beside them.
+- Cluster-and-split is deleted from `src/binner` (`multisplit` is `off` or
+  `split-and-cluster`), with `configs/e051-cs.yaml`.
+
+**Why.**
+- E053's rules were written before measuring. Tolerant groups at t = 4,
+  added beside the strict ones, gain 21 NC on the multi-split dev sites
+  (564 against 543), raise fragment-required NC (393 against 367) and NC
+  at ≥ 2 kb (631 against 611), and lose on no site. The MAM targets give
+  114 against 113. A Spot VM job reproduced the offline numbers exactly at
+  no runtime cost.
+- On top of the tolerant groups, CS candidates add 3–4 NC (the rule asked
+  for 6). On Oral their graph alone takes 15.5 minutes, over the
+  15-minute budget, and all 96 Leiden runs add 102 minutes to SC's 30.
+  E051 kept CS only for a combined pool.
+
+**Alternatives.**
+- *Replace the strict groups:* 563 at t = 4; it loses up to 7 of the strict
+  groups' selected pairs.
+- *Other tolerances:* t = 1 and 2 gain 15–16, 5% of the group's families
+  gains 20.
+- *Keep CS for its 3–4 genomes:* not worth 3.4× v0's runtime on the
+  largest site; Git and the E051 and E053 notes keep it.
+
+**Revisit** if a later representation makes CS's single graph cheap (for
+example approximate kNN), or if an order-free grouping replaces single
+linkage.
+
 ## D031 — 2026-12-04: M2 closes on the test sites; M3 opens with E051's targets and the taxonomy question
 
 **Decision.**
