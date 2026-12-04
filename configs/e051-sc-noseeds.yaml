@@ -1,5 +1,5 @@
 # E051: split-and-cluster without fixed Leiden seeds, the clean contrast with
-# cluster-and-split (configs/e051-cs.yaml), which cannot fix seeds.
+# cluster-and-split, which cannot fix seeds (configs/e051-cs.yaml; both deleted in E053).
 method: v0
 min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
 kmer_k: 4

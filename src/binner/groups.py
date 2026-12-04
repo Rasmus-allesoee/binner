@@ -12,19 +12,26 @@ Inputs:
 - marker copy counts per contig (contigs x families, from `binner.markers`);
 - the kNN graph's undirected edges (u, v) and their squared feature distances d
   (`binner.graph.knn_edges`);
-- the length floor `min_bp` for a long contig.
+- the length floor `min_bp` for a long contig;
+- the tolerance `max_duplicated` (E053).
 
 Method: single linkage over the graph's edges between two long contigs, in
-order of increasing distance (ties by contig index). Two groups join only if
-they share no marker family: a single-copy family seen twice means two genomes,
-so marker families are cannot-links. Contigs without markers join freely along
-edges. Only contigs that the graph already calls neighbours can ever join,
-which keeps far-apart partial genomes from adding up to a complete-looking
-chimera.
+order of increasing distance (ties by contig index). A single-copy marker
+family carried by two contigs of a group suggests two genomes, so families act
+as cannot-links: a join is refused if the merged group would have more than
+`max_duplicated` families carried by two or more of its contigs. The count is
+over the whole merged group, so tolerance cannot pile up join after join. At
+0 (E050) two groups join only if they share no family; real genomes carry a
+few duplicated "single-copy" markers, and E051 found that this strict rule
+blocks 70 of 100 lost long-contig genome-sample pairs. Contigs without markers
+join freely along edges. Only contigs that the graph already calls neighbours
+can ever join, which keeps far-apart partial genomes from adding up to a
+complete-looking chimera.
 
 Output: every union formed, in the order formed, as a candidate named
-`G.<i>`. Groups are added to the pool; selection keeps whichever version of a
-genome scores best. E050 recovers 10 of E049's 16 long-contig genomes this way.
+`<prefix>.<i>`. Groups are added to the pool; selection keeps whichever version
+of a genome scores best. E050 recovers 10 of E049's 16 long-contig genomes this
+way.
 """
 
 from __future__ import annotations
@@ -40,8 +47,12 @@ def long_contig_groups(
     v: np.ndarray,
     d: np.ndarray,
     min_bp: int,
+    max_duplicated: int = 0,
+    prefix: str = "G",
 ) -> list[tuple[str, np.ndarray]]:
     """Unions of long contigs formed by cannot-linked single linkage over kNN edges."""
+    if max_duplicated < 0:
+        raise ValueError("max_duplicated must be >= 0")
     lengths = np.asarray(lengths)
     long = lengths >= min_bp
     u, v, d = np.asarray(u), np.asarray(v), np.asarray(d)
@@ -50,13 +61,16 @@ def long_contig_groups(
     order = np.lexsort((b, a, d))
     counts = sparse.csr_matrix(counts)
     root: dict[int, int] = {}
-    families: dict[int, set[int]] = {}
+    families: dict[int, dict[int, int]] = {}  # family -> contigs of the group carrying it
+    duplicated: dict[int, int] = {}  # families carried by two or more contigs
     members: dict[int, list[int]] = {}
 
     def find(i: int) -> int:
         if i not in root:
             root[i] = i
-            families[i] = set(counts.indices[counts.indptr[i] : counts.indptr[i + 1]].tolist())
+            found = counts.indices[counts.indptr[i] : counts.indptr[i + 1]].tolist()
+            families[i] = dict.fromkeys(found, 1)
+            duplicated[i] = 0
             members[i] = [i]
             return i
         while root[i] != i:
@@ -67,11 +81,23 @@ def long_contig_groups(
     groups: list[tuple[str, np.ndarray]] = []
     for t in order:
         x, y = find(int(a[t])), find(int(b[t]))
-        if x == y or families[x] & families[y]:
+        if x == y:
+            continue
+        small, big = sorted((families[x], families[y]), key=len)
+        both = new = 0  # families duplicated in both groups; families first duplicated here
+        for family, count in small.items():
+            other = big.get(family, 0)
+            both += count >= 2 and other >= 2
+            new += count == 1 and other == 1
+        merged = duplicated[x] + duplicated[y] - both + new
+        if merged > max_duplicated:
             continue
         x, y = min(x, y), max(x, y)
         root[y] = x
-        families[x] |= families.pop(y)
+        for family, count in families.pop(y).items():
+            families[x][family] = families[x].get(family, 0) + count
+        duplicated[x] = merged
+        del duplicated[y]
         members[x] += members.pop(y)
-        groups.append((f"G.{len(groups)}", np.array(sorted(members[x]), dtype=np.int64)))
+        groups.append((f"{prefix}.{len(groups)}", np.array(sorted(members[x]), dtype=np.int64)))
     return groups

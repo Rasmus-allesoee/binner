@@ -30,17 +30,21 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   - candidate pool: every cluster with a marker gene from every run, plus
     every long contig alone, plus optionally (`long_groups_min_bp`,
     `binner.groups`) every group of long contigs formed by single linkage
-    along the kNN graph with marker cannot-links;
+    along the kNN graph with marker cannot-links, one set of groups per
+    tolerance in `long_groups_tolerances` (E053: how many marker families
+    may sit on two or more contigs of a group; 0, the default, is E050's
+    strict rule);
   - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults,
     or with exact score ties ranked by size before N50
     (`dastool_tie_break`);
   - multi-split inputs (`binner.multisplit`, E051): with a sample separator
     and `multisplit` on, no candidate mixes samples and DAS Tool runs once
     per sample. `split-and-cluster` builds the graph, Leiden grid, seeds and
-    long-contig groups per sample on features z-scored over all samples;
-    `cluster-and-split` builds one graph and grid over all samples, splits
-    every cluster by sample, and follows only same-sample edges for groups.
-    With one sample both are the single-sample pipeline, bin for bin.
+    long-contig groups per sample on features z-scored over all samples.
+    With one sample it is the single-sample pipeline, bin for bin. E051 also
+    had VAMB's `cluster-and-split` (one graph and grid over all samples,
+    every cluster split by sample); E053 deleted it, because its extra
+    genomes did not pay for its runtime.
 
   It has no learned representation yet.
 
@@ -92,7 +96,8 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     `extra_members[extra_offsets[k]:extra_offsets[k + 1]]`).
     `binner.pipeline.load_pool` rebuilds the pool from it, in pipeline order.
     Pool candidates are named `L<run>.<label>`, `S.<contig index>` and, for
-    groups of long contigs, `G.<i>`. Files from E049's runs lack the fields
+    groups of long contigs, `G.<i>` (tolerance 0) or `G<t>.<i>` (tolerance
+    t). Files from E049's runs lack the fields
     added in E050 (`has_marker`, `extra_*`), and older files those added in
     E051 (`samples`, `sample_names`).
   - `selection.tsv`: one row per bin, giving its source candidate, whether it

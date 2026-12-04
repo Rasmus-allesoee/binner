@@ -1,0 +1,12 @@
+{
+ "lost_long_contig_pairs": 51,
+ "sharing_a_family": 43,
+ "tolerance": 4,
+ "in_pool": 34,
+ "in_pool_sharing_a_family": 33,
+ "selected": 27,
+ "still_lost": {
+  "connected and tolerated, joined elsewhere first": 12,
+  "long contigs not kNN-connected": 5
+ }
+}

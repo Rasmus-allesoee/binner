@@ -250,3 +250,38 @@ def test_keys_added_later_keep_old_digests_at_their_default():
         Config(method="v0", dastool_tie_break="length")
     with pytest.raises(ValueError, match="do not apply"):
         Config(dastool_tie_break="size")  # a v0 key on the floor
+
+
+def test_tolerant_group_sets_join_the_pool(marker_community, test_panel, tmp_path):
+    # E053: one group set per tolerance; 0 keeps E050's strict groups and their names.
+    strict = small(long_groups_min_bp=5000, dastool_tie_break="size")
+    both = small(long_groups_min_bp=5000, dastool_tie_break="size", long_groups_tolerances=[0, 4])
+    run(
+        marker_community["contigs"], marker_community["depth"], strict, tmp_path / "strict",
+        refs_dir=marker_community["root"],
+    )  # fmt: skip
+    two = run(
+        marker_community["contigs"], marker_community["depth"], both, tmp_path / "both",
+        refs_dir=marker_community["root"],
+    )  # fmt: skip
+    assert evaluate(two.binning, load_truth(marker_community["truth"]))["nc"] == 3
+    names = [name for name, _ in load_pool(tmp_path / "both" / "candidates.npz", 5500)]
+    strict_names = [name for name, _ in load_pool(tmp_path / "strict" / "candidates.npz", 5500)]
+    n_strict = sum(name.startswith("G.") for name in strict_names)
+    assert sum(name.startswith("G.") for name in names) == n_strict
+    assert sum(name.startswith("G4.") for name in names) > 0
+    assert two.stats["long_groups"] == len([n for n in names if n.startswith(("G.", "G4."))])
+
+
+def test_long_group_tolerances_are_a_config_key():
+    # The key's default keeps D030's config and its logged digest; D032 turns it on.
+    v0 = Config.from_yaml("configs/e051-sc.yaml")
+    assert v0.as_dict()["long_groups_tolerances"] == [0] and v0.digest() == "d45935f0fe6d"
+    on = Config(**{**v0.__dict__, "long_groups_tolerances": [0, 4]})
+    assert on.long_groups_tolerances == (0, 4) and on.digest() != v0.digest()
+    assert on.digest() == Config.from_yaml("configs/default.yaml").digest()
+    for bad in ([], [-1], [0, 0], [1.5], [True]):
+        with pytest.raises(ValueError, match="long_groups_tolerances"):
+            small(long_groups_tolerances=bad)
+    with pytest.raises(ValueError, match="do not apply"):
+        Config(long_groups_tolerances=[0, 4])

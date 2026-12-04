@@ -519,18 +519,18 @@ everywhere (D024); on Oral its BAM run gives 163 / 172.
   against TaxVAMB 2026's 160. MetaBAT2 is far above every published number,
   partly from our depth input (E047).
 
-**Our binner on the dev suite** (same protocol; run ids in the E050 and E051
-notes). v0 with `configs/default.yaml` (split-and-cluster on the multi-split
-sites; the MAM targets bin identically with E050's config):
+**Our binner on the dev suite** (same protocol; run ids in the E051 and E053
+notes). v0 with `configs/default.yaml` since D032 (E053: tolerant long-contig
+groups), and with D030's default (E051) before it:
 
-| Dataset | v0 | SemiBin2 |
-| --- | ---: | ---: |
-| Oral, multi-split | 196 / 228 | 156 / 167 |
-| Gastrointestinal, multi-split | 161 / 171 | 153 / 159 |
-| Skin, multi-split | 186 / 212 | 142 / 165 |
-| Oral s6, MAM | 57 / 58 | 52 / 53 |
-| Gastrointestinal s0, MAM | 28 / 37 | 21 / 21 |
-| Skin s1, MAM | 28 / 36 | 14 / 16 |
+| Dataset | v0 (D032) | v0 (D030) | SemiBin2 |
+| --- | ---: | ---: | ---: |
+| Oral, multi-split | 202 / 234 | 196 / 228 | 156 / 167 |
+| Gastrointestinal, multi-split | 168 / 177 | 161 / 171 | 153 / 159 |
+| Skin, multi-split | 194 / 220 | 186 / 212 | 142 / 165 |
+| Oral s6, MAM | 57 / 58 | 57 / 58 | 52 / 53 |
+| Gastrointestinal s0, MAM | 29 / 38 | 28 / 37 | 21 / 21 |
+| Skin s1, MAM | 28 / 36 | 28 / 36 | 14 / 16 |
 
 **Milestone runs on the sealed test sites.** M2's first (E052, 2026-12-04,
 commit `8a9e91f`): v0 with `configs/default.yaml` (D030) and tier 1, same

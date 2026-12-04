@@ -1,8 +1,10 @@
-"""Long-contig groups: single linkage over kNN edges between long contigs, marker cannot-links."""
+"""Long-contig groups: single linkage over kNN edges between long contigs, marker cannot-links
+(strict, E050, or tolerating a few duplicated families, E053)."""
 
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from scipy import sparse
 
 from binner.groups import long_contig_groups
@@ -73,3 +75,44 @@ def test_no_long_contigs_means_no_groups():
     counts = counts_matrix([[0], [1]])
     u, v, d = edges((0, 1, 1.0))
     assert long_contig_groups(np.array([1000, 2000]), counts, u, v, d, min_bp=100_000) == []
+
+
+def test_a_tolerance_lets_genomes_with_a_duplicated_marker_join():
+    # One genome: contig 1 carries family 0 again (a real duplicated marker).
+    counts = counts_matrix([[0, 1, 2], [0, 3]])
+    lengths = np.full(2, 400_000)
+    u, v, d = edges((0, 1, 1.0))
+    assert long_contig_groups(lengths, counts, u, v, d, min_bp=100_000) == []
+    groups = long_contig_groups(lengths, counts, u, v, d, min_bp=100_000, max_duplicated=1)
+    assert as_lists(groups) == [("G.0", [0, 1])]
+
+
+def test_the_tolerance_counts_the_whole_merged_group():
+    # Each join alone adds one duplicated family; together they would make two.
+    counts = counts_matrix([[0, 1], [0, 2], [1, 3]])
+    lengths = np.full(3, 300_000)
+    u, v, d = edges((0, 1, 1.0), (1, 2, 2.0))
+    one = long_contig_groups(lengths, counts, u, v, d, min_bp=100_000, max_duplicated=1)
+    assert as_lists(one) == [("G.0", [0, 1])]
+    two = long_contig_groups(lengths, counts, u, v, d, min_bp=100_000, max_duplicated=2)
+    assert as_lists(two) == [("G.0", [0, 1]), ("G.1", [0, 1, 2])]
+
+
+def test_a_family_already_duplicated_in_both_groups_counts_once():
+    # Groups {0, 1} and {2, 3} each carry family 0 twice; joining them keeps one
+    # duplicated family (0) and adds none.
+    counts = counts_matrix([[0, 1], [0, 2], [0, 3], [0, 4]])
+    lengths = np.full(4, 300_000)
+    u, v, d = edges((0, 1, 1.0), (2, 3, 1.5), (1, 2, 2.0))
+    groups = long_contig_groups(lengths, counts, u, v, d, min_bp=100_000, max_duplicated=1)
+    assert as_lists(groups) == [("G.0", [0, 1]), ("G.1", [2, 3]), ("G.2", [0, 1, 2, 3])]
+
+
+def test_tolerant_groups_take_their_own_prefix_and_reject_negative_tolerances():
+    counts = counts_matrix([[0], [1]])
+    u, v, d = edges((0, 1, 1.0))
+    lengths = np.full(2, 200_000)
+    groups = long_contig_groups(lengths, counts, u, v, d, 100_000, max_duplicated=4, prefix="G4")
+    assert as_lists(groups) == [("G4.0", [0, 1])]
+    with pytest.raises(ValueError, match="max_duplicated"):
+        long_contig_groups(lengths, counts, u, v, d, 100_000, max_duplicated=-1)
