@@ -268,6 +268,43 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   30 for the whole split-and-cluster run. Memory caps the Leiden workers
   at 9 on that graph, so the cost grows faster than the edge count.
 
+## Taxonomy headroom (E054, 2026-12-04)
+
+- **Perfect species labels would add a lot on CAMI II.** On the multi-split
+  dev sites, D032's 564 NC would grow by:
+  - +116 with labels on every contig;
+  - +63 with species on contigs ≥ 2 kb;
+  - +26 with only the genus.
+  The robust use is dropping kNN edges between contigs of different labels
+  before Leiden. Label-constrained long-contig groups add nothing.
+- **Labels mostly fix contaminated candidates, not twins.**
+  - Species labels split candidates that mix two species, and selection
+    then finds cleaner ones.
+  - Short contigs gain only if they carry a label, so a classifier needs
+    label propagation (Taxometer-like) to reach them.
+- **Composition twins are strains of one species, with near-identical
+  depth.**
+  - 160 of 167 missed twin pairs are same-species strains from different
+    CAMI OTUs; 70 even share their NCBI taxid.
+  - Their log-depth centres differ by about one depth spread, against 27–270
+    for random pairs of different species. Cross-mapping between strains is
+    the likely reason.
+  - A strain-aware depth, not taxonomy, is the lever for twins.
+- **CAMI II rewards reference overlap.** Labelling contigs with their
+  genome's own NCBI taxid, which a RefSeq-based classifier can do, gives
+  +245 NC (43%). Compare reference-assisted results only with
+  reference-assisted ones, and prefer species-representative databases.
+- **DNA language models offer species separation, not strains.** DNABERT-S
+  and CompleteBin target species; no paper evaluates strains. Perfect
+  species labels bound what species-level separation can add.
+- **A VM experiment script must not be able to hang the VM to its cap.**
+  - Three E054 jobs hung when spawned Leiden workers could not reopen their
+    pool's semaphore. The cause is still unknown: the pipeline's spawn pools
+    and a minimal check both work.
+  - Fork workers fixed it.
+  - Run each phase under `timeout`, stop the job at the first failed site,
+    and check progress from the bucket, not by SSH.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

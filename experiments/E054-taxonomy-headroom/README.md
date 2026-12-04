@@ -1,6 +1,6 @@
 # E054 — Taxonomy headroom: what perfect species labels would add to v0
 
-Status: running (2026-12-04) · Verdict: —
+Status: done (2026-12-04) · Verdict: keep (species labels on contigs ≥ 2 kb: +63 NC; genus: +26); build a reference-assisted taxonomy mode, starting with a real classifier on Skin
 Branch: none (experiments only; nothing in `src/`) · Datasets: `cami2-oral`, `cami2-gastrointestinal`, `cami2-skin` (multi-split)
 
 ## Question
@@ -173,8 +173,127 @@ GenomeOcean, bioRxiv 2025):
 
 ## Results
 
-(after the measurements)
+**Runs.**
+- *VM job* `20261204t191828z-e054` (commit `fdb2fe5`, Spot n2-standard-32), 19:20–22:03 UTC. All three sites exited 0; the VM stopped itself and its disk was deleted.
+- *Inputs:* E053's logged runs of the D032 default: GI `20261204T130250Z-6a80b3`, Skin `20261204T130828Z-765515`, Oral `20261204T132329Z-b9b5db`.
+- *Reproduction:* on every site, offline DAS Tool gives exactly the run's bins, and the rebuilt Leiden grid exactly the run's labels.
+- *The Mac pilot on GI* (`pilot-mac-cami2-gastrointestinal.json`, models without `N`) gives the same numbers as the VM, use for use.
+- The numbers below are offline evaluations by the harness's evaluator, not logged binner runs.
+
+**Headroom.** Distinct NC genomes on all contigs, per site and summed; H is the gain over D032's 564; the ≥ 2 kb column is summed.
+
+| Labels | Use | GI | Skin | Oral | Sum | H | ≥ 2 kb | Fragment-req. |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| none (D032) | — | 168 | 194 | 202 | 564 | — | 631 | 393 |
+| `S` species, all | (d) label candidates | 189 | 273 | 218 | 680 | +116 | 756 | 512 |
+| `S` | (a) graph | 185 | 275 | 215 | 675 | +111 | 761 | 505 |
+| `S` | (b) split | 182 | 240 | 218 | 640 | +76 | 741 | 471 |
+| **`S2k` species ≥ 2 kb** | **all** | **185** | **228** | **214** | **627** | **+63** | **734** | **459** |
+| `S2k` | (a) graph | 184 | 225 | 212 | 621 | +57 | 709 | 453 |
+| `S2k` | (d) label candidates | 182 | 215 | 213 | 610 | +46 | 712 | 442 |
+| `S2k` | (b) split | 179 | 213 | 214 | 606 | +42 | 720 | 437 |
+| `S5k` species ≥ 5 kb | (b) split / (d) | 174 / 180 | 205 / 203 | 211 / 207 | 590 | +26 | 657 | 421 |
+| `G` genus, all | (d) label candidates | 174 | 216 | 205 | 595 | +31 | 667 | 425 |
+| **`G2k` genus ≥ 2 kb** | **(a) graph** | **172** | **211** | **207** | **590** | **+26** | **664** | **420** |
+| `G2k` | all | 173 | 206 | 205 | 584 | +20 | 667 | 413 |
+| `N` genome's taxid | (d) label candidates | 195 | 344 | 270 | 809 | +245 | 932 | 655 |
+| `N` | (a) graph | 190 | 326 | 260 | 776 | +212 | 914 | 616 |
+
+- **(c) label-constrained groups add nothing** (+0 to +2 under every model):
+  the long-contig groups already rarely join two species.
+- **No site loses.** `S2k` all gains +17, +34 and +12 (GI, Skin, Oral); `G2k`
+  (a) gains +4, +17 and +5. Both lose at most 4 pairs per site. Purity rises
+  slightly (97% against 96.7%).
+- **Skin has most of the headroom.** At ≥ 2 kb, Skin goes from 220 to 288
+  with `S2k` and to 243 with `G2k`. TaxVAMB reports 247 there (published;
+  our evaluator gives the same tool 90–99% of its count).
+- **Where the gains come from.** These are the genome–sample pairs D032
+  misses, by loss class:
+
+  | Class (D032 misses) | Pairs | `S` (a) | `S2k` all | `G2k` (a) | `N` (d) |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | contaminated (mixed with another genome) | 148 | 66 | 33 | 11 | 103 |
+  | in the pool, not selected | 66 | 35 | 21 | 20 | 35 |
+  | short-contig | 193 | 27 | 9 | 4 | 108 |
+  | twin | 167 | 4 | 2 | 1 | 77 |
+  | mid- and long-contig | 78 | 3 | 16 | 0 | 37 |
+
+  Species labels mostly clean candidates that mix two species, which also
+  lets selection take better candidates. Short contigs gain only when they
+  are themselves labelled (`S`, not `S2k`).
+
+**Twins are strains of one species** (`twins.py`, `twins-<site>.json`).
+- Of the 167 twin pairs D032 misses, 160 mix two genomes of the same species
+  (they come from different CAMI OTUs), and 70 of those share their NCBI
+  taxid. Species labels fix 2–4 of them.
+- Their depth profiles are almost identical too. The distance between the
+  two copies' log-depth centres is a median 0.8, 0.9 and 1.2 times the
+  missed copy's own depth spread (GI, Skin, Oral). For random pairs of
+  different species it is 27–270 times. Only about half the twins exceed
+  1.0 and 0–27% exceed 2.0.
+- Since the strains' abundances were simulated independently, the likely
+  cause is cross-mapping: reads of either strain align almost equally well
+  to both, so both get the pair's summed depth.
+
+**Reference overlap.** `N` labels each contig with its genome's own NCBI
+taxid. That is what a classifier built on NCBI RefSeq can return on CAMI
+II, whose genomes are 2017 RefSeq genomes. `N` more than doubles the
+species gain (+245, 43%) and fixes 77 twin pairs; at ≥ 2 kb Skin reaches
+382. Published CAMI II numbers from NCBI-based annotation (TaxVAMB's
+Kraken2 and Centrifuge runs) can draw on this.
+
+**Costs and an incident.**
+- The three earlier VM jobs hung at their first Leiden grid. A spawned
+  worker could not reopen its pool's semaphore (`FileNotFoundError` in
+  `SemLock._rebuild`), and the main process then waited idle.
+  - It happened with fork selection pools before the grid (job
+    `20261204t151319z-e054`, stopped by hand after 1 h 14 min), with spawn
+    pools (`20261204t163309z-e054`, 40 min), and with the grid alone in its
+    own process (`20261204t172816z-e054`, ended by its 90-minute timeout
+    after 1 h 31 min).
+  - The pipeline's own spawn Leiden pools work on the same VM.
+  - `spawncheck.py` started a spawn Leiden pool from a light and from a
+    heavy main module in the fourth job: both passed (7 and 11 s).
+  - So the cause is specific to `headroom.py`'s real inputs and remains
+    unexplained. The fourth job used fork workers for the grid.
+- In all, about 6.1 VM-hours (about $5.7, of which $3.1 for the hung
+  jobs), against the plan's $2.5–3. The Mac pilot took 70 minutes.
 
 ## Verdict and next
 
-(after the measurements)
+**Keep: taxonomy is worth building, as a separately reported,
+reference-assisted mode.** Under the rule written before measuring:
+- H(`S2k`) = 63 ≥ 28, with every site gaining (+17, +34, +12);
+- H(`G2k`) = 26 ≥ 11, so the gain holds even for genus-only labels.
+
+What the oracle says about building it:
+- **Uses:** graph cannot-links (a) are the robust core: +57 with species
+  labels on contigs ≥ 2 kb, +26 with genus labels. Label candidates (d) and
+  splits (b) add to it at species level (*all*: +63).
+- **Short contigs** gain only if they are labelled. Labels propagated from
+  the ≥ 2 kb contigs, as TaxVAMB's Taxometer does, are the way to reach
+  them (the `S` model, +116, bounds it).
+- **Taxonomy does not solve twins.** 160 of 167 are same-species strains
+  with near-identical depth. They need a strain-aware signal, most likely
+  depth that is not blurred by cross-mapping. They are M3's largest class
+  that labels cannot reach.
+- **Report it honestly.** On CAMI II any classifier overlaps the reference:
+  GTDB holds the species, and RefSeq holds the exact genomes (`N`: +245). A
+  taxonomy mode is therefore *reference-assisted*. It is compared only with
+  reference-assisted tools (TaxVAMB), never folded into v0's
+  reference-free headline. Use a GTDB species-representative database,
+  which cannot return strain taxids.
+
+**Next (owner's decision on the database):** E055, a real classifier on
+Skin, the dev site with most of the headroom and where TaxVAMB leads.
+- Classify its contigs, and measure label accuracy against the truth by
+  rank and contig length.
+- Rerun this note's uses with the real labels, plus a label propagation to
+  short contigs.
+- Recommended database: Metabuli with GTDB R226 species representatives
+  (378 GB, species-level labels, runs within a set RAM cap), on a temporary
+  VM disk; it is not stored in the bucket.
+- The alternative is MMseqs2 taxonomy with GTDB (TaxVAMB's recommendation;
+  size not stated, protein searches are slower).
+- Avoid RefSeq-based indexes as the headline: they return CAMI's own strain
+  taxids.

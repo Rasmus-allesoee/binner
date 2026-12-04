@@ -4,6 +4,49 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D033 — 2026-12-04: taxonomy enters M3 as a reference-assisted mode, reported apart from v0's headline
+
+**Decision.**
+- E054's taxonomy headroom passes its rule (keep). M3 builds a taxonomy
+  mode for v0, in this order:
+  1. a real classifier's labels on one dev site (Skin), checked against the
+     truth;
+  2. the uses that work with perfect labels (graph cannot-links, label
+     candidates, splits), plus label propagation to short contigs;
+  3. a config key whose default keeps v0 reference-free.
+- **The mode is reference-assisted.** Its numbers are reported separately
+  and compared only with reference-assisted tools (TaxVAMB). v0's headline
+  stays reference-free.
+- **Databases:**
+  - prefer a GTDB species-representative database, which returns species,
+    not CAMI's own strain taxids;
+  - the database choice and its cost stay the owner's decision;
+  - any database's overlap with the CAMI II genomes is recorded as a
+    limitation.
+
+**Why.**
+- With perfect labels from the truth (dev only):
+  - species on contigs ≥ 2 kb: +63 NC (564 → 627, +11%), with every site
+    gaining (Skin +34);
+  - genus on contigs ≥ 2 kb: +26;
+  - species on every contig: +116.
+  - At ≥ 2 kb, Skin would go from 220 to 288 (TaxVAMB, published: 247).
+- The genome's own NCBI taxid, which RefSeq-based classifiers can return on
+  CAMI II, gives +245. That is the reference-overlap leak to keep out of
+  any headline.
+
+**Alternatives.**
+- *Drop taxonomy and go to representation first:* rejected by the
+  pre-registered rule. But twins (160 of 167 are same-species strains)
+  need a strain-aware signal that taxonomy cannot give, so representation
+  work stays in M3.
+- *RefSeq-based classifiers (Kraken2 Standard, Metabuli
+  `refseq_standard`):* smaller (about 110 GB), but they return CAMI's
+  strain taxids. Use them only to show the leak.
+
+**Revisit** if the real classifier's species labels on Skin are far less
+accurate than the oracle's, or if the owner prefers to stay reference-free.
+
 ## D032 — 2026-12-04: tolerant long-contig cannot-links join the default; cluster-and-split is deleted
 
 **Decision.**

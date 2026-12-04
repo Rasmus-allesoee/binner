@@ -257,7 +257,10 @@ first:**
    the VM job at no runtime cost; they are the default. Still open: 42
    long-contig pairs, half not kNN neighbours, half lost to single
    linkage's join order.
-3. **Composition twins and short contigs: a better representation.**
+3. **Composition twins and short contigs: a better representation.** E054:
+   160 of the 167 missed twin pairs are same-species strains whose depth
+   profiles are nearly identical (likely cross-mapping), so a strain-aware
+   depth is the first lever for twins; taxonomy cannot reach them.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards;
@@ -266,15 +269,16 @@ first:**
    - a learned or pretrained representation (GenomeFace, COMEBin,
      SemiBin2), held to M2's rule: it must beat raw features on E044's kNN
      diagnostic.
-4. **The taxonomy question.** TaxVAMB's labels give it 9–64% more NC than
-   the best tool without taxonomy (most on Airways and Skin). dl_binner's
-   taxonomy *post-processing* (E035–E040) gained almost nothing for a
-   170 GB index. Whether labels help *inside* v0's clustering is open.
-   - First, a dev-only diagnostic: how many of the twin and short-contig
-     losses would perfect species labels fix.
-   - Then, only if that headroom is large, a real classifier on one dev
-     site. Choosing the reference database (disk, cost, and its overlap with
-     the CAMI II genomes, recorded as a limitation) is the owner's decision.
+4. **The taxonomy question.** *Headroom measured (E054, D033): keep.*
+   - Perfect species labels on contigs ≥ 2 kb would add 63 NC (genus 26,
+     species on every contig 116). Most of it is on Skin, and it comes from
+     contaminated candidates, not twins.
+   - Next: a real classifier on Skin (database: the owner's decision; GTDB
+     species representatives preferred), label propagation to short
+     contigs, and a reference-assisted mode reported apart from v0's
+     reference-free headline.
+   - A genome's own NCBI taxid (RefSeq overlap) would give +245: keep that
+     leak out of any headline.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
