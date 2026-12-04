@@ -1,15 +1,15 @@
 """E054: the species, genus and family of every CAMI II dev genome (truth; experiments only).
 
-Inputs, in `data/cami2-taxonomy/` (downloaded 2026-12-04 from CAMI's store with the
-owner's approval; MD5 equal to the store's ETags; copies in the bucket under
-`binner/datasets/cami2-taxonomy/`):
+Inputs, in `<data root>/cami2-taxonomy/` ($BINNER_DATA, default `data/`), downloaded
+2026-12-04 from CAMI's store with the owner's approval (MD5 equal to the store's
+ETags; copies in the bucket under `binner/datasets/cami2-taxonomy/`):
 - `<container>.metadata.tsv`: CAMI's genome_ID -> NCBI_ID (the taxid of the
   downloaded genome) and OTU, per site;
 - `nodes.dmp` and `names.dmp` from `taxdump_cami2_toy.tar.gz`, the taxonomy the
   data set was made with (nodes.dmp is byte-identical to dl_binner's verified
   copy).
 
-Output: `data/cami2-taxonomy/genome-taxonomy.tsv` with one row per (site,
+Output: `<data root>/cami2-taxonomy/genome-taxonomy.tsv` with one row per (site,
 genome): taxid, and the taxid and name at species, genus and family rank ("" if
 the lineage has no node at that rank), plus a summary on stdout. Every genome of
 each dev site's truth must be in the site's metadata.
@@ -23,11 +23,10 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-from binbench.datasets import load_registry
+from binbench.datasets import data_root, load_registry
 from binbench.truth import load_truth
 
-ROOT = Path(__file__).resolve().parents[2]
-TAX = ROOT / "data" / "cami2-taxonomy"
+TAX = data_root() / "cami2-taxonomy"
 SITES = {
     "cami2-oral": "CAMI_Oral",
     "cami2-gastrointestinal": "CAMI_Gastrointestinal_tract",

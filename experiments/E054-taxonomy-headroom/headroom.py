@@ -45,7 +45,7 @@ from pathlib import Path
 import numpy as np
 from scipy import sparse
 
-from binbench.datasets import cache_dir, load_registry, refs_dir
+from binbench.datasets import cache_dir, data_root, load_registry, refs_dir
 from binbench.metrics import evaluate_universes, summary
 from binbench.truth import UNKNOWN_GENOME, load_truth
 from binner.graph import knn, knn_edges, leiden_grid
@@ -58,7 +58,7 @@ from binner.select import dastool
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TAXONOMY = ROOT / "data" / "cami2-taxonomy" / "genome-taxonomy.tsv"
+TAXONOMY = data_root() / "cami2-taxonomy" / "genome-taxonomy.tsv"  # from taxonomy.py
 _spec = importlib.util.spec_from_file_location(
     "e051_diagnostics", ROOT / "experiments" / "E051-multisplit" / "diagnostics.py"
 )
@@ -433,15 +433,16 @@ def main() -> None:
     # Cheap uses on the run's pool.
     # Long-long kNN edges: E053's cache (built from E051's SC run, whose eligible contigs
     # and features are this run's), else rebuilt with the graphs.
-    edges_path = ROOT / "scratch" / "E054" / f"{args.site}-long-edges.npz"
+    edges_path = ROOT / "scratch" / "E054" / f"{args.site}-{run.record['run_id']}-long-edges.npz"
     e051 = d51.latest(args.site, "E051-sc")
     e053_path = ROOT / "scratch" / "E053" / f"{args.site}-long-edges-{e051['run_id']}.npz"
     long_edges = None
-    for path in (edges_path, e053_path):
-        if path.exists() and d51.Run(e051).ids == run.ids:
-            z = np.load(path)
-            long_edges = (z["u"], z["v"], z["d"])
-            break
+    if edges_path.exists():
+        z = np.load(edges_path)
+        long_edges = (z["u"], z["v"], z["d"])
+    elif e053_path.exists() and d51.Run(e051).ids == run.ids:
+        z = np.load(e053_path)
+        long_edges = (z["u"], z["v"], z["d"])
     graphs = None
     if long_edges is None or args.graph:
         graphs = sample_graphs(ds, run, args.threads)

@@ -1,0 +1,154 @@
+{
+ "base": {
+  "assigned": 0.8126,
+  "bins": 431,
+  "frag": 114,
+  "mq": 201,
+  "multi": 121,
+  "nc": 168,
+  "nc_2kb": 177,
+  "pairs": 324,
+  "purity": 0.9827
+ },
+ "labelled_bp": {
+  "G": 0.9903,
+  "G2k": 0.9344,
+  "S": 1.0,
+  "S2k": 0.9441,
+  "S5k": 0.8595
+ },
+ "loss_classes": {
+  "missed_genomes": {
+   "contaminated": 12,
+   "in pool, not selected": 12,
+   "long-contig": 5,
+   "mid-contig": 5,
+   "short-contig": 2,
+   "twin": 9
+  },
+  "missed_pairs": {
+   "contaminated": 20,
+   "in pool, not selected": 28,
+   "long-contig": 15,
+   "mid-contig": 11,
+   "short-contig": 5,
+   "twin": 19
+  },
+  "mixed_partner_taxon": {
+   "contaminated / genus / different": 6,
+   "contaminated / genus / same": 14,
+   "contaminated / species / different": 11,
+   "contaminated / species / same": 9,
+   "twin / genus / same": 19,
+   "twin / species / different": 1,
+   "twin / species / same": 18
+  },
+  "reachable_pairs": 422,
+  "selected_pairs": 324
+ },
+ "run": "20261204T130250Z-6a80b3",
+ "uses": {
+  "S (b) split": {
+   "assigned": 0.8137,
+   "bins": 433,
+   "frag": 128,
+   "gained_pairs": {
+    "contaminated": 9,
+    "in pool, not selected": 7,
+    "twin": 1
+   },
+   "lost_pairs": 1,
+   "mq": 209,
+   "multi": 136,
+   "nc": 182,
+   "nc_2kb": 192,
+   "pairs": 340,
+   "purity": 0.9884
+  },
+  "S (c) groups": {
+   "assigned": 0.8117,
+   "bins": 431,
+   "frag": 115,
+   "gained_pairs": {
+    "contaminated": 1
+   },
+   "lost_pairs": 0,
+   "mq": 202,
+   "multi": 122,
+   "nc": 169,
+   "nc_2kb": 178,
+   "pairs": 325,
+   "purity": 0.9835
+  },
+  "S (d) label candidates": {
+   "assigned": 0.8274,
+   "bins": 435,
+   "frag": 135,
+   "gained_pairs": {
+    "contaminated": 9,
+    "in pool, not selected": 6,
+    "long-contig": 2,
+    "mid-contig": 5,
+    "short-contig": 1,
+    "twin": 1
+   },
+   "lost_pairs": 1,
+   "mq": 206,
+   "multi": 142,
+   "nc": 189,
+   "nc_2kb": 196,
+   "pairs": 347,
+   "purity": 0.984
+  },
+  "S2k (b) split": {
+   "assigned": 0.8141,
+   "bins": 433,
+   "frag": 125,
+   "gained_pairs": {
+    "contaminated": 8,
+    "in pool, not selected": 7
+   },
+   "lost_pairs": 2,
+   "mq": 208,
+   "multi": 133,
+   "nc": 179,
+   "nc_2kb": 191,
+   "pairs": 337,
+   "purity": 0.9867
+  },
+  "S2k (c) groups": {
+   "assigned": 0.8117,
+   "bins": 431,
+   "frag": 115,
+   "gained_pairs": {
+    "contaminated": 1
+   },
+   "lost_pairs": 0,
+   "mq": 202,
+   "multi": 122,
+   "nc": 169,
+   "nc_2kb": 178,
+   "pairs": 325,
+   "purity": 0.9835
+  },
+  "S2k (d) label candidates": {
+   "assigned": 0.8266,
+   "bins": 436,
+   "frag": 129,
+   "gained_pairs": {
+    "contaminated": 7,
+    "in pool, not selected": 5,
+    "long-contig": 2,
+    "mid-contig": 5,
+    "short-contig": 1
+   },
+   "lost_pairs": 2,
+   "mq": 206,
+   "multi": 136,
+   "nc": 182,
+   "nc_2kb": 191,
+   "pairs": 342,
+   "purity": 0.9833
+  }
+ }
+}
