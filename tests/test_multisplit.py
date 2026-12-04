@@ -18,7 +18,6 @@ from binner.multisplit import (
     pool_by_sample,
     same_sample_edges,
     sample_index,
-    split_labels,
     stack_labels,
 )
 from binner.pipeline import Config, load_pool, run
@@ -35,7 +34,6 @@ SMALL_V0 = dict(
     min_bin_bp=0,
 )
 SC = dict(multisplit="split-and-cluster")
-CS = dict(multisplit="cluster-and-split", leiden_fix_seeds=False)
 PAIRS = 5  # gA and gB in S1 and S2, gC in S1
 
 
@@ -65,21 +63,6 @@ def test_sample_index_follows_first_appearance():
     assert codes.tolist() == [0, 0] and names == ("",)
     with pytest.raises(ValueError, match="separator"):
         sample_index(["S1C1", "contig7"], "C")
-
-
-def test_split_labels_splits_every_cluster_by_sample():
-    labels = np.array([[0, 0, 0, 1, 1], [2, 2, 2, 2, 2]], dtype=np.int32)
-    samples = np.array([0, 1, 0, 1, 1], dtype=np.int32)
-    out = split_labels(labels, samples)
-    assert out.dtype == np.int32 and out.shape == labels.shape
-    for row, new in zip(labels, out, strict=True):
-        for i in range(5):
-            for j in range(5):
-                together = row[i] == row[j] and samples[i] == samples[j]
-                assert (new[i] == new[j]) == together
-    # One sample: labels stay as they are.
-    one = np.array([[0, 1, 1, 2]], dtype=np.int32)
-    assert np.array_equal(split_labels(one, np.zeros(4, dtype=np.int32)), one)
 
 
 def test_stack_labels_keeps_samples_apart_and_the_first_sample_as_is():
@@ -120,8 +103,8 @@ def test_multisplit_is_a_config_key_that_keeps_old_digests():
     assert sc.digest() != v0.digest()
     with pytest.raises(ValueError, match="multisplit"):
         small(multisplit="both")
-    with pytest.raises(ValueError, match="leiden_fix_seeds"):
-        small(multisplit="cluster-and-split")  # seeds would hold a genome's copies apart
+    with pytest.raises(ValueError, match="multisplit"):
+        small(multisplit="cluster-and-split", leiden_fix_seeds=False)  # deleted in E053
     with pytest.raises(ValueError, match="do not apply"):
         Config(multisplit="split-and-cluster")  # a v0 key on the floor
 
@@ -129,12 +112,11 @@ def test_multisplit_is_a_config_key_that_keeps_old_digests():
 # --- v0 on a two-sample concatenation ----------------------------------------------
 
 
-@pytest.mark.parametrize("mode", [SC, CS], ids=["split-and-cluster", "cluster-and-split"])
 def test_multisplit_bins_every_genome_in_every_sample(
-    multisplit_community, multisplit_panel, tmp_path, mode
+    multisplit_community, multisplit_panel, tmp_path
 ):
     out = tmp_path / "out"
-    result = binned(multisplit_community, small(**mode), out, separator="C")
+    result = binned(multisplit_community, small(**SC), out, separator="C")
     for contigs in _bins(result.binning).values():
         assert len({c.split("C", 1)[0] for c in contigs}) == 1  # no bin mixes samples
     report = split_report(result.binning, multisplit_community)
@@ -142,7 +124,7 @@ def test_multisplit_bins_every_genome_in_every_sample(
     assert report["bp_weighted_purity"] > 0.99
 
     stats = result.stats["multisplit"]
-    assert stats["mode"] == mode["multisplit"] and stats["samples"] == ["S1", "S2"]
+    assert stats["mode"] == "split-and-cluster" and stats["samples"] == ["S1", "S2"]
     assert [s["contigs"] for s in stats["per_sample"]] == [72, 48]
     record = json.loads((out / "run.json").read_text())
     assert record["inputs"]["separator"] == "C"
@@ -172,38 +154,30 @@ def test_without_multisplit_a_genome_in_two_samples_looks_contaminated(
 def test_long_contig_groups_stay_within_one_sample(
     multisplit_community, multisplit_panel, tmp_path
 ):
-    for name, mode in (("sc", SC), ("cs", CS)):
-        out = tmp_path / name
-        config = small(**mode, long_groups_min_bp=5000)
-        result = binned(multisplit_community, config, out, separator="C")
-        assert result.stats["long_groups"] > 0
-        npz = np.load(out / "candidates.npz")
-        for group, members in load_pool(out / "candidates.npz", 5500):
-            if group.startswith("G."):
-                assert len(set(npz["samples"][members])) == 1
+    out = tmp_path / "sc"
+    config = small(**SC, long_groups_min_bp=5000, long_groups_tolerances=(0, 4))
+    result = binned(multisplit_community, config, out, separator="C")
+    assert result.stats["long_groups"] > 0
+    npz = np.load(out / "candidates.npz")
+    groups = [(g, m) for g, m in load_pool(out / "candidates.npz", 5500) if g.startswith("G")]
+    assert {g.split(".")[0] for g, _ in groups} == {"G", "G4"}
+    for _, members in groups:
+        assert len(set(npz["samples"][members])) == 1
 
 
 def test_one_sample_gives_the_old_pipeline_exactly(marker_community, test_panel, tmp_path):
-    # A single-sample input (the MAM targets) bins as before in either mode.
+    # A single-sample input (the MAM targets) bins as before.
     off = binned(marker_community, small(), tmp_path / "off")
     sc = binned(marker_community, small(**SC), tmp_path / "sc", separator="C")
     assert sc.binning == off.binning
     a, b = np.load(tmp_path / "off" / "candidates.npz"), np.load(tmp_path / "sc" / "candidates.npz")
     assert np.array_equal(a["labels"], b["labels"]) and np.array_equal(a["seeds"], b["seeds"])
-    unseeded = binned(marker_community, small(leiden_fix_seeds=False), tmp_path / "u")
-    cs = binned(marker_community, small(**CS), tmp_path / "cs", separator="C")
-    assert cs.binning == unseeded.binning
-    c, d = np.load(tmp_path / "u" / "candidates.npz"), np.load(tmp_path / "cs" / "candidates.npz")
-    assert np.array_equal(c["labels"], d["labels"])
 
 
 def test_multisplit_threads_do_not_change_bins(multisplit_community, multisplit_panel, tmp_path):
-    for name, mode in (("sc", SC), ("cs", CS)):
-        one = binned(multisplit_community, small(**mode), tmp_path / f"{name}1",
-                     separator="C", threads=1)  # fmt: skip
-        two = binned(multisplit_community, small(**mode), tmp_path / f"{name}2",
-                     separator="C", threads=2)  # fmt: skip
-        assert one.binning == two.binning
+    one = binned(multisplit_community, small(**SC), tmp_path / "sc1", separator="C", threads=1)
+    two = binned(multisplit_community, small(**SC), tmp_path / "sc2", separator="C", threads=2)
+    assert one.binning == two.binning
 
 
 def _bins(binning: dict[str, str]) -> dict[str, list[str]]:

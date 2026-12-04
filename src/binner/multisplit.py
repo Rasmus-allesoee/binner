@@ -8,11 +8,11 @@ gene several times, which marker-based selection reads as contamination. So
 candidates must be split by sample before they are scored, and each sample is
 its own selection problem.
 
-Two architectures (the owner's thesis; `Config.multisplit`):
-- split-and-cluster: features over all samples, then a graph and its
-  clusterings per sample (SemiBin2's `multi_easy_bin`);
-- cluster-and-split: one graph and its clusterings over all samples, then every
-  cluster split by sample (VAMB's multi-split mode).
+The architecture is split-and-cluster (`Config.multisplit`; SemiBin2's
+`multi_easy_bin`): features over all samples, then a graph and its clusterings
+per sample. E051 also had cluster-and-split (VAMB's multi-split mode: one graph
+and its clusterings over all samples, then every cluster split by sample).
+E053 deleted it: its extra genomes did not pay for its runtime (Git keeps it).
 
 Inputs: contig ids and the separator; Leiden label matrices (runs x contigs);
 kNN edges; candidate pools. Outputs: per-contig sample codes, label matrices
@@ -26,7 +26,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-MODES = ("off", "split-and-cluster", "cluster-and-split")
+MODES = ("off", "split-and-cluster")
 
 
 def sample_index(ids: Sequence[str], separator: str | None) -> tuple[np.ndarray, tuple[str, ...]]:
@@ -45,18 +45,6 @@ def sample_index(ids: Sequence[str], separator: str | None) -> tuple[np.ndarray,
             raise ValueError(f"contig {contig!r} has no sample separator {separator!r}")
         codes[i] = names.setdefault(contig.split(separator, 1)[0], len(names))
     return codes, tuple(names)
-
-
-def split_labels(labels: np.ndarray, samples: np.ndarray) -> np.ndarray:
-    """Cluster-and-split: every cluster of every run split by sample (compact int32 labels)."""
-    n_samples = int(samples.max()) + 1 if len(samples) else 1
-    if n_samples == 1:
-        return labels
-    out = np.empty(labels.shape, dtype=np.int32)
-    for r, row in enumerate(labels):
-        key = row.astype(np.int64) * n_samples + samples
-        out[r] = np.unique(key, return_inverse=True)[1]
-    return out
 
 
 def stack_labels(parts: Sequence[tuple[np.ndarray, np.ndarray]], n_runs: int, n: int) -> np.ndarray:

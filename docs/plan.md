@@ -196,8 +196,8 @@ count.
 - *E051 (done 2026-12-03, D030):* v0's multi-split mode and its check on
   the multi-split dev sites, one Spot VM job (about $4).
   - Split-and-cluster (features over all samples, graph, Leiden grid and
-    selection per sample) became the default; cluster-and-split stays an
-    option.
+    selection per sample) became the default; cluster-and-split stayed an
+    option until E053 deleted it.
   - Result: 543 NC on all contigs (Oral 196, Gastrointestinal 161, Skin
     186) against SemiBin2's 451, and 611 against 491 at ≥ 2 kb.
     Fragment-required 367 against 323. **M2's gate is met** on every dev

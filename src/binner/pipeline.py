@@ -22,8 +22,7 @@ Two methods:
   Multi-split inputs (E051): with a sample separator and `multisplit` on,
   candidates never mix samples and each sample is selected on its own
   (`binner.multisplit`). `split-and-cluster` builds steps 4-5 per sample;
-  `cluster-and-split` builds them over all samples and splits every cluster by
-  sample. With one sample both are the steps above.
+  with one sample it is the steps above.
 
 A config is a small YAML file (see configs/). Unknown keys are an error, and so
 is a key the chosen method does not use, so a typo or a stray setting can never
@@ -174,11 +173,6 @@ class Config:
 
         if self.multisplit not in MODES:
             raise ValueError(f"multisplit must be one of {MODES}, not {self.multisplit!r}")
-        if self.multisplit == "cluster-and-split" and self.leiden_fix_seeds:
-            raise ValueError(
-                "multisplit cluster-and-split needs leiden_fix_seeds: false; every genome "
-                "copy brings its own seed, and fixed seeds would hold the copies apart"
-            )
         self.leiden_runs()  # LeidenRun and DasToolParams validate their own values
         self.dastool_params()
 
@@ -366,7 +360,6 @@ def _v0(
         pool_by_sample,
         same_sample_edges,
         sample_index,
-        split_labels,
         stack_labels,
     )
     from binner.select import dastool
@@ -404,13 +397,9 @@ def _v0(
     timings["features"] = time.perf_counter() - t0
     memory["features"] = _peak_mb()
 
-    # Graphs: one per sample (split-and-cluster, and `off` with its single sample),
-    # or one over every sample (cluster-and-split).
+    # Graphs: one per sample (split-and-cluster, and `off` with its single sample).
     runs = config.leiden_runs()
-    if config.multisplit == "cluster-and-split":
-        graph_sets = [np.arange(n)]
-    else:
-        graph_sets = [np.flatnonzero(samples == s) for s in range(len(sample_names))]
+    graph_sets = [np.flatnonzero(samples == s) for s in range(len(sample_names))]
     timings["knn"] = timings["leiden"] = 0.0
     parts, edges, seed_sets, graphs = [], [], [], []
     for idx in graph_sets:
@@ -446,8 +435,6 @@ def _v0(
     memory["graph"] = _peak_mb()
     labels = stack_labels(parts, len(runs), n)
     del parts
-    if config.multisplit == "cluster-and-split":
-        labels = split_labels(labels, samples)
     if edges:
         u, v, d = (np.concatenate(e) for e in zip(*edges, strict=True))
     else:
