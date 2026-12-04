@@ -4,6 +4,47 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D031 — 2026-12-04: M2 closes on the test sites; M3 opens with E051's targets and the taxonomy question
+
+**Decision.**
+- **M2 is closed.** v0 (`configs/default.yaml`, D030) keeps its lead over
+  tier 1 on the sealed test sites Airways and Urogenital (E052). Its
+  numbers there are the references for later milestones: v0 250 NC on all
+  contigs / 299 at ≥ 2 kb; SemiBin2 216 / 228; VAMB 183 / 218; MetaBAT2
+  156 / 167; ceiling 1,043 / 594.
+- **M3 opens** (plan.md) with E051's dev targets in order: a combined SC +
+  CS pool, cannot-links that tolerate a few duplicated marker families,
+  then composition twins and short contigs. **Taxonomy** is an explicit M3
+  question, first as a dev-only headroom diagnostic.
+- **The test sites stay sealed** until M3's milestone run. Their roles do
+  not change, because no design was chosen from them.
+
+**Why.**
+- E052's rule, written before the run: the lead holds if v0's summed NC on
+  all contigs is above SemiBin2's and fragment-required is at least
+  SemiBin2's. v0 recovers 250 against 216 (116%, above the 110% line;
+  dev 120%) and 147 against 136. Every sanity check passed, and our
+  baselines land within 5–10% of their published numbers on these sites.
+- The M3 targets come from E051's dev diagnostics. They do not come from
+  the test numbers, which were read only as aggregates.
+- Taxonomy is the largest gap to the best published numbers: TaxVAMB
+  reports 238 on Airways at ≥ 2 kb against v0's 163, and 247 on Skin (dev)
+  against 212. Its gain over the best tool without taxonomy is 9–64% per
+  site. dl_binner's taxonomy post-processing gained almost nothing
+  (E035–E040), so the open question is labels inside clustering.
+
+**Alternatives.**
+- *Taxonomy first:* the largest published effect, but it needs a 100–170
+  GB reference index and has a reference-overlap caveat on CAMI II. E051's
+  pool targets are cheap, measured and independent of it, so they go
+  first, and a dev diagnostic sizes taxonomy's headroom before any index is
+  built.
+- *A second test-site run now* (seeds, or v0 with SC + CS): no. It would
+  spend sealed-set accesses without a new major version.
+
+**Revisit** when the taxonomy headroom diagnostic is in, or when a dev
+change gains more than about 5% NC.
+
 ## D030 — 2026-12-03: v0 bins multi-split data split-and-cluster; v0 is ready for M2's milestone run
 
 **Decision.**

@@ -7,7 +7,10 @@ each run log line to `results/runs.jsonl` unless that run id is logged already;
 `binbench.runlog.log_run` also appends the matching line to
 `results/test-ledger.jsonl`, and the result is checked against the VM's ledger line.
 A ledger line without a run log line (a scoring interrupted by a preemption before
-its run line was uploaded) is still an access: it goes into the local ledger too.
+its run line was uploaded) is still an access: with `--final`, after the job has
+ended, it goes into the local ledger too. (While the job runs, a ledger line
+uploaded just before its run line would look orphaned, so the check waits.) A run
+whose ledger line is already local gets only its run log line.
 Only the metrics (and v0's run.json) are copied to `runs/<run id>/`: the bins and
 candidate pools of the sealed sites stay in the bucket, because nothing here
 analyses them.
@@ -15,7 +18,7 @@ analyses them.
 A lock in `runs/` makes a second copy of this script wait, so a run is never
 logged twice (E051 logged one twice when two copies ran at once).
 
-Usage: pixi run python experiments/E052-m2-milestone/fetch.py
+Usage: pixi run python experiments/E052-m2-milestone/fetch.py [--final]
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ from __future__ import annotations
 import fcntl
 import json
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -46,8 +50,9 @@ def ledger_ids() -> set[str]:
     return {json.loads(line)["run_id"] for line in path.read_text().splitlines() if line.strip()}
 
 
-def fetch() -> None:
+def fetch(final: bool) -> None:
     logged = {r["run_id"] for r in read_runs()}
+    known = ledger_ids()
     lines = [p for p in gcloud("ls", f"{PREFIX}/*/run.jsonl").split() if p.endswith("run.jsonl")]
     with tempfile.TemporaryDirectory() as tmp:
         for remote in sorted(lines):
@@ -73,12 +78,17 @@ def fetch() -> None:
             if run_id in logged:
                 print(f"{run_id} {record['label']} {record['dataset']}: already logged")
                 continue
-            log_run(record)  # appends to runs.jsonl and, for a test dataset, the ledger
+            if run_id in known:  # its access is in the ledger already
+                append_jsonl(results_dir() / "runs.jsonl", record)
+            else:
+                log_run(record)  # appends to runs.jsonl and, for a test dataset, the ledger
+                known.add(run_id)
             logged.add(run_id)
             nc = record["metrics"]["nc"]
             print(f"{run_id} {record['label']} {record['dataset']}: logged, NC {nc}")
+        if not final:
+            return
         # Accesses whose run line never arrived still belong in the ledger.
-        known = ledger_ids()
         for remote in gcloud("ls", f"{PREFIX}/*/ledger-*.jsonl", check=False).split():
             if not remote.endswith(".jsonl"):
                 continue
@@ -98,7 +108,7 @@ def main() -> None:
     runs_dir().mkdir(parents=True, exist_ok=True)
     with open(runs_dir() / ".e052-fetch.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        fetch()
+        fetch(final="--final" in sys.argv[1:])
 
 
 if __name__ == "__main__":

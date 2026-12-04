@@ -136,7 +136,7 @@ the published-number table is filled in, and E044 and E045 have verdicts.
 Met on 2026-12-02 for tier 1 (E047), with COMEBin's number taken as published
 (D027).
 
-## M2: our first real binner in this repo (gate met; milestone run next)
+## M2: our first real binner in this repo (done 2026-12-04, D031)
 
 E044 sets the shape of M2. Build these core stages in `src/binner`:
 - **Representation.** Start with z-scored tetranucleotide frequencies and log
@@ -205,10 +205,17 @@ count.
   - The diagnostics name M3's first targets: a combined SC + CS pool, marker
     cannot-links that tolerate a few duplicated families, composition twins
     and short contigs.
-- *Next: M2's first milestone run:* our binner and tier 1 (SemiBin2 from
-  split depth, VAMB, MetaBAT2) on Airways and Urogenital in one VM job,
-  opening the sealed sets once.
-- *Then (M3):* the targets above, measured offline on the logged pools first.
+- *E052 (done 2026-12-04, D031):* M2's first milestone run, the sealed
+  test sites Airways and Urogenital opened once for v0 and tier 1 (one
+  Spot VM job, about $3.3).
+  - **The lead holds:** 250 NC on all contigs (125, 125) against
+    SemiBin2's 216 (116%; dev 120%), 299 against 228 at ≥ 2 kb, and
+    fragment-required 147 against 136. Every sanity check passed.
+  - Grouping is level there: NC from multi-contig bins is 156 against 154.
+    The lead comes from long-contig genomes and purity.
+  - v0 is ahead of every published tool without taxonomy, but TaxVAMB's
+    published 238 on Airways at ≥ 2 kb is well above v0's 163.
+  - These numbers are the test sites' references for later milestones.
 
 **Where the old code lives**, under `../dl_binner/src/dl_binner/`:
 - `multiview/` and `bootstrap/`: the learner;
@@ -220,17 +227,59 @@ Do not bring back without new evidence: the GLM hybrid (`hybrid/`), context
 tokens (`context/`), taxonomy (`taxonomy/`), the competitive scorer
 (`competitive/`) and the genome graph (`genomegraph/`).
 
-## M3 and later (direction, not plan)
+## M3: past the best published numbers (opened 2026-12-04)
 
-- Iterate on the dev suite toward and past SemiBin2/COMEBin, with milestone runs
-  on the sealed test suite at each major version.
-- Ideas with published support to test:
-  - representation trained on many reference genomes (GenomeFace) or with
-    taxonomy (TaxVAMB);
-  - selection signals for DNA without markers (composition and depth
-    consistency, bp-aware tie-breaks), if the misses E045 found grow on our
-    own candidates;
-  - assembly-graph or read-link information;
-  - long reads (CAMI III has them).
+Goal: grow v0's candidate pool and representation where E051's dev
+diagnostics lose genomes, and learn whether taxonomy is needed to reach
+TaxVAMB's published numbers. Everything is decided on dev data and
+published numbers; the test sites stay sealed until M3's milestone run.
+
+**Where v0 stands.**
+- *Dev:* 543 NC on all contigs on the multi-split sites. Selection takes 95%
+  of the pool's 570-genome ceiling, so the pool is the limit.
+- *Reachable genomes no candidate recovers (E051):* 119 short-contig, 113
+  contaminated, 99 composition twins (58 on Oral), 39 long-contig.
+- *Against TaxVAMB 2026 at ≥ 2 kb (published; our evaluator gives the same
+  tool 90–99% of its count):* level on Oral, Gastrointestinal and
+  Urogenital by ratio to SemiBin2; behind on Skin (247 against v0's 212)
+  and Airways (238 against 163).
+
+**Targets, in E051's order, each measured offline on the logged dev pools
+first:**
+1. **A combined SC + CS pool.** DAS Tool on the union of both pools gains
+   4–5 genomes per site offline (557 against 543); no new idea needed. The
+   cost is CS's runtime (1.6–4.8× SC's), so share features and markers
+   between the two.
+2. **Marker cannot-links that tolerate a few duplicated families.** 70 of
+   100 lost long-contig genome-sample pairs are blocked by E050's strict
+   cannot-links. E051's logged `candidates.npz` has no graph edges, so the
+   groups are rebuilt from the dev inputs.
+3. **Composition twins and short contigs: a better representation.**
+   Candidates, cheapest first:
+   - recruitment of short contigs into finished bins (QuickBin's residue,
+     CompleteBin's 900 bp floor), which the all-contigs universe rewards;
+   - read-pair links between contigs, from the mirrored reads (QuickBin,
+     METAMVGL, Binnacle);
+   - a learned or pretrained representation (GenomeFace, COMEBin,
+     SemiBin2), held to M2's rule: it must beat raw features on E044's kNN
+     diagnostic.
+4. **The taxonomy question.** TaxVAMB's labels give it 9–64% more NC than
+   the best tool without taxonomy (most on Airways and Skin). dl_binner's
+   taxonomy *post-processing* (E035–E040) gained almost nothing for a
+   170 GB index. Whether labels help *inside* v0's clustering is open.
+   - First, a dev-only diagnostic: how many of the twin and short-contig
+     losses would perfect species labels fix.
+   - Then, only if that headroom is large, a real classifier on one dev
+     site. Choosing the reference database (disk, cost, and its overlap with
+     the CAMI II genomes, recorded as a limitation) is the owner's decision.
+
+**How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
+jobs only to check a winner on the multi-split dev sites. A config is
+promoted by AGENTS.md's rule. M3 ends with a milestone run on the test
+sites at the next major version, against E052's references.
+
+## M4 and later (direction, not plan)
+
 - A real-data check with CheckM2, and resource measurements.
+- Long reads (CAMI III has them).
 - Product polish: GPU option, Conda packaging, documentation.

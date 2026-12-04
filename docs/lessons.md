@@ -207,6 +207,41 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   fork.** Per-process peaks of spawned workers are meaningless there; use
   the machine's memory log.
 
+## v0 on the sealed test sites (E052, 2026-12-04)
+
+- **The dev lead carried over to unseen sites.** On Airways and Urogenital
+  v0 recovers 250 NC on all contigs against SemiBin2's 216 (116%; dev
+  120%), and 299 against 228 at ≥ 2 kb (131%; dev 124%). At ≥ 2 kb both
+  tools recover the same share of the ceiling as on dev (v0 50% against
+  49%, SemiBin2 38% against 39%), so designing on three dev sites did not
+  overfit them.
+- **The harness carried over too.** Our SemiBin2 lands at 105–107% of its
+  own paper's counts, and our SemiBin2 and VAMB at 90–91% of TaxVAMB
+  2026's, on sites none of our setup was tuned on.
+- **On unseen sites v0's lead is long contigs and purity, not grouping.**
+  NC from multi-contig bins is level (156 against 154; dev 112%), and on
+  Urogenital SemiBin2 has more (75 against 70), as on Gastrointestinal.
+  v0's single-contig NC is 94 against 62, and its purity 96% against
+  81–92%. Grouping fragments is where M3 must gain.
+- **v0 beats every published tool without taxonomy, but not TaxVAMB.**
+  Ratios to SemiBin2 put v0 level with GenomeFace on both test sites and
+  with TaxVAMB on Oral, Gastrointestinal and Urogenital. TaxVAMB's
+  taxonomy is worth most on Airways (238 against 145 for COMEBin; v0 163)
+  and Skin. Compare across papers by each paper's ratio to its own
+  SemiBin2: absolute counts differ by evaluator.
+- **Per-edge scaling predicts v0's cost.** Measured on dev, it predicted
+  Airways' Leiden grid within 1.3 minutes (16.3 against 15) and the whole
+  run within 2 (28.5 against 30). The machine used 40 GB, under the 64 GB
+  allowed for.
+- **Two SemiBin2 runs at once fit in 128 GB, but only just:** 97 GB at
+  peak, when both computed features. They saved about 2 hours against
+  running the sites one after another.
+- **A reader of a job that is still uploading must wait for its done
+  mark.** When a VM part uploads several files (ledger line, then run
+  line), a fetch between the two sees half a record. Read only records
+  whose last-written file exists, and reconcile leftovers only after the
+  job ends (`fetch.py --final`).
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

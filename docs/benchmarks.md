@@ -216,8 +216,8 @@ The cards in `datasets/` are authoritative.
 | `cami2-gastrointestinal`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | low complexity (24–82 genomes per sample) |
 | `cami2-skin`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | shares 313 of 610 genomes with Oral |
 | MAM targets `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1` | simulated, 1 GSA + site depth | dev (ready, fast loop; on the Mac) | see above |
-| `cami2-airways`, multi-split | simulated, 10 per-sample GSAs | **test** (sealed, ready) | VAMB tuned hyperparameters on it (`vamb_paper.md:112`) |
-| `cami2-urogenital`, multi-split | simulated, 9 per-sample GSAs | **test** (sealed, ready) | VAMB tuned on it too |
+| `cami2-airways`, multi-split | simulated, 10 per-sample GSAs | **test** (sealed; opened once at E052, M2) | VAMB tuned hyperparameters on it (`vamb_paper.md:112`) |
+| `cami2-urogenital`, multi-split | simulated, 9 per-sample GSAs | **test** (sealed; opened once at E052, M2) | VAMB tuned on it too |
 | CAMI III toy human gut, subjects 2–10 | simulated reads, own assemblies | **test** (realism), later | untouched |
 | CAMI III toy human gut, subject 1 | simulated, MEGAHIT | dev | dl_binner E009; assembly-limited |
 | `dlbinner-oral-pooled` | pooled GSA, 10-sample depth | dev (ready) | the co-assembly protocol COMEBin used; heavily inspected |
@@ -226,9 +226,10 @@ The cards in `datasets/` are authoritative.
 VAMB's tuning on Airways and Urogenital may favour VAMB on our test sites; we
 record that as a limitation and keep the split.
 
-**Ceilings: perfect bins on each dev dataset** (every contig binned with its
-true genome; runs labelled `step5-oracle`). No binner can score more under
-our protocol.
+**Ceilings: perfect bins on each dataset** (every contig binned with its
+true genome; runs labelled `step5-oracle`, and `E052-oracle` for the test
+sites, scored at the milestone). No binner can score more under our
+protocol.
 
 | Dataset | Genomes | NC, all contigs | NC, ≥ 2 kb | NC genome–sample pairs |
 | --- | ---: | ---: | ---: | ---: |
@@ -238,11 +239,14 @@ our protocol.
 | `cami2-oral-mam-s6` | 89 | 87 | 76 | — |
 | `cami2-gastrointestinal-mam-s0` | 69 | 67 | 64 | — |
 | `cami2-skin-mam-s1` | 90 | 90 | 81 | — |
+| `cami2-airways` (test) | 828 | 794 | 370 | 1,581 |
+| `cami2-urogenital` (test) | 254 | 249 | 224 | 431 |
 
 - A genome misses NC under perfect binning only when its contigs in every
   sample sum to less than the 200 kb bin floor. In the ≥ 2 kb universe,
   fragmented genomes lose their short contigs and fall under the floor, so
-  multi-split Oral's ceiling drops from 758 to 516.
+  multi-split Oral's ceiling drops from 758 to 516, and Airways', the most
+  fragmented site, from 794 to 370.
 - The pair counts equal those counted directly from the truth files, which
   checks the per-sample scoring at full scale.
 
@@ -461,6 +465,12 @@ Fig. 3a, `genomeface_paper.md:140`).
 **Disagreements and cautions.**
 - † TaxVAMB's text gives SemiBin2 125 HQ assemblies on Urogenital; its Fig. 2b
   prints 128.
+- TaxVAMB's preprint (bioRxiv 2024, doi 10.1101/2024.10.25.620172, v1 text,
+  read for E052) gives other HQ-assembly counts: TaxVAMB 272 against the next
+  best binner's 138 (VAMB) on Airways, 158 against 127 (AVAMB) on
+  Urogenital, 178 against 163 (SemiBin2) on Gastrointestinal, 272 against
+  184 (COMEBin) on Skin and 274 against 195 (VAMB) on Oral. Taxonomy gives
+  its largest gain on Airways in both versions.
 - GenomeFace's Fig. 3 caption lists Oral among the evaluated sites, but its
   methods exclude Oral (used for training) and Fig. 3a shows Skin instead.
 - The same tool differs a lot between papers:
@@ -521,6 +531,33 @@ sites; the MAM targets bin identically with E050's config):
 | Oral s6, MAM | 57 / 58 | 52 / 53 |
 | Gastrointestinal s0, MAM | 28 / 37 | 21 / 21 |
 | Skin s1, MAM | 28 / 36 | 14 / 16 |
+
+**Milestone runs on the sealed test sites.** M2's first (E052, 2026-12-04,
+commit `8a9e91f`): v0 with `configs/default.yaml` (D030) and tier 1, same
+protocol and settings as on dev, each scoring a logged milestone access.
+NC on all contigs / at ≥ 2 kb, distinct genomes; run ids in the E052 note.
+
+| Dataset | Ceiling | v0 | SemiBin2 | VAMB | MetaBAT2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Airways, multi-split | 794 / 370 | 125 / 163 | 103 / 111 | 81 / 107 | 60 / 65 |
+| Urogenital, multi-split | 249 / 224 | 125 / 136 | 113 / 117 | 102 / 111 | 96 / 102 |
+| Sum | 1,043 / 594 | 250 / 299 | 216 / 228 | 183 / 218 | 156 / 167 |
+
+- *v0 against SemiBin2:* 116% on all contigs (dev 120%), 131% at ≥ 2 kb
+  (dev 124%). Fragment-required 147 against 136, genome–sample pairs 473
+  against 333, purity 96% against 81–92%. NC from multi-contig bins is
+  level (156 against 154; dev 112%).
+- *Against published numbers:*
+  - Our SemiBin2 is 105–107% of SemiBin2 2023's counts (all contigs).
+  - Our SemiBin2 and VAMB are 90–91% of TaxVAMB 2026's on Urogenital
+    (≥ 2 kb).
+  - v0's ratio to SemiBin2 equals GenomeFace's in its paper (1.21 and
+    1.11 against 1.20 and 1.11).
+  - TaxVAMB 2026's 238 on Airways at ≥ 2 kb is well above v0's 163; on
+    Urogenital v0's ratio to SemiBin2 (1.16) lies inside TaxVAMB's
+    (1.11–1.20).
+- *Runtime on n2-standard-32:* v0 29 and 8 minutes alone; SemiBin2 163 and
+  125 minutes sharing the machine.
 
 ## Baselines and the tool audit
 
