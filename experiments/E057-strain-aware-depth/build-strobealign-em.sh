@@ -7,11 +7,11 @@
 # Usage: bash build-strobealign-em.sh DEST_DIR   -> DEST_DIR/strobealign (the patched binary)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DEST="$1"
+mkdir -p "$1"
+DEST="$(cd "$1" && pwd)"  # absolute: the build runs in another folder
 URL=https://github.com/ksahlin/strobealign/archive/refs/tags/v0.20.0.tar.gz
 SHA=651439789346c297b58f7774db6242b475eac9d38e7f16894b5b9eb17296447b
 PIXI="${PIXI:-pixi}"
-mkdir -p "$DEST"
 WORK="$(mktemp -d)"
 curl -sL --max-time 300 -o "$WORK/src.tar.gz" "$URL"
 echo "$SHA  $WORK/src.tar.gz" | sha256sum -c - 2> /dev/null || echo "$SHA  $WORK/src.tar.gz" | shasum -a 256 -c -
