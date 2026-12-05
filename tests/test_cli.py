@@ -72,6 +72,30 @@ def test_run_eval_and_table(workspace, capsys):
     assert "(≥4000 bp)" in out
 
 
+def test_run_with_another_depth_table_is_logged(workspace, capsys):
+    tmp_path, config = workspace
+    card_depth = tmp_path / "data" / "toy-dev" / "depth.tsv"
+    other = tmp_path / "other-depth.tsv"
+    shutil.copy(card_depth, other)
+    argv = ["run", "--dataset", "toy-dev", "--config", str(config)]
+    assert binbench_main([*argv, "--label", "card"]) == 0
+    assert binbench_main([*argv, "--label", "other", "--depth", str(other)]) == 0
+    card, alt = runs(tmp_path)
+    assert card["depth_override"] is None
+    from binner.pipeline import sha256_file
+
+    assert alt["depth_override"] == {"path": str(other), "sha256": sha256_file(other)}
+    assert alt["metrics"]["nc"] == card["metrics"]["nc"]  # the same table, so the same bins
+    capsys.readouterr()
+    assert binbench_main(["table"]) == 0
+    assert "other (depth other-depth.tsv)" in capsys.readouterr().out
+    # The override is what the binner reads: a table missing a contig fails.
+    broken = tmp_path / "broken-depth.tsv"
+    broken.write_text("\n".join(card_depth.read_text().splitlines()[:-1]) + "\n")
+    with pytest.raises(KeyError):
+        binbench_main([*argv, "--depth", str(broken)])
+
+
 def test_sealed_dataset_refuses_without_milestone(workspace):
     tmp_path, config = workspace
     with pytest.raises(SealedDatasetError):

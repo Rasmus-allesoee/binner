@@ -4,6 +4,7 @@
     binbench eval --dataset ID --bins bins.tsv          score a binning (logged)
     binbench eval --truth truth.tsv --bins bins.tsv     ad hoc scoring (not logged)
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
+    binbench run ... --depth depth.tsv                  ... with another depth table (logged)
     binbench refs [--panel NAME] [--from marker.hmm]    install a declared reference file
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
@@ -141,6 +142,12 @@ def cmd_run(args) -> int:
     run_id = new_run_id()
     out = runs_dir() / run_id / "binner"
     depth = ds.path("depth") if "depth" in ds.files else None
+    depth_override = None
+    if args.depth:  # an experiment's depth table in place of the card's (E057), logged
+        from binner.pipeline import sha256_file
+
+        depth = Path(args.depth)
+        depth_override = {"path": str(depth), "sha256": sha256_file(depth)}
     separator = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
     taxonomy = None  # v0's reference-assisted taxonomy mode (E055) reads the card's taxa file
     if config.method == "v0" and config.taxonomy_candidates:
@@ -156,6 +163,7 @@ def cmd_run(args) -> int:
     extra = {
         "config": {"path": args.config, "digest": config.digest()},
         "reference_assisted": taxonomy is not None,
+        "depth_override": depth_override,
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
@@ -225,6 +233,8 @@ def cmd_table(args) -> int:
         label = r.get("label") or ""
         if r.get("reference_assisted"):  # the taxonomy mode: never v0's reference-free headline
             label += " (reference-assisted)"
+        if r.get("depth_override"):  # not the card's depth
+            label += f" (depth {Path(r['depth_override']['path']).name})"
         print(
             f"| {r['run_id']} | {label} | {r['dataset']} | {commit} | {m['nc']} | "
             f"{_secondary_nc(r)} | {'' if pairs is None else pairs} | "
@@ -333,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--dataset", required=True)
     p_run.add_argument("--config", required=True, help="binner YAML config")
     p_run.add_argument("--threads", type=int, help="binner threads (default: all CPUs)")
+    p_run.add_argument("--depth", help="a depth table instead of the card's (logged with its "
+                       "sha256; experiments only)")  # fmt: skip
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
 
