@@ -26,6 +26,11 @@ for f in contigs.fna.gz depth.tsv truth.tsv; do
   gcloud storage cp "$B/binner/datasets/$SITE/$f" "$D/$SITE/" > /dev/null 2>&1 \
     || { echo "fetch $f failed"; exit 4; }
 done
+for ds in cami2-gastrointestinal cami2-oral; do  # E054's taxonomy.py reads every site's truth
+  mkdir -p "$D/$ds"
+  gcloud storage cp "$B/binner/datasets/$ds/truth.tsv" "$D/$ds/" > /dev/null 2>&1 \
+    || { echo "fetch $ds truth failed"; exit 4; }
+done
 gcloud storage cp "$B/binner/datasets/$SITE/taxonomy/metabuli-gtdb226-classifications.tsv.gz" \
   "$D/$SITE/" > /dev/null 2>&1 || { echo "fetch classification failed"; exit 4; }
 run_id=$(gcloud storage ls "$B/binner/runs/E053/$SITE/" | grep -o '[0-9]\{8\}T[0-9]\{6\}Z-[0-9a-f]\{6\}' | head -1)
