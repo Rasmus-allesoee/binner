@@ -31,6 +31,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import os
 import sys
 import time
 from collections import Counter, defaultdict
@@ -45,7 +46,10 @@ from binner.io import read_bins
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SITE = "cami2-skin"
-CLASSIFICATIONS = data_root() / SITE / "metabuli-gtdb226-classifications.tsv.gz"
+CLASSIFICATIONS = Path(
+    os.environ.get("E055_CLASSIFICATIONS")
+    or data_root() / SITE / "metabuli-gtdb226-classifications.tsv.gz"
+)  # the environment variable is for tests only
 GRAPH_MODELS = ("M", "M2k", "MG2k", "MP", "MH2k", "M2k-raw")
 FLAT_MODELS = ("M", "M2k", "MG2k", "MP")
 

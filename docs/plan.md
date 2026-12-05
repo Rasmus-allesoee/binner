@@ -268,7 +268,10 @@ first:**
      METAMVGL, Binnacle);
    - a learned or pretrained representation (GenomeFace, COMEBin,
      SemiBin2), held to M2's rule: it must beat raw features on E044's kNN
-     diagnostic.
+     diagnostic. This includes genome language models and CompleteBin's
+     transformer over TNF patches: the owner raised them as an upgrade for
+     any part of binning, not only twins. In the owner's thesis, CompleteBin
+     was best at recovering short contigs.
 4. **The taxonomy question.** *Headroom measured (E054, D033): keep.*
    - Perfect species labels on contigs ≥ 2 kb would add 63 NC (genus 26,
      species on every contig 116). Most of it is on Skin, and it comes from
