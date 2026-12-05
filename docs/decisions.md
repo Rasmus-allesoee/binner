@@ -4,6 +4,52 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D034 — 2026-12-05: v0 gets a reference-assisted taxonomy mode: species candidates from Metabuli with GTDB R226, off by default
+
+**Decision.**
+- `src/binner` gains the taxonomy mode (E055):
+  - the config key `taxonomy_candidates` (default false, so v0 stays
+    reference-free);
+  - a taxa file (`binner run --taxonomy`; for `binbench run`, the card's
+    `taxonomy` file), whose contract is in architecture.md;
+  - `binner taxa --metabuli`, which writes the taxa file from Metabuli's
+    classification with Metabuli's long-read precision floors.
+- The mode adds one candidate per species and sample to the pool that DAS
+  Tool selects from. It changes nothing else.
+- `configs/e055-taxonomy.yaml` is the default plus the mode. It never
+  becomes `configs/default.yaml`. Its numbers are reported apart from the
+  headline, `binbench table` marks them "(reference-assisted)", and they
+  are compared only with reference-assisted tools (D033).
+- The classifier is Metabuli 1.2.0 with GTDB R226 species representatives,
+  the owner's choice. The database lives on a temporary VM disk for each
+  classification job and is never kept in the bucket. Each site's
+  classification and taxa file are kept as dataset-derived inputs.
+- Graph cannot-links, label splits and kNN label propagation are not
+  built.
+
+**Why.**
+- On Skin, species candidates from Metabuli's labels gave 232 NC against
+  194 (+38), and 267 against 220 at ≥ 2 kb. That passed E055's rule (+18).
+  It is about half the oracle's +79 for the same use.
+- With real labels, the candidates beat every other use. Cannot-links gave
+  +25: wrong labels cut 6.2% of the kNN edges inside genomes. A wrong
+  candidate costs little, because selection drops it on marker score.
+- The logged run `20261205T052636Z-07e846` reproduces the offline result
+  exactly (232 NC, 267 at ≥ 2 kb). The mode adds 33 s to a 15-minute run;
+  its real cost is Metabuli's classification (about 1.5 h per site on 32
+  vCPUs, database fetch included).
+
+**Alternatives.**
+- *Cannot-links (E054's robust use with perfect labels):* +25 with real
+  labels. The draft is commit `3960589` on `exp/E055-taxonomy-mode`.
+- *Genus labels:* at most +16, little to give.
+- *A RefSeq database:* rejected in D033 (it returns CAMI's own strain
+  taxids).
+
+**Revisit** if E056 (Gastrointestinal and Oral, labels not inspected) gains
+far less than Skin, or once real samples with novel genomes are tested,
+where fewer contigs get a species.
+
 ## D033 — 2026-12-04: taxonomy enters M3 as a reference-assisted mode, reported apart from v0's headline
 
 **Decision.**

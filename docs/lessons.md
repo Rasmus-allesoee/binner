@@ -305,6 +305,51 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   - Run each phase under `timeout`, stop the job at the first failed site,
     and check progress from the bucket, not by SSH.
 
+## Real taxonomy in v0 (E055, 2026-12-05)
+
+- **Noisy labels belong in the candidate pool, not in the graph.**
+  - With perfect labels, cutting kNN edges between labels and adding one
+    candidate per label and sample were worth the same on Skin (+81 and
+    +79 NC).
+  - With Metabuli's labels, cutting gave +25 and candidates +38. A wrong
+    species cuts edges inside a genome for good (6.2% of them). A wrong
+    candidate is only one more option, and marker-scored selection drops it.
+  - Splitting candidates by label was worst: it forces every label onto
+    every candidate.
+- **Label the short contigs.** Species candidates built from every eligible
+  contig gave +38; from contigs ≥ 2 kb only +9 (oracle: +79 and +21). The
+  1–2 kb contigs complete the candidates. Metabuli's own labels on them
+  (97% consistent) beat kNN-majority propagation from longer contigs (+20).
+- **A real classifier recovers about half the oracle's species gain.**
+  Metabuli 1.2.0 with GTDB R226 species representatives labels 95.6% of
+  Skin's bp at species, 97.9% consistently. Its errors split genomes: 38 of
+  the 108 split genome copies are *Neisseria meningitidis* strains spread over
+  four *Neisseria* species, and most others follow GTDB's finer species
+  (*H. influenzae* and *H. influenzae_I*). Measure label consistency
+  (majority-mapped), not name agreement (80%), which GTDB's renaming
+  undercounts.
+- **How taxonomy is used decides its value.** dl_binner's E035–E040 used it
+  as an extra signal and gained under 1 pp R95 on Oral. As candidates for
+  marker-scored selection it adds 20% NC on Skin. (Different site, protocol
+  and metric, so this is a contrast, not a measurement.)
+- **Species candidates do not fix twins.** A candidate of one species merges
+  its strains, so it is contaminated and selection drops it (0 of 42 twin
+  pairs gained).
+- **Skin's overlap with GTDB is high** (median species score 0.94). Any
+  taxonomy result on CAMI II overstates what real samples with novel
+  genomes get.
+- **Engineering.**
+  - Metabuli holds 16 + 32 × `--match-per-kmer` bytes of RAM per query
+    k-mer (144 at the default of 4). On Skin its match buffer overflowed, so
+    it raised the setting to 8 by itself and halved its chunks: with
+    `--max-ram 110` it read the 378 GB database five times for 2.02 Gbp of
+    contigs (1 h 16 min on 32 vCPUs).
+  - A whole-archive unpack on a Spot VM is exposed to preemption: make it
+    fast (`rapidgzip`, 10 minutes for 298 GiB) rather than resumable.
+  - A job that reuses another experiment's scripts must fetch every input
+    those scripts read (E055's analysis failed once on E054's all-sites
+    taxonomy table).
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
