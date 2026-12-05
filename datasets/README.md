@@ -14,7 +14,7 @@ must equal the id.
 | `kind` | `simulated` or `real` |
 | `source` | Official pages and archive URLs |
 | `history` | How we (and dl_binner) have used it; this decides whether it is still untouched |
-| `files` | Prepared files, relative to `$BINNER_DATA/<id>/`: `contigs`, `depth`, `truth`, optional `genome_sizes` |
+| `files` | Prepared files, relative to `$BINNER_DATA/<id>/`: `contigs`, `depth`, `truth`, optional `genome_sizes`, `split_depth` and `taxonomy` (a taxa file for v0's reference-assisted taxonomy mode, docs/architecture.md) |
 | `protocol` | Scoring settings (others are errors): `min_bin_bp` (bin floor after any split), `min_contig_bp` (headline universe, normally 0), `secondary_min_contig_bp` (a second universe scored in the same run, normally 2000; absent = none), `split_separator` (multi-split: bins are split by sample and each genome is scored per sample; see below) |
 | `published` | Published results on this dataset, with their sources |
 | `notes` | Anything else that matters |

@@ -276,12 +276,21 @@ first:**
    - Perfect species labels on contigs ≥ 2 kb would add 63 NC (genus 26,
      species on every contig 116). Most of it is on Skin, and it comes from
      contaminated candidates, not twins.
-   - Next: a real classifier on Skin (database: the owner's decision; GTDB
-     species representatives preferred), label propagation to short
-     contigs, and a reference-assisted mode reported apart from v0's
-     reference-free headline.
    - A genome's own NCBI taxid (RefSeq overlap) would give +245: keep that
      leak out of any headline.
+   - *Real classifier on Skin (E055, D034): keep.* Metabuli 1.2.0 with GTDB
+     R226 species representatives; one extra candidate per species and
+     sample gives 232 NC against 194 (+38; 267 against 220 at ≥ 2 kb),
+     about half the oracle's gain for that use. Cannot-links, splits and
+     kNN propagation lose to it with real labels. The mode is in
+     `src/binner` (`taxonomy_candidates`, off by default) and reported apart
+     from the headline.
+   - Next, E056: Metabuli on Gastrointestinal and Oral and the mode
+     (`configs/e055-taxonomy.yaml`, unchanged) on all three dev sites, the
+     check on sites whose labels were not inspected. Open ideas for the
+     remaining half of the oracle's gain: genus candidates beside species
+     ones, and candidates that cross a species label with the graph's
+     clusters.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

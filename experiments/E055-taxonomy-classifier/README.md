@@ -1,7 +1,7 @@
 # E055 — A real taxonomic classifier inside v0: Metabuli with GTDB R226 on Skin
 
-Status: running · Verdict: —
-Branch: none yet (`exp/E055-taxonomy-mode` if it keeps) · Datasets: `cami2-skin` (multi-split, dev)
+Status: done · Verdict: keep (D034)
+Branch: `exp/E055-taxonomy-mode`, merged · Datasets: `cami2-skin` (multi-split, dev)
 
 ## Question
 
@@ -193,6 +193,16 @@ pd-ssd job disk (the region's SSD quota is 812 GB; about $0.19/hour).
 - `20261205t034751z-e055-headroom` (`c903a8f`): stopped after 42 s, because
   E054's `taxonomy.py` reads every dev site's truth and the job fetched only
   Skin's. About $0.02.
+- `20261205t035254z-e055-headroom` (`dcc2e2d`, 100 GB pd-balanced): exit 0 in
+  1 h 20 min, about $1.25.
+  - The rebuilt Leiden grid reproduces E053's labels, and offline selection
+    reproduces its bins (194 NC, 220 at ≥ 2 kb).
+  - One Leiden grid took 8.5–10 minutes on 32 vCPUs; the 18 selections took
+    11 minutes with 20 workers.
+- `20261205t052432z-e055-run` (`a107375`, the src branch): the logged run
+  below, exit 0 in 16 minutes, about $0.30.
+- **E055 in total: about $4.20** of Spot VM time, of which $0.70 went to the
+  stopped download and the preempted job.
 
 **Label quality** (`quality.py`, `quality-cami2-skin.json`; truth used here
 only).
@@ -242,4 +252,116 @@ only).
     *Haemophilus influenzae* and *H. influenzae_I*, *Streptococcus suis* and
     *S. suis_AF*, or *S. gordonii* and *S. gordonii_A*.
 
+**Real labels in v0** (`headroom.py`, `headroom-cami2-skin.json`, `summary.py`;
+truth used for scoring only). NC on all contigs (gain over D032's 194). Each
+real model sits above the oracle model it mirrors, from E054's run of the same
+code on the same pool.
+
+| Labels | (a) graph cannot-links | (b) split | (d) label candidates | all |
+| --- | ---: | ---: | ---: | ---: |
+| `M` | 219 (+25) | 203 (+9) | **232 (+38)** | 231 (+37) |
+| oracle `S` | 275 (+81) | 240 (+46) | 273 (+79) | 270 (+76) |
+| `M2k` | 209 (+15) | 187 (−7) | 203 (+9) | 212 (+18) |
+| oracle `S2k` | 225 (+31) | 213 (+19) | 215 (+21) | 228 (+34) |
+| `MG2k` | 210 (+16) | 198 (+4) | 197 (+3) | 209 (+15) |
+| oracle `G2k` | 211 (+17) | 199 (+5) | 194 (+0) | 206 (+12) |
+| `MP` | 206 (+12) | 192 (−2) | 214 (+20) | 210 (+16) |
+| `MH2k` | 213 (+19) | | | |
+| `M2k-raw` | 208 (+14) | | | |
+
+- *The best combination,* `M` with (d): one extra candidate per species and
+  sample, on every eligible contig. Against D032's run on the same pool:
+
+  | | D032 | `M` (d) |
+  | --- | ---: | ---: |
+  | NC, all contigs | 194 | 232 |
+  | NC, contigs ≥ 2 kb | 220 | 267 |
+  | MQ | 258 | 305 |
+  | bp-weighted purity | 95.8% | 97.1% |
+  | assigned bp | 57.9% | 60.8% |
+  | bins | 509 | 539 |
+
+  It gains 43 genome-sample pairs and loses 6. Of D032's 295 missed but
+  reachable pairs, it recovers 24 of 72 *contaminated*, 9 of 133
+  *short-contig*, 8 of 20 *in pool, not selected*, 1 *long-contig*, 1
+  *mid-contig*, and none of 42 *twins*.
+- *Rule:* H = +38 ≥ 18, and 267 ≥ 220 at ≥ 2 kb. **Keep.**
+
+**What the table says.**
+1. *Real species labels recover about half the oracle's gain for the same
+   use:* +38 against +79 with (d), +18 against +34 for `S2k`'s best. Genus
+   labels recover nearly all of theirs (+16 against +17), but genus has
+   little to give.
+2. *Noisy labels work as proposals, not as constraints.* With perfect labels,
+   cutting edges (a) and adding candidates (d) are worth the same (+81 and
+   +79). With real labels, cutting loses a third of that (+25 against +38).
+   - A wrong species cuts edges inside a genome for good: `M` cuts 6.2% of
+     them.
+   - A wrong candidate is only one more option. Selection scores it on
+     marker genes and drops it when the graph has a better bin.
+   - Splitting (b) is worst (30 lost pairs), because it forces the labels
+     onto every candidate.
+3. *Labels on short contigs matter.* With (d), labels on every eligible
+   contig give +38, and labels on contigs ≥ 2 kb only +9 (oracle: +79 and
+   +21). Almost half the labelled contigs (47%) are 1–2 kb, and they complete the
+   candidates.
+4. *Metabuli labels short contigs better than kNN propagation does.* `MP`
+   (`M2k` spread to unlabelled neighbours) gives +20 with (d), against +38 for
+   Metabuli's own labels on those contigs (97.1% consistent on 1–2 kb).
+5. *The precision floors barely matter here:* `M2k` +15 against `M2k-raw` +14
+   with (a). Skin's high reference overlap leaves few low-score calls. On
+   samples with novel genomes they will matter more.
+6. *No twins are gained.* A species candidate merges same-species strains, so
+   it is contaminated and selection drops it. Twins need a strain-aware
+   signal (D033), as E054 found.
+
+**The mode in `src/binner`, logged** (`binbench run`, label `E055-taxa`,
+`configs/e055-taxonomy.yaml`, digest `7be186b74c51`).
+- The branch's labels and candidates equal the analysis's on E053's Skin
+  run (305,894 contigs with a species, 1,883 species, 664 candidates).
+- Run `20261205T052636Z-07e846` (commit `a107375`) reproduces the offline
+  result exactly: 232 NC on all contigs, 267 at ≥ 2 kb, MQ 305, 539 bins,
+  purity 97.1%, assigned 60.7%. `binbench table` marks it
+  "(reference-assisted)".
+- Runtime: 894 s against E053's 861 s on the same VM type; only selection
+  grows (73 s against 52 s; 0.13% more candidates). Peak memory is
+  unchanged (10.5 GB). The mode's real cost is the classification:
+  Metabuli's 1 h 16 min, plus 23 minutes to fetch and unpack the database.
+- For orientation only: TaxVAMB, also reference-assisted, reports 247 NC on
+  Skin at ≥ 2 kb (published, its own evaluation).
+
+**Limitations.**
+- *Reference overlap.* GTDB R226 holds most Skin genomes or close relatives
+  (median species score 0.94). On real samples with novel genomes, fewer
+  contigs get a species and the gain will be smaller. These numbers are
+  reference-assisted and are compared only with reference-assisted tools.
+- *Selection on one site.* H is the best of 18 combinations on Skin, whose
+  labels were also inspected with the truth. E056, on Gastrointestinal and
+  Oral, is the untuned check.
+- Skin shares 313 of its 610 genomes with Oral.
+
 ## Verdict and next
+
+**Keep** (D034). Real species labels from Metabuli with GTDB R226 recover
+about half of the oracle's species gain on Skin, and used as candidates for
+selection they add 38 NC (194 → 232; 220 → 267 at ≥ 2 kb) with higher
+purity. The mode is merged into `src/binner`, off by default
+(`taxonomy_candidates`), so v0's headline stays reference-free. Its numbers
+are reported apart, as reference-assisted.
+
+The uses that impose labels on the graph or on candidates (cannot-links,
+splits) lose to proposing candidates, and kNN propagation loses to labelling
+short contigs directly. None of them is built. The draft with cannot-links
+and propagation is commit `3960589` on the branch.
+
+**Next.**
+1. *E056:* classify Gastrointestinal and Oral with Metabuli in one Spot job
+   that fetches the database once (4.23 Gbp of eligible contigs, 2.1 times
+   Skin's: about 3.2 h and $3.60 with the fetch), and run
+   `configs/e055-taxonomy.yaml` unchanged on all three dev sites. That is the check on sites whose labels were not
+   inspected.
+2. Ideas for the other half of the oracle's gain, tried offline on E056's
+   pools: genus candidates beside the species ones (oracle `G` (d): +22),
+   and candidates that cross a species label with the graph's clusters.
+3. Strain-aware depth for the twins (M3 target 3), which taxonomy cannot
+   reach.

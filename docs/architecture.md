@@ -33,7 +33,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     along the kNN graph with marker cannot-links, one set of groups per
     tolerance in `long_groups_tolerances` (E053: how many marker families
     may sit on two or more contigs of a group; 0, the default, is E050's
-    strict rule);
+    strict rule), plus optionally (`taxonomy_candidates`, E055,
+    `binner.taxonomy`) one candidate per species and sample from a taxa
+    file: the reference-assisted taxonomy mode, off by default;
   - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults,
     or with exact score ties ranked by size before N50
     (`dastool_tie_break`);
@@ -72,6 +74,18 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   old behaviour. Keys added to a method after its first logged runs are listed
   in `ADDED_KEYS`; at their default they are left out of the digest, so older
   runs keep the digest they were logged with (`run.json` still shows them).
+- **Taxa file** (the taxonomy mode only; `binner run --taxonomy`, or the
+  card's `taxonomy` file for `binbench run`): TSV, plain or gzipped, with the
+  header `contig<TAB>family<TAB>genus<TAB>species` and one row per classified
+  contig; an empty field means no taxon at that rank, and contigs not in the
+  file have none. Names are compared as text within a rank. `binner taxa
+  --metabuli` writes one from Metabuli's `classifications.tsv` (`--lineage
+  1`), keeping only Bacteria and Archaea and applying Metabuli's long-read
+  precision floors (no taxa below score 0.07, no species below 0.3). v0 reads
+  the species column. A run with a taxa file records it in `run.json`
+  (`inputs.taxonomy` with its SHA-256, `reference_assisted: true`), and
+  `binbench table` marks it "(reference-assisted)": its numbers are never v0's
+  reference-free headline.
 - **Declared references:** files the binner may read that are not inputs, such
   as marker HMMs. They live in a refs folder: `binner run --refs`, or
   `$BINNER_REFS`, or for the harness `<data root>/refs`. Each is checked
@@ -95,9 +109,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     `extra_members` (contig indices of candidate k at
     `extra_members[extra_offsets[k]:extra_offsets[k + 1]]`).
     `binner.pipeline.load_pool` rebuilds the pool from it, in pipeline order.
-    Pool candidates are named `L<run>.<label>`, `S.<contig index>` and, for
-    groups of long contigs, `G.<i>` (tolerance 0) or `G<t>.<i>` (tolerance
-    t). Files from E049's runs lack the fields
+    Pool candidates are named `L<run>.<label>`, `S.<contig index>`, for
+    groups of long contigs `G.<i>` (tolerance 0) or `G<t>.<i>` (tolerance
+    t), and for the taxonomy mode's species candidates `T<sample>.<label>`. Files from E049's runs lack the fields
     added in E050 (`has_marker`, `extra_*`), and older files those added in
     E051 (`samples`, `sample_names`).
   - `selection.tsv`: one row per bin, giving its source candidate, whether it
