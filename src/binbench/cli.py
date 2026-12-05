@@ -142,14 +142,20 @@ def cmd_run(args) -> int:
     out = runs_dir() / run_id / "binner"
     depth = ds.path("depth") if "depth" in ds.files else None
     separator = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
+    taxonomy = None  # v0's reference-assisted taxonomy mode (E055) reads the card's taxa file
+    if config.method == "v0" and config.taxonomy_ranks:
+        if "taxonomy" not in ds.files:
+            raise SystemExit(f"{ds.id} has no taxonomy file, which the config's taxonomy needs")
+        taxonomy = ds.path("taxonomy")
     result = run(
         ds.path("contigs"), depth, config, out,
         refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,
-        separator=separator,
+        separator=separator, taxonomy_path=taxonomy,
     )  # fmt: skip
     reports = _score(ds, out / "bins.tsv", args)
     extra = {
         "config": {"path": args.config, "digest": config.digest()},
+        "reference_assisted": taxonomy is not None,
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
@@ -216,8 +222,11 @@ def cmd_table(args) -> int:
         frag = m.get("nc_fragment_required")
         frag = "" if frag is None else f"{frag}/{m['genomes_fragment_required']}"
         pairs = m.get("nc_genome_sample_pairs")
+        label = r.get("label") or ""
+        if r.get("reference_assisted"):  # the taxonomy mode: never v0's reference-free headline
+            label += " (reference-assisted)"
         print(
-            f"| {r['run_id']} | {r.get('label') or ''} | {r['dataset']} | {commit} | {m['nc']} | "
+            f"| {r['run_id']} | {label} | {r['dataset']} | {commit} | {m['nc']} | "
             f"{_secondary_nc(r)} | {'' if pairs is None else pairs} | "
             f"{m.get('nc_multi_contig', '')} | {frag} | "
             f"{m['mq']} | {m['bins_scored']} | {m['assigned_fraction']:.1%} | "

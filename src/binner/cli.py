@@ -1,4 +1,9 @@
-"""Command-line interface: `binner run ...`."""
+"""Command-line interface.
+
+- `binner run ...`: bin an assembly (`binner.pipeline`).
+- `binner taxa --metabuli FILE --out FILE`: a taxa file for v0's taxonomy mode from
+  Metabuli's classification (`binner.taxonomy`).
+"""
 
 from __future__ import annotations
 
@@ -29,6 +34,16 @@ def main(argv: list[str] | None = None) -> int:
         "--separator",
         help="multi-split input: separator between sample and contig name in the ids (e.g. C)",
     )
+    p_run.add_argument(
+        "--taxonomy",
+        help="taxa file for the reference-assisted taxonomy mode (config key taxonomy_ranks)",
+    )
+
+    p_taxa = sub.add_parser("taxa", help="write a taxa file from a classifier's output")
+    p_taxa.add_argument(
+        "--metabuli", required=True, help="Metabuli's classifications.tsv (--lineage 1)"
+    )
+    p_taxa.add_argument("--out", required=True, help="taxa file to write (TSV)")
 
     args = parser.parse_args(argv)
     if args.command == "run":
@@ -36,10 +51,16 @@ def main(argv: list[str] | None = None) -> int:
         result = run(
             args.contigs, args.depth, config, args.out,
             refs_dir=args.refs, cache_dir=args.cache, threads=args.threads,
-            separator=args.separator,
+            separator=args.separator, taxonomy_path=args.taxonomy,
         )  # fmt: skip
         json.dump(result.stats, sys.stdout, indent=1)
         sys.stdout.write("\n")
+    elif args.command == "taxa":
+        from binner.taxonomy import metabuli_taxa, write_taxa
+
+        taxa = metabuli_taxa(args.metabuli)
+        write_taxa(args.out, taxa)
+        print(f"{len(taxa)} contigs with taxa written to {args.out}")
     return 0
 
 

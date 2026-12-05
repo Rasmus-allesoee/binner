@@ -19,6 +19,11 @@ Two methods:
   6. DAS Tool selection over that pool (`binner.select`), with its N50
      tie-break or optionally size first (`dastool_tie_break`).
 
+  Optionally (`taxonomy_ranks`, E055), a reference-assisted mode: kNN edges
+  between contigs whose taxa (a taxa file, `binner.taxonomy`) differ at one of
+  those ranks are dropped before step 4's Leiden grid and step 5's groups.
+  Off by default; its results are reported apart from v0's reference-free ones.
+
   Multi-split inputs (E051): with a sample separator and `multisplit` on,
   candidates never mix samples and each sample is selected on its own
   (`binner.multisplit`). `split-and-cluster` builds steps 4-5 per sample;
@@ -29,8 +34,9 @@ is a key the chosen method does not use, so a typo or a stray setting can never
 silently fall back to a default.
 
 Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, for `v0`
-the reference directory holding the marker panel, and for multi-split inputs
-the separator between sample and contig name in the ids. Outputs in the run
+the reference directory holding the marker panel, for multi-split inputs the
+separator between sample and contig name in the ids, and for the taxonomy mode
+a taxa file. Outputs in the run
 folder: `bins.tsv` and `run.json` (config, version, input checksums, counts,
 stage timings and peak memory); `v0` also writes `candidates.npz` (every
 Leiden labelling, each contig's sample and the extra candidates, from which
@@ -84,6 +90,9 @@ METHOD_KEYS = {
         "long_groups_min_bp",
         "long_groups_tolerances",
         "multisplit",
+        "taxonomy_ranks",
+        "taxonomy_min_length",
+        "taxonomy_propagate",
     ),
 }
 METHODS = tuple(METHOD_KEYS)
@@ -92,7 +101,15 @@ METHODS = tuple(METHOD_KEYS)
 # older runs keep the digest they were logged with.
 ADDED_KEYS = {
     "baseline-hdbscan": (),
-    "v0": ("dastool_tie_break", "long_groups_min_bp", "multisplit", "long_groups_tolerances"),
+    "v0": (
+        "dastool_tie_break",
+        "long_groups_min_bp",
+        "multisplit",
+        "long_groups_tolerances",
+        "taxonomy_ranks",
+        "taxonomy_min_length",
+        "taxonomy_propagate",
+    ),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
 
@@ -134,6 +151,9 @@ class Config:
     dastool_max_iter_post_threshold: int = 10
     dastool_tie_break: str = "n50"
     multisplit: str = "off"  # off: the input is one sample, even with a separator
+    taxonomy_ranks: tuple[str, ...] = ()  # (): off, v0 stays reference-free (E055)
+    taxonomy_min_length: int = 2000  # shorter contigs get no taxa from the file
+    taxonomy_propagate: bool = False  # kNN-majority taxa for contigs without one
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -141,6 +161,7 @@ class Config:
         for key in TUPLE_KEYS:
             object.__setattr__(self, key, tuple(float(x) for x in getattr(self, key)))
         object.__setattr__(self, "long_groups_tolerances", tuple(self.long_groups_tolerances))
+        object.__setattr__(self, "taxonomy_ranks", tuple(self.taxonomy_ranks))
         if self.min_contig_length < 1 or self.min_bin_bp < 0 or self.min_cluster_size < 2:
             raise ValueError("min_contig_length >= 1, min_bin_bp >= 0 and min_cluster_size >= 2")
         foreign = [
@@ -169,6 +190,17 @@ class Config:
             or len(set(tolerances)) != len(tolerances)
         ):
             raise ValueError("long_groups_tolerances must be distinct integers >= 0, at least one")
+        from binner.taxonomy import RANKS
+
+        ranks = self.taxonomy_ranks
+        if any(r not in RANKS for r in ranks) or len(set(ranks)) != len(ranks):
+            raise ValueError(f"taxonomy_ranks must be distinct ranks from {RANKS}")
+        if not isinstance(self.taxonomy_min_length, int) or self.taxonomy_min_length < 0:
+            raise ValueError("taxonomy_min_length must be an integer >= 0")
+        if not isinstance(self.taxonomy_propagate, bool):
+            raise ValueError("taxonomy_propagate must be true or false")
+        if self.taxonomy_propagate and not ranks:
+            raise ValueError("taxonomy_propagate needs taxonomy_ranks")
         from binner.multisplit import MODES
 
         if self.multisplit not in MODES:
@@ -352,6 +384,7 @@ def _v0(
     cache_dir,
     threads,
     separator,
+    taxonomy_path=None,
 ):
     from binner.graph import knn, knn_edges, leiden_grid, leiden_workers
     from binner.groups import long_contig_groups
@@ -389,6 +422,23 @@ def _v0(
     timings["markers"] = time.perf_counter() - t0
     memory["markers"] = _peak_mb()
 
+    taxa = None  # rank -> label per contig, for the taxonomy mode (E055)
+    if config.taxonomy_ranks:
+        from binner.taxonomy import conflicting, propagate, read_taxa
+
+        if taxonomy_path is None:
+            raise ValueError("the config sets taxonomy_ranks; give a taxa file (--taxonomy)")
+        taxa = read_taxa(taxonomy_path, ids, config.taxonomy_ranks)
+        for lab in taxa.values():
+            lab[lengths < config.taxonomy_min_length] = -1
+        stats["taxonomy"] = {
+            "ranks": list(config.taxonomy_ranks),
+            "contigs_with_taxa": {r: int((lab >= 0).sum()) for r, lab in taxa.items()},
+            "edges_cut": 0,
+        }
+    elif taxonomy_path is not None:
+        raise ValueError("a taxa file was given, but the config sets no taxonomy_ranks")
+
     t0 = time.perf_counter()
     depth = read_depth(depth_path)
     stats["samples"] = len(depth.samples)
@@ -412,6 +462,13 @@ def _v0(
             xs = x if m == n else x[idx]
             lu, lv, ld = knn_edges(*knn(xs, min(config.knn_k, m - 1), threads=threads))
             del xs
+            if taxa is not None:
+                local = [lab[idx] for lab in taxa.values()]
+                if config.taxonomy_propagate:
+                    local = [propagate(lu, lv, lab) for lab in local]
+                keep = ~conflicting(lu, lv, local)
+                stats["taxonomy"]["edges_cut"] += int(len(lu) - keep.sum())
+                lu, lv, ld = lu[keep], lv[keep], ld[keep]
             entry["knn_seconds"] = round(time.perf_counter() - t0, 3)
             timings["knn"] += time.perf_counter() - t0
             t0 = time.perf_counter()
@@ -524,11 +581,13 @@ def bin_contigs(
     cache_dir: str | Path | None = None,
     threads: int = 1,
     separator: str | None = None,
+    taxonomy_path: str | Path | None = None,
 ) -> RunResult:
     """Run the configured method; return the binning and run statistics (no files written).
 
     `separator` marks a multi-split input (contig ids `<sample><separator><name>`);
     v0 uses it when `config.multisplit` is on, and the floor ignores it.
+    `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_ranks`).
     """
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
@@ -536,6 +595,8 @@ def bin_contigs(
     lengths = np.array([len(s) for s in seqs], dtype=np.int64)
     timings["read"] = time.perf_counter() - t0
     if config.method == "baseline-hdbscan":
+        if taxonomy_path is not None:
+            raise ValueError("method baseline-hdbscan takes no taxa file")
         binning, method_stats, artifacts = _floor(ids, seqs, lengths, depth_path, config, timings)
     else:
         binning, method_stats, artifacts = _v0(
@@ -549,6 +610,7 @@ def bin_contigs(
             cache_dir=cache_dir,
             threads=threads,
             separator=separator,
+            taxonomy_path=taxonomy_path,
         )
     index = {c: i for i, c in enumerate(ids)}
     artifacts.update(ids=ids, lengths=lengths)
@@ -609,6 +671,7 @@ def run(
     cache_dir: str | Path | None = None,
     threads: int = 1,
     separator: str | None = None,
+    taxonomy_path: str | Path | None = None,
 ) -> RunResult:
     """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`."""
     out = Path(out_dir)
@@ -616,6 +679,7 @@ def run(
     result = bin_contigs(
         contigs_path, depth_path, config,
         refs_dir=refs_dir, cache_dir=cache_dir, threads=threads, separator=separator,
+        taxonomy_path=taxonomy_path,
     )  # fmt: skip
     write_bins(out / "bins.tsv", result.binning)
     if config.method == "v0":
@@ -630,7 +694,11 @@ def run(
             if depth_path is None
             else {"path": str(depth_path), "sha256": sha256_file(depth_path)},
             "separator": separator,
+            "taxonomy": None
+            if taxonomy_path is None
+            else {"path": str(taxonomy_path), "sha256": sha256_file(taxonomy_path)},
         },
+        "reference_assisted": taxonomy_path is not None,
         "stats": result.stats,
     }
     (out / "run.json").write_text(json.dumps(record, indent=1) + "\n")
