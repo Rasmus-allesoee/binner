@@ -21,7 +21,8 @@
 #   --machine-type T   VM size for this job (default e2-highmem-8; at most 32 vCPUs in total)
 #   --max-hours H      hard maximum runtime (default 4); the VM powers off after it
 #   --disk-gb N        new data disk of N GB for this job, mounted at /mnt/data ($BINNER_DATA)
-#   --disk-type T      pd-standard (default, $0.04/GB-month) or pd-balanced (faster, $0.10)
+#   --disk-type T      pd-standard (default, $0.04/GB-month), pd-balanced (faster, $0.10) or
+#                      pd-ssd (fastest, $0.17; the region's SSD quota of 812 GB covers both)
 #   --gpu TYPE         attach one GPU for this job (nvidia-tesla-t4; needs an n1-* machine type;
 #                      the next job without --gpu removes it again)
 #   --spot             run as a Spot VM: about 40% cheaper, but Google may stop it at any time;
@@ -184,7 +185,7 @@ run() {
   local command="$*"
   [[ "$hours" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "--max-hours must be a number"
   [[ "$disk_gb" =~ ^[0-9]+$ ]] || die "--disk-gb must be a whole number"
-  case "$disk_type" in pd-standard|pd-balanced) ;; *) die "--disk-type must be pd-standard or pd-balanced" ;; esac
+  case "$disk_type" in pd-standard|pd-balanced|pd-ssd) ;; *) die "--disk-type must be pd-standard, pd-balanced or pd-ssd" ;; esac
   local minutes
   minutes="$(awk -v h="$hours" 'BEGIN{m=int(h*60+0.5); print (m<5?5:m)}')"
 

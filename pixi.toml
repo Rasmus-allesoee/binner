@@ -64,6 +64,14 @@ system-requirements = { cuda = "12" }
 comebin = "1.1.0.*"
 pytorch-gpu = "2.13.*"  # COMEBin 1.1.0 needs PyTorch 2.13
 
+# Taxonomic classification of contigs (E055, D033): Metabuli with a downloaded reference
+# database, plus s5cmd and pigz to stream that database onto a VM job disk. Its own
+# environment, so the default one does not change.
+[feature.metabuli.dependencies]
+metabuli = "1.2.0.*"
+s5cmd = "2.3.*"
+pigz = "*"
+
 [environments]
 default = { features = ["dev"], solve-group = "main" }
 prep = { features = ["prep"] }
@@ -71,6 +79,7 @@ semibin2 = { features = ["semibin2"], no-default-feature = true }
 vamb = { features = ["vamb"], no-default-feature = true }
 metabat2 = { features = ["metabat2"], no-default-feature = true }
 comebin = { features = ["comebin"], no-default-feature = true }
+metabuli = { features = ["metabuli"], no-default-feature = true }
 
 [tasks]
 test = "pytest -q"

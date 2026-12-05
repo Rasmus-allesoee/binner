@@ -16,7 +16,10 @@ before anything that could cost real money.
 There are no standing data disks. `scripts/gcp.sh run --disk-gb N` creates a
 pd-standard disk for one job (500 GB is about $0.67/day) and deletes it after
 the job. `--disk-type pd-balanced` is faster for I/O-heavy tools (SemiBin2's CSV
-features) at $0.10/GB-month, about $0.04/hour for 300 GB. Free Trial credits expire **2027-01-12**. The balance is only visible in the Cloud console
+features) at $0.10/GB-month, about $0.04/hour for 300 GB. `--disk-type pd-ssd` is
+the fastest ($0.17/GB-month, about $0.19/hour for 800 GB; E055 streams a 378 GB
+reference database through it several times). pd-balanced and pd-ssd share the
+region's SSD quota of 812 GB, and a disk's throughput grows with its size. Free Trial credits expire **2027-01-12**. The balance is only visible in the Cloud console
 (Billing → Credits).
 
 ## Billing and quotas (checked 2026-11-28)
