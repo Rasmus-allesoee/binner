@@ -1,6 +1,6 @@
 # E057 — Strain-aware depth for composition twins
 
-Status: planned · Verdict: —
+Status: running · Verdict: —
 Branch: none until a depth variant wins (it would change how depth is made) · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
 
 ## Question
@@ -96,6 +96,10 @@ with it in the same sample). Truth is used here only.
   also found in q, from the two copies' contigs in that sample. A read from
   a stretch identical in both carries no strain information. This bounds
   what any read-based depth can recover.
+  - *D3b* (added on 2026-12-05 after Gastrointestinal's first output, before
+    Oral's and Skin's; it does not change any rule): the share of p's contig
+    bp in contigs with at least 31 k-mers missing from q, about one
+    differing site. Only there can EM tell the strains apart.
 - **D4, free variants of today's depth** (no mapping):
   - *MAM:* each site's MAM target depth (all samples mapped to one sample's
     assembly; Oral S6, GI S0, Skin S1) for the twin pairs in those samples;
@@ -173,8 +177,105 @@ preparation, 32 threads):
 - v0 reruns: about 40 minutes per depth variant for three sites (E053).
   The oracle, EM replace and EM beside take about 2 hours.
 - **Total:** about 4–6 hours, $4–6, capped at 7 hours. The exact estimate
-  comes after step 2, when the variants are chosen.
+  comes after step 2, when the variants are chosen (see Results: about 4.3
+  hours, $4.20).
 
 ## Results
+
+### Step 2: the ceiling is real (Mac, `ceiling.py`, `ceiling-<site>.json`)
+
+**Truth files** (downloaded 2026-12-05 with the owner's approval; MD5 equal to
+the store's; `data/cami2-taxonomy/abundance/`, ignored by Git): each dev
+site's ten `abundance<N>.tsv`, `genome_to_id.tsv` and `config.ini`, 36 files,
+1.0 MB. CAMISIM's `config.ini`:
+- the abundances come from supplied distribution files (`mode=differential`);
+- reads are ART (`mbarc` profile), 5 Gbp per sample, 270 ± 27 bp fragments.
+
+**What the abundances are.** Mostly whole counts from 16S OTUs:
+- 1.0 is the commonest value (586 of Oral's 1,788 positive values);
+- where one OTU holds several strains, its count is split between them in
+  fixed proportions, so such strains have proportional profiles;
+- every genome with an abundance in a sample is in that sample's assembly.
+  The positive values equal the genome–sample pairs: 543, 1,788 and 970.
+
+**Calibration.** Measured copy depth against C_k × abundance, over copies of
+species with one genome: median |log2 error| 0.57 (GI), 0.59 (Oral), 0.77
+(Skin); 62–75% within 2×. Coverage follows abundance, with copy-level noise.
+
+| Missed twin pairs | GI | Oral | Skin | Total |
+| --- | ---: | ---: | ---: | ---: |
+| pairs | 19 | 106 | 42 | 167 |
+| separable, today's depth (r ≥ 2) | 1 | 30 | 7 | 38 |
+| **separable, true abundances (r ≥ 2)** | **12** | **71** | **17** | **100** |
+| r ≥ 1: today's depth / true abundances | 8 / 15 | 57 / 95 | 19 / 25 | 84 / 135 |
+| median r: today's depth / true abundances | 0.90 / 6.11 | 1.19 / 3.47 | 0.86 / 1.61 | |
+| true profiles identical / proportional | 0 / 3 | 1 / 4 | 10 / 24 | 11 / 31 |
+
+**Ceiling rule:** 100 ≥ 56, and 100 ≥ 2 × 38. **Real: step 3 runs.**
+
+**Where the measured depth goes wrong (D2):**
+
+| | GI | Oral | Skin |
+| --- | ---: | ---: | ---: |
+| twins nearer the partner's true centre than their own | 11 of 19 | 49 of 106 | 13 of 42 |
+| control: random pairs of different species | 13 of 192 | 28 of 186 | 30 of 171 |
+| where p is absent and q present: p's depth as a share of q's true coverage (median) | 57% | 65% | 32% |
+| control: random pairs | 0.1% | 8% | 2% |
+
+So a missed twin's contigs carry about half of their partner's coverage
+in samples where the twin itself is absent: cross-mapping. Since every
+genome present is assembled, none of it comes from relatives assembled
+nowhere. **An identity filter would not help, and is not built.**
+
+**How identical the twins are (D3):**
+
+| | GI | Oral | Skin |
+| --- | ---: | ---: | ---: |
+| share of p's 31-mers also in q (median; quartiles) | 99.5% (97.5–99.9) | 82% (67–96) | 78% (63–89) |
+| share of p's contig bp with at least one difference from q (median; quartiles) | 96% (52–99) | 98% (88–100) | 99.6% (93–100) |
+
+Most of each twin's length lies in contigs with some difference from its
+partner, so reads there can tell the strains apart. This is where EM can
+work. Gastrointestinal's twins are the most identical.
+
+**Free variants of today's depth (D4) do not help:**
+- *MAM target depth:* r ≥ 2 for 0 of 2, 4 of 11 and 0 of 8 pairs in the
+  target samples. All samples' reads mapped to one assembly cross-map
+  onto relatives instead.
+- *Shape* (each contig's log profile centred): 42 pairs at r ≥ 2,
+  against 38 with today's depth.
+
+**A first check of the oracle in v0's features** (`depth_diagnostics.py` on
+the Mac, Gastrointestinal; `depth-diagnostics-mac-cami2-gastrointestinal.json`):
+- the oracle depth separates 17 of 19 twin pairs (today's depth: 1);
+- the kNN same-genome share (k = 10, v0's features) rises from 0.846 to
+  0.926 over all contigs, and from 0.60 to 0.79 for the twins' copies.
+
+So correct depth would help clustering broadly, not only for twins.
+
+### Step 3: the job (chosen from the diagnosis)
+
+- **Depths:**
+  - *EM* (`strobealign-em.patch`): replacing the card's depth, and beside
+    it;
+  - *the oracle* (`oracle.py`), as the upper bound.
+- **Not built:**
+  - the identity filter (no relatives assembled nowhere);
+  - MAPQ-unique placements (the concatenation's copies).
+- **The patch, tested on the Mac:**
+  - On a synthetic pair of contigs one SNP apart, with reads from one of
+    them, the plain split gives 96 and 84; EM gives 180.0 and 0.002, the
+    truth (180 and 0).
+  - On 400,000 read pairs of Gastrointestinal sample 0 against its own
+    assembly, the plain column equals official strobealign 0.20.0's
+    `--aemb` exactly, and EM conserves the mapped bases.
+  - EM converges in 796 iterations (cap 1,000), moves 24.5% of contigs by
+    more than 0.1 in log(1 + depth), and takes 3 s.
+- **Cost** (Spot n2-standard-32 at $0.93/hour, 300 GB pd-balanced):
+  - mapping with EM: 30 read sets, two at a time with 16 threads, streamed
+    from the bucket, about 1.5 hours;
+  - depth tables and diagnostics: about 50 minutes;
+  - v0 runs (EM, EM beside, oracle; three sites each): about 2 hours.
+  - **Total: about 4.3 hours, $4.20; capped at 6 hours ($5.80).**
 
 ## Verdict and next

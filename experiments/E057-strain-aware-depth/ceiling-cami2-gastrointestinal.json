@@ -1,0 +1,890 @@
+{
+ "site": "cami2-gastrointestinal",
+ "run": "20261204T130250Z-6a80b3",
+ "samples": [
+  "S0",
+  "S1",
+  "S2",
+  "S3",
+  "S4",
+  "S5",
+  "S9",
+  "S10",
+  "S11",
+  "S12"
+ ],
+ "summary": {
+  "twin_pairs": 19,
+  "calibration": {
+   "copies": 190,
+   "c_k": [
+    0.8227,
+    0.9915,
+    0.8905,
+    1.6844,
+    1.7014,
+    1.8698,
+    2.4266,
+    2.5326,
+    0.4459,
+    2.5128
+   ],
+   "median_abs_log2_error": 0.568,
+   "share_within_2x": 0.751
+  },
+  "D1": {
+   "r_meas_ge_2": 1,
+   "r_true_ge_2": 12,
+   "r_meas_ge_1": 8,
+   "r_true_ge_1": 15,
+   "r_meas_median": 0.901,
+   "r_true_median": 6.108,
+   "identical_abundance": 0,
+   "proportional_abundance": 3,
+   "same_species": 18
+  },
+  "D2": {
+   "attraction": 11,
+   "pairs_with_absent_p": 8,
+   "leak_median": 0.575,
+   "control_pairs": 192,
+   "control_attraction": 13,
+   "control_leak_median": 0.001
+  },
+  "D3": {
+   "pairs": 19,
+   "kmer_shared_median": 0.995,
+   "kmer_shared_quartiles": [
+    0.975,
+    0.995,
+    0.999
+   ],
+   "ani_estimate_median": 1.0,
+   "informative_bp_share_median": 0.964,
+   "informative_bp_share_quartiles": [
+    0.517,
+    0.964,
+    0.99
+   ]
+  },
+  "D4": {
+   "r_shape_ge_2": 3,
+   "r_true_shape_ge_2": 14,
+   "mam_pairs": 2,
+   "r_mam_ge_2": 0,
+   "r_meas_ge_2_same_pairs": 0,
+   "r_true_ge_2_same_pairs": 0,
+   "r_mam_median": 0.255
+  }
+ },
+ "pairs": [
+  {
+   "pair": [
+    "S0",
+    "OTU_97.38148.0"
+   ],
+   "partner": "OTU_97.40136.0",
+   "same_species": true,
+   "r_meas": 0.5129383179447002,
+   "r_true": 1.4186884600874268,
+   "abundance_p": [
+    1.50920758946,
+    0.646803252624,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    2.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "r_shape": 0.41468696645487774,
+   "r_true_shape": 2.2306137923935103,
+   "r_mam": 0.2182875684103095,
+   "kmer_shared": 0.9996905231086531,
+   "ani_estimate": 0.9999900153792273,
+   "informative_bp_share": 0.0481411428931651
+  },
+  {
+   "pair": [
+    "S0",
+    "OTU_97.40136.0"
+   ],
+   "partner": "OTU_97.38148.0",
+   "same_species": true,
+   "r_meas": 0.6235893425271224,
+   "r_true": 1.7247278534806427,
+   "abundance_p": [
+    2.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    1.50920758946,
+    0.646803252624,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "r_shape": 0.5362335814644146,
+   "r_true_shape": 2.8844167275974506,
+   "r_mam": 0.29165780084646814,
+   "kmer_shared": 0.9897824335384225,
+   "ani_estimate": 0.9996687605458483,
+   "informative_bp_share": 0.7507673258608139
+  },
+  {
+   "pair": [
+    "S1",
+    "OTU_97.14013.0"
+   ],
+   "partner": "OTU_97.38148.1",
+   "same_species": true,
+   "r_meas": 0.12226764242768212,
+   "r_true": 0.7999664547346949,
+   "abundance_p": [
+    4.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    5.49079241054,
+    2.35319674738,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "r_shape": 0.21139031704715217,
+   "r_true_shape": 1.5143965616340629,
+   "kmer_shared": 0.9952485749674549,
+   "ani_estimate": 0.9998463747391017,
+   "informative_bp_share": 0.9808083828107387
+  },
+  {
+   "pair": [
+    "S2",
+    "OTU_97.34464.0"
+   ],
+   "partner": "OTU_97.29950.0",
+   "same_species": true,
+   "r_meas": 0.6600090981444117,
+   "r_true": 0.8059582256745903,
+   "abundance_p": [
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 1.2578812394347394,
+   "r_shape": 0.7047216684041753,
+   "r_true_shape": 0.7660960896072027,
+   "kmer_shared": 0.570261050499974,
+   "ani_estimate": 0.9820450479009295,
+   "informative_bp_share": 0.9990640203425727
+  },
+  {
+   "pair": [
+    "S2",
+    "OTU_97.14799.0"
+   ],
+   "partner": "OTU_97.11587.1",
+   "same_species": true,
+   "r_meas": 1.0457121430334626,
+   "r_true": 0.34984749197296405,
+   "abundance_p": [
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    1.58787885632,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": true,
+   "attraction": true,
+   "r_shape": 0.9160734209271413,
+   "r_true_shape": 0.6393474633112012,
+   "kmer_shared": 0.9954451933548524,
+   "ani_estimate": 0.9998527459596073,
+   "informative_bp_share": 0.2687784093458975
+  },
+  {
+   "pair": [
+    "S2",
+    "OTU_97.29950.0"
+   ],
+   "partner": "OTU_97.34464.0",
+   "same_species": true,
+   "r_meas": 1.046768783632316,
+   "r_true": 1.278242851378478,
+   "abundance_p": [
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "r_shape": 1.2450843199121346,
+   "r_true_shape": 1.3535190863024107,
+   "kmer_shared": 0.6040522760423892,
+   "ani_estimate": 0.983870384147038,
+   "informative_bp_share": 0.9986035991793409
+  },
+  {
+   "pair": [
+    "S2",
+    "OTU_97.1804.1"
+   ],
+   "partner": "OTU_97.11587.1",
+   "same_species": true,
+   "r_meas": 0.632523152119117,
+   "r_true": 0.47316555376983865,
+   "abundance_p": [
+    0.0,
+    0.0,
+    0.982507526483,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    1.58787885632,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": true,
+   "attraction": true,
+   "r_shape": 0.5063373699302485,
+   "r_true_shape": 0.7514476549124817,
+   "kmer_shared": 0.9908225016449808,
+   "ani_estimate": 0.9997026290285962,
+   "informative_bp_share": 0.28277611594755353
+  },
+  {
+   "pair": [
+    "S4",
+    "OTU_97.10120.0"
+   ],
+   "partner": "OTU_97.10661.0",
+   "same_species": true,
+   "r_meas": 1.548541079481022,
+   "r_true": 6.107686595990395,
+   "abundance_p": [
+    5.0,
+    7.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "r_shape": 1.2723441190691946,
+   "r_true_shape": 9.907698150886825,
+   "kmer_shared": 0.9997021607320618,
+   "ani_estimate": 0.9999903908967851,
+   "informative_bp_share": 0.11916627393898413
+  },
+  {
+   "pair": [
+    "S4",
+    "OTU_97.14604.0"
+   ],
+   "partner": "OTU_97.6577.0",
+   "same_species": true,
+   "r_meas": 1.1806580686963812,
+   "r_true": 15.744517353860376,
+   "abundance_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    1.0,
+    0.0,
+    0.0,
+    2.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 0.6400879088455277,
+   "r_shape": 1.2184330005110164,
+   "r_true_shape": 15.399308743150286,
+   "kmer_shared": 0.9772503583016663,
+   "ani_estimate": 0.9992579397318301,
+   "informative_bp_share": 0.8843174836391552
+  },
+  {
+   "pair": [
+    "S4",
+    "OTU_97.10661.0"
+   ],
+   "partner": "OTU_97.10120.0",
+   "same_species": true,
+   "r_meas": 0.9006740967072612,
+   "r_true": 3.552398564498084,
+   "abundance_p": [
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    5.0,
+    7.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 0.7277097699357725,
+   "r_shape": 0.8368450990195978,
+   "r_true_shape": 6.516482857012573,
+   "kmer_shared": 0.9996554645685451,
+   "ani_estimate": 0.9999888841005748,
+   "informative_bp_share": 0.128962736220564
+  },
+  {
+   "pair": [
+    "S4",
+    "OTU_97.6577.0"
+   ],
+   "partner": "OTU_97.14604.0",
+   "same_species": true,
+   "r_meas": 1.4545072886194157,
+   "r_true": 19.39639922358749,
+   "abundance_p": [
+    1.0,
+    0.0,
+    0.0,
+    2.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "r_shape": 1.4998607142252538,
+   "r_true_shape": 18.956165993854132,
+   "kmer_shared": 0.9603188170979862,
+   "ani_estimate": 0.9986947252418205,
+   "informative_bp_share": 0.9015144722882205
+  },
+  {
+   "pair": [
+    "S9",
+    "OTU_97.45054.0"
+   ],
+   "partner": "OTU_97.21241.0",
+   "same_species": true,
+   "r_meas": 0.15234227087684152,
+   "r_true": 8.88611212693146,
+   "abundance_p": [
+    0.0,
+    0.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "r_shape": 0.1953335665921631,
+   "r_true_shape": 11.42785595568388,
+   "kmer_shared": 0.99885338978778,
+   "ani_estimate": 0.9999629920373073,
+   "informative_bp_share": 0.9784417262936498
+  },
+  {
+   "pair": [
+    "S9",
+    "OTU_97.22914.0"
+   ],
+   "partner": "OTU_97.44483.0",
+   "same_species": true,
+   "r_meas": 0.20198706332139732,
+   "r_true": 334.4892375819265,
+   "abundance_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    20.0,
+    2.0,
+    1.0,
+    2.0,
+    45.0,
+    25.0,
+    5.0,
+    9.0,
+    109.0,
+    24.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 0.33245138402512164,
+   "r_shape": 0.320329997273035,
+   "r_true_shape": 242.5073229719061,
+   "kmer_shared": 0.9995758553612053,
+   "ani_estimate": 0.9999863151061044,
+   "informative_bp_share": 0.9102954749557287
+  },
+  {
+   "pair": [
+    "S10",
+    "OTU_97.42263.0"
+   ],
+   "partner": "OTU_97.1145.0",
+   "same_species": true,
+   "r_meas": 0.35354031173230316,
+   "r_true": 18.072625173273078,
+   "abundance_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "abundance_q": [
+    27.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 0.5100959317943033,
+   "r_shape": 0.39953213430194834,
+   "r_true_shape": 20.360072480925723,
+   "kmer_shared": 0.9990362621874365,
+   "ani_estimate": 0.9999688971770436,
+   "informative_bp_share": 0.9642662232591094
+  },
+  {
+   "pair": [
+    "S10",
+    "OTU_97.6333.0"
+   ],
+   "partner": "OTU_97.512.0",
+   "same_species": true,
+   "r_meas": 0.9284533845884935,
+   "r_true": 63.53385027266461,
+   "abundance_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    5.0,
+    0.0,
+    13.0,
+    3.0,
+    0.0,
+    2.0,
+    11.0,
+    1.0,
+    13.0,
+    1.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 0.4012478673199899,
+   "r_shape": 1.1208267518830886,
+   "r_true_shape": 42.181046951730906,
+   "kmer_shared": 0.9844644046998412,
+   "ani_estimate": 0.9994950456849345,
+   "informative_bp_share": 0.9948254893976372
+  },
+  {
+   "pair": [
+    "S10",
+    "OTU_97.1145.0"
+   ],
+   "partner": "OTU_97.42263.0",
+   "same_species": true,
+   "r_meas": 0.2753479912307513,
+   "r_true": 14.075512388796616,
+   "abundance_p": [
+    27.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "leak": 0.6601504353641092,
+   "r_shape": 0.3083970620935115,
+   "r_true_shape": 15.715848609020945,
+   "kmer_shared": 0.9724694409296422,
+   "ani_estimate": 0.9990998690001515,
+   "informative_bp_share": 0.9856206331384553
+  },
+  {
+   "pair": [
+    "S10",
+    "OTU_97.512.0"
+   ],
+   "partner": "OTU_97.6333.0",
+   "same_species": true,
+   "r_meas": 1.8800499732869087,
+   "r_true": 128.65138464746772,
+   "abundance_p": [
+    5.0,
+    0.0,
+    13.0,
+    3.0,
+    0.0,
+    2.0,
+    11.0,
+    1.0,
+    13.0,
+    1.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": false,
+   "r_shape": 3.2550412379738187,
+   "r_true_shape": 122.49979495770955,
+   "kmer_shared": 0.9970462133400411,
+   "ani_estimate": 0.9999045801109187,
+   "informative_bp_share": 0.9813449738614213
+  },
+  {
+   "pair": [
+    "S11",
+    "OTU_97.161.1"
+   ],
+   "partner": "OTU_97.41428.0",
+   "same_species": false,
+   "r_meas": 4.8159178403758895,
+   "r_true": 4.07918105798101,
+   "abundance_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.39415455487,
+    0.0
+   ],
+   "abundance_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": true,
+   "attraction": false,
+   "r_shape": 4.561104929883897,
+   "r_true_shape": 3.8702661560882143,
+   "kmer_shared": 0.05818780583490691,
+   "ani_estimate": 0.9123382231282575,
+   "informative_bp_share": 1.0
+  },
+  {
+   "pair": [
+    "S12",
+    "OTU_97.365.0"
+   ],
+   "partner": "OTU_97.326.0",
+   "same_species": true,
+   "r_meas": 1.1738094453477244,
+   "r_true": 186.87787066680167,
+   "abundance_p": [
+    9.0,
+    1.0,
+    0.0,
+    7.0,
+    0.0,
+    4.0,
+    8.0,
+    6.0,
+    0.0,
+    1.0
+   ],
+   "abundance_q": [
+    6.32885841882,
+    6.32885841882,
+    3.16442920941,
+    0.791107302352,
+    22.9421117682,
+    0.791107302352,
+    1.5822146047,
+    0.0,
+    0.791107302352,
+    8.70218032587
+   ],
+   "identical_abundance": false,
+   "proportional_abundance": false,
+   "attraction": true,
+   "leak": 0.24717355359842008,
+   "r_shape": 2.2653311084900505,
+   "r_true_shape": 373.18340194564036,
+   "kmer_shared": 0.9975644633075582,
+   "ani_estimate": 0.999921341563528,
+   "informative_bp_share": 1.0
+  }
+ ]
+}

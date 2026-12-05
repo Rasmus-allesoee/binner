@@ -1,0 +1,384 @@
+diff -ru a/src/main.rs b/src/main.rs
+--- a/src/main.rs	2026-12-05 18:04:16
++++ b/src/main.rs	2026-12-05 18:08:26
+@@ -33,7 +33,9 @@
+ use strobealign::io::record::{RecordPair, SequenceRecord};
+ use strobealign::io::sam::{ReadGroup, SamHeader};
+ use strobealign::io::xopen::xopen;
+-use strobealign::modes::abundance::{abundances_paired_end_read, abundances_single_end_read};
++use strobealign::modes::abundance::{
++    Classes, abundances_paired_end_read, abundances_single_end_read, em_abundances,
++};
+ use strobealign::modes::align::{
+     MappingParameters, SamOutput, align_paired_end_read, align_single_end_read,
+ };
+@@ -100,6 +102,16 @@
+     #[arg(long, help_heading = "Input/output", conflicts_with = "map_only")]
+     aemb: bool,
+ 
++    /// With --aemb: refine the split of reads tied between locations by EM over at most N
++    /// iterations, and add the refined abundance as a third column (0: off)
++    #[arg(long = "aemb-em", default_value_t = 0, value_name = "N", help_heading = "Input/output", requires = "aemb")]
++    aemb_em: usize,
++
++    /// With --aemb: write the equivalence classes of tied placements to PATH (gzipped TSV:
++    /// mate-1 bases, mate-2 bases, comma-separated contig indices of each placement's mates)
++    #[arg(long = "aemb-classes", value_name = "PATH", help_heading = "Input/output", requires = "aemb")]
++    aemb_classes: Option<String>,
++
+     /// Interleaved (or mixed single-end/paired-end) input
+     #[arg(short = 'p', long, help_heading = "Input/output", conflicts_with = "reads_path2")]
+     interleaved: bool,
+@@ -629,6 +641,9 @@
+     };
+     let mut out = BufWriter::new(out);
+ 
++    let aemb_em = args.aemb_em;
++    let aemb_classes_path = args.aemb_classes.clone();
++    let collect_classes = args.aemb && (aemb_em > 0 || aemb_classes_path.is_some());
+     let mode = if args.map_only {
+         Mode::Paf
+     } else if args.aemb {
+@@ -690,6 +705,7 @@
+         include_unmapped: !args.only_mapped,
+         mode,
+         abundances: vec![0f64; refseq.names.len()],
++        classes: if collect_classes { Some(Classes::new()) } else { None },
+     };
+ 
+     let mode_message = match mode {
+@@ -805,7 +821,7 @@
+                 drop(chunks_rx);
+                 drop(out_tx);
+                 if mode == Mode::Abundances {
+-                    abundances_tx.send(mapper.abundances).unwrap();
++                    abundances_tx.send((mapper.abundances, mapper.classes)).unwrap();
+                 }
+             });
+         }
+@@ -825,13 +841,40 @@
+ 
+     if mode == Mode::Abundances {
+         let mut abundances = vec![0f64; refseq.names.len()];
++        let mut classes: Option<Classes> = None;
+         for _ in 0..n_threads {
+-            let worker_abundances = abundances_rx.recv().unwrap();
++            let (worker_abundances, worker_classes) = abundances_rx.recv().unwrap();
+             for i in 0..abundances.len() {
+                 abundances[i] += worker_abundances[i];
+             }
++            if let Some(worker_classes) = worker_classes {
++                let merged = classes.get_or_insert_with(Classes::new);
++                for (key, bases) in worker_classes {
++                    let entry = merged.entry(key).or_insert([0.0, 0.0]);
++                    entry[0] += bases[0];
++                    entry[1] += bases[1];
++                }
++            }
+         }
+-        output_abundances(&abundances, &refseq, &mut out)?;
++        if let (Some(path), Some(classes)) = (&aemb_classes_path, &classes) {
++            write_classes(path, classes)?;
++            info!("Wrote {} equivalence classes to {}", classes.len(), path);
++        }
++        if aemb_em > 0 {
++            let lengths: Vec<f64> =
++                (0..refseq.names.len()).map(|i| refseq.contig(i).len() as f64).collect();
++            let timer = Instant::now();
++            let (em, iterations) =
++                em_abundances(classes.as_ref().unwrap(), &lengths, &abundances, aemb_em, 1e-6);
++            info!(
++                "EM over tied placements: {} iterations in {:.1} s",
++                iterations,
++                timer.elapsed().as_secs_f64()
++            );
++            output_abundances_em(&abundances, &em, &refseq, &mut out)?;
++        } else {
++            output_abundances(&abundances, &refseq, &mut out)?;
++        }
+     }
+ 
+     print_statistics(
+@@ -1028,6 +1071,7 @@
+     include_unmapped: bool,
+     mode: Mode,
+     abundances: Vec<f64>,
++    classes: Option<Classes>,
+ }
+ 
+ impl Mapper<'_> {
+@@ -1100,6 +1144,7 @@
+                             &mut self.abundances,
+                             &mut isizedist,
+                             &mut chains_pair,
++                            self.classes.as_mut(),
+                         );
+                     }
+                 }
+@@ -1129,6 +1174,7 @@
+                             self.refseq,
+                             &mut self.abundances,
+                             &chains1,
++                            self.classes.as_mut(),
+                         );
+                     }
+                 }
+@@ -1234,6 +1280,37 @@
+ 
+         Ok(())
+     }
++}
++
++pub fn output_abundances_em<T: Write>(
++    abundances: &[f64],
++    em: &[f64],
++    refseq: &RefSequence,
++    out: &mut T,
++) -> io::Result<()> {
++    #[allow(clippy::needless_range_loop)]
++    for i in 0..refseq.names.len() {
++        let normalized = abundances[i] / refseq.contig(i).len() as f64;
++        writeln!(out, "{}\t{:.6}\t{:.6}", refseq.names[i], normalized, em[i])?;
++    }
++    Ok(())
++}
++
++fn write_classes(path: &str, classes: &Classes) -> io::Result<()> {
++    let file = File::create(path)?;
++    let mut gz = BufWriter::new(flate2::write::GzEncoder::new(file, flate2::Compression::fast()));
++    for (key, bases) in classes {
++        write!(gz, "{}\t{}\t", bases[0], bases[1])?;
++        for (i, contig) in key.iter().enumerate() {
++            if i > 0 {
++                write!(gz, ",")?;
++            }
++            write!(gz, "{}", contig)?;
++        }
++        writeln!(gz)?;
++    }
++    gz.into_inner().map_err(|e| e.into_error())?.finish()?;
++    Ok(())
+ }
+ 
+ pub fn output_abundances<T: Write>(
+diff -ru a/src/modes/abundance.rs b/src/modes/abundance.rs
+--- a/src/modes/abundance.rs	2026-12-05 18:04:16
++++ b/src/modes/abundance.rs	2026-12-05 18:08:26
+@@ -1,5 +1,14 @@
+ //! Abundance estimation mode (`--aemb`)
++//!
++//! Each read (or read pair) counts 1/n toward each of the n locations tied for its
++//! best chain score. With `--aemb-em`, the tied sets are also collected as
++//! equivalence classes, and an EM refines the split: each tied location gets a
++//! share proportional to its contig's abundance, estimated from all reads.
+ 
++use std::collections::HashMap;
++
++use rayon::prelude::*;
++
+ use crate::{
+     chain::Chain,
+     insertsize::InsertSizeDistribution,
+@@ -8,6 +17,22 @@
+     refseq::RefSequence,
+ };
+ 
++/// Equivalence classes of tied placements: the sorted placements of one read or read
++/// pair, flattened as [mate-1 contig, mate-2 contig, ...] (a single read uses its contig
++/// twice), mapped to the bases of mate 1 and mate 2 summed over all reads in the class.
++pub type Classes = HashMap<Vec<u32>, [f64; 2]>;
++
++fn record_class(classes: &mut Classes, mut placements: Vec<(u32, u32)>, bases1: f64, bases2: f64) {
++    if placements.is_empty() {
++        return;
++    }
++    placements.sort_unstable();
++    let key: Vec<u32> = placements.iter().flat_map(|&(a, b)| [a, b]).collect();
++    let entry = classes.entry(key).or_insert([0.0, 0.0]);
++    entry[0] += bases1;
++    entry[1] += bases2;
++}
++
+ /// Map a single-end read to the reference and estimate abundances
+ ///
+ /// This implements abundance estimation mode (`--aemb`)
+@@ -16,6 +41,7 @@
+     refseq: &RefSequence,
+     abundances: &mut [f64],
+     chains: &[Chain],
++    classes: Option<&mut Classes>,
+ ) {
+     let n_best = chains
+         .iter()
+@@ -26,6 +52,16 @@
+         let contig_id = refseq.unflatten(chain.ref_start).0;
+         abundances[contig_id] += weight;
+     }
++    if let Some(classes) = classes {
++        let placements = chains[0..n_best]
++            .iter()
++            .map(|chain| {
++                let c = refseq.unflatten(chain.ref_start).0 as u32;
++                (c, c)
++            })
++            .collect();
++        record_class(classes, placements, record.sequence.len() as f64, 0.0);
++    }
+ }
+ 
+ /// Map a paired-end read pair to the reference and estimate abundances
+@@ -38,6 +74,7 @@
+     abundances: &mut [f64],
+     insert_size_distribution: &mut InsertSizeDistribution,
+     chains_pair: &mut [Vec<Chain>; 2],
++    mut classes: Option<&mut Classes>,
+ ) {
+     let [chains1, chains2] = chains_pair;
+     if chains1.is_empty() && chains2.is_empty() {
+@@ -73,6 +110,16 @@
+                     let contig_id = refseq.unflatten(chain.ref_start).0;
+                     abundances[contig_id] += weight;
+                 }
++                if let Some(classes) = classes.as_deref_mut() {
++                    let placements = chains[0..n_best]
++                        .iter()
++                        .map(|chain| {
++                            let c = refseq.unflatten(chain.ref_start).0 as u32;
++                            (c, c)
++                        })
++                        .collect();
++                    record_class(classes, placements, read_len as f64, 0.0);
++                }
+             }
+         }
+         MappedChains::Pair(_, _, joint_score) => {
+@@ -91,6 +138,129 @@
+                 abundances[refseq.unflatten(chain1.ref_start).0] += weight_r1;
+                 abundances[refseq.unflatten(chain2.ref_start).0] += weight_r2;
+             }
++            if let Some(classes) = classes {
++                let placements = chain_pairs[..n_best]
++                    .iter()
++                    .map(|pair| {
++                        (
++                            refseq.unflatten(pair.chain1.ref_start).0 as u32,
++                            refseq.unflatten(pair.chain2.ref_start).0 as u32,
++                        )
++                    })
++                    .collect();
++                record_class(
++                    classes,
++                    placements,
++                    r1.sequence.len() as f64,
++                    r2.sequence.len() as f64,
++                );
++            }
+         }
+     }
++}
++
++/// Refine abundances by EM over equivalence classes of tied placements.
++///
++/// `bases` are the 1/n-split mapped bases per contig (the plain `--aemb` result before
++/// dividing by length), used as the starting point. In each iteration, a class's bases
++/// are split over its placements in proportion to the placement's abundance: the
++/// contig's abundance (bases per bp) for a placement within one contig, the geometric
++/// mean of the two contigs' for a pair placed across two contigs (a class whose
++/// placements all have zero abundance is split evenly). Classes with one placement never
++/// move. Stops after `max_iterations` or once the bases moved in an iteration fall
++/// below `tolerance` of all bases. Returns the abundances (bases per bp) and the
++/// iterations run.
++pub fn em_abundances(
++    classes: &Classes,
++    lengths: &[f64],
++    bases: &[f64],
++    max_iterations: usize,
++    tolerance: f64,
++) -> (Vec<f64>, usize) {
++    let n = lengths.len();
++    let mut fixed = vec![0f64; n];
++    let mut total = 0.0;
++    // Placements of the classes with several of them, flattened.
++    let mut c1: Vec<u32> = Vec::new();
++    let mut c2: Vec<u32> = Vec::new();
++    let mut class_of: Vec<u32> = Vec::new();
++    let mut class_bases: Vec<[f64; 2]> = Vec::new();
++    let mut class_size: Vec<u32> = Vec::new();
++    // A class's placements are contiguous: class k holds class_start[k]..class_start[k + 1].
++    let mut class_start: Vec<usize> = vec![0];
++    for (key, b) in classes {
++        total += b[0] + b[1];
++        if key.len() == 2 {
++            fixed[key[0] as usize] += b[0];
++            fixed[key[1] as usize] += b[1];
++            continue;
++        }
++        let k = class_bases.len() as u32;
++        for pair in key.chunks_exact(2) {
++            c1.push(pair[0]);
++            c2.push(pair[1]);
++            class_of.push(k);
++        }
++        class_bases.push(*b);
++        class_size.push((key.len() / 2) as u32);
++        class_start.push(c1.len());
++    }
++    let p = c1.len();
++    // For each contig, the placements whose mate 1 (side 0) or mate 2 (side 1) lies on it.
++    let mut counts = vec![0usize; n + 1];
++    for j in 0..p {
++        counts[c1[j] as usize + 1] += 1;
++        counts[c2[j] as usize + 1] += 1;
++    }
++    for i in 0..n {
++        counts[i + 1] += counts[i];
++    }
++    let starts = counts.clone();
++    let mut fill = counts;
++    let mut entries = vec![0u64; 2 * p];
++    for j in 0..p {
++        for (side, c) in [(0u64, c1[j]), (1u64, c2[j])] {
++            entries[fill[c as usize]] = ((j as u64) << 1) | side;
++            fill[c as usize] += 1;
++        }
++    }
++    drop(fill);
++
++    let mut theta: Vec<f64> = bases.iter().zip(lengths).map(|(b, l)| b / l).collect();
++    let mut current = bases.to_vec();
++    let mut weights = vec![0f64; p];
++    let mut iterations = 0;
++    for _ in 0..max_iterations {
++        weights
++            .par_iter_mut()
++            .enumerate()
++            .for_each(|(j, w)| *w = (theta[c1[j] as usize] * theta[c2[j] as usize]).sqrt());
++        let sums: Vec<f64> = (0..class_bases.len())
++            .into_par_iter()
++            .map(|k| weights[class_start[k]..class_start[k + 1]].iter().sum())
++            .collect();
++        weights.par_iter_mut().enumerate().for_each(|(j, w)| {
++            let k = class_of[j] as usize;
++            *w = if sums[k] > 0.0 { *w / sums[k] } else { 1.0 / class_size[k] as f64 };
++        });
++        let next: Vec<f64> = (0..n)
++            .into_par_iter()
++            .map(|c| {
++                let mut x = fixed[c];
++                for &e in &entries[starts[c]..starts[c + 1]] {
++                    let j = (e >> 1) as usize;
++                    x += class_bases[class_of[j] as usize][(e & 1) as usize] * weights[j];
++                }
++                x
++            })
++            .collect();
++        let change: f64 = next.par_iter().zip(&current).map(|(a, b)| (a - b).abs()).sum();
++        theta = next.par_iter().zip(lengths).map(|(b, l)| b / l).collect();
++        current = next;
++        iterations += 1;
++        if change <= tolerance * total {
++            break;
++        }
++    }
++    (theta, iterations)
+ }
