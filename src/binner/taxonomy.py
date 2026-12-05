@@ -1,32 +1,34 @@
-"""Reference-assisted taxonomy for v0 (E055, D033): contig taxa as cannot-links.
+"""Reference-assisted taxonomy for v0 (E055, D034): species candidates for selection.
 
 The taxonomy mode is optional and off by default, so v0's headline stays
-reference-free. A config that names ranks in `taxonomy_ranks` makes v0 read a taxa
-file and drop every kNN edge between two contigs whose taxa differ at one of those
-ranks, before the Leiden grid. Results that use it are reference-assisted and are
-reported apart from v0's headline.
+reference-free. With `taxonomy_candidates` on, v0 reads a taxa file and adds one
+candidate bin per species and sample to the pool DAS Tool selects from: all of
+the sample's eligible contigs with that species, if a marker gene lies on one of
+them. Selection keeps such a candidate only where its marker score beats the
+graph's candidates, so a wrong label costs little. Results that use the mode are
+reference-assisted and are reported apart from v0's headline.
 
 Input, the taxa file: the contract between a taxonomic classifier and v0. A TSV
-with the header `contig  family  genus  species` and one row per classified
-contig; an empty field means no taxon at that rank. Names are compared as text
-within a rank. Contigs missing from the file have no taxa.
+(plain or gzipped) with the header `contig  family  genus  species` and one row
+per classified contig; an empty field means no taxon at that rank. Names are
+compared as text within a rank. Contigs missing from the file have no taxa.
 
 - `metabuli_taxa(path, ...)` turns Metabuli's classification (written with
   `--lineage 1`) into taxa rows. Only Bacteria and Archaea give taxa (a viral,
   host or root-only call says nothing about which genome a contig belongs to).
   Its precision floors are Metabuli's own preset for long reads (`--precise 2`):
   no taxa below score 0.07, no species below 0.3.
-- `write_taxa` / `read_taxa`: the file; `read_taxa` gives one int64 label array per
-  rank (-1: no taxon), aligned with the contig ids.
-- `propagate`: an unlabelled contig takes the label most of its labelled kNN
-  neighbours carry (at least 3 of them, more than half), one round.
-- `conflicting`: which edges join two contigs whose taxa differ at some rank.
+- `write_taxa` / `read_taxa`: the file. `read_taxa` gives an int64 label per
+  contig of `ids` at one rank (-1: no taxon), numbered in the order of `ids`, so
+  the labels do not depend on the file's row order.
+- `taxon_candidates(labels, samples, has_marker)`: the extra candidates, one per
+  (sample, label) whose contigs carry a marker gene, named `T<sample>.<label>`.
 """
 
 from __future__ import annotations
 
 import gzip
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -36,7 +38,6 @@ _RANK_CODES = {"d": "domain", "f": "family", "g": "genus", "s": "species"}
 _PROKARYOTES = ("Bacteria", "Archaea")
 METABULI_MIN_SCORE = 0.07
 METABULI_MIN_SPECIES_SCORE = 0.3
-PROPAGATE_MIN_LABELLED = 3
 
 
 def _open(path: str | Path):
@@ -75,65 +76,54 @@ def metabuli_taxa(
 
 
 def write_taxa(path: str | Path, taxa: dict[str, dict[str, str]]) -> None:
-    with open(path, "w") as fh:
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "wt") as fh:
         fh.write("contig\t" + "\t".join(RANKS) + "\n")
         for contig, names in taxa.items():
             fh.write(contig + "\t" + "\t".join(names.get(r, "") for r in RANKS) + "\n")
 
 
-def read_taxa(path: str | Path, ids: Sequence[str], ranks: Iterable[str]) -> dict[str, np.ndarray]:
-    """Rank -> int64 label per contig of `ids` (-1: no taxon), from a taxa file."""
-    ranks = tuple(ranks)
-    index = {c: i for i, c in enumerate(ids)}
-    labels = {r: np.full(len(ids), -1, dtype=np.int64) for r in ranks}
-    names: dict[str, dict[str, int]] = {r: {} for r in ranks}
+def read_taxa(path: str | Path, ids: Sequence[str], rank: str) -> np.ndarray:
+    """An int64 label per contig of `ids` at `rank` (-1: no taxon), from a taxa file."""
+    if rank not in RANKS:
+        raise ValueError(f"unknown rank {rank!r}; ranks: {RANKS}")
+    wanted = set(ids)
+    name_of: dict[str, str] = {}
     with _open(path) as fh:
         header = fh.readline().rstrip("\n").split("\t")
-        if header[:1] != ["contig"] or any(r not in header for r in ranks):
-            raise ValueError(
-                f"{path}: a taxa file starts with 'contig' and names the ranks {ranks}"
-            )
-        column = {r: header.index(r) for r in ranks}
+        if header[:1] != ["contig"] or rank not in header:
+            raise ValueError(f"{path}: a taxa file starts with 'contig' and has a {rank} column")
+        column = header.index(rank)
         for line in fh:
             f = line.rstrip("\n").split("\t")
-            i = index.get(f[0])
-            if i is None:
-                continue
-            for r in ranks:
-                name = f[column[r]] if column[r] < len(f) else ""
-                if name:
-                    labels[r][i] = names[r].setdefault(name, len(names[r]))
+            if f[0] in wanted and column < len(f) and f[column]:
+                name_of[f[0]] = f[column]
+    labels = np.full(len(ids), -1, dtype=np.int64)
+    number: dict[str, int] = {}
+    for i, contig in enumerate(ids):
+        name = name_of.get(contig)
+        if name is not None:
+            labels[i] = number.setdefault(name, len(number))
     return labels
 
 
-def propagate(
-    u: np.ndarray, v: np.ndarray, labels: np.ndarray, min_labelled: int = PROPAGATE_MIN_LABELLED
-) -> np.ndarray:
-    """Labels for unlabelled nodes from their labelled neighbours (one round, no cascade).
+def taxon_candidates(
+    labels: np.ndarray, samples: np.ndarray, has_marker: np.ndarray
+) -> list[tuple[str, np.ndarray]]:
+    """One candidate per (sample, label): the sample's contigs with that label.
 
-    A node gets the label most of its labelled neighbours carry if it has at least
-    `min_labelled` of them and that label holds more than half.
+    Kept only if a marker gene lies on one of its contigs (DAS Tool cannot score a
+    candidate without one). Ordered by sample, then label.
     """
-    out = labels.copy()
-    node, other = np.concatenate([u, v]), np.concatenate([v, u])
-    keep = (labels[node] < 0) & (labels[other] >= 0)
-    node, votes = node[keep], labels[other[keep]]
-    if not len(node):
-        return out
-    pairs, counts = np.unique(np.stack([node, votes]), axis=1, return_counts=True)
-    order = np.lexsort((-counts, pairs[0]))  # by node, most votes first
-    pairs, counts = pairs[:, order], counts[order]
-    first = np.flatnonzero(np.r_[True, pairs[0, 1:] != pairs[0, :-1]])
-    totals = np.add.reduceat(counts, first)
-    win = (totals >= min_labelled) & (2 * counts[first] > totals)
-    out[pairs[0, first[win]]] = pairs[1, first[win]]
+    known = np.flatnonzero(labels >= 0)
+    if not len(known):
+        return []
+    key = samples[known].astype(np.int64) * (int(labels.max()) + 1) + labels[known]
+    order = np.argsort(key, kind="stable")
+    bounds = np.flatnonzero(np.diff(key[order])) + 1
+    out = []
+    for part in np.split(order, bounds):
+        members = known[part]
+        if has_marker[members].any():
+            out.append((f"T{samples[members[0]]}.{labels[members[0]]}", members))
     return out
-
-
-def conflicting(u: np.ndarray, v: np.ndarray, labels: Iterable[np.ndarray]) -> np.ndarray:
-    """True for every edge whose two contigs both have a taxon at some rank, and differ."""
-    cut = np.zeros(len(u), dtype=bool)
-    for lab in labels:
-        a, b = lab[u], lab[v]
-        cut |= (a >= 0) & (b >= 0) & (a != b)
-    return cut

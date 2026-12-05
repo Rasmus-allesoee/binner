@@ -143,7 +143,7 @@ def cmd_run(args) -> int:
     depth = ds.path("depth") if "depth" in ds.files else None
     separator = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
     taxonomy = None  # v0's reference-assisted taxonomy mode (E055) reads the card's taxa file
-    if config.method == "v0" and config.taxonomy_ranks:
+    if config.method == "v0" and config.taxonomy_candidates:
         if "taxonomy" not in ds.files:
             raise SystemExit(f"{ds.id} has no taxonomy file, which the config's taxonomy needs")
         taxonomy = ds.path("taxonomy")

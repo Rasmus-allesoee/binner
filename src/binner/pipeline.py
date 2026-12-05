@@ -19,10 +19,10 @@ Two methods:
   6. DAS Tool selection over that pool (`binner.select`), with its N50
      tie-break or optionally size first (`dastool_tie_break`).
 
-  Optionally (`taxonomy_ranks`, E055), a reference-assisted mode: kNN edges
-  between contigs whose taxa (a taxa file, `binner.taxonomy`) differ at one of
-  those ranks are dropped before step 4's Leiden grid and step 5's groups.
-  Off by default; its results are reported apart from v0's reference-free ones.
+  Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
+  also adds one candidate per species and sample, from a taxa file
+  (`binner.taxonomy`). Off by default; its results are reported apart from
+  v0's reference-free ones.
 
   Multi-split inputs (E051): with a sample separator and `multisplit` on,
   candidates never mix samples and each sample is selected on its own
@@ -36,9 +36,9 @@ silently fall back to a default.
 Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, for `v0`
 the reference directory holding the marker panel, for multi-split inputs the
 separator between sample and contig name in the ids, and for the taxonomy mode
-a taxa file. Outputs in the run
-folder: `bins.tsv` and `run.json` (config, version, input checksums, counts,
-stage timings and peak memory); `v0` also writes `candidates.npz` (every
+a taxa file. Outputs in the run folder: `bins.tsv` and `run.json` (config,
+version, input checksums, counts, stage timings and peak memory, and whether the
+run was reference-assisted); `v0` also writes `candidates.npz` (every
 Leiden labelling, each contig's sample and the extra candidates, from which
 `load_pool` rebuilds the pool for diagnostics) and `selection.tsv` (each
 selected bin's source and marker quality).
@@ -90,9 +90,7 @@ METHOD_KEYS = {
         "long_groups_min_bp",
         "long_groups_tolerances",
         "multisplit",
-        "taxonomy_ranks",
-        "taxonomy_min_length",
-        "taxonomy_propagate",
+        "taxonomy_candidates",
     ),
 }
 METHODS = tuple(METHOD_KEYS)
@@ -106,9 +104,7 @@ ADDED_KEYS = {
         "long_groups_min_bp",
         "multisplit",
         "long_groups_tolerances",
-        "taxonomy_ranks",
-        "taxonomy_min_length",
-        "taxonomy_propagate",
+        "taxonomy_candidates",
     ),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
@@ -151,9 +147,7 @@ class Config:
     dastool_max_iter_post_threshold: int = 10
     dastool_tie_break: str = "n50"
     multisplit: str = "off"  # off: the input is one sample, even with a separator
-    taxonomy_ranks: tuple[str, ...] = ()  # (): off, v0 stays reference-free (E055)
-    taxonomy_min_length: int = 2000  # shorter contigs get no taxa from the file
-    taxonomy_propagate: bool = False  # kNN-majority taxa for contigs without one
+    taxonomy_candidates: bool = False  # E055: species candidates from a taxa file; off: no refs
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -161,7 +155,6 @@ class Config:
         for key in TUPLE_KEYS:
             object.__setattr__(self, key, tuple(float(x) for x in getattr(self, key)))
         object.__setattr__(self, "long_groups_tolerances", tuple(self.long_groups_tolerances))
-        object.__setattr__(self, "taxonomy_ranks", tuple(self.taxonomy_ranks))
         if self.min_contig_length < 1 or self.min_bin_bp < 0 or self.min_cluster_size < 2:
             raise ValueError("min_contig_length >= 1, min_bin_bp >= 0 and min_cluster_size >= 2")
         foreign = [
@@ -190,17 +183,8 @@ class Config:
             or len(set(tolerances)) != len(tolerances)
         ):
             raise ValueError("long_groups_tolerances must be distinct integers >= 0, at least one")
-        from binner.taxonomy import RANKS
-
-        ranks = self.taxonomy_ranks
-        if any(r not in RANKS for r in ranks) or len(set(ranks)) != len(ranks):
-            raise ValueError(f"taxonomy_ranks must be distinct ranks from {RANKS}")
-        if not isinstance(self.taxonomy_min_length, int) or self.taxonomy_min_length < 0:
-            raise ValueError("taxonomy_min_length must be an integer >= 0")
-        if not isinstance(self.taxonomy_propagate, bool):
-            raise ValueError("taxonomy_propagate must be true or false")
-        if self.taxonomy_propagate and not ranks:
-            raise ValueError("taxonomy_propagate needs taxonomy_ranks")
+        if not isinstance(self.taxonomy_candidates, bool):
+            raise ValueError("taxonomy_candidates must be true or false")
         from binner.multisplit import MODES
 
         if self.multisplit not in MODES:
@@ -405,6 +389,15 @@ def _v0(
     stats: dict = {}
     memory: dict = {}
     samples, sample_names = sample_index(ids, None if config.multisplit == "off" else separator)
+    species = None  # the taxonomy mode's label per contig (E055), read before any slow stage
+    if config.taxonomy_candidates:
+        from binner.taxonomy import read_taxa, taxon_candidates
+
+        if taxonomy_path is None:
+            raise ValueError("the config sets taxonomy_candidates; give a taxa file (--taxonomy)")
+        species = read_taxa(taxonomy_path, ids, "species")
+    elif taxonomy_path is not None:
+        raise ValueError("a taxa file was given, but the config's taxonomy_candidates is off")
 
     t0 = time.perf_counter()
     panel = PANELS[config.markers]
@@ -421,23 +414,6 @@ def _v0(
     has_marker = np.asarray(counts.sum(axis=1)).ravel() > 0
     timings["markers"] = time.perf_counter() - t0
     memory["markers"] = _peak_mb()
-
-    taxa = None  # rank -> label per contig, for the taxonomy mode (E055)
-    if config.taxonomy_ranks:
-        from binner.taxonomy import conflicting, propagate, read_taxa
-
-        if taxonomy_path is None:
-            raise ValueError("the config sets taxonomy_ranks; give a taxa file (--taxonomy)")
-        taxa = read_taxa(taxonomy_path, ids, config.taxonomy_ranks)
-        for lab in taxa.values():
-            lab[lengths < config.taxonomy_min_length] = -1
-        stats["taxonomy"] = {
-            "ranks": list(config.taxonomy_ranks),
-            "contigs_with_taxa": {r: int((lab >= 0).sum()) for r, lab in taxa.items()},
-            "edges_cut": 0,
-        }
-    elif taxonomy_path is not None:
-        raise ValueError("a taxa file was given, but the config sets no taxonomy_ranks")
 
     t0 = time.perf_counter()
     depth = read_depth(depth_path)
@@ -462,13 +438,6 @@ def _v0(
             xs = x if m == n else x[idx]
             lu, lv, ld = knn_edges(*knn(xs, min(config.knn_k, m - 1), threads=threads))
             del xs
-            if taxa is not None:
-                local = [lab[idx] for lab in taxa.values()]
-                if config.taxonomy_propagate:
-                    local = [propagate(lu, lv, lab) for lab in local]
-                keep = ~conflicting(lu, lv, local)
-                stats["taxonomy"]["edges_cut"] += int(len(lu) - keep.sum())
-                lu, lv, ld = lu[keep], lv[keep], ld[keep]
             entry["knn_seconds"] = round(time.perf_counter() - t0, 3)
             timings["knn"] += time.perf_counter() - t0
             t0 = time.perf_counter()
@@ -510,6 +479,15 @@ def _v0(
                 max_duplicated=tolerance, prefix="G" if tolerance == 0 else f"G{tolerance}",
             )  # fmt: skip
         stats["long_groups"] = len(extra)
+    if species is not None:
+        taxon = taxon_candidates(species, samples, has_marker)
+        extra += taxon
+        stats["taxonomy"] = {
+            "contigs_with_species": int((species >= 0).sum()),
+            "bp_with_species": int(lengths[species >= 0].sum()),
+            "species": len(np.unique(species[species >= 0])),
+            "candidates": len(taxon),
+        }
     pool += extra
     del u, v, d
 
@@ -587,7 +565,7 @@ def bin_contigs(
 
     `separator` marks a multi-split input (contig ids `<sample><separator><name>`);
     v0 uses it when `config.multisplit` is on, and the floor ignores it.
-    `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_ranks`).
+    `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_candidates`).
     """
     timings: dict[str, float] = {}
     t0 = time.perf_counter()

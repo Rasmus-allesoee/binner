@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_run.add_argument(
         "--taxonomy",
-        help="taxa file for the reference-assisted taxonomy mode (config key taxonomy_ranks)",
+        help="taxa file for the reference-assisted taxonomy mode (config key taxonomy_candidates)",
     )
 
     p_taxa = sub.add_parser("taxa", help="write a taxa file from a classifier's output")

@@ -1,0 +1,28 @@
+# E055: the default (D032, configs/e053.yaml) plus v0's reference-assisted taxonomy
+# mode: one extra candidate per species and sample from the dataset's taxa file
+# (Metabuli 1.2.0 with GTDB R226). Offline on Skin's E053 pool this gained 38 NC
+# (232 against 194). Reference-assisted: reported apart from the headline.
+method: v0
+min_contig_length: 1000
+kmer_k: 4
+kmer_pseudocount: 1.0
+depth_weight: 4.0
+markers: semibin2-107
+marker_min_hmm_coverage: 0.5
+knn_k: 100
+leiden_percentiles: [50, 80, 100]
+leiden_bandwidths: [0.25, 0.5, 1.0, 2.0]
+leiden_resolutions: [1, 5, 10, 30, 50, 70, 90, 110]
+leiden_fix_seeds: true
+seed: 0
+singleton_min_bp: 200000
+long_groups_min_bp: 100000
+dastool_score_threshold: 0.5
+dastool_duplicate_penalty: 0.6
+dastool_megabin_penalty: 0.5
+dastool_max_iter_post_threshold: 10
+dastool_tie_break: size
+min_bin_bp: 200000
+multisplit: split-and-cluster
+long_groups_tolerances: [0, 4]
+taxonomy_candidates: true        # E055: species candidates from the card's taxa file
