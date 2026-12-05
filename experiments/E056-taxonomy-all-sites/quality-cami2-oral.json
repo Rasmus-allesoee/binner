@@ -1,0 +1,290 @@
+{
+ "site": "cami2-oral",
+ "run": "20261204T132329Z-b9b5db",
+ "contigs": 541954,
+ "bp": 2404881229,
+ "calls": {
+  "missing": 0,
+  "duplicate_rows": 0,
+  "classified_bp": 0.9997,
+  "prokaryote_bp": 0.9969
+ },
+ "coverage_bp": {
+  "family": {
+   "all": 0.9928,
+   "1-2 kb": 0.9838,
+   "2-5 kb": 0.9877,
+   "5-10 kb": 0.9919,
+   "10-50 kb": 0.9949,
+   ">=50 kb": 0.9995
+  },
+  "genus": {
+   "all": 0.9918,
+   "1-2 kb": 0.9816,
+   "2-5 kb": 0.9856,
+   "5-10 kb": 0.9904,
+   "10-50 kb": 0.9944,
+   ">=50 kb": 0.9995
+  },
+  "species": {
+   "all": 0.941,
+   "1-2 kb": 0.9117,
+   "2-5 kb": 0.9213,
+   "5-10 kb": 0.9361,
+   "10-50 kb": 0.9342,
+   ">=50 kb": 0.9714
+  }
+ },
+ "accuracy_bp": {
+  "family": {
+   "by name": 0.9115,
+   "mapped": 0.9918,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.907,
+     0.9845
+    ],
+    "2-5 kb": [
+     0.9091,
+     0.9843
+    ],
+    "5-10 kb": [
+     0.9309,
+     0.9931
+    ],
+    "10-50 kb": [
+     0.9262,
+     0.9978
+    ],
+    ">=50 kb": [
+     0.9025,
+     0.9959
+    ]
+   }
+  },
+  "genus": {
+   "by name": 0.9511,
+   "mapped": 0.9917,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.9365,
+     0.9924
+    ],
+    "2-5 kb": [
+     0.934,
+     0.992
+    ],
+    "5-10 kb": [
+     0.9444,
+     0.9915
+    ],
+    "10-50 kb": [
+     0.9462,
+     0.9849
+    ],
+    ">=50 kb": [
+     0.9715,
+     0.9948
+    ]
+   }
+  },
+  "species": {
+   "by name": 0.7315,
+   "mapped": 0.9749,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.7306,
+     0.9635
+    ],
+    "2-5 kb": [
+     0.7465,
+     0.9664
+    ],
+    "5-10 kb": [
+     0.7854,
+     0.9659
+    ],
+    "10-50 kb": [
+     0.7693,
+     0.9689
+    ],
+    ">=50 kb": [
+     0.6926,
+     0.9899
+    ]
+   }
+  }
+ },
+ "genome_consistency_species": {
+  "copies": 1616,
+  "bp_weighted_majority_share": 0.946,
+  "copies_below_90pct": 336,
+  "copies_with_one_label": 582,
+  "split_copies_by_truth_species": {
+   "Neisseria meningitidis": 84,
+   "Streptococcus suis": 31,
+   "Campylobacter jejuni": 30,
+   "Haemophilus influenzae": 23,
+   "Burkholderia pseudomallei": 15,
+   "Streptococcus pneumoniae": 14,
+   "Streptococcus anginosus": 12,
+   "Campylobacter coli": 11,
+   "Campylobacter lari": 8,
+   "Fusobacterium nucleatum": 8,
+   "Streptococcus dysgalactiae": 7,
+   "Streptococcus intermedius": 6
+  },
+  "split_copies_top_labels": {
+   "S16|OTU_97.29.0": [
+    [
+     "Burkholderia multivorans",
+     5921514
+    ],
+    [
+     "Burkholderia pseudomultivorans",
+     1087175
+    ]
+   ],
+   "S19|OTU_97.29.0": [
+    [
+     "Burkholderia multivorans",
+     5372482
+    ],
+    [
+     "Burkholderia pseudomultivorans",
+     821943
+    ],
+    [
+     "Burkholderia pseudomultivorans_A",
+     83501
+    ],
+    [
+     "Burkholderia metallica",
+     45774
+    ]
+   ],
+   "S16|OTU_97.32128.0": [
+    [
+     "Burkholderia mallei",
+     5778986
+    ],
+    [
+     "Burkholderia thailandensis",
+     282452
+    ],
+    [
+     "Burkholderia humptydooensis",
+     252079
+    ],
+    [
+     "Burkholderia oklahomensis",
+     65056
+    ]
+   ],
+   "S19|OTU_97.38169.0": [
+    [
+     "Burkholderia ubonensis",
+     5302152
+    ],
+    [
+     "Burkholderia cepacia_F",
+     648877
+    ],
+    [
+     "Burkholderia ubonensis_B",
+     270790
+    ],
+    [
+     "Burkholderia mesacidophila",
+     58224
+    ]
+   ],
+   "S17|OTU_97.29.0": [
+    [
+     "Burkholderia multivorans",
+     5279700
+    ],
+    [
+     "Burkholderia pseudomultivorans",
+     754007
+    ],
+    [
+     "Burkholderia pseudomultivorans_A",
+     85109
+    ],
+    [
+     "Paraburkholderia ferrariae",
+     39563
+    ]
+   ],
+   "S16|OTU_97.1043.1": [
+    [
+     "Burkholderia mallei",
+     4594970
+    ],
+    [
+     "Burkholderia thailandensis",
+     299891
+    ],
+    [
+     "Burkholderia humptydooensis",
+     199657
+    ],
+    [
+     "Burkholderia oklahomensis",
+     53734
+    ]
+   ],
+   "S19|OTU_97.3317.0": [
+    [
+     "Burkholderia mallei",
+     4159690
+    ],
+    [
+     "Burkholderia thailandensis",
+     268529
+    ],
+    [
+     "Burkholderia humptydooensis",
+     224465
+    ],
+    [
+     "Burkholderia savannae",
+     62641
+    ]
+   ],
+   "S19|OTU_97.35552.0": [
+    [
+     "Burkholderia mallei",
+     4187297
+    ],
+    [
+     "Burkholderia thailandensis",
+     275643
+    ],
+    [
+     "Burkholderia humptydooensis",
+     214733
+    ],
+    [
+     "Burkholderia oklahomensis",
+     54420
+    ]
+   ]
+  }
+ },
+ "species_score_bp_quantiles": {
+  "0.1": 0.671,
+  "0.25": 0.811,
+  "0.5": 0.929,
+  "0.75": 0.986,
+  "0.9": 0.995
+ },
+ "species_bp_score_at_least": {
+  "0.3": 0.991,
+  "0.5": 0.9746,
+  "0.7": 0.8857,
+  "0.9": 0.5929,
+  "0.95": 0.4368
+ }
+}

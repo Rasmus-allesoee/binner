@@ -48,3 +48,18 @@ notes: >
   them records their sha256s, mapped bases, commands and timings. The MD5-checked
   read files are mirrored in the bucket (source: reads_mirror) with a sha256
   record each.
+  Taxa for v0's reference-assisted taxonomy mode (E056, D034), made as Skin's
+  (E055): Metabuli 1.2.0 classified every eligible contig (>= 1 kb, 154,716 contigs)
+  against its GTDB R226 database (species representatives, plus human T2T and
+  RefSeq viruses), with --match-per-kmer 8, job 20261205t113526z-e056,
+  experiments/E056-taxonomy-all-sites/vm-e056.sh. Its output,
+  taxonomy/metabuli-gtdb226-classifications.tsv.gz (sha256
+  5c9a44fa174fcb60232356d4049257ab6589f8fd8a09ab478a7ca335c9c525dc,
+  2,998,838 bytes) and taxonomy/metabuli-gtdb226-report.tsv, became the taxa
+  file with `binner taxa --metabuli` (Metabuli's long-read precision floors: no
+  taxa below score 0.07, no species below 0.3):
+  taxonomy/metabuli-gtdb226-taxa.tsv.gz, 152,384 contigs, sha256
+  05429f310c36f7b21deaa07046e08453a0396ef490076a6f14f863b7b9705a3c
+  (661,233 bytes). Limitation: GTDB holds most of these genomes or close
+  relatives (median species score 0.98), so results with these taxa overstate
+  what the mode gives on real samples with novel genomes.

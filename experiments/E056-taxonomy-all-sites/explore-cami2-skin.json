@@ -1,0 +1,237 @@
+{
+ "base": {
+  "assigned": 0.5792,
+  "bins": 509,
+  "frag": 129,
+  "mq": 258,
+  "multi": 133,
+  "nc": 194,
+  "nc_2kb": 220,
+  "pairs": 350,
+  "purity": 0.9579
+ },
+ "candidates": {
+  "+all": 321317,
+  "+clusters by species": 158828,
+  "+genus": 220,
+  "+species by clusters": 162160,
+  "+species groups": 109,
+  "species": 664
+ },
+ "labels": {
+  "genus": {
+   "bp": 0.9893,
+   "taxa": 652
+  },
+  "species": {
+   "bp": 0.956,
+   "taxa": 1883
+  },
+  "species groups": {
+   "bp": 0.956,
+   "taxa": 1599
+  }
+ },
+ "loss_classes": {
+  "missed_pairs": {
+   "contaminated": 72,
+   "in pool, not selected": 20,
+   "long-contig": 14,
+   "mid-contig": 14,
+   "short-contig": 133,
+   "twin": 42
+  },
+  "reachable_pairs": 645,
+  "selected_pairs": 350
+ },
+ "mode_reproduces": "20261205T052636Z-07e846",
+ "pools": {
+  "+all": {
+   "assigned": 0.6145,
+   "bins": 541,
+   "frag": 176,
+   "gained_pairs": {
+    "contaminated": 27,
+    "in pool, not selected": 8,
+    "long-contig": 2,
+    "mid-contig": 1,
+    "short-contig": 10
+   },
+   "lost_pairs": 4,
+   "mq": 309,
+   "multi": 181,
+   "nc": 239,
+   "nc_2kb": 275,
+   "pairs": 394,
+   "purity": 0.9709,
+   "vs mode": {
+    "gained": 11,
+    "gained species": {
+     "Acinetobacter baumannii": 1,
+     "Aeromonas media": 1,
+     "Bacillus bombysepticus": 1,
+     "Bacillus velezensis": 1,
+     "Burkholderia gladioli": 1,
+     "Clostridium botulinum": 1,
+     "Cupriavidus metallidurans": 1,
+     "Dechloromonas aromatica": 1,
+     "Haemophilus influenzae": 1,
+     "Riemerella anatipestifer": 1,
+     "Selenomonas sp. oral taxon 136": 1
+    },
+    "lost": 4,
+    "lost species": {
+     "Acidovorax avenae": 1,
+     "Anaerococcus mediterraneensis": 1,
+     "Staphylococcus xylosus": 1,
+     "Streptococcus macedonicus": 1
+    }
+   }
+  },
+  "+clusters by species": {
+   "assigned": 0.6075,
+   "bins": 539,
+   "frag": 169,
+   "gained_pairs": {
+    "contaminated": 25,
+    "in pool, not selected": 8,
+    "long-contig": 1,
+    "mid-contig": 1,
+    "short-contig": 8
+   },
+   "lost_pairs": 6,
+   "mq": 307,
+   "multi": 173,
+   "nc": 232,
+   "nc_2kb": 268,
+   "pairs": 387,
+   "purity": 0.9718,
+   "vs mode": {
+    "gained": 2,
+    "gained species": {
+     "Burkholderia gladioli": 1,
+     "Dechloromonas aromatica": 1
+    },
+    "lost": 2,
+    "lost species": {
+     "Staphylococcus xylosus": 1,
+     "Streptococcus macedonicus": 1
+    }
+   }
+  },
+  "+genus": {
+   "assigned": 0.6132,
+   "bins": 539,
+   "frag": 177,
+   "gained_pairs": {
+    "contaminated": 26,
+    "in pool, not selected": 9,
+    "long-contig": 2,
+    "mid-contig": 1,
+    "short-contig": 11
+   },
+   "lost_pairs": 4,
+   "mq": 306,
+   "multi": 181,
+   "nc": 240,
+   "nc_2kb": 275,
+   "pairs": 395,
+   "purity": 0.9708,
+   "vs mode": {
+    "gained": 10,
+    "gained species": {
+     "Acinetobacter baumannii": 1,
+     "Aeromonas media": 1,
+     "Bacillus bombysepticus": 1,
+     "Bacillus velezensis": 1,
+     "Clostridium botulinum": 1,
+     "Cupriavidus metallidurans": 1,
+     "Dechloromonas aromatica": 1,
+     "Haemophilus influenzae": 1,
+     "Riemerella anatipestifer": 1,
+     "Selenomonas sp. oral taxon 136": 1
+    },
+    "lost": 2,
+    "lost species": {
+     "Acidovorax avenae": 1,
+     "Anaerococcus mediterraneensis": 1
+    }
+   }
+  },
+  "+species by clusters": {
+   "assigned": 0.6076,
+   "bins": 541,
+   "frag": 168,
+   "gained_pairs": {
+    "contaminated": 24,
+    "in pool, not selected": 8,
+    "long-contig": 1,
+    "mid-contig": 1,
+    "short-contig": 8
+   },
+   "lost_pairs": 6,
+   "mq": 307,
+   "multi": 172,
+   "nc": 231,
+   "nc_2kb": 267,
+   "pairs": 386,
+   "purity": 0.9719,
+   "vs mode": {
+    "gained": 0,
+    "gained species": {},
+    "lost": 1,
+    "lost species": {
+     "Streptococcus macedonicus": 1
+    }
+   }
+  },
+  "+species groups": {
+   "assigned": 0.6079,
+   "bins": 539,
+   "frag": 169,
+   "gained_pairs": {
+    "contaminated": 24,
+    "in pool, not selected": 8,
+    "long-contig": 1,
+    "mid-contig": 1,
+    "short-contig": 9
+   },
+   "lost_pairs": 6,
+   "mq": 305,
+   "multi": 174,
+   "nc": 232,
+   "nc_2kb": 268,
+   "pairs": 387,
+   "purity": 0.971,
+   "vs mode": {
+    "gained": 0,
+    "gained species": {},
+    "lost": 0,
+    "lost species": {}
+   }
+  },
+  "mode": {
+   "assigned": 0.6075,
+   "bins": 539,
+   "frag": 169,
+   "gained_pairs": {
+    "contaminated": 24,
+    "in pool, not selected": 8,
+    "long-contig": 1,
+    "mid-contig": 1,
+    "short-contig": 9
+   },
+   "lost_pairs": 6,
+   "mq": 305,
+   "multi": 173,
+   "nc": 232,
+   "nc_2kb": 267,
+   "pairs": 387,
+   "purity": 0.9712
+  }
+ },
+ "run": "20261204T130828Z-765515",
+ "seconds": 677,
+ "select_seconds": 353,
+ "taxa": "metabuli-gtdb226-taxa.tsv.gz"
+}

@@ -1,0 +1,290 @@
+{
+ "site": "cami2-skin",
+ "run": "20261204T130828Z-765515",
+ "contigs": 330931,
+ "bp": 2023498494,
+ "calls": {
+  "missing": 0,
+  "duplicate_rows": 1,
+  "classified_bp": 0.9998,
+  "prokaryote_bp": 0.9948
+ },
+ "coverage_bp": {
+  "family": {
+   "all": 0.9904,
+   "1-2 kb": 0.9774,
+   "2-5 kb": 0.9816,
+   "5-10 kb": 0.985,
+   "10-50 kb": 0.9866,
+   ">=50 kb": 0.9994
+  },
+  "genus": {
+   "all": 0.9893,
+   "1-2 kb": 0.9752,
+   "2-5 kb": 0.9794,
+   "5-10 kb": 0.9833,
+   "10-50 kb": 0.9852,
+   ">=50 kb": 0.9994
+  },
+  "species": {
+   "all": 0.956,
+   "1-2 kb": 0.9207,
+   "2-5 kb": 0.9248,
+   "5-10 kb": 0.9316,
+   "10-50 kb": 0.9415,
+   ">=50 kb": 0.9873
+  }
+ },
+ "accuracy_bp": {
+  "family": {
+   "by name": 0.8828,
+   "mapped": 0.9693,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.8189,
+     0.9732
+    ],
+    "2-5 kb": [
+     0.855,
+     0.9611
+    ],
+    "5-10 kb": [
+     0.8728,
+     0.9429
+    ],
+    "10-50 kb": [
+     0.8564,
+     0.9318
+    ],
+    ">=50 kb": [
+     0.9179,
+     0.9884
+    ]
+   }
+  },
+  "genus": {
+   "by name": 0.9416,
+   "mapped": 0.9986,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.9337,
+     0.9967
+    ],
+    "2-5 kb": [
+     0.943,
+     0.9969
+    ],
+    "5-10 kb": [
+     0.9415,
+     0.9977
+    ],
+    "10-50 kb": [
+     0.9138,
+     0.9984
+    ],
+    ">=50 kb": [
+     0.9501,
+     1.0
+    ]
+   }
+  },
+  "species": {
+   "by name": 0.8024,
+   "mapped": 0.9786,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.7655,
+     0.9712
+    ],
+    "2-5 kb": [
+     0.7813,
+     0.9698
+    ],
+    "5-10 kb": [
+     0.8014,
+     0.969
+    ],
+    "10-50 kb": [
+     0.7979,
+     0.9714
+    ],
+    ">=50 kb": [
+     0.8198,
+     0.9877
+    ]
+   }
+  }
+ },
+ "genome_consistency_species": {
+  "copies": 923,
+  "bp_weighted_majority_share": 0.9655,
+  "copies_below_90pct": 108,
+  "copies_with_one_label": 386,
+  "split_copies_by_truth_species": {
+   "Neisseria meningitidis": 37,
+   "Haemophilus influenzae": 10,
+   "Streptococcus anginosus": 5,
+   "Staphylococcus aureus": 5,
+   "Streptococcus suis": 3,
+   "Streptococcus pneumoniae": 3,
+   "Burkholderia pseudomallei": 3,
+   "Aggregatibacter aphrophilus": 2,
+   "Campylobacter jejuni": 2,
+   "Fusobacterium nucleatum": 2,
+   "Murdochiella vaginalis": 2,
+   "Anaerococcus mediterraneensis": 2
+  },
+  "split_copies_top_labels": {
+   "S19|OTU_97.2092.0": [
+    [
+     "Burkholderia mallei",
+     5201833
+    ],
+    [
+     "Burkholderia thailandensis",
+     368539
+    ],
+    [
+     "Burkholderia humptydooensis",
+     300765
+    ],
+    [
+     "Burkholderia savannae",
+     41195
+    ]
+   ],
+   "S19|OTU_97.10682.0": [
+    [
+     "Burkholderia mallei",
+     5208275
+    ],
+    [
+     "Burkholderia thailandensis",
+     364110
+    ],
+    [
+     "Burkholderia humptydooensis",
+     288162
+    ],
+    [
+     "Burkholderia oklahomensis",
+     48749
+    ]
+   ],
+   "S19|OTU_97.8703.0": [
+    [
+     "Burkholderia mallei",
+     5192263
+    ],
+    [
+     "Burkholderia thailandensis",
+     355818
+    ],
+    [
+     "Burkholderia humptydooensis",
+     283334
+    ],
+    [
+     "Burkholderia oklahomensis",
+     46050
+    ]
+   ],
+   "S17|OTU_97.4850.0": [
+    [
+     "Comamonas acidovorans",
+     5000988
+    ],
+    [
+     "Comamonas tsuruhatensis",
+     374135
+    ],
+    [
+     "Comamonas acidovorans_A",
+     145787
+    ],
+    [
+     "PALSA-894 sp005884685",
+     23445
+    ]
+   ],
+   "S17|OTU_97.1867.1": [
+    [
+     "Phocaeicola dorei",
+     4406827
+    ],
+    [
+     "Phocaeicola vulgatus",
+     243585
+    ],
+    [
+     "Acetatifactor sp947625255",
+     37783
+    ],
+    [
+     "Phocaeicola sartorii",
+     36519
+    ]
+   ],
+   "S17|OTU_97.297.0": [
+    [
+     "Bordetella pertussis",
+     3396385
+    ],
+    [
+     "Bordetella bronchiseptica_F",
+     1378021
+    ],
+    [
+     "Bordetella_C flabilis",
+     6552
+    ],
+    [
+     "Dyella_A ginsengisoli",
+     4316
+    ]
+   ],
+   "S20|OTU_97.37829.1": [
+    [
+     "Bacillus_A cereus",
+     3096730
+    ],
+    [
+     "Bacillus_A thuringiensis_K",
+     577715
+    ]
+   ],
+   "S20|OTU_97.513.0": [
+    [
+     "Pseudomonas_E chlororaphis",
+     3105658
+    ],
+    [
+     "Pseudomonas_E chlororaphis_I",
+     143166
+    ],
+    [
+     "Pseudomonas_E piscium",
+     114872
+    ],
+    [
+     "Pseudomonas_E sp900107395",
+     40434
+    ]
+   ]
+  }
+ },
+ "species_score_bp_quantiles": {
+  "0.1": 0.722,
+  "0.25": 0.869,
+  "0.5": 0.938,
+  "0.75": 0.987,
+  "0.9": 0.996
+ },
+ "species_bp_score_at_least": {
+  "0.3": 0.9915,
+  "0.5": 0.9767,
+  "0.7": 0.9116,
+  "0.9": 0.6273,
+  "0.95": 0.4441
+ }
+}

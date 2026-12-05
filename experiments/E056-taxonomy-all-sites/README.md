@@ -1,6 +1,6 @@
 # E056 — The taxonomy mode on all three dev sites: Metabuli on Gastrointestinal and Oral
 
-Status: running · Verdict: —
+Status: done · Verdict: keep (D035)
 Branch: none (no src change) · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
 
 ## Question
@@ -153,4 +153,194 @@ $0.19/hour.
 
 ## Results
 
+**The job** `20261205t113526z-e056` (commit `2cf4eb6`, Spot n2-highmem-32,
+800 GB pd-ssd): exit 0 in 2 h 35 min, with no preemption.
+
+| Step | Planned | Measured |
+| --- | ---: | ---: |
+| Setup: environments, contigs, eligible FASTAs | 8 min | 2 min |
+| Database: `aria2c` (298 GiB, 304 MiB/s on average) | 13 min | 17 min |
+| Database: `rapidgzip` → `tar` (378 GB) | 10 min | 10 min |
+| Gastrointestinal: 154,716 contigs, 1.82 Gbp; 1.87 billion query k-mers | 3 passes, 35 min | 3 passes, 37 min |
+| Oral: 541,954 contigs, 2.40 Gbp; 2.45 billion query k-mers | 4 passes, 46 min | 4 passes, 52 min |
+| Taxa files, uploads | 3 min | 0.5 min |
+| `binbench run`, Gastrointestinal and Oral | 30 min | 7 and 29 min |
+| **Total** | **about 2.4 h** | **2.6 h** |
+
+- **Metabuli.** With `--max-ram 218` (87% of 251 GiB) each pass took 724
+  million query k-mers, against 358 million at 110 on Skin: twice the RAM
+  halves the passes. Each pass read the database in 8.8–10.5 minutes. The
+  VM's memory peaked at 211 GiB. `--match-per-kmer 8` was set from the
+  start, so no chunk overflowed. Every eligible contig has a call, and no
+  contig is written twice.
+- **The database** is the same as E055's: `db.parameters` matches (9-mers
+  over a reduced amino-acid alphabet, 327 Gbp of references, built
+  2026-04-01), and the archive unpacks to `gtdb+human+virus/`.
+- **Taxa files** (`binner taxa --metabuli`):
+  - Gastrointestinal: 152,384 contigs with taxa;
+  - Oral: 534,168 contigs with taxa.
+
+  Both files are in the bucket and in `data/<site>/taxonomy/` with the
+  classification and report. Their sha256s match the job log and are on
+  the cards.
+- **Cost** (Google's billing catalog, 2026-12-05: n2-highmem-32 Spot
+  $1.26/hour, pd-ssd $0.17 per GiB-month): VM about 2.6 h × $1.26 = $3.30,
+  job disk about $0.50. **About $3.80** in total, against the plan's $3.50
+  for 2.4 h. The VM is `TERMINATED` and the job disk is deleted.
+
+**Label quality** (`quality.py`, `quality-<site>.json`; truth used here
+only). Skin is E055's site, rerun with this script.
+
+| | Gastrointestinal | Oral | Skin |
+| --- | ---: | ---: | ---: |
+| Eligible bp with a species (floored) | 97.6% | 94.1% | 95.6% |
+| … on 1–2 kb contigs | 94.2% | 91.2% | 92.1% |
+| Eligible bp with a genus | 99.4% | 99.2% | 98.9% |
+| Species consistency (majority-mapped) | 97.2% | 97.5% | 97.9% |
+| Genus consistency (majority-mapped) | 99.7% | 99.2% | 99.9% |
+| Species names agreeing with NCBI's | 70.3% | 73.2% | 80.2% |
+| Median species score (reference overlap) | 0.98 | 0.93 | 0.94 |
+| Genome copies with a species label | 517 | 1,616 | 923 |
+| … split (< 90% of their bp under one species) | 33 (6%) | 336 (21%) | 108 (12%) |
+
+- **The labels are as consistent everywhere as on Skin.** The species
+  labels are 97.2–97.9% consistent with the truth on all three sites, and
+  the share of bp they cover differs by under 4 points. So E055's choice
+  did not ride on unusually good labels on Skin.
+- **Names undercount even more on Gastrointestinal.** Only 65% of its
+  family names agree with NCBI's, but 96.6% are consistent. GTDB renames
+  many gut families and genera.
+- **Splits follow strain-rich species:**
+  - *Oral:* *Neisseria meningitidis* 84 copies, *Streptococcus suis* 31,
+    *Campylobacter jejuni* 30, *Haemophilus influenzae* 23, *Burkholderia
+    pseudomallei* 15, *S. pneumoniae* 14;
+  - *Gastrointestinal:* *Clostridium botulinum* 6, *Bordetella
+    parapertussis* 4, *Erysipelothrix rhusiopathiae* 4, *Escherichia coli* 3;
+  - *Skin:* *N. meningitidis* 37 (E055's note said 38; this count is 37),
+    *H. influenzae* 10.
+
+  Oral holds the most strains per species, so it has the most split
+  copies.
+
+**The logged runs** (`binbench table`; D032's runs use the same pool
+without species candidates):
+
+| Site | Run | NC | NC ≥ 2 kb | NC pairs | NC multi | NC frag | MQ | Purity | Assigned | Bins |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gastrointestinal | D032 `20261204T130250Z-6a80b3` | 168 | 177 | 324 | 121 | 114 | 201 | 98.3% | 81.3% | 431 |
+| | E056-taxa `20261205T133547Z-b76ad4` | **181** | 189 | 337 | 134 | 126 | 206 | 98.2% | 82.4% | 435 |
+| Oral | D032 `20261204T132329Z-b9b5db` | 202 | 234 | 457 | 153 | 150 | 261 | 96.1% | 46.5% | 704 |
+| | E056-taxa `20261205T134243Z-8e8524` | **211** | 246 | 467 | 164 | 160 | 272 | 96.1% | 47.3% | 716 |
+| Skin | D032 `20261204T130828Z-765515` | 194 | 220 | 350 | 133 | 129 | 258 | 95.8% | 57.9% | 509 |
+| | E055-taxa `20261205T052636Z-07e846` | **232** | 267 | 387 | 173 | 169 | 305 | 97.1% | 60.7% | 539 |
+| **Three sites** | D032 | 564 | 631 | 1,131 | 407 | 393 | 720 | | | |
+| | taxonomy mode | **624** | 702 | 1,191 | 471 | 455 | 783 | | | |
+
+- **The rule's H2 is +22** (GI +13, Oral +9), above the keep threshold of 9.
+  Neither site loses NC.
+- **Against the oracle** (E054, the same use with perfect labels): GI +13 of
+  +21 (62%), Oral +9 of +16 (56%), Skin +38 of +79 (48%). The sites whose
+  labels were never inspected reach a larger share than Skin did.
+- **Every secondary metric moves the same way.** On both new sites, NC rises
+  at ≥ 2 kb (+12 each), and so do MQ, multi-contig and fragment-required
+  NC, assigned bp and NC pairs. Purity holds.
+- **Runtime.** The mode adds 8 s (GI) and 46 s (Oral) to selection. The whole
+  runs took 391 s and 1,672 s, against D032's 317 s and 1,258 s, but the
+  Leiden grid, which the mode does not touch, also took 31–39% longer. So the
+  rest of the difference is the VM, not the mode. Peak memory is unchanged
+  (8.9 and 11.2 GB).
+- **Candidates.** GI: 789 species, 417 candidates (species and sample with a
+  marker gene). Oral: 2,056 species, 1,171 candidates. Skin: 1,883 and 664.
+- *For orientation only* (TaxVAMB 2026, published, HQ assemblies at > 2 kb,
+  another evaluator, which gives the same tool 90–99% of its count):
+  TaxVAMB reports 174 on GI, 222–251 on Oral (four classifiers) and 247 on
+  Skin. The mode gives 189, 246 and 267.
+
+**What the mode recovers** (`explore.py`; D032's missed but reachable
+genome-sample pairs, classed as in E051 and E054):
+
+| Class (D032 misses) | GI | Oral | Skin | Mode recovers (GI / Oral / Skin) |
+| --- | ---: | ---: | ---: | --- |
+| contaminated | 20 | 56 | 72 | 6 / 3 / 24 |
+| in the pool, not selected | 28 | 18 | 20 | 4 / 5 / 8 |
+| short-contig | 5 | 55 | 133 | 0 / 1 / 9 |
+| twin | 19 | 106 | 42 | 0 / 1 / 0 |
+| mid- and long-contig | 26 | 24 | 28 | 6 / 3 / 2 |
+| **Total** | 98 | 259 | 295 | **16 / 13 / 43** (lost: 3 / 3 / 6) |
+
+- As on Skin, species candidates mostly clean candidates that mix two
+  genomes, and let selection take candidates it had passed over.
+- Oral has the fewest of those and the most twins (106 of its 259 misses).
+  Species candidates merge a species' strains, so they cannot reach twins:
+  1 of 167 twin pairs over the three sites. This is why Oral gains least.
+
+**Exploratory label candidates** (reported apart, never part of the
+decision). They were defined before GI's and Oral's labels existed, so
+those two sites are an untuned check for them too. Each adds candidates to
+the mode's pool. Offline selection on base plus species candidates
+reproduces both logged E056-taxa runs and E055's Skin run exactly. NC on
+all contigs (change against the mode); pairs gained / lost against the
+mode:
+
+| Variant | Gastrointestinal | Oral | Skin | Three sites | NC ≥ 2 kb, three sites | Pairs gained / lost |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| the mode (species candidates) | 181 | 211 | 232 | 624 | 702 | |
+| `+genus` | 184 (+3) | 212 (+1) | 240 (+8) | **636 (+12)** | 718 | +16 / −6 |
+| `+clusters by species` | 182 (+1) | 210 (−1) | 232 (0) | 624 (0) | 704 | +4 / −4 |
+| `+species by clusters` | 181 (0) | 210 (−1) | 231 (−1) | 622 (−2) | 702 | +2 / −2 |
+| `+species groups` | 181 (0) | 211 (0) | 232 (0) | 624 (0) | 704 | +1 / −1 |
+| `+all` | 184 (+3) | 211 (0) | 239 (+7) | 634 (+10) | 719 | +21 / −10 |
+
+- **Only genus candidates gain on every site,** and only a little: +12 NC
+  over the three sites, +16 at ≥ 2 kb. They help where Metabuli spreads a
+  genome over sibling species of one genus and the sample holds that
+  genus once. On Skin the ten pairs they gain are ten different species,
+  none of them *Neisseria*.
+- **Crossing labels with the graph's clusters adds nothing.** Between
+  37,000 and 345,000 extra candidates per site (Oral's `+all`: 604,000)
+  move NC by −1 to +1. Selection already finds the good crossings, so the
+  rest of the oracle's gain is not hidden in recombinations of labels and
+  clusters.
+- **Merging GTDB's split species adds nothing.** Most split genome copies
+  are not split along GTDB's letter suffixes.
+- **Purity** stays within 0.3 points of the mode in every variant.
+- *Cost on the Mac:* GI 13 minutes and Skin 12, with six selection workers.
+  Oral took 45 minutes by the script's clock and 79 of wall time, with four
+  workers and 5.1 GB peak memory. The clock does not count the Mac's sleep,
+  so the Mac likely slept in between.
+
 ## Verdict and next
+
+**Keep**, by the rule written before any classification: H2 = +22 (GI +13,
+Oral +9) ≥ 9, and neither site loses NC.
+- **The mode is v0's reference-assisted configuration on the dev suite
+  (D035).** `configs/e055-taxonomy.yaml` stays as it is. Over the three dev
+  sites it gives 624 NC on all contigs against the reference-free 564, and
+  702 against 631 at ≥ 2 kb. Every dev card names its taxa file.
+- **At M3's milestone run,** Metabuli also classifies the test sites
+  (Airways and Urogenital, in the same job, about $4 more), and the mode
+  runs there beside the reference-free headline.
+- **Limitation:** the reference overlap stays. Median species scores of
+  0.93–0.98 mean GTDB holds these genomes or close relatives, so real
+  samples with novel genomes will gain less. This is why the headline stays
+  reference-free (D033).
+- **Exploratory:** genus candidates are the only extra that gains on all
+  three sites, +12 NC (+16 at ≥ 2 kb). By the plan, that earns them their
+  own experiment before `src`. It is cheap, because the taxa files already
+  hold genus labels, but small. Crossing labels with clusters and merging
+  GTDB's split species add nothing; drop them.
+
+**Next: strain-aware depth for composition twins (M3 target 3),** the
+owner's next upgrade after taxonomy.
+- Twins are now the largest class of reachable misses: 167 pairs (106 on
+  Oral). Taxonomy cannot reach them (the mode recovered 1 of 167).
+- E054 found that 160 of them are same-species strains whose depth
+  profiles are nearly identical. CAMI simulated each strain's abundance
+  independently, so the likely cause is cross-mapping: reads from either
+  strain align about equally well to both.
+- **Measure the ceiling first:** do the twins' true per-sample abundances
+  differ enough to separate them? If they do, test depths that resist
+  cross-mapping (unique placements only, high-identity alignments only, or
+  abundance-aware reassignment of multi-mapped reads, as Mora does for
+  reference strains) on the mirrored reads. If they do not, depth cannot
+  help, and twins need sequence-level signals (SNVs, read pairs).

@@ -245,8 +245,9 @@ only).
   from their genome copy's majority are short (median 1,974 bp, half under
   2 kb) and score lower (median 0.74, against 0.98 for majority-label
   contigs). Of the 108 split copies:
-  - 38 are *Neisseria meningitidis* strains, whose contigs are spread over
-    *N. gonorrhoeae*, *N. polysaccharea*, *N. lactamica* and *N. viridiae*:
+  - 37 are *Neisseria meningitidis* strains (this note first said 38;
+    corrected in E056), whose contigs are spread over *N. gonorrhoeae*,
+    *N. polysaccharea*, *N. lactamica* and *N. viridiae*:
     the toy test's failure, a species the classifier places badly;
   - most others are split along GTDB's finer species, for example
     *Haemophilus influenzae* and *H. influenzae_I*, *Streptococcus suis* and

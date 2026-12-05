@@ -1,0 +1,278 @@
+{
+ "site": "cami2-gastrointestinal",
+ "run": "20261204T130250Z-6a80b3",
+ "contigs": 154716,
+ "bp": 1823033802,
+ "calls": {
+  "missing": 0,
+  "duplicate_rows": 0,
+  "classified_bp": 0.9998,
+  "prokaryote_bp": 0.9987
+ },
+ "coverage_bp": {
+  "family": {
+   "all": 0.9947,
+   "1-2 kb": 0.9838,
+   "2-5 kb": 0.9863,
+   "5-10 kb": 0.9859,
+   "10-50 kb": 0.986,
+   ">=50 kb": 0.9991
+  },
+  "genus": {
+   "all": 0.9937,
+   "1-2 kb": 0.9803,
+   "2-5 kb": 0.9828,
+   "5-10 kb": 0.9831,
+   "10-50 kb": 0.9839,
+   ">=50 kb": 0.9989
+  },
+  "species": {
+   "all": 0.9755,
+   "1-2 kb": 0.9418,
+   "2-5 kb": 0.945,
+   "5-10 kb": 0.9424,
+   "10-50 kb": 0.9574,
+   ">=50 kb": 0.9888
+  }
+ },
+ "accuracy_bp": {
+  "family": {
+   "by name": 0.6522,
+   "mapped": 0.9655,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.7526,
+     0.9649
+    ],
+    "2-5 kb": [
+     0.72,
+     0.9734
+    ],
+    "5-10 kb": [
+     0.7147,
+     0.9644
+    ],
+    "10-50 kb": [
+     0.6282,
+     0.9577
+    ],
+    ">=50 kb": [
+     0.6337,
+     0.9661
+    ]
+   }
+  },
+  "genus": {
+   "by name": 0.8173,
+   "mapped": 0.997,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.8892,
+     0.9971
+    ],
+    "2-5 kb": [
+     0.8887,
+     0.9978
+    ],
+    "5-10 kb": [
+     0.8637,
+     0.9954
+    ],
+    "10-50 kb": [
+     0.7987,
+     0.9847
+    ],
+    ">=50 kb": [
+     0.8014,
+     0.9992
+    ]
+   }
+  },
+  "species": {
+   "by name": 0.7034,
+   "mapped": 0.9718,
+   "by length (name / mapped)": {
+    "1-2 kb": [
+     0.7972,
+     0.9718
+    ],
+    "2-5 kb": [
+     0.7861,
+     0.9643
+    ],
+    "5-10 kb": [
+     0.7054,
+     0.9608
+    ],
+    "10-50 kb": [
+     0.6417,
+     0.9445
+    ],
+    ">=50 kb": [
+     0.6966,
+     0.9785
+    ]
+   }
+  }
+ },
+ "genome_consistency_species": {
+  "copies": 517,
+  "bp_weighted_majority_share": 0.9803,
+  "copies_below_90pct": 33,
+  "copies_with_one_label": 359,
+  "split_copies_by_truth_species": {
+   "Clostridium botulinum": 6,
+   "Bordetella parapertussis": 4,
+   "Erysipelothrix rhusiopathiae": 4,
+   "Escherichia coli": 3,
+   "Clostridium carboxidivorans": 2,
+   "Clostridium beijerinckii": 2,
+   "Bordetella bronchiseptica": 1,
+   "Haemophilus influenzae": 1,
+   "Burkholderia multivorans": 1,
+   "Bifidobacterium animalis": 1,
+   "Prevotella intermedia": 1,
+   "Bifidobacterium longum": 1
+  },
+  "split_copies_top_labels": {
+   "S1|OTU_97.29.0": [
+    [
+     "Burkholderia multivorans",
+     4948665
+    ],
+    [
+     "Burkholderia pseudomultivorans",
+     740658
+    ],
+    [
+     "Burkholderia pseudomultivorans_A",
+     109044
+    ],
+    [
+     "Paraburkholderia ferrariae",
+     35842
+    ]
+   ],
+   "S0|OTU_97.23934.0": [
+    [
+     "Bordetella pertussis",
+     3479122
+    ],
+    [
+     "Bordetella bronchiseptica_F",
+     1415461
+    ]
+   ],
+   "S0|OTU_97.12293.0": [
+    [
+     "Bordetella pertussis",
+     3345358
+    ],
+    [
+     "Bordetella bronchiseptica_F",
+     1237178
+    ],
+    [
+     "Candidimonas nitroreducens",
+     8244
+    ]
+   ],
+   "S4|OTU_97.12293.0": [
+    [
+     "Bordetella pertussis",
+     3235661
+    ],
+    [
+     "Bordetella bronchiseptica_F",
+     1319058
+    ],
+    [
+     "Alcaligenes sp023439305",
+     7326
+    ]
+   ],
+   "S10|OTU_97.1154.0": [
+    [
+     "Bordetella pertussis",
+     3454904
+    ],
+    [
+     "Bordetella bronchiseptica_F",
+     965123
+    ],
+    [
+     "VLJP01 sp007829525",
+     12129
+    ]
+   ],
+   "S1|OTU_97.12293.0": [
+    [
+     "Bordetella pertussis",
+     3344335
+    ],
+    [
+     "Bordetella bronchiseptica_F",
+     1042014
+    ],
+    [
+     "Alcaligenes sp023439305",
+     8648
+    ],
+    [
+     "Stenotrophomonas acidaminiphila_A",
+     8244
+    ]
+   ],
+   "S1|OTU_97.3473.0": [
+    [
+     "Escherichia coli",
+     2530835
+    ],
+    [
+     "Escherichia coli_F",
+     748268
+    ],
+    [
+     "Escherichia sp004211955",
+     433746
+    ],
+    [
+     "Escherichia sp005843885",
+     88568
+    ]
+   ],
+   "S1|OTU_97.6109.0": [
+    [
+     "Escherichia coli",
+     2520969
+    ],
+    [
+     "Escherichia coli_F",
+     666163
+    ],
+    [
+     "Escherichia sp004211955",
+     218117
+    ],
+    [
+     "Escherichia sp005843885",
+     171702
+    ]
+   ]
+  }
+ },
+ "species_score_bp_quantiles": {
+  "0.1": 0.77,
+  "0.25": 0.88,
+  "0.5": 0.982,
+  "0.75": 0.992,
+  "0.9": 0.996
+ },
+ "species_bp_score_at_least": {
+  "0.3": 0.9914,
+  "0.5": 0.9838,
+  "0.7": 0.9351,
+  "0.9": 0.7225,
+  "0.95": 0.583
+ }
+}

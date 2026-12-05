@@ -285,17 +285,23 @@ first:**
      kNN propagation lose to it with real labels. The mode is in
      `src/binner` (`taxonomy_candidates`, off by default) and reported apart
      from the headline.
-   - Next, E056: Metabuli on Gastrointestinal and Oral and the mode
-     (`configs/e055-taxonomy.yaml`, unchanged) on all three dev sites, the
-     check on sites whose labels were not inspected. Open ideas for the
-     remaining half of the oracle's gain: genus candidates beside species
-     ones, and candidates that cross a species label with the graph's
-     clusters.
+   - *On every dev site (E056, D035): keep.* On Gastrointestinal and Oral,
+     whose labels were never inspected, the unchanged mode gains +13 and +9
+     NC (oracle +21 and +16). The three sites give 624 NC on all contigs
+     against the reference-free 564, and 702 against 631 at ≥ 2 kb. The
+     mode is v0's reference-assisted configuration, and it runs on the test
+     sites at M3's milestone, beside the headline.
+   - Open: genus candidates beside species ones, the only exploratory
+     extra that gains on all three sites (+12 NC), need their own
+     experiment before `src`. Crossing labels with the graph's clusters
+     adds nothing.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
 promoted by AGENTS.md's rule. M3 ends with a milestone run on the test
-sites at the next major version, against E052's references.
+sites at the next major version, against E052's references. The run also
+classifies the test sites with Metabuli and runs the taxonomy mode there,
+reported apart from the headline (D035).
 
 ## M4 and later (direction, not plan)
 

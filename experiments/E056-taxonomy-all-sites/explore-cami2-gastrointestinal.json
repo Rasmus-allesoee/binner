@@ -1,0 +1,218 @@
+{
+ "base": {
+  "assigned": 0.8126,
+  "bins": 431,
+  "frag": 114,
+  "mq": 201,
+  "multi": 121,
+  "nc": 168,
+  "nc_2kb": 177,
+  "pairs": 324,
+  "purity": 0.9827
+ },
+ "candidates": {
+  "+all": 89652,
+  "+clusters by species": 36983,
+  "+genus": 282,
+  "+species by clusters": 52348,
+  "+species groups": 39,
+  "species": 417
+ },
+ "labels": {
+  "genus": {
+   "bp": 0.9937,
+   "taxa": 394
+  },
+  "species": {
+   "bp": 0.9755,
+   "taxa": 789
+  },
+  "species groups": {
+   "bp": 0.9755,
+   "taxa": 740
+  }
+ },
+ "loss_classes": {
+  "missed_pairs": {
+   "contaminated": 20,
+   "in pool, not selected": 28,
+   "long-contig": 15,
+   "mid-contig": 11,
+   "short-contig": 5,
+   "twin": 19
+  },
+  "reachable_pairs": 422,
+  "selected_pairs": 324
+ },
+ "mode_reproduces": "20261205T133547Z-b76ad4",
+ "pools": {
+  "+all": {
+   "assigned": 0.825,
+   "bins": 435,
+   "frag": 129,
+   "gained_pairs": {
+    "contaminated": 8,
+    "in pool, not selected": 4,
+    "long-contig": 3,
+    "mid-contig": 4
+   },
+   "lost_pairs": 5,
+   "mq": 204,
+   "multi": 136,
+   "nc": 184,
+   "nc_2kb": 192,
+   "pairs": 338,
+   "purity": 0.9823,
+   "vs mode": {
+    "gained": 5,
+    "gained species": {
+     "Achromobacter xylosoxidans": 1,
+     "Bordetella bronchialis": 1,
+     "Burkholderia multivorans": 1,
+     "Erysipelothrix rhusiopathiae": 1,
+     "[Clostridium] clariflavum": 1
+    },
+    "lost": 4,
+    "lost species": {
+     "Bordetella pertussis": 1,
+     "Clostridium baratii": 1,
+     "Clostridium perfringens": 1,
+     "Escherichia coli": 1
+    }
+   }
+  },
+  "+clusters by species": {
+   "assigned": 0.8241,
+   "bins": 435,
+   "frag": 127,
+   "gained_pairs": {
+    "contaminated": 6,
+    "in pool, not selected": 4,
+    "long-contig": 3,
+    "mid-contig": 3
+   },
+   "lost_pairs": 2,
+   "mq": 205,
+   "multi": 135,
+   "nc": 182,
+   "nc_2kb": 190,
+   "pairs": 338,
+   "purity": 0.9818,
+   "vs mode": {
+    "gained": 1,
+    "gained species": {
+     "[Clostridium] clariflavum": 1
+    },
+    "lost": 0,
+    "lost species": {}
+   }
+  },
+  "+genus": {
+   "assigned": 0.8247,
+   "bins": 435,
+   "frag": 129,
+   "gained_pairs": {
+    "contaminated": 8,
+    "in pool, not selected": 4,
+    "long-contig": 3,
+    "mid-contig": 4
+   },
+   "lost_pairs": 5,
+   "mq": 205,
+   "multi": 136,
+   "nc": 184,
+   "nc_2kb": 192,
+   "pairs": 338,
+   "purity": 0.9828,
+   "vs mode": {
+    "gained": 5,
+    "gained species": {
+     "Achromobacter xylosoxidans": 1,
+     "Bordetella bronchialis": 1,
+     "Burkholderia multivorans": 1,
+     "Erysipelothrix rhusiopathiae": 1,
+     "[Clostridium] clariflavum": 1
+    },
+    "lost": 4,
+    "lost species": {
+     "Bordetella pertussis": 1,
+     "Clostridium baratii": 1,
+     "Clostridium perfringens": 1,
+     "Escherichia coli": 1
+    }
+   }
+  },
+  "+species by clusters": {
+   "assigned": 0.8236,
+   "bins": 435,
+   "frag": 126,
+   "gained_pairs": {
+    "contaminated": 6,
+    "in pool, not selected": 4,
+    "long-contig": 3,
+    "mid-contig": 3
+   },
+   "lost_pairs": 3,
+   "mq": 206,
+   "multi": 134,
+   "nc": 181,
+   "nc_2kb": 189,
+   "pairs": 337,
+   "purity": 0.9822,
+   "vs mode": {
+    "gained": 0,
+    "gained species": {},
+    "lost": 0,
+    "lost species": {}
+   }
+  },
+  "+species groups": {
+   "assigned": 0.8237,
+   "bins": 435,
+   "frag": 126,
+   "gained_pairs": {
+    "contaminated": 6,
+    "in pool, not selected": 4,
+    "long-contig": 3,
+    "mid-contig": 3
+   },
+   "lost_pairs": 4,
+   "mq": 206,
+   "multi": 133,
+   "nc": 181,
+   "nc_2kb": 189,
+   "pairs": 336,
+   "purity": 0.9821,
+   "vs mode": {
+    "gained": 0,
+    "gained species": {},
+    "lost": 1,
+    "lost species": {
+     "Clostridium perfringens": 1
+    }
+   }
+  },
+  "mode": {
+   "assigned": 0.8236,
+   "bins": 435,
+   "frag": 126,
+   "gained_pairs": {
+    "contaminated": 6,
+    "in pool, not selected": 4,
+    "long-contig": 3,
+    "mid-contig": 3
+   },
+   "lost_pairs": 3,
+   "mq": 206,
+   "multi": 134,
+   "nc": 181,
+   "nc_2kb": 189,
+   "pairs": 337,
+   "purity": 0.9822
+  }
+ },
+ "run": "20261204T130250Z-6a80b3",
+ "seconds": 773,
+ "select_seconds": 214,
+ "taxa": "metabuli-gtdb226-taxa.tsv.gz"
+}

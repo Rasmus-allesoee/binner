@@ -322,7 +322,7 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   (97% consistent) beat kNN-majority propagation from longer contigs (+20).
 - **A real classifier recovers about half the oracle's species gain.**
   Metabuli 1.2.0 with GTDB R226 species representatives labels 95.6% of
-  Skin's bp at species, 97.9% consistently. Its errors split genomes: 38 of
+  Skin's bp at species, 97.9% consistently. Its errors split genomes: 37 of
   the 108 split genome copies are *Neisseria meningitidis* strains spread over
   four *Neisseria* species, and most others follow GTDB's finer species
   (*H. influenzae* and *H. influenzae_I*). Measure label consistency
@@ -349,6 +349,33 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   - A job that reuses another experiment's scripts must fetch every input
     those scripts read (E055's analysis failed once on E054's all-sites
     taxonomy table).
+
+## The taxonomy mode on every dev site (E056, 2026-12-05)
+
+- **A choice made on one inspected site carried over.** On Gastrointestinal
+  and Oral, whose labels nobody had looked at, the unchanged mode gained +13
+  and +9 NC: 62% and 56% of the oracle's gain, against Skin's 48%. Over the
+  three dev sites, it gives 624 NC against the reference-free 564.
+- **Label consistency belongs to the classifier; splits belong to the
+  site.** Metabuli's species labels are 97.2–97.9% consistent on all three
+  sites. What differs is how many genome copies they split: 6% on
+  Gastrointestinal, 12% on Skin, 21% on Oral. The splits come from
+  species with many strains (*N. meningitidis*: 84 copies on Oral;
+  *S. suis*, *C. jejuni*, *H. influenzae*). Oral's many strains also hold
+  its oracle gain down.
+- **Metabuli's runtime is set by its passes over the database.** Each pass
+  reads the 378 GB database (9–10.5 minutes on pd-ssd), and RAM sets how
+  many query k-mers fit in one pass: 724 million at `--max-ram 218`
+  (n2-highmem-32), 358 million at 110. Both sites (4.2 Gbp) took 89
+  minutes; the whole job 2.6 hours and about $3.80, one database fetch
+  for two sites.
+- **The rest of the oracle's gain is not in recombinations.** Crossing
+  species labels with the graph's clusters added up to 345,000 candidates
+  per site and moved NC by −1 to +1: selection already finds the good
+  crossings. Genus candidates were the one extra to gain on every site, and
+  only +12 NC over the three. The remaining gap comes from label errors on
+  strain-rich species and from twins (106 of Oral's 259 misses), which
+  species candidates merge.
 
 ## Where dl_binner ended
 

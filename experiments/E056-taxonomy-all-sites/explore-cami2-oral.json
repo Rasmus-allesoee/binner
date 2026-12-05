@@ -1,0 +1,225 @@
+{
+ "base": {
+  "assigned": 0.4649,
+  "bins": 704,
+  "frag": 150,
+  "mq": 261,
+  "multi": 153,
+  "nc": 202,
+  "nc_2kb": 234,
+  "pairs": 457,
+  "purity": 0.9608
+ },
+ "candidates": {
+  "+all": 603771,
+  "+clusters by species": 344526,
+  "+genus": 424,
+  "+species by clusters": 258631,
+  "+species groups": 190,
+  "species": 1171
+ },
+ "labels": {
+  "genus": {
+   "bp": 0.9918,
+   "taxa": 710
+  },
+  "species": {
+   "bp": 0.941,
+   "taxa": 2056
+  },
+  "species groups": {
+   "bp": 0.941,
+   "taxa": 1705
+  }
+ },
+ "loss_classes": {
+  "missed_pairs": {
+   "contaminated": 56,
+   "in pool, not selected": 18,
+   "long-contig": 10,
+   "mid-contig": 14,
+   "short-contig": 55,
+   "twin": 106
+  },
+  "reachable_pairs": 716,
+  "selected_pairs": 457
+ },
+ "mode_reproduces": "20261205T134243Z-8e8524",
+ "pools": {
+  "+all": {
+   "assigned": 0.4766,
+   "bins": 726,
+   "frag": 161,
+   "gained_pairs": {
+    "contaminated": 2,
+    "in pool, not selected": 5,
+    "long-contig": 1,
+    "mid-contig": 3,
+    "short-contig": 2,
+    "twin": 2
+   },
+   "lost_pairs": 2,
+   "mq": 280,
+   "multi": 165,
+   "nc": 211,
+   "nc_2kb": 252,
+   "pairs": 470,
+   "purity": 0.962,
+   "vs mode": {
+    "gained": 5,
+    "gained species": {
+     "Actinobacillus pleuropneumoniae": 1,
+     "Lactococcus lactis": 1,
+     "Streptococcus agalactiae": 2,
+     "Streptococcus pneumoniae": 1
+    },
+    "lost": 2,
+    "lost species": {
+     "Actinomyces sp. VUL4_3": 1,
+     "Streptococcus oralis": 1
+    }
+   }
+  },
+  "+clusters by species": {
+   "assigned": 0.4767,
+   "bins": 724,
+   "frag": 159,
+   "gained_pairs": {
+    "contaminated": 2,
+    "in pool, not selected": 5,
+    "long-contig": 1,
+    "mid-contig": 2,
+    "short-contig": 1,
+    "twin": 2
+   },
+   "lost_pairs": 4,
+   "mq": 273,
+   "multi": 163,
+   "nc": 210,
+   "nc_2kb": 246,
+   "pairs": 466,
+   "purity": 0.9591,
+   "vs mode": {
+    "gained": 1,
+    "gained species": {
+     "Lactococcus lactis": 1
+    },
+    "lost": 2,
+    "lost species": {
+     "Actinomyces sp. VUL4_3": 1,
+     "Streptococcus oralis": 1
+    }
+   }
+  },
+  "+genus": {
+   "assigned": 0.4743,
+   "bins": 720,
+   "frag": 161,
+   "gained_pairs": {
+    "contaminated": 3,
+    "in pool, not selected": 5,
+    "long-contig": 1,
+    "mid-contig": 2,
+    "short-contig": 1,
+    "twin": 1
+   },
+   "lost_pairs": 2,
+   "mq": 278,
+   "multi": 165,
+   "nc": 212,
+   "nc_2kb": 251,
+   "pairs": 468,
+   "purity": 0.9619,
+   "vs mode": {
+    "gained": 1,
+    "gained species": {
+     "Actinobacillus pleuropneumoniae": 1
+    },
+    "lost": 0,
+    "lost species": {}
+   }
+  },
+  "+species by clusters": {
+   "assigned": 0.4749,
+   "bins": 722,
+   "frag": 159,
+   "gained_pairs": {
+    "contaminated": 3,
+    "in pool, not selected": 5,
+    "long-contig": 1,
+    "mid-contig": 3,
+    "short-contig": 1,
+    "twin": 1
+   },
+   "lost_pairs": 3,
+   "mq": 274,
+   "multi": 163,
+   "nc": 210,
+   "nc_2kb": 246,
+   "pairs": 468,
+   "purity": 0.9609,
+   "vs mode": {
+    "gained": 2,
+    "gained species": {
+     "Streptococcus agalactiae": 2
+    },
+    "lost": 1,
+    "lost species": {
+     "Streptococcus gallolyticus": 1
+    }
+   }
+  },
+  "+species groups": {
+   "assigned": 0.4733,
+   "bins": 717,
+   "frag": 161,
+   "gained_pairs": {
+    "contaminated": 3,
+    "in pool, not selected": 5,
+    "long-contig": 1,
+    "mid-contig": 2,
+    "short-contig": 2,
+    "twin": 1
+   },
+   "lost_pairs": 3,
+   "mq": 273,
+   "multi": 165,
+   "nc": 211,
+   "nc_2kb": 247,
+   "pairs": 468,
+   "purity": 0.9618,
+   "vs mode": {
+    "gained": 1,
+    "gained species": {
+     "Streptococcus pneumoniae": 1
+    },
+    "lost": 0,
+    "lost species": {}
+   }
+  },
+  "mode": {
+   "assigned": 0.4732,
+   "bins": 716,
+   "frag": 160,
+   "gained_pairs": {
+    "contaminated": 3,
+    "in pool, not selected": 5,
+    "long-contig": 1,
+    "mid-contig": 2,
+    "short-contig": 1,
+    "twin": 1
+   },
+   "lost_pairs": 3,
+   "mq": 272,
+   "multi": 164,
+   "nc": 211,
+   "nc_2kb": 246,
+   "pairs": 467,
+   "purity": 0.9605
+  }
+ },
+ "run": "20261204T132329Z-b9b5db",
+ "seconds": 2675,
+ "select_seconds": 1067,
+ "taxa": "metabuli-gtdb226-taxa.tsv.gz"
+}

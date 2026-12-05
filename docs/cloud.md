@@ -183,9 +183,18 @@ attached, which costs nothing while it is stopped. The next job without
   | Machine | On-demand | Spot |
   | --- | ---: | ---: |
   | n2-standard-32 | $1.55/hour | $0.93/hour |
+  | n2-highmem-32 (256 GB) | $2.10/hour | $1.26/hour |
   | n2-standard-16 | $0.78/hour | $0.47/hour |
   | n1-standard-16 with a T4 | $1.11/hour | $0.62/hour |
   | e2-highmem-8 | $0.36/hour | $0.22/hour |
+
+  The n2-highmem-32 row comes from Google's Cloud Billing Catalog API
+  (2026-12-05): N2 Spot costs $0.01896 per vCPU-hour and $0.002542 per
+  GiB-hour of memory. The Spot price page is too large to fetch as text, so
+  query the catalog with `gcloud auth print-access-token` (service
+  `6F81-5844-456A`, Compute Engine). pd-ssd costs $0.17 per GiB-month, so an
+  800 GB job disk costs about $0.19/hour. E056 got a Spot n2-highmem-32 at
+  once and ran it 2.6 hours without a preemption.
 
 - *Preemption:* Google may stop a Spot VM at any time. The VM then powers off
   like any job end, and `wait` prints `PREEMPTED` if Compute Engine recorded a

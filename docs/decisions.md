@@ -4,6 +4,42 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D035 — 2026-12-05: the taxonomy mode holds on every dev site; it is v0's reference-assisted configuration and joins M3's milestone run
+
+**Decision.**
+- E056 passes its pre-registered rule (keep).
+  `configs/e055-taxonomy.yaml` (digest `7be186b74c51`, unchanged) is v0's
+  reference-assisted configuration on the dev suite. Every dev card now
+  names its taxa file.
+- At M3's milestone run, the mode also runs on the test sites (Metabuli on
+  Airways and Urogenital in the same job, about $4). It is reported beside
+  the reference-free headline and compared only with reference-assisted
+  tools (TaxVAMB).
+- `src/binner` does not change. Genus candidates beside species ones (the
+  best exploratory variant, +12 NC over the three dev sites, gaining on each) get their own experiment
+  before they enter `src`.
+
+**Why.**
+- On the two sites whose labels were never inspected, the mode gains +13 NC
+  on Gastrointestinal (168 → 181) and +9 on Oral (202 → 211). H2 = +22,
+  against the keep threshold of 9, and no site loses. At ≥ 2 kb they gain
+  +12 each.
+- Over the three dev sites, the mode gives 624 NC on all contigs against the
+  reference-free 564, and 702 against 631 at ≥ 2 kb.
+- The labels are 97.2–97.9% consistent with the truth on every site, so
+  E055's choice on Skin did not depend on Skin's labels. Each site reaches
+  48–62% of the oracle's gain.
+
+**Alternatives.**
+- *Make the mode the default:* no. The headline stays reference-free
+  (D033), because GTDB holds these genomes or close relatives (median
+  species score 0.93–0.98).
+- *Tune the mode further on dev labels* (floors, genus): exploratory only,
+  as E056's note says.
+
+**Revisit** once real samples with novel genomes are tested, or when a
+reference-free mechanism recovers the same genomes.
+
 ## D034 — 2026-12-05: v0 gets a reference-assisted taxonomy mode: species candidates from Metabuli with GTDB R226, off by default
 
 **Decision.**
