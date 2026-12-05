@@ -5,7 +5,7 @@
 #
 # 1. Skin's contigs from the bucket; the eligible ones (>= 1 kb, v0's floor) to a FASTA.
 # 2. The database from Metabuli's public S3 store onto the job disk: aria2c (parallel
-#    parts) to a file, then pigz -> tar (the archive is deleted after unpacking). It
+#    parts) to a file, then rapidgzip -> tar (the archive is deleted after unpacking). It
 #    lives only on the job disk, which is deleted after the job; it never goes to the
 #    bucket.
 # 3. metabuli classify --seq-mode 3 --lineage 1 (defaults otherwise).
@@ -73,7 +73,9 @@ echo "aria2c exit $rc after $(( $(date +%s) - t0 )) s: $(du -sh "$D/gtdb226.tar.
 if [ "$rc" = 0 ]; then
   echo "[$(stamp)] unpacking"
   t0=$(date +%s)
-  timeout 60m "$MB/pigz" -dc "$D/gtdb226.tar.gz" 2>> "$D/logs/download.log" \
+  # rapidgzip decompresses one gzip stream in parallel; pigz ran at about 120 MB/s
+  # (one core) in the second job, which a Spot preemption then ended.
+  timeout 60m "$MB/rapidgzip" -d -c -P 32 "$D/gtdb226.tar.gz" 2>> "$D/logs/download.log" \
     | timeout 60m tar -xf - -C "$D/db" 2>> "$D/logs/download.log"
   rc=$?
   echo "unpacking exit $rc after $(( $(date +%s) - t0 )) s"

@@ -455,6 +455,20 @@ do not prove an idea is bad in general.
   SemiBin2's split-contig mapping (`--aemb -R 6`, 1–6 million halves) is 2–4
   times slower: 2–13 minutes per sample on 16 vCPUs with two samples at once,
   still shorter than each sample's 15–44 minute download (E047, 2026-11-30).
+- **Fetch big public archives with many parallel ranges, and unpack in
+  parallel** (E055, 2026-12-05). Metabuli's 320 GB GTDB archive on AWS S3
+  (us-east-1), fetched from our us-central1 VM:
+  - one connection gave about 30 MB/s;
+  - `s5cmd cat --concurrency 16` (parts written in order to a pipe) stalled
+    at about 1 MB/s with one core busy;
+  - `aria2c` with 32 connections over two host names of the same bucket
+    averaged 358 MiB/s, about 14 minutes.
+  - Then `pigz -dc | tar -x` unpacked at only about 120 MB/s, because gzip
+    decompression is single-threaded in pigz. `rapidgzip -P 32`
+    (conda-forge) decompresses one gzip stream in parallel; use it next time.
+  - Downloading to a file first needs room for the archive and its contents
+    (698 GB here). Measure the rate in the first minutes and stop a job that
+    cannot finish within its budget.
 - **A gold-standard assembly holds fewer genomes than the sample.** Only
   genomes that assembled appear: CAMI II Oral sample 6 has 89, while Kim et
   al. count a median of 179 reference genomes per Oral sample. Check the
