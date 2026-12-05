@@ -18,11 +18,13 @@ From E053's logged Skin run (label `E053`, the D032 default), with E054's code
 Every pool goes through v0's DAS Tool per sample and the harness's evaluator.
 
 Usage: pixi run python experiments/E055-taxonomy-classifier/headroom.py
-       [--phase prep|all] [--threads 8] [--workers 4]
-`prep` builds and caches the graphs and the reproduction grid (no labels needed).
+       [--phase prep|leiden|all] [--threads 8] [--workers 4]
+`prep` builds and caches the graphs and the reproduction grid (no labels needed);
+`leiden` also every label model's grid; `all` reuses what is cached. On the VM,
+`leiden` runs first in its own process, then `all` (E054's split of the two).
 Inputs: data/cami2-skin/metabuli-gtdb226-classifications.tsv.gz (the VM job's output).
-Output: headroom-cami2-skin.json next to this script; graphs in scratch/E054/, Leiden
-labels in scratch/E055/.
+Output: headroom-cami2-skin.json next to this script; graphs in scratch/E054/ (or
+$E054_CACHE), Leiden labels in scratch/E055/ (or $E055_CACHE).
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import multiprocessing
 import os
 import sys
 import time
@@ -90,9 +93,19 @@ def model_labels(run, calls, graphs) -> dict[str, list[np.ndarray]]:
 
 
 def leiden_cached(run, graphs, table, labs, model: str, threads: int) -> np.ndarray:
-    path = ROOT / "scratch" / "E055" / f"{run.record['run_id']}-labels-{model}.npy"
+    """v0's Leiden grid on the graphs without conflicting edges, cached per model.
+
+    On Linux the grid's workers are forked, as in E054's VM job: spawned workers
+    started from an experiment script hung there (E054); fork workers did not.
+    """
+    folder = Path(os.environ.get("E055_CACHE", ROOT / "scratch" / "E055"))
+    path = folder / f"{run.record['run_id']}-labels-{model}.npy"
     if path.exists():
         return np.load(path)
+    if multiprocessing.get_all_start_methods()[0] == "fork":  # Linux; macOS keeps spawn
+        import binner.graph
+
+        binner.graph.multiprocessing = hr._ForkContext
     t0 = time.perf_counter()
     kept = graphs if labs is None else conflicts(graphs, labs)
     out = hr.leiden_labels(run, kept, table, None, threads)
@@ -113,7 +126,11 @@ def graphs_cached(ds, run, threads: int):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--phase", choices=("prep", "all"), default="all")
+    parser.add_argument(
+        "--phase", choices=("prep", "leiden", "all"), default="all",
+        help="prep: graphs and the reproduction grid; leiden: also every model's grid; "
+        "all: everything (cached grids are reused)",
+    )  # fmt: skip
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--workers", type=int, default=4, help="parallel DAS Tool selections")
     args = parser.parse_args()
@@ -138,6 +155,10 @@ def main() -> None:
     if missing:
         raise SystemExit(f"{missing} eligible contigs have no Metabuli call")
     models = model_labels(run, calls, graphs)
+    if args.phase == "leiden":
+        for model in GRAPH_MODELS:
+            leiden_cached(run, graphs, table, models[model], model, args.threads)
+        return
 
     out_path = HERE / f"headroom-{SITE}.json"
     out: dict = {"run": run.record["run_id"], "labelled": {}}

@@ -1,0 +1,506 @@
+{
+ "run": "20261204T130828Z-765515",
+ "contigs": 330931,
+ "bp": 2023498494,
+ "classified": {
+  "contigs": 0.9992,
+  "bp": 0.9998,
+  "prokaryote_bp": 0.9948
+ },
+ "coverage_bp": {
+  "family": {
+   "all": 0.9904,
+   "1 kb-2 kb": 0.9774,
+   "2 kb-5 kb": 0.9816,
+   "5 kb-10 kb": 0.985,
+   "10 kb-50 kb": 0.9866,
+   ">=50 kb": 0.9994
+  },
+  "genus": {
+   "all": 0.9893,
+   "1 kb-2 kb": 0.9752,
+   "2 kb-5 kb": 0.9794,
+   "5 kb-10 kb": 0.9833,
+   "10 kb-50 kb": 0.9852,
+   ">=50 kb": 0.9994
+  },
+  "species": {
+   "all": 0.956,
+   "1 kb-2 kb": 0.9207,
+   "2 kb-5 kb": 0.9248,
+   "5 kb-10 kb": 0.9316,
+   "10 kb-50 kb": 0.9415,
+   ">=50 kb": 0.9873
+  },
+  "family (no floors)": {
+   "all": 0.992,
+   "1 kb-2 kb": 0.9813,
+   "2 kb-5 kb": 0.985,
+   "5 kb-10 kb": 0.9875,
+   "10 kb-50 kb": 0.9889,
+   ">=50 kb": 0.9994
+  },
+  "genus (no floors)": {
+   "all": 0.9909,
+   "1 kb-2 kb": 0.9789,
+   "2 kb-5 kb": 0.9826,
+   "5 kb-10 kb": 0.9855,
+   "10 kb-50 kb": 0.9873,
+   ">=50 kb": 0.9994
+  },
+  "species (no floors)": {
+   "all": 0.9642,
+   "1 kb-2 kb": 0.9346,
+   "2 kb-5 kb": 0.9388,
+   "5 kb-10 kb": 0.9451,
+   "10 kb-50 kb": 0.9552,
+   ">=50 kb": 0.9889
+  }
+ },
+ "accuracy_bp": {
+  "family": {
+   "by name": 0.8828,
+   "mapped": 0.9693,
+   "labelled bp": 2004017145,
+   "by length (name / mapped)": {
+    "1 kb-2 kb": [
+     0.8189,
+     0.9732
+    ],
+    "2 kb-5 kb": [
+     0.855,
+     0.9611
+    ],
+    "5 kb-10 kb": [
+     0.8728,
+     0.9429
+    ],
+    "10 kb-50 kb": [
+     0.8564,
+     0.9318
+    ],
+    ">=50 kb": [
+     0.9179,
+     0.9884
+    ]
+   },
+   "by score (name / mapped / bp share)": {
+    "0.0-0.07": [
+     null,
+     null,
+     0.0
+    ],
+    "0.07-0.3": [
+     0.8136,
+     0.9314,
+     0.0104
+    ],
+    "0.3-0.5": [
+     0.8525,
+     0.9611,
+     0.0182
+    ],
+    "0.5-0.7": [
+     0.9654,
+     0.9859,
+     0.0741
+    ],
+    "0.7-0.9": [
+     0.9464,
+     0.9869,
+     0.2836
+    ],
+    ">=0.9": [
+     0.8454,
+     0.9601,
+     0.6136
+    ]
+   }
+  },
+  "genus": {
+   "by name": 0.9416,
+   "mapped": 0.9986,
+   "labelled bp": 2001933130,
+   "by length (name / mapped)": {
+    "1 kb-2 kb": [
+     0.9337,
+     0.9967
+    ],
+    "2 kb-5 kb": [
+     0.943,
+     0.9969
+    ],
+    "5 kb-10 kb": [
+     0.9415,
+     0.9977
+    ],
+    "10 kb-50 kb": [
+     0.9138,
+     0.9984
+    ],
+    ">=50 kb": [
+     0.9501,
+     1.0
+    ]
+   },
+   "by score (name / mapped / bp share)": {
+    "0.0-0.07": [
+     null,
+     null,
+     0.0
+    ],
+    "0.07-0.3": [
+     0.7803,
+     0.9545,
+     0.0101
+    ],
+    "0.3-0.5": [
+     0.8422,
+     0.986,
+     0.0181
+    ],
+    "0.5-0.7": [
+     0.9638,
+     0.9963,
+     0.074
+    ],
+    "0.7-0.9": [
+     0.9589,
+     0.9993,
+     0.2838
+    ],
+    ">=0.9": [
+     0.9365,
+     0.9997,
+     0.614
+    ]
+   }
+  },
+  "species": {
+   "by name": 0.8024,
+   "mapped": 0.9786,
+   "labelled bp": 1934472155,
+   "by length (name / mapped)": {
+    "1 kb-2 kb": [
+     0.7655,
+     0.9712
+    ],
+    "2 kb-5 kb": [
+     0.7813,
+     0.9698
+    ],
+    "5 kb-10 kb": [
+     0.8014,
+     0.969
+    ],
+    "10 kb-50 kb": [
+     0.7979,
+     0.9714
+    ],
+    ">=50 kb": [
+     0.8198,
+     0.9877
+    ]
+   },
+   "by score (name / mapped / bp share)": {
+    "0.0-0.07": [
+     null,
+     null,
+     0.0
+    ],
+    "0.07-0.3": [
+     null,
+     null,
+     0.0
+    ],
+    "0.3-0.5": [
+     0.3365,
+     0.8709,
+     0.015
+    ],
+    "0.5-0.7": [
+     0.3416,
+     0.9595,
+     0.0656
+    ],
+    "0.7-0.9": [
+     0.8174,
+     0.9663,
+     0.2867
+    ],
+    ">=0.9": [
+     0.8545,
+     0.9886,
+     0.6327
+    ]
+   }
+  },
+  "family (no floors)": {
+   "by name": 0.8824,
+   "mapped": 0.969,
+   "labelled bp": 2007392650,
+   "by length (name / mapped)": {
+    "1 kb-2 kb": [
+     0.8178,
+     0.9723
+    ],
+    "2 kb-5 kb": [
+     0.8543,
+     0.9605
+    ],
+    "5 kb-10 kb": [
+     0.8722,
+     0.9426
+    ],
+    "10 kb-50 kb": [
+     0.8563,
+     0.9319
+    ],
+    ">=50 kb": [
+     0.9179,
+     0.9884
+    ]
+   },
+   "by score (name / mapped / bp share)": {
+    "0.0-0.07": [
+     0.6557,
+     0.8271,
+     0.0017
+    ],
+    "0.07-0.3": [
+     0.8136,
+     0.9309,
+     0.0104
+    ],
+    "0.3-0.5": [
+     0.8525,
+     0.9611,
+     0.0182
+    ],
+    "0.5-0.7": [
+     0.9654,
+     0.9859,
+     0.074
+    ],
+    "0.7-0.9": [
+     0.9464,
+     0.9869,
+     0.2832
+    ],
+    ">=0.9": [
+     0.8454,
+     0.96,
+     0.6126
+    ]
+   }
+  },
+  "genus (no floors)": {
+   "by name": 0.9409,
+   "mapped": 0.9984,
+   "labelled bp": 2005049670,
+   "by length (name / mapped)": {
+    "1 kb-2 kb": [
+     0.932,
+     0.996
+    ],
+    "2 kb-5 kb": [
+     0.9418,
+     0.9965
+    ],
+    "5 kb-10 kb": [
+     0.9404,
+     0.9975
+    ],
+    "10 kb-50 kb": [
+     0.9129,
+     0.9984
+    ],
+    ">=50 kb": [
+     0.95,
+     1.0
+    ]
+   },
+   "by score (name / mapped / bp share)": {
+    "0.0-0.07": [
+     0.5049,
+     0.9011,
+     0.0016
+    ],
+    "0.07-0.3": [
+     0.7803,
+     0.9533,
+     0.0101
+    ],
+    "0.3-0.5": [
+     0.8422,
+     0.9858,
+     0.018
+    ],
+    "0.5-0.7": [
+     0.9638,
+     0.9963,
+     0.0739
+    ],
+    "0.7-0.9": [
+     0.9589,
+     0.9993,
+     0.2834
+    ],
+    ">=0.9": [
+     0.9365,
+     0.9997,
+     0.613
+    ]
+   }
+  },
+  "species (no floors)": {
+   "by name": 0.7971,
+   "mapped": 0.9772,
+   "labelled bp": 1951036031,
+   "by length (name / mapped)": {
+    "1 kb-2 kb": [
+     0.7562,
+     0.9697
+    ],
+    "2 kb-5 kb": [
+     0.772,
+     0.9672
+    ],
+    "5 kb-10 kb": [
+     0.793,
+     0.9655
+    ],
+    "10 kb-50 kb": [
+     0.7894,
+     0.9687
+    ],
+    ">=50 kb": [
+     0.8186,
+     0.9879
+    ]
+   },
+   "by score (name / mapped / bp share)": {
+    "0.0-0.07": [
+     0.0412,
+     0.8519,
+     0.0013
+    ],
+    "0.07-0.3": [
+     0.1935,
+     0.8395,
+     0.0072
+    ],
+    "0.3-0.5": [
+     0.3365,
+     0.9037,
+     0.0148
+    ],
+    "0.5-0.7": [
+     0.3416,
+     0.963,
+     0.0651
+    ],
+    "0.7-0.9": [
+     0.8174,
+     0.967,
+     0.2843
+    ],
+    ">=0.9": [
+     0.8545,
+     0.9869,
+     0.6273
+    ]
+   }
+  }
+ },
+ "genome_consistency_M": {
+  "copies": 923,
+  "bp_weighted_majority_share": 0.9655,
+  "copies_below_90pct": 108,
+  "copies_with_one_label": 386
+ },
+ "graph_cuts": {
+  "edges": 27799289,
+  "within genome": 14993300,
+  "between strains": 7910275,
+  "between species": 4895714,
+  "M": {
+   "cut": 5526136,
+   "within genome (harmful)": 0.1685,
+   "between strains": 0.1125,
+   "between species": 0.719,
+   "within-genome edges cut": 0.0621,
+   "between-species edges cut": 0.8116
+  },
+  "M2k": {
+   "cut": 2149163,
+   "within genome (harmful)": 0.1991,
+   "between strains": 0.1099,
+   "between species": 0.691,
+   "within-genome edges cut": 0.02855,
+   "between-species edges cut": 0.3033
+  },
+  "MG2k": {
+   "cut": 988962,
+   "within genome (harmful)": 0.0541,
+   "between strains": 0.0186,
+   "between species": 0.9273,
+   "within-genome edges cut": 0.00357,
+   "between-species edges cut": 0.1873
+  },
+  "M2k-raw": {
+   "cut": 2350879,
+   "within genome (harmful)": 0.2169,
+   "between strains": 0.111,
+   "between species": 0.6721,
+   "within-genome edges cut": 0.034,
+   "between-species edges cut": 0.3227
+  },
+  "MH2k": {
+   "cut": 2320853,
+   "within genome (harmful)": 0.1961,
+   "between strains": 0.1047,
+   "between species": 0.6991,
+   "within-genome edges cut": 0.03036,
+   "between-species edges cut": 0.3314
+  },
+  "MP": {
+   "cut": 3421355,
+   "within genome (harmful)": 0.2181,
+   "between strains": 0.1198,
+   "between species": 0.6621,
+   "within-genome edges cut": 0.04977,
+   "between-species edges cut": 0.4627
+  },
+  "oracle S": {
+   "cut": 4895714,
+   "within genome (harmful)": 0.0,
+   "between strains": 0.0,
+   "between species": 1.0,
+   "within-genome edges cut": 0.0,
+   "between-species edges cut": 1.0
+  },
+  "oracle S2k": {
+   "cut": 1835349,
+   "within genome (harmful)": 0.0,
+   "between strains": 0.0,
+   "between species": 1.0,
+   "within-genome edges cut": 0.0,
+   "between-species edges cut": 0.3749
+  }
+ },
+ "species_score_bp_quantiles": {
+  "0.1": 0.722,
+  "0.25": 0.869,
+  "0.5": 0.938,
+  "0.75": 0.987,
+  "0.9": 0.996
+ },
+ "species_bp_score_at_least": {
+  "0.3": 0.9915,
+  "0.5": 0.9767,
+  "0.7": 0.9116,
+  "0.9": 0.6273,
+  "0.95": 0.4441
+ }
+}

@@ -149,7 +149,7 @@ pd-ssd job disk (the region's SSD quota is 812 GB; about $0.19/hour).
 | Step | Estimate |
 | --- | --- |
 | Setup: environment, Skin's contigs | about 10 min |
-| Database: `aria2c` (32 parallel connections) to the disk, then `pigz` → `tar` (gzip decompression, about 300–400 MB/s, bounds it) | 30–40 min |
+| Database: `aria2c` (32 parallel connections) to the disk, then `rapidgzip` (parallel gzip decompression) → `tar` | 30–40 min |
 | Classification | 45–75 min |
 | **Total** | **1.5–2.5 h, about $1.7–2.8; capped at 5 h (at most $5.6)**; the disk costs only while the job runs and is deleted after it |
 
@@ -162,9 +162,84 @@ pd-ssd job disk (the region's SSD quota is 812 GB; about $0.19/hour).
     from the disk, each pass takes about 11–16 min.
 - Gastrointestinal and Oral are not classified now. Their 9 extra passes
   (about 2.5 h) are only worth paying if E055 keeps.
-- The analysis runs on the Mac (free): Skin's graphs, seven Leiden grids and
-  the selections, about 3–4 hours.
+- The analysis was planned for the Mac, but one Skin Leiden grid took 53
+  minutes there (the reproduction grid, 2026-12-05), so six model grids
+  would take about 6 hours. It runs instead as a second Spot job
+  (`vm-e055-headroom.sh`; about 10 minutes per grid on 32 vCPUs): about
+  1.5 h, about $1.40. Label quality (`quality.py`) runs on the Mac.
 
 ## Results
+
+**Runs and costs** (Spot n2-standard-32, 800 GB pd-ssd; about $1.12/hour together).
+- `20261205t011800z-e055` (commit `9e0c5be`): stopped by hand after about 8
+  minutes. `s5cmd cat --concurrency 16` streamed the archive at about 1 MB/s
+  with one core busy, while one plain range request got 31 MB/s and `aria2c`
+  more than 400 MB/s. About $0.15.
+- `20261205t012916z-e055` (`4f68aac`): `aria2c` fetched the 298 GiB archive in
+  14 minutes (358 MiB/s); `pigz` then unpacked at about 120 MB/s on one core,
+  and Google preempted the Spot VM after 29 minutes. About $0.55.
+- `20261205t020241z-e055` (`328a755`): exit 0 in 1 h 41 min, about $1.90.
+  - Download 13 minutes; unpacking with `rapidgzip` (32 threads) 10 minutes;
+    the disk then read at 659 MB/s.
+  - Metabuli 1.2.0 classified the 330,931 contigs (2.02 Gbp) in 1 h 16 min.
+    Its first chunk overflowed the match buffer, so Metabuli raised
+    `--match-per-kmer` to 8 and halved its chunks: five passes over the
+    database of about 10 minutes each.
+  - The database (`db.parameters`): 9-mers over a reduced amino-acid
+    alphabet, spaced mask `11101110111`, syncmers (s = 6), 327 Gbp of
+    references, built 2026-04-01.
+  - One contig (`S16C2182`, 2.7 Mb) is written twice, with the same call (a
+    chunk-boundary quirk); every eligible contig has a call.
+- `20261205t034751z-e055-headroom` (`c903a8f`): stopped after 42 s, because
+  E054's `taxonomy.py` reads every dev site's truth and the job fetched only
+  Skin's. About $0.02.
+
+**Label quality** (`quality.py`, `quality-cami2-skin.json`; truth used here
+only).
+- *Coverage.* Metabuli classifies 99.9% of Skin's eligible bp. With the
+  precision floors, 95.6% of the bp carries a species, 98.9% a genus; on
+  1–2 kb contigs 92% and 97.5%.
+- *Accuracy* (share of labelled bp; floored):
+
+  | Rank | By name | Majority-mapped | 1–2 kb (name / mapped) | ≥ 50 kb (name / mapped) |
+  | --- | ---: | ---: | --- | --- |
+  | species | 80.2% | 97.9% | 76.6% / 97.1% | 82.0% / 98.8% |
+  | genus | 94.2% | 99.9% | 93.4% / 99.7% | 95.0% / 100% |
+  | family | 88.3% | 96.9% | 81.9% / 97.3% | 91.8% / 98.8% |
+
+  Names undercount: GTDB renames families and genera and splits NCBI species
+  (`Campylobacter_D jejuni`, `Haemophilus influenzae_I`). The mapped numbers
+  measure what binning uses, consistency.
+- *Reference overlap.* Metabuli's score over species-labelled bp: median 0.94,
+  10th percentile 0.72. 63% of that bp scores at least 0.9. Most CAMI II
+  Skin genomes, or close relatives, are in GTDB R226.
+- *Genome consistency* (`M`): within a genome copy, the majority species holds
+  96.6% of its labelled bp. But 108 of 923 copies are below 90%, and only 386
+  carry a single species.
+- *Graph cuts* (Skin's kNN graphs: 27.8 million edges; 15.0 million within one
+  genome, 7.9 million between strains of one species, 4.9 million between
+  species):
+
+  | Labels | Edges cut | Within one genome (harmful) | Between strains | Between species | Within-genome edges cut | Between-species edges cut |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | oracle `S` | 4.9 M | 0% | 0% | 100% | 0% | 100% |
+  | oracle `S2k` | 1.8 M | 0% | 0% | 100% | 0% | 37.5% |
+  | `M` | 5.5 M | 16.9% | 11.3% | 71.9% | 6.2% | 81.2% |
+  | `M2k` | 2.1 M | 19.9% | 11.0% | 69.1% | 2.9% | 30.3% |
+  | `MG2k` | 1.0 M | 5.4% | 1.9% | 92.7% | 0.36% | 18.7% |
+  | `MH2k` | 2.3 M | 19.6% | 10.5% | 69.9% | 3.0% | 33.1% |
+  | `MP` | 3.4 M | 21.8% | 12.0% | 66.2% | 5.0% | 46.3% |
+  | `M2k-raw` | 2.4 M | 21.7% | 11.1% | 67.2% | 3.4% | 32.3% |
+
+- *Where the harmful cuts come from.* The 21,861 contigs whose species differs
+  from their genome copy's majority are short (median 1,974 bp, half under
+  2 kb) and score lower (median 0.74, against 0.98 for majority-label
+  contigs). Of the 108 split copies:
+  - 38 are *Neisseria meningitidis* strains, whose contigs are spread over
+    *N. gonorrhoeae*, *N. polysaccharea*, *N. lactamica* and *N. viridiae*:
+    the toy test's failure, a species the classifier places badly;
+  - most others are split along GTDB's finer species, for example
+    *Haemophilus influenzae* and *H. influenzae_I*, *Streptococcus suis* and
+    *S. suis_AF*, or *S. gordonii* and *S. gordonii_A*.
 
 ## Verdict and next
