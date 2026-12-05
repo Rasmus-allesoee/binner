@@ -149,9 +149,9 @@ pd-ssd job disk (the region's SSD quota is 812 GB; about $0.19/hour).
 | Step | Estimate |
 | --- | --- |
 | Setup: environment, Skin's contigs | about 10 min |
-| Database: S3 → `s5cmd` (16 parallel parts) → `pigz` → `tar`; gzip decompression (about 300–400 MB/s) bounds it; fallback a single `curl` stream | 20–30 min |
+| Database: `aria2c` (32 parallel connections) to the disk, then `pigz` → `tar` (gzip decompression, about 300–400 MB/s, bounds it) | 30–40 min |
 | Classification | 45–75 min |
-| **Total** | **1.5–2.5 h, about $1.7–2.8; capped at 5 h (at most $5.6)** |
+| **Total** | **1.5–2.5 h, about $1.7–2.8; capped at 5 h (at most $5.6)**; the disk costs only while the job runs and is deleted after it |
 
 - *Why the classification takes that long:*
   - Metabuli keeps about 144 bytes per query k-mer in RAM (the k-mer plus 4

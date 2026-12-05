@@ -65,11 +65,11 @@ comebin = "1.1.0.*"
 pytorch-gpu = "2.13.*"  # COMEBin 1.1.0 needs PyTorch 2.13
 
 # Taxonomic classification of contigs (E055, D033): Metabuli with a downloaded reference
-# database, plus s5cmd and pigz to stream that database onto a VM job disk. Its own
-# environment, so the default one does not change.
+# database, plus aria2 (parallel download) and pigz to put that database on a VM job
+# disk. Its own environment, so the default one does not change.
 [feature.metabuli.dependencies]
 metabuli = "1.2.0.*"
-s5cmd = "2.3.*"
+aria2 = "1.37.*"
 pigz = "*"
 
 [environments]

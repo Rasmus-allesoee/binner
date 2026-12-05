@@ -501,7 +501,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/perl-5.32.1-10_h7cc23a3_perl5.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pigz-2.8-h421ea60_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-hd6e31c0_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/s5cmd-2.3.0-he91c749_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/wget-1.25.0-h653f8fd_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zlib-1.3.2-hc0fcb76_4.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
@@ -534,7 +533,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/perl-5.32.1-10_hd115831_perl5.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/pigz-2.8-h380d223_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/readline-8.3-h000c2f7_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/osx-64/s5cmd-2.3.0-hc7f0b10_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/wget-1.25.0-hf06ceb5_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-1.3.2-ha1762fc_4.conda
   prep:
@@ -4820,15 +4818,6 @@ packages:
   run_exports: {}
   size: 8932450
   timestamp: 1795120717477
-- conda: https://conda.anaconda.org/conda-forge/linux-64/s5cmd-2.3.0-he91c749_0.conda
-  sha256: f03d56cb21a5f8eb1e250c85624da84e27ec7acde32576d8af51ef6a33b9748c
-  md5: bf01fea15d36aa97344ca937f2e29565
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  license: Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0
-  run_exports: {}
-  size: 9264080
-  timestamp: 1737483372748
 - conda: https://conda.anaconda.org/conda-forge/linux-64/safetensors-0.8.0-py312hc767a74_3.conda
   sha256: 6386710d2303a419480facb98c40b97366ab69dc7baca528b7e794d1178114e1
   md5: 6060a09d1baf020753cbe7cb23dee42a
@@ -7674,17 +7663,6 @@ packages:
   run_exports: {}
   size: 8804196
   timestamp: 1795120784483
-- conda: https://conda.anaconda.org/conda-forge/osx-64/s5cmd-2.3.0-hc7f0b10_0.conda
-  sha256: 3144342fca5b8a55e8dfb01f59f7962fc90626d150c72991e018858b29713b08
-  md5: e868e66bec0feeb6dc6ba5500a81479d
-  depends:
-  - __osx >=10.13
-  constrains:
-  - __osx >=10.12
-  license: Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0
-  run_exports: {}
-  size: 9428862
-  timestamp: 1737483443492
 - conda: https://conda.anaconda.org/conda-forge/osx-64/safetensors-0.8.0-py312h18719b2_3.conda
   sha256: 99ef2e80fe01c3f1325284bb239601a9abe7699a6d4b8cff35b1c8371ebf5ca1
   md5: 85371890c2930252e0a9597df90802d2

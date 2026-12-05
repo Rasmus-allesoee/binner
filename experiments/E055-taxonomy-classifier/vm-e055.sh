@@ -4,10 +4,10 @@
 # representatives (`gtdb226`, the owner's choice). No truth is read here.
 #
 # 1. Skin's contigs from the bucket; the eligible ones (>= 1 kb, v0's floor) to a FASTA.
-# 2. The database, streamed from Metabuli's public S3 store onto the job disk:
-#    s5cmd (16 parallel parts, in order) -> pigz -> tar; fallback a single curl stream.
-#    It lives only on the job disk, which is deleted after the job; it never goes to
-#    the bucket.
+# 2. The database from Metabuli's public S3 store onto the job disk: aria2c (parallel
+#    parts) to a file, then pigz -> tar (the archive is deleted after unpacking). It
+#    lives only on the job disk, which is deleted after the job; it never goes to the
+#    bucket.
 # 3. metabuli classify --seq-mode 3 --lineage 1 (defaults otherwise).
 # 4. The classification (gzipped) and report go to
 #    $BINNER_BUCKET/binner/datasets/cami2-skin/taxonomy/, the logs to binner/runs/E055/.
@@ -19,8 +19,9 @@ D="$BINNER_DATA"
 B="$BINNER_BUCKET"
 OUT="$B/binner/runs/E055"
 TAX="$B/binner/datasets/cami2-skin/taxonomy"
-URL_S3="s3://steineggerlab/metabuli/gtdb226.tar.gz"
-URL_HTTP="https://opendata.mmseqs.org/metabuli/gtdb226.tar.gz"
+# Metabuli's public store (opendata.mmseqs.org/metabuli/ redirects here), by two host names.
+URL_S3="https://steineggerlab.s3.amazonaws.com/metabuli/gtdb226.tar.gz"
+URL_S3_REGIONAL="https://steineggerlab.s3.us-east-1.amazonaws.com/metabuli/gtdb226.tar.gz"
 mkdir -p "$D/logs" "$D/db" "$D/out" "$D/cami2-skin"
 START=$(date +%s)
 BUDGET_MIN=285  # the job's cap is 5 h (--max-hours 5); stop each step in time to upload logs
@@ -59,23 +60,24 @@ with open(sys.argv[2], "w") as out:
 print(f"eligible contigs: {n}, {bp / 1e9:.3f} Gbp")
 EOF
 
-echo "[$(stamp)] database download and unpacking"
+echo "[$(stamp)] database download"
+# aria2c: 32 connections over two host names of the same S3 bucket (16 per host). A single
+# connection gets about 30 MB/s; s5cmd's ordered stream stalled at about 1 MB/s (first job).
 t0=$(date +%s)
-AWS_REGION=us-east-1 timeout 120m "$MB/s5cmd" --no-sign-request cat --concurrency 16 \
-  --part-size 64 "$URL_S3" 2> "$D/logs/download.log" \
-  | timeout 120m "$MB/pigz" -dc 2>> "$D/logs/download.log" \
-  | timeout 120m tar -xf - -C "$D/db" 2>> "$D/logs/download.log"
+timeout 60m "$MB/aria2c" -x 16 -s 32 -k 64M --file-allocation=falloc --max-tries=10 \
+  --retry-wait=10 --summary-interval=60 --console-log-level=warn --auto-file-renaming=false \
+  -d "$D" -o gtdb226.tar.gz "$URL_S3" "$URL_S3_REGIONAL" > "$D/logs/download.log" 2>&1
 rc=$?
-echo "s5cmd stream exit $rc after $(( $(date +%s) - t0 )) s"
-if [ "$rc" != 0 ]; then
-  rm -rf "$D/db" && mkdir -p "$D/db"
+grep -h "DL:\|ERR\|error" "$D/logs/download.log" | tail -n 3
+echo "aria2c exit $rc after $(( $(date +%s) - t0 )) s: $(du -sh "$D/gtdb226.tar.gz" | cut -f1)"
+if [ "$rc" = 0 ]; then
+  echo "[$(stamp)] unpacking"
   t0=$(date +%s)
-  T="$(( $(left) - 60 ))m"  # keep an hour for the classification
-  timeout "$T" curl -sSfL --retry 5 "$URL_HTTP" 2>> "$D/logs/download.log" \
-    | timeout "$T" "$MB/pigz" -dc 2>> "$D/logs/download.log" \
-    | timeout "$T" tar -xf - -C "$D/db" 2>> "$D/logs/download.log"
+  timeout 60m "$MB/pigz" -dc "$D/gtdb226.tar.gz" 2>> "$D/logs/download.log" \
+    | timeout 60m tar -xf - -C "$D/db" 2>> "$D/logs/download.log"
   rc=$?
-  echo "curl stream exit $rc after $(( $(date +%s) - t0 )) s"
+  echo "unpacking exit $rc after $(( $(date +%s) - t0 )) s"
+  rm -f "$D/gtdb226.tar.gz"
 fi
 [ "$rc" = 0 ] || { upload_logs; exit 4; }
 DB="$(dirname "$(find "$D/db" -maxdepth 3 -name db.parameters | head -1)")"

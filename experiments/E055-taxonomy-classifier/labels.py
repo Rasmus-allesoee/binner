@@ -117,3 +117,31 @@ def label_models(lengths: np.ndarray, ids, calls: dict[str, Call]) -> dict[str, 
         out[f"MH2k/{rank}"] = np.where(short, -1, by_rank[rank])
     out["M2k-raw"] = np.where(short, -1, rank_labels(ids, calls, "species", floors=False)[0])
     return out
+
+
+def propagate(graphs, lab: np.ndarray, min_labelled: int = 3) -> np.ndarray:
+    """`MP`: labels for unlabelled contigs from their kNN neighbours, one round.
+
+    `graphs` holds each sample's (contig indices, local u, local v, distances), as
+    E054's `headroom.sample_graphs` builds them. An unlabelled contig takes the most
+    frequent label among its labelled neighbours if it has at least `min_labelled`
+    of them and that label holds more than half. Labels never cascade: only the
+    input labels vote.
+    """
+    out = lab.copy()
+    for idx, lu, lv, _ in graphs:
+        u, v = idx[lu], idx[lv]
+        node = np.concatenate([u, v])
+        other = np.concatenate([v, u])
+        keep = (lab[node] < 0) & (lab[other] >= 0)
+        node, votes = node[keep], lab[other[keep]]
+        if not len(node):
+            continue
+        pairs, counts = np.unique(np.stack([node, votes]), axis=1, return_counts=True)
+        order = np.lexsort((-counts, pairs[0]))  # by node, most votes first
+        pairs, counts = pairs[:, order], counts[order]
+        first = np.flatnonzero(np.r_[True, pairs[0, 1:] != pairs[0, :-1]])
+        totals = np.add.reduceat(counts, first)
+        win = (totals >= min_labelled) & (2 * counts[first] > totals)
+        out[pairs[0, first[win]]] = pairs[1, first[win]]
+    return out
