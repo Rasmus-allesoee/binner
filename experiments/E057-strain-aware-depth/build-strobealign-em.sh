@@ -22,7 +22,14 @@ if command -v patch > /dev/null; then
 else
   git apply -p1 "$HERE/strobealign-em.patch"
 fi
-"$PIXI" exec -s rust -s c-compiler -s cxx-compiler -- cargo build --release --locked
+SPECS=(-s rust -s c-compiler -s cxx-compiler)
+[ "$(uname)" = Linux ] && SPECS+=(-s binutils)  # cc-rs needs `ar`, which a bare VM lacks
+# pixi exec runs no activation scripts, so the compilers and `ar` are named explicitly.
+"$PIXI" exec "${SPECS[@]}" -- bash -c '
+  pick() { for t in "$@"; do command -v "$t" && return; done; ls "$CONDA_PREFIX"/bin/*-"$1" 2> /dev/null | head -1; }
+  export CC="${CC:-$(pick cc gcc clang)}" CXX="${CXX:-$(pick c++ g++ clang++)}" AR="${AR:-$(pick ar)}"
+  echo "CC=$CC CXX=$CXX AR=$AR"
+  cargo build --release --locked'
 cp target/release/strobealign "$DEST/strobealign"
 "$DEST/strobealign" --version
 rm -rf "$WORK"
