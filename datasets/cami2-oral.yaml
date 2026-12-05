@@ -22,6 +22,7 @@ files:
   truth: truth.tsv
   bams: bam
   split_depth: split_depth
+  taxonomy: taxonomy/metabuli-gtdb226-taxa.tsv.gz
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
