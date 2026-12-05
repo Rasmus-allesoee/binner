@@ -162,8 +162,11 @@ pd-ssd job disk (the region's SSD quota is 812 GB; about $0.19/hour).
     from the disk, each pass takes about 11–16 min.
 - Gastrointestinal and Oral are not classified now. Their 9 extra passes
   (about 2.5 h) are only worth paying if E055 keeps.
-- The analysis runs on the Mac (free): Skin's graphs, seven Leiden grids and
-  the selections, about 3–4 hours.
+- The analysis was planned for the Mac, but one Skin Leiden grid took 53
+  minutes there (the reproduction grid, 2026-12-05), so six model grids
+  would take about 6 hours. It runs instead as a second Spot job
+  (`vm-e055-headroom.sh`; about 10 minutes per grid on 32 vCPUs): about
+  1.5 h, about $1.40. Label quality (`quality.py`) runs on the Mac.
 
 ## Results
 
