@@ -1,0 +1,36 @@
+{
+ "site": "cami2-gastrointestinal",
+ "run": "20261204T130250Z-6a80b3",
+ "twin_pairs": 19,
+ "features_seconds": 175,
+ "card+asm-split": {
+  "path": "scratch/E058/tables/cami2-gastrointestinal/depth-card-asm-split.tsv.gz",
+  "twin_ratio_ge_2": 1,
+  "twin_ratio_ge_1": 6,
+  "twin_ratio_median": 0.881,
+  "knn_same_genome": 0.8621,
+  "knn_same_genome_twin_copies": 0.6227,
+  "seconds": 44,
+  "twin_ratios": [
+   0.453,
+   0.563,
+   0.135,
+   0.597,
+   0.891,
+   0.907,
+   0.917,
+   1.302,
+   1.206,
+   0.753,
+   1.381,
+   0.13,
+   0.38,
+   0.304,
+   0.881,
+   0.246,
+   1.443,
+   4.792,
+   1.102
+  ]
+ }
+}

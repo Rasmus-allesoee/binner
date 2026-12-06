@@ -410,6 +410,32 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   genome–sample pairs. Compare sets, not only counts, before calling a
   change neutral.
 
+## Per-assembly EM depth (E058, 2026-12-06)
+
+- **Two depths side by side beat either alone.** v0 with the card's depth
+  plus per-assembly EM depth gains 16 NC (564 → 580; every site gains).
+  Per-assembly EM replacing the card's depth gives −2. The card's depth
+  splits a read over every assembly's copy, while the per-assembly depth
+  gives each assembly the whole read. So their ratio says in how many
+  assemblies a sequence occurs, a property shared by a genome's contigs.
+  Most of the kNN gain comes from that ratio alone (card + the per-assembly
+  1/n split); EM adds a little, and on Gastrointestinal it alone separates
+  twins.
+- **The exact-input gate works.** Measuring twin pairs and the kNN
+  same-genome share on the exact depth tables, before any VM time, would
+  have stopped E057's failed job. Here it ranked the variants correctly:
+  beside raised the kNN share by 0.027–0.042 per site and gained 4–7 NC;
+  replacing raised it by 0.003–0.014 and gave −2 to +1. Keep the gate for
+  every new input.
+- **Use the reference's structure for speed.** No read pair is placed
+  across assemblies, and each assembly is one block of the reference. One
+  parallel task per assembly made the EM exact, deterministic and about 20×
+  faster than numpy, in a small standalone Rust tool, with no mapper
+  rebuild.
+- **A binding iteration cap can be harmless.** Gastrointestinal's EM stops
+  at 1,000 iterations, but run to convergence (up to 1,815) its diagnostics
+  are equal to four decimals. Check before tuning a cap.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

@@ -21,6 +21,7 @@ files:
   truth: truth.tsv
   split_depth: split_depth
   taxonomy: taxonomy/metabuli-gtdb226-taxa.tsv.gz
+  depth_card_asm_em: depth-card-asm-em.tsv.gz
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
@@ -62,3 +63,15 @@ notes: >
   (1,557,449 bytes). Limitation: GTDB holds most of these genomes or close
   relatives (median species score 0.94), so results with these taxa overstate
   what the mode gives on real samples with novel genomes.
+  Per-assembly EM depth beside the card's depth (E058, D037):
+  depth-card-asm-em.tsv.gz holds the card's ten depth columns, then ten
+  <sample>_asm_em columns. For those, each sample's read pairs tied for their best
+  chain score (strobealign 0.20.0 --aemb, E057's patched build, which saved the
+  equivalence classes in job 20261205t175938z-e057) give their full bases to every
+  assembly holding a tied placement, and the bases are split inside that assembly by
+  EM over the contigs' abundances (at most 1,000 iterations):
+  experiments/E058-assembly-em-depth (asm-em, depths.sh, tables.py), commit c959652.
+  It is truth-free. v0 (D032's config) with it gives 198 NC (run
+  20261206T132519Z-a311b2). sha256
+  00e70847e91a2afb846173570036391a749713b898577a0052410a528e1af954 (53,034,964
+  bytes).

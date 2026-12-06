@@ -4,6 +4,54 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D037 — 2026-12-06: per-assembly EM depth keeps beside the card's depth; it is M3's working depth on the multi-split dev sites
+
+**Decision.**
+- E058 passes its pre-registered rule (keep). v0 with the card's depth
+  plus per-assembly EM depth beside it (20 columns, the same block weight)
+  gives H3 = +16 NC: 564 → 580, with Gastrointestinal +7, Oral +5 and Skin
+  +4. Per-assembly EM replacing the card's depth gives −2.
+- The three multi-split dev cards name the table
+  (`files.depth_card_asm_em`, with its provenance). It is M3's working depth
+  on these sites: the next experiments there build on it and compare with
+  its runs (580 NC).
+- `configs/default.yaml` does not change. The cards' `depth`, the headline's
+  input, also stays until a truth-free depth step exists that a user can run
+  with stock tools (E058's note plans it). M3's milestone headline uses the
+  new depth only if that step is in `src/binner` by then and makes the test
+  sites' depth in the milestone job. Otherwise the headline keeps the card's
+  depth and the per-assembly result is reported beside it.
+- The MAM targets keep their depth. A single assembly has no
+  cross-assembly ties, so the copy-count signal does not exist there, and
+  per-assembly EM on a MAM target is untested.
+
+**Why.**
+- The gain holds on every site, and the Mac's exact-input gate predicted it
+  before any VM time: beside raised the kNN same-genome share by
+  0.027–0.042 per site, while replacing raised it by only 0.003–0.014.
+- The signal is genome-level. The card's depth splits a read over every
+  assembly's copy, while the per-assembly depth gives each assembly the
+  whole read. Their ratio says in how many assemblies a sequence occurs,
+  which a genome's contigs share. EM inside each assembly adds a little, and
+  on Gastrointestinal it alone separates twins (10 pairs against 1).
+- The depth is truth-free and cheap once tied placements are known: about
+  1 minute of EM per sample in the standalone Rust tool.
+
+**Alternatives.**
+- *Per-assembly EM replacing the card's depth:* −2 NC; the copy-count
+  signal is lost.
+- *The per-assembly 1/n split beside the card (no EM):* most of the kNN
+  gain in the diagnostics, but it was not run in v0, so it is not chosen.
+  The product's depth step computes both from the same input; EM costs
+  little.
+- *Ship E057's patched strobealign:* a fork users would have to build. The
+  planned step uses stock strobealign's SAM output with secondary
+  alignments instead (E058's note).
+
+**Revisit** when the depth step exists (does it reproduce 580 from stock
+tools?), and when a later depth step (ties by alignment score, bin-informed
+EM) or a learned representation changes the depth input.
+
 ## D036 — 2026-12-06: EM over the multi-split concatenation is dropped; depth stays the lever for twins, competing only inside each assembly
 
 **Decision.**

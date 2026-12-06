@@ -267,8 +267,16 @@ first:**
      −85 replacing), because most reads tie between copies of one sequence
      in different assemblies. EM within each assembly separates 10 of
      GI's 19 twin pairs (card 1, oracle 17), but in v0 on GI it gives +1
-     NC (oracle +14). Next: E058, per-assembly EM on the three dev sites,
-     from E057's saved equivalence classes; Oral holds most twins.
+     NC (oracle +14).
+   - *Per-assembly EM depth (E058, D037): keep beside the card's depth.*
+     +16 NC (564 → 580; GI +7, Oral +5, Skin +4); replacing the card's
+     depth gives −2. Most of the gain is the ratio of the two depths (in how
+     many assemblies a sequence occurs). It is M3's working depth on the
+     multi-split dev sites (`files.depth_card_asm_em`). It enters the
+     headline only through a truth-free depth step in `src/binner` that
+     uses stock strobealign (SAM with secondary alignments). Still open
+     toward the oracle (+41): ties by alignment score (which that step gives
+     anyway), bin-informed EM, a non-redundant pan-assembly.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards;
