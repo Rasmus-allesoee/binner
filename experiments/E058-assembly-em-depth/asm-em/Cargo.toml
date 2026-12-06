@@ -1,0 +1,15 @@
+[package]
+name = "asm-em"
+version = "0.1.0"
+edition = "2021"
+description = "E058: per-assembly EM depth from strobealign --aemb equivalence classes"
+publish = false
+
+[dependencies]
+# Pure-Rust backends only: no C compiler is needed beyond the linker.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+rayon = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
