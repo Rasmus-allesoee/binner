@@ -277,6 +277,18 @@ first:**
      uses stock strobealign (SAM with secondary alignments). Still open
      toward the oracle (+41): ties by alignment score (which that step gives
      anyway), bin-informed EM, a non-redundant pan-assembly.
+   - *A learned representation (E059, D038): drop for now.* 70–86% of raw
+     features' wrong neighbours are another strain of the same species,
+     including in the short-, mid- and long-contig loss classes. Supervised
+     metric learning on held-out species (six models), and even labels on
+     every genome's long contigs, do not beat raw features, so the
+     self-supervised encoder did not run. The lever for twins and for most
+     "short-contig" losses is strain-aware depth: the depth step comes next
+     (E060). Measured headroom for later: recruiting unbinned contigs into
+     their genome's bin would add up to +69 NC (≥ 1 kb) or +100 (≥ 500
+     bp). Recruiting to the nearest bin centre fails on strains (9–42%
+     precision), so recruitment, and a learned recruiter, follow the depth
+     step.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards;
@@ -287,7 +299,9 @@ first:**
      diagnostic. This includes genome language models and CompleteBin's
      transformer over TNF patches: the owner raised them as an upgrade for
      any part of binning, not only twins. In the owner's thesis, CompleteBin
-     was best at recovering short contigs.
+     was best at recovering short contigs. *Measured in E059 (D038): no
+     learned metric of these inputs beats raw features; pretrained
+     reference models would be reference-assisted on CAMI II.*
 4. **The taxonomy question.** *Headroom measured (E054, D033): keep.*
    - Perfect species labels on contigs ≥ 2 kb would add 63 NC (genus 26,
      species on every contig 116). Most of it is on Skin, and it comes from

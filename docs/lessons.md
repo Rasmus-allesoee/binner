@@ -436,6 +436,43 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   at 1,000 iterations, but run to convergence (up to 1,815) its diagnostics
   are equal to four decimals. Check before tuning a cap.
 
+## A learned representation, measured (E059, 2026-12-07)
+
+- **Raw features fail between strains.** On the working depth, 86%
+  (Gastrointestinal), 70% (Skin) and 73% (Oral) of raw features' wrong
+  kNN neighbours are another genome of the same species. That holds for
+  the short-, mid- and long-contig loss classes too, not only for twins.
+  Composition cannot see strains (TNF alone finds 0.27–0.42 of the right
+  neighbours); only depth separates them.
+- **No learned metric of TNF and depth generalises to new species.**
+  - Six supervised models in two designs, trained on half a site's species
+    and scored on the other half, do not beat raw features.
+  - Training labels on every genome's long contigs do not place short
+    contigs better either.
+  - A representation can only reorganise information the inputs hold.
+    Here the missing information is strain-level.
+- **Start a ceiling at the baseline.** Metric learning from scratch with
+  about 125 training genomes per fold lost to raw features by 0.02–0.06,
+  and more capacity lost more. A model that starts as raw features, is
+  stopped on held-out species and reports its best test epoch tells
+  "nothing to learn" apart from "overfitting".
+- **Completing bins is the largest measured headroom, but not with raw
+  features.**
+  - Perfect recruitment of v0's unbinned contigs into their genome's bin
+    would add 69 NC from contigs ≥ 1 kb, and 100 with contigs ≥ 500 bp
+    (580 → 680).
+  - Recruitment to the nearest bin centre reaches 9–42% precision and
+    about +3 NC, because the unbinned contigs near a bin are mostly
+    strains or genomes without a bin.
+- **Published embedding benchmarks lack the raw baseline.** Yazhini et
+  al. (2025) score embeddings with a linear classifier on random contig
+  folds and never compare against plain TNF + coverage. Ask for that
+  comparison before trusting an embedding claim.
+- **Reading papers automatically:** bioRxiv and PMC refuse automated
+  fetches (403, CAPTCHA). Europe PMC's REST API
+  (`/europepmc/webservices/rest/<PMCID>/fullTextXML`) serves journal full
+  texts, and its search finds when a preprint has a journal version.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

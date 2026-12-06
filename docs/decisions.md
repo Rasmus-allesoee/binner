@@ -4,6 +4,65 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D038 — 2026-12-07: no learned representation in v0 for now; raw features fail between strains, so the depth step comes next
+
+**Decision.**
+- E059 fails its pre-registered step-3 rule (drop). No supervised
+  metric of v0's inputs beats raw features on held-out species, on
+  Gastrointestinal or Skin, and Oral's richest model agrees. So the
+  self-supervised encoder (step 4) and its cloud time do not run. The inputs are 4-mers (optionally 3- and
+  5-mers), the working depth and length.
+- v0 keeps z-scored log TNF plus 4× log depth. M2's rule stands: a
+  learned representation enters only if it beats raw features on the kNN
+  diagnostic.
+- M3's next experiment is E058's planned truth-free depth step, with ties
+  by alignment score. 70–86% of raw features' wrong neighbours are another
+  strain of the same species, and depth is the only input that can
+  separate them.
+- The `ml` pixi environment (CPU PyTorch 2.13, its own solve group) stays
+  for experiment scripts. `src/binner` gains no PyTorch dependency.
+- Deep learning re-enters when one of these holds:
+  1. a strain-aware depth lowers the strain share of wrong neighbours, so
+     that non-strain errors matter more;
+  2. a recruitment step needs a learned classifier (recruitment's ceiling
+     is +69 NC from unbinned contigs ≥ 1 kb, but recruiting to the nearest
+     bin centre has 9–42% precision);
+  3. real data, whose depth is noisier than CAMI's.
+
+**Why.**
+- *The errors are strains.* Of raw features' wrong neighbours, 86% (GI),
+  70% (Skin) and 73% (Oral) come from another genome of the same species.
+  That holds for E051's short-, mid- and long-contig loss classes too, not
+  only for twins.
+- *Nothing learned generalises.*
+  - Metric learning from scratch loses 0.02–0.06 to raw features on GI.
+  - Models started at raw features, trained with a soft-kNN loss (NCA),
+    never leave epoch 0 by validation, and gain at most 0.004 at the best
+    test epoch. On Skin, training lowers the held-out share at every epoch.
+  - Even labels on every genome's contigs ≥ 2.5 kb (the transductive
+    ceiling) lower Skin's short-contig share (0.587 → at best 0.571 after
+    epoch 0).
+- *Label-free TNF denoising does nothing* (+0.001 to +0.003).
+- *It saves credits.* Step 4 would have cost cloud hours the remaining
+  Free Trial credits are better spent on.
+
+**Alternatives.**
+- *Run the COMEBin-style encoder anyway.* Its views teach invariance to
+  sub-sampling noise in TNF. But the errors are strains, short contigs
+  hold little of the missed bp (3–14%), and the transductive ceiling bounds
+  what any encoder of these inputs can do for them.
+- *Pretrained reference models (GenomeFace, CompleteBin).* Their training
+  genomes are not listed in any source we could read, and CAMI II's
+  human-site genomes are largely RefSeq strains. They would be
+  reference-assisted, so they could only join the taxonomy mode's
+  reporting.
+- *Lower v0's contig floor to 500 bp.* +111 genomes become reachable, but
+  only with a recruiter that separates strains.
+
+**Revisit** after the depth step (re-run E059's `diagnose.py` on its
+depth: does the strain share fall?), before a recruitment experiment, and
+on real data.
+
 ## D037 — 2026-12-06: per-assembly EM depth keeps beside the card's depth; it is M3's working depth on the multi-split dev sites
 
 **Decision.**

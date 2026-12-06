@@ -73,8 +73,14 @@ metabuli = "1.2.0.*"
 aria2 = "1.37.*"
 rapidgzip = "0.16.*"
 
+# Learned representations (E059): CPU PyTorch beside the default packages, for experiment
+# scripts only. Its own solve group, so the default environment does not change.
+[feature.ml.dependencies]
+pytorch = { version = "2.13.*", build = "cpu_mkl*" }  # the build SemiBin2's environment uses
+
 [environments]
 default = { features = ["dev"], solve-group = "main" }
+ml = { features = ["dev", "ml"] }
 prep = { features = ["prep"] }
 semibin2 = { features = ["semibin2"], no-default-feature = true }
 vamb = { features = ["vamb"], no-default-feature = true }

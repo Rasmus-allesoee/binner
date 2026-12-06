@@ -1,0 +1,15 @@
+[package]
+name = "kmers"
+version = "0.1.0"
+edition = "2021"
+description = "E059: canonical 3-, 4- and 5-mer counts per contig, matching binner.features.kmer_counts"
+publish = false
+
+[dependencies]
+# Pure-Rust backends only, as E058's asm-em: no C compiler beyond the linker.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+rayon = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
