@@ -1,0 +1,85 @@
+{
+ "site": "cami2-skin",
+ "base_run": "20261204T130828Z-765515",
+ "base": {
+  "nc": 194,
+  "nc_2kb": 220,
+  "pairs": 350,
+  "frag": 129,
+  "multi": 133,
+  "mq": 258,
+  "purity": 0.9579,
+  "assigned": 0.5792,
+  "bins": 509
+ },
+ "missed_pairs": {
+  "in pool, not selected": 20,
+  "twin": 42,
+  "contaminated": 72,
+  "short-contig": 133,
+  "mid-contig": 14,
+  "long-contig": 14
+ },
+ "reachable_pairs": 645,
+ "E057-em": {
+  "nc": 162,
+  "nc_2kb": 180,
+  "pairs": 275,
+  "frag": 85,
+  "multi": 89,
+  "mq": 223,
+  "purity": 0.9337,
+  "assigned": 0.5223,
+  "bins": 469,
+  "run": "20261205T193416Z-27d6c0",
+  "gained_pairs": {
+   "in pool, not selected": 5,
+   "contaminated": 1,
+   "short-contig": 1
+  },
+  "lost_pairs": 82,
+  "binner_seconds": 904
+ },
+ "E057-em-beside": {
+  "nc": 186,
+  "nc_2kb": 214,
+  "pairs": 335,
+  "frag": 122,
+  "multi": 125,
+  "mq": 258,
+  "purity": 0.9537,
+  "assigned": 0.5754,
+  "bins": 511,
+  "run": "20261205T202310Z-70f129",
+  "gained_pairs": {
+   "long-contig": 2,
+   "contaminated": 1,
+   "in pool, not selected": 5,
+   "short-contig": 1,
+   "twin": 1
+  },
+  "lost_pairs": 25,
+  "binner_seconds": 869
+ },
+ "E057-oracle": {
+  "nc": 194,
+  "nc_2kb": 205,
+  "pairs": 397,
+  "frag": 141,
+  "multi": 145,
+  "mq": 248,
+  "purity": 0.9689,
+  "assigned": 0.6303,
+  "bins": 557,
+  "run": "20261205T210849Z-2f457c",
+  "gained_pairs": {
+   "short-contig": 32,
+   "twin": 11,
+   "long-contig": 10,
+   "in pool, not selected": 10,
+   "contaminated": 1
+  },
+  "lost_pairs": 17,
+  "binner_seconds": 828
+ }
+}

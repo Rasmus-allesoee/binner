@@ -65,6 +65,15 @@ several smaller VMs), plus one GPU.
 - **gcloud** lives outside both repos, in `~/.config/binner-gcp/`: the SDK and a
   private config with the owner's login. Use `scripts/gcp.sh gcloud ...`, which
   sets the right config and project.
+- **Download checks** (fixed 2026-12-05, E057). gcloud checks every download's
+  CRC32C. Its fast helper, `gcloud-crc32c`, is an unsigned binary, so macOS
+  blocks it: a "gcloud-crc32c Not Opened" dialog appears on each download,
+  then downloads of composite objects fail (large files uploaded from the VM
+  carry only a CRC32C). `scripts/gcp.sh` therefore switches the helper off.
+  It runs gcloud on a Python with `google-crc32c`'s C library, from a small
+  cached `pixi exec` environment, so checks stay on and fast. Download through
+  `scripts/gcp.sh gcloud storage ...`, not a bare `gcloud`. If the dialog
+  appears, click **Done**, not Move to Bin.
 - **SSH:** `ssh dl-binner-gcp` (alias in `~/.ssh/config`). It runs through an
   IAP tunnel, so the VM needs no open SSH port, and its host key is pinned.
   The VM must be running.
@@ -122,6 +131,17 @@ Useful commands while a job runs or after it:
 - `scripts/gcp.sh wait <job id>`: blocks until the VM stops, deletes the job
   disk and prints the result. `run --wait` does the same in one go.
 - `scripts/gcp.sh jobs`: recent jobs and their exit codes.
+
+Two traps (E057, 2026-12-05):
+- `run -- COMMAND` passes COMMAND to the VM as words that are split again
+  there, so quoting inside it is lost and a quoted `bash -c '...'` does not
+  run as written. Put anything with quotes or pipes in a script in the repo
+  and run that script.
+- The VM image has no compilers or `ar`. Building native code there takes a
+  toolchain from conda-forge (`pixi exec -s rust -s c-compiler -s
+  cxx-compiler -s binutils`), with CC, CXX and AR named explicitly, because
+  `pixi exec` does not activate the environment. Examples:
+  `experiments/E057-strain-aware-depth/build-strobealign-em.sh`.
 
 One job runs at a time, because there is one VM. Keep outputs worth keeping
 by copying them to the bucket inside the command (`gcloud storage cp ...

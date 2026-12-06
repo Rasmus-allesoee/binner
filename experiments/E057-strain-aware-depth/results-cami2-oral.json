@@ -1,0 +1,86 @@
+{
+ "site": "cami2-oral",
+ "base_run": "20261204T132329Z-b9b5db",
+ "base": {
+  "nc": 202,
+  "nc_2kb": 234,
+  "pairs": 457,
+  "frag": 150,
+  "multi": 153,
+  "mq": 261,
+  "purity": 0.9608,
+  "assigned": 0.4649,
+  "bins": 704
+ },
+ "missed_pairs": {
+  "mid-contig": 14,
+  "in pool, not selected": 18,
+  "twin": 106,
+  "contaminated": 56,
+  "short-contig": 55,
+  "long-contig": 10
+ },
+ "reachable_pairs": 716,
+ "E057-em": {
+  "nc": 158,
+  "nc_2kb": 168,
+  "pairs": 320,
+  "frag": 88,
+  "multi": 90,
+  "mq": 210,
+  "purity": 0.9384,
+  "assigned": 0.3559,
+  "bins": 539,
+  "run": "20261205T195016Z-a16e6e",
+  "gained_pairs": {
+   "contaminated": 1,
+   "long-contig": 2,
+   "in pool, not selected": 2
+  },
+  "lost_pairs": 142,
+  "binner_seconds": 1520
+ },
+ "E057-em-beside": {
+  "nc": 188,
+  "nc_2kb": 215,
+  "pairs": 421,
+  "frag": 133,
+  "multi": 135,
+  "mq": 256,
+  "purity": 0.9516,
+  "assigned": 0.4481,
+  "bins": 678,
+  "run": "20261205T203838Z-1d95e7",
+  "gained_pairs": {
+   "mid-contig": 1,
+   "contaminated": 2,
+   "twin": 1,
+   "long-contig": 1,
+   "in pool, not selected": 2
+  },
+  "lost_pairs": 43,
+  "binner_seconds": 1373
+ },
+ "E057-oracle": {
+  "nc": 229,
+  "nc_2kb": 266,
+  "pairs": 537,
+  "frag": 190,
+  "multi": 191,
+  "mq": 294,
+  "purity": 0.9728,
+  "assigned": 0.527,
+  "bins": 832,
+  "run": "20261205T212339Z-95d6a5",
+  "gained_pairs": {
+   "short-contig": 11,
+   "long-contig": 7,
+   "twin": 47,
+   "contaminated": 22,
+   "in pool, not selected": 11,
+   "mid-contig": 1
+  },
+  "lost_pairs": 19,
+  "binner_seconds": 1159
+ }
+}

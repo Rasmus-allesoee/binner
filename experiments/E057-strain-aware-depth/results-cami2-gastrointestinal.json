@@ -1,0 +1,87 @@
+{
+ "site": "cami2-gastrointestinal",
+ "base_run": "20261204T130250Z-6a80b3",
+ "base": {
+  "nc": 168,
+  "nc_2kb": 177,
+  "pairs": 324,
+  "frag": 114,
+  "multi": 121,
+  "mq": 201,
+  "purity": 0.9827,
+  "assigned": 0.8126,
+  "bins": 431
+ },
+ "missed_pairs": {
+  "mid-contig": 11,
+  "in pool, not selected": 28,
+  "twin": 19,
+  "long-contig": 15,
+  "contaminated": 20,
+  "short-contig": 5
+ },
+ "reachable_pairs": 422,
+ "E057-em": {
+  "nc": 159,
+  "nc_2kb": 165,
+  "pairs": 273,
+  "frag": 93,
+  "multi": 100,
+  "mq": 188,
+  "purity": 0.9608,
+  "assigned": 0.7823,
+  "bins": 422,
+  "run": "20261205T192741Z-0f2be0",
+  "gained_pairs": {
+   "in pool, not selected": 7,
+   "long-contig": 3,
+   "twin": 3,
+   "contaminated": 2
+  },
+  "lost_pairs": 66,
+  "binner_seconds": 359
+ },
+ "E057-em-beside": {
+  "nc": 170,
+  "nc_2kb": 180,
+  "pairs": 318,
+  "frag": 112,
+  "multi": 119,
+  "mq": 204,
+  "purity": 0.9763,
+  "assigned": 0.8201,
+  "bins": 439,
+  "run": "20261205T201659Z-3571b2",
+  "gained_pairs": {
+   "in pool, not selected": 10,
+   "long-contig": 3,
+   "mid-contig": 1,
+   "twin": 2,
+   "contaminated": 1
+  },
+  "lost_pairs": 23,
+  "binner_seconds": 334
+ },
+ "E057-oracle": {
+  "nc": 182,
+  "nc_2kb": 190,
+  "pairs": 357,
+  "frag": 130,
+  "multi": 137,
+  "mq": 212,
+  "purity": 0.9855,
+  "assigned": 0.8601,
+  "bins": 455,
+  "run": "20261205T210255Z-f7f0f1",
+  "gained_pairs": {
+   "twin": 13,
+   "mid-contig": 4,
+   "in pool, not selected": 16,
+   "long-contig": 5,
+   "contaminated": 7,
+   "short-contig": 3
+  },
+  "lost_pairs": 15,
+  "binner_seconds": 313
+ }
+}

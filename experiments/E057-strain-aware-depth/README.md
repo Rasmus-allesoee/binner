@@ -278,4 +278,113 @@ So correct depth would help clustering broadly, not only for twins.
   - v0 runs (EM, EM beside, oracle; three sites each): about 2 hours.
   - **Total: about 4.3 hours, $4.20; capped at 6 hours ($5.80).**
 
+### Step 3 results: EM depth loses; the oracle wins
+
+**The job** (`20261205t175938z-e057`, commit `d6a4dd5`, Spot n2-standard-32,
+300 GB pd-balanced, no preemption). It ran 3 h 44 min, about $3.60 of
+credits; two failed launches before it cost about $0.10 (see Errors).
+- *Mapping with EM:* 14 min (GI), 33 min (Skin) and 33 min (Oral) for ten
+  read sets each, two at a time with 16 threads. Each sample wrote 0.39–0.66
+  million equivalence classes (GI), 1.3–1.8 million (Skin) or 1.9–3.2
+  million (Oral).
+- *EM:* it reached its cap of 1,000 iterations in all 30 samples, in 10–175 s
+  each, so it had not fully converged.
+- *Checks:* at every site the plain column reproduces the card's depth table
+  (at most 6 values per sample differ in the last printed digit). EM moves
+  16–31% of contigs by more than 0.1 in log(1 + depth).
+- *v0 runs:* 5–26 min each. Diagnostics failed on the VM: E051's
+  `latest()` found no E053 run in the VM's run log. They were rerun on the
+  Mac (`depth-diagnostics-mac-<site>.json`).
+
+**NC** (all contigs, the harness's evaluator; D032 = the E053 runs):
+
+| Depth | GI | Skin | Oral | Sum | H3 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| D032 (card depth) | 168 | 194 | 202 | 564 | |
+| EM, replacing | 159 | 162 | 158 | 479 | **−85** |
+| EM, beside the card's | 170 | 186 | 188 | 544 | **−20** |
+| oracle (upper bound) | 182 | 194 | 229 | 605 | +41 |
+
+Run ids: EM `20261205T192741Z-0f2be0`, `20261205T193416Z-27d6c0`,
+`20261205T195016Z-a16e6e`; beside `20261205T201659Z-3571b2`,
+`20261205T202310Z-70f129`, `20261205T203838Z-1d95e7`; oracle
+`20261205T210255Z-f7f0f1`, `20261205T210849Z-2f457c`,
+`20261205T212339Z-95d6a5` (GI, Skin, Oral).
+
+*Secondary* (sums over the three sites; `results.py`, `results-<site>.json`):
+
+| Depth | NC ≥ 2 kb | MQ | NC genome–sample pairs | twin pairs gained | pairs lost | purity (GI / Skin / Oral) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| D032 | 631 | 720 | 1,131 | | | 0.983 / 0.958 / 0.961 |
+| EM, replacing | 513 | 621 | 868 | 3 | 290 | 0.961 / 0.934 / 0.938 |
+| EM, beside | 609 | 718 | 1,074 | 4 | 91 | 0.976 / 0.954 / 0.952 |
+| oracle | 661 | 754 | 1,291 | 71 | 51 | 0.986 / 0.969 / 0.973 |
+
+The oracle gains 13, 11 and 47 twin pairs, 71 of the 167. It also gains
+other classes: Skin gains 32 short-contig pairs and Oral 22 contaminated
+pairs. Skin's 47 extra pairs add no NC genome, because each of those genomes
+was already near-complete in another sample.
+
+**Diagnostics** (missed twin pairs at r ≥ 2 / median r; kNN same-genome
+share, all contigs / twin copies):
+
+| Depth | GI (19 pairs) | Skin (42) | Oral (106) |
+| --- | --- | --- | --- |
+| card | 1 / 0.90; 0.846 / 0.602 | 7 / 0.86; 0.608 / 0.459 | 30 / 1.19; 0.650 / 0.607 |
+| EM | GI_EM | 4 / 0.81; 0.523 / 0.388 | 8 / 0.69; 0.457 / 0.359 |
+| card + EM | GI_PEM | 4 / 0.89; 0.611 / 0.477 | 8 / 0.88; 0.632 / 0.556 |
+| oracle | 17 / 8.86; 0.926 / 0.785 | 26 / 2.78; 0.689 / 0.437 | 87 / 3.74; 0.799 / 0.894 |
+
+EM makes everything worse at once: fewer twin pairs separate, and every
+contig's neighbours are less often from its own genome. Beside the card's
+columns, it dilutes rather than adds. EM fails as a depth estimator, not
+only as a twin resolver.
+
+### Why EM failed (diagnosis after the runs; GI, `assembly_em.py`, `assembly-em-cami2-gastrointestinal.json`)
+
+The job saved each sample's equivalence classes (`<bucket>/binner/runs/E057/<site>/aemb/`).
+`assembly_em.py` reads them back for Gastrointestinal. It checks that the
+1/n split of the classes reproduces the plain column, which it does in all
+ten samples.
+
+**Most mapped bases are tied between assemblies.**
+- Only 8–19% of a sample's mapped bases have a single best placement
+  (S3: 46%).
+- 49–91% are tied across sample assemblies: the concatenation holds a copy
+  of each genome in every assembly that assembled it.
+- In 26–57% of the bases, some assembly holds more than one of the tied
+  placements. Those are the ties that strain EM is meant to resolve.
+
+**EM moves each contig by a factor set by its copies elsewhere.** Ratio of
+EM to plain depth (summed over samples), on contigs ≥ 1 kb of a known
+genome, by the share of the contig's bases tied across assemblies:
+
+| Cross-assembly share | twin genomes: median ratio (contigs) | other genomes |
+| --- | --- | --- |
+| < 0.25 | 1.00 (2,424) | 1.00 (27,324) |
+| 0.25–0.50 | 2.19 (377) | 1.42 (6,330) |
+| 0.50–0.75 | 2.26 (1,266) | 1.25 (14,519) |
+| ≥ 0.75 | 0.89 (4,461) | 0.72 (98,015) |
+
+Contigs sharing part of their reads win those reads from shorter or more
+fragmented copies; contigs sharing nearly all of them lose to longer copies.
+The factor varies from contig to contig within a genome. A genome–sample
+target's bp-weighted spread in the depth block (z-scored log1p, median of
+313 targets with ≥ 5 contigs) is:
+- 0.58 with EM;
+- 0.22 with the card's depth;
+- 0.17 with the oracle.
+
+So EM scatters each genome's contigs, which is the loss in every table above.
+
+This is EM's maximum-likelihood answer on a redundant reference. Copies
+of one sequence cannot be told apart, so the likelihood favours giving
+shared reads to whichever copy explains them over the least length.
+Salmon, kallisto and Mora all assume distinct targets (transcripts or
+reference genomes). A multi-split concatenation of ten assemblies violates
+that assumption. The Mac test, one sample mapped against its own assembly,
+had no such copies and so could not show it.
+
+PERASSEMBLY
+
 ## Verdict and next

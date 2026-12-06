@@ -46,8 +46,18 @@ DEFAULT_MACHINE="e2-highmem-8"
 DATA_DEVICE="binner-data"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# gcloud verifies downloads by CRC32C. Its fast helper, gcloud-crc32c, is an unsigned binary
+# that macOS blocks: a "Not Opened" dialog on each call, then a failed download of any
+# object that has only a CRC32C. So the helper is off, and gcloud runs on a Python with
+# google-crc32c's C library (a small pixi environment, cached after the first use).
+PIXI="${PIXI:-$(command -v pixi || echo /opt/miniconda3/envs/pixi/bin/pixi)}"
+CRC_PYTHON="$("$PIXI" exec -s python=3.12 -s google-crc32c -- \
+  python -c 'import sys; print(sys.executable)' 2> /dev/null || true)"
+
 g() {
-  CLOUDSDK_PYTHON="${CLOUDSDK_PYTHON:-/opt/miniconda3/bin/python3}" \
+  CLOUDSDK_PYTHON="${CLOUDSDK_PYTHON:-${CRC_PYTHON:-/opt/miniconda3/bin/python3}}" \
+  CLOUDSDK_PYTHON_SITEPACKAGES="${CRC_PYTHON:+1}" \
+  CLOUDSDK_STORAGE_USE_GCLOUD_CRC32C=false \
   CLOUDSDK_CONFIG="$GCP_HOME/private-gcloud-config" \
   CLOUDSDK_CORE_PROJECT="$PROJECT" \
   CLOUDSDK_CORE_DISABLE_USAGE_REPORTING=true \
