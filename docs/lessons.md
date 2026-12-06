@@ -377,6 +377,39 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   strain-rich species and from twins (106 of Oral's 259 misses), which
   species candidates merge.
 
+## Strain-aware depth (E057, 2026-12-06)
+
+- **Correct depth is a real lever for twins.** The truth-calibrated oracle
+  depth gains 41 NC over the three dev sites (564 → 605) and 71 of the 167
+  missed twin pairs. It also raises every site's kNN same-genome share
+  (0.85 → 0.93, 0.61 → 0.69, 0.65 → 0.80), so better depth helps all
+  genomes, not only twins.
+- **EM needs distinct targets.** On a multi-split concatenation, 49–91% of
+  a sample's mapped bases are tied between copies of one sequence in
+  different assemblies. EM gives such reads to whichever copy explains
+  them over the least length. Each contig's depth then moves by a factor set
+  by its copies elsewhere (0.7–2.3× by median), and genomes scatter (spread
+  0.58 against 0.22). Result: −85 NC replacing the depth, −20 beside it.
+  Before building a reassignment method, check its assumptions against the
+  reference's structure. A test on one sample against its own assembly
+  could not show this.
+- **Keep reads competing inside one assembly.** EM within each assembly,
+  rebuilt from the saved classes, separates 10 of Gastrointestinal's 19
+  missed twin pairs (card 1, oracle 17) and raises the kNN share
+  (0.846 → 0.860). The 1/n split per assembly alone separates none. In v0 on
+  Gastrointestinal it gains only 1 NC and 4 twin pairs (oracle +14). Those
+  twins are the most identical, so Oral decides.
+- **v0 is deterministic across machines.** A Mac run (8 threads) reproduced
+  the VM's D032 run (32 threads) on every metric, so quick Mac tests compare
+  directly with VM runs.
+- **Save the intermediate that the expensive step produced.** The
+  equivalence classes (0.6–2.9 GB per site) let us diagnose the failure and
+  build the next variant without mapping again.
+- **An equal NC count can hide churn.** On Skin, the oracle depth leaves
+  NC at 194, but it gains 16 genomes and loses 16, and it adds 47
+  genome–sample pairs. Compare sets, not only counts, before calling a
+  change neutral.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
@@ -593,6 +626,14 @@ do not prove an idea is bad in general.
 - **Pin the whole Python runtime.** Pin Python versions for anything
   hash-sensitive, and set `PYTHONNOUSERSITE=1` so user-site packages cannot leak
   into tool environments.
+- **macOS blocks gcloud's `gcloud-crc32c` helper** (unsigned). Each
+  download then shows a dialog and fails on objects that carry only a
+  CRC32C. `scripts/gcp.sh` turns the helper off and runs gcloud on a Python
+  with `google-crc32c` (E057, docs/cloud.md).
+- **A bare VM has no `ar` or compilers.** Build native code with
+  conda-forge's toolchain through `pixi exec`, and name CC, CXX and AR,
+  since `pixi exec` does not activate. Never pass quoted shell code
+  through `gcp.sh run`; put it in a script (E057).
 
 ## Assets kept
 

@@ -1,6 +1,6 @@
 # E057 — Strain-aware depth for composition twins
 
-Status: running · Verdict: —
+Status: done · Verdict: drop (H3 = −20; EM over the concatenation scatters genomes); depth stays the lever (oracle +41), next per-assembly EM (D036)
 Branch: none until a depth variant wins (it would change how depth is made) · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
 
 ## Question
@@ -282,7 +282,7 @@ So correct depth would help clustering broadly, not only for twins.
 
 **The job** (`20261205t175938z-e057`, commit `d6a4dd5`, Spot n2-standard-32,
 300 GB pd-balanced, no preemption). It ran 3 h 44 min, about $3.60 of
-credits; two failed launches before it cost about $0.10 (see Errors).
+credits; two failed launches before it cost about $0.10 (see Errors and costs).
 - *Mapping with EM:* 14 min (GI), 33 min (Skin) and 33 min (Oral) for ten
   read sets each, two at a time with 16 threads. Each sample wrote 0.39–0.66
   million equivalence classes (GI), 1.3–1.8 million (Skin) or 1.9–3.2
@@ -322,8 +322,11 @@ Run ids: EM `20261205T192741Z-0f2be0`, `20261205T193416Z-27d6c0`,
 
 The oracle gains 13, 11 and 47 twin pairs, 71 of the 167. It also gains
 other classes: Skin gains 32 short-contig pairs and Oral 22 contaminated
-pairs. Skin's 47 extra pairs add no NC genome, because each of those genomes
-was already near-complete in another sample.
+pairs. On Skin, the oracle adds 47 NC genome–sample pairs (64 gained, 17
+lost) but no NC genome. It gains 16 NC genomes and loses 16 others, and 45
+of the 64 new pairs belong to genomes that were already NC. Skin's oracle is
+also the noisiest: its calibration error is the largest of the three sites
+(median 0.77 in log2).
 
 **Diagnostics** (missed twin pairs at r ≥ 2 / median r; kNN same-genome
 share, all contigs / twin copies):
@@ -331,14 +334,15 @@ share, all contigs / twin copies):
 | Depth | GI (19 pairs) | Skin (42) | Oral (106) |
 | --- | --- | --- | --- |
 | card | 1 / 0.90; 0.846 / 0.602 | 7 / 0.86; 0.608 / 0.459 | 30 / 1.19; 0.650 / 0.607 |
-| EM | GI_EM | 4 / 0.81; 0.523 / 0.388 | 8 / 0.69; 0.457 / 0.359 |
-| card + EM | GI_PEM | 4 / 0.89; 0.611 / 0.477 | 8 / 0.88; 0.632 / 0.556 |
+| EM | 6 / 1.21; 0.760 / 0.521 | 4 / 0.81; 0.523 / 0.388 | 8 / 0.69; 0.457 / 0.359 |
+| card + EM | 6 / 1.14; 0.857 / 0.621 | 4 / 0.89; 0.611 / 0.477 | 8 / 0.88; 0.632 / 0.556 |
 | oracle | 17 / 8.86; 0.926 / 0.785 | 26 / 2.78; 0.689 / 0.437 | 87 / 3.74; 0.799 / 0.894 |
 
-EM makes everything worse at once: fewer twin pairs separate, and every
-contig's neighbours are less often from its own genome. Beside the card's
-columns, it dilutes rather than adds. EM fails as a depth estimator, not
-only as a twin resolver.
+EM harms everything else at every site: each contig's neighbours are less
+often from its own genome. It separates fewer twin pairs on Skin and Oral,
+and more only on Gastrointestinal (6 against 1). Beside the card's columns,
+it dilutes rather than adds. EM fails as a depth estimator, not only as a
+twin resolver.
 
 ### Why EM failed (diagnosis after the runs; GI, `assembly_em.py`, `assembly-em-cami2-gastrointestinal.json`)
 
@@ -385,6 +389,135 @@ reference genomes). A multi-split concatenation of ten assemblies violates
 that assumption. The Mac test, one sample mapped against its own assembly,
 had no such copies and so could not show it.
 
-PERASSEMBLY
+### Depth per assembly (diagnosis after the verdict; Gastrointestinal only)
+
+The cause suggests the cure: let a read's placements compete only inside
+one assembly. `assembly_em.py` rebuilds two depths from the saved classes,
+with no new mapping:
+- *asm-split:* every assembly that holds a tied placement receives the
+  read's full bases, split 1/n over that assembly's placements. This mimics
+  mapping each sample's reads to that assembly alone. It is an
+  approximation: the ties are those for the best score over all
+  assemblies.
+- *asm-em:* the same, with the patch's EM inside each assembly (it reached
+  its cap of 1,000 iterations in 9 of 10 samples; 147–1,285 s per sample in
+  numpy, four samples at a time on the Mac).
+
+| Depth (GI) | twin pairs r ≥ 2 (of 19) | median r | kNN same genome | twin copies | target spread |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| card | 1 | 0.90 | 0.846 | 0.602 | 0.218 |
+| EM over the concatenation | 6 | 1.21 | 0.760 | 0.521 | 0.581 |
+| card + EM | 6 | 1.14 | 0.857 | 0.621 | |
+| asm-split | 1 | 0.65 | 0.851 | 0.564 | 0.201 |
+| **asm-em** | **10** | **2.11** | **0.860** | **0.630** | 0.228 |
+| oracle | 17 | 8.86 | 0.926 | 0.785 | 0.170 |
+
+- Per-assembly EM separates 10 of the 19 missed twin pairs (oracle 17).
+  Unlike EM over the concatenation, it does not scatter genomes (spread
+  0.228 against the card's 0.218), and the kNN same-genome share rises for
+  all contigs and for the twins' copies.
+- Removing the copy dilution alone (asm-split) separates no twins. The
+  gain comes from the competition inside each assembly.
+
+**v0 on Gastrointestinal, on the Mac** (8 threads; `results.py --labels
+E057-mac-card E057-mac-asm-em`, `results-mac-cami2-gastrointestinal.json`):
+
+| Depth | NC | NC ≥ 2 kb | NC pairs | twin pairs gained | pairs lost | purity | assigned | run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| card | 168 | 177 | 324 | | | 0.983 | 0.813 | `20261206T003448Z-3e4da9` |
+| asm-em | 169 | 179 | 328 | 4 | 18 | 0.976 | 0.830 | `20261206T005532Z-b5d00a` |
+
+- The card run reproduces D032's VM run on every metric. v0 is deterministic
+  across the Mac and the VM (8 against 32 threads, different BLAS builds),
+  so Mac tests compare directly with VM runs.
+- Per-assembly EM gains 1 NC (oracle +14). It gains 22 pairs (4 twins, 4
+  contaminated, 11 that selection had passed over, 3 others) and loses 18.
+- Gastrointestinal has the fewest twins, and the most identical (19 pairs,
+  99.5% shared 31-mers), so EM has the least evidence there. Oral (106
+  pairs, 82% shared) is the real test.
 
 ## Verdict and next
+
+**Drop**, by the rule: the best real variant (EM beside the card's depth)
+gives H3 = −20 ≤ 0. EM replacing the depth gives −85. Both lose at every
+site, except EM beside on Gastrointestinal (+2).
+
+The rule's drop text said "the depth is not the lever: twins need
+sequence-level signals". The oracle contradicts it: correct depth gains 41
+NC and 71 twin pairs, and it raises the kNN same-genome share at every
+site. What failed is the estimator. EM needs distinct targets, and the
+multi-split concatenation holds up to ten copies of each sequence. So the
+drop covers EM over the concatenation, and depth stays M3's lever for
+twins (D036).
+
+**Next: E058, per-assembly EM on the three dev sites.** It is built from
+the equivalence classes E057 saved, so it needs no new mapping, under the
+same H3 rule. On Gastrointestinal it gave +1 NC and 4 twin pairs in a Mac
+run (oracle +14). That is small, but most twins are on Oral.
+
+Later candidates toward the oracle's +41:
+- *ties by alignment score:* strobealign's `--aemb` ties placements by
+  seed-chain score. A read that differs from one strain by a SNP that no
+  seed covers still ties. Full alignment would break that tie (the original
+  plan's full alignments, about 2.5 VM-hours for 30 read sets);
+- *bin-informed EM:* after a first binning, estimate the competing
+  abundances per bin rather than per contig. A bin pools the evidence of
+  all its contigs, as Mora stays near its estimated abundances when it
+  reassigns reads;
+- *a non-redundant pan-assembly:* collapse the ten assemblies' shared
+  sequence into one graph, map once, and project depth back to each
+  sample's contigs. This follows PanTax's argument that several linear
+  references make read assignment ambiguous and biased.
+
+## Research: strain-resolution tools (2024–2026)
+
+- **Mora** (Zheng, Shaw and Yu, *BMC Bioinformatics* 2024;
+  [paper](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-024-05768-9)):
+  EM over reference strains, then reassigns reads while staying close to
+  the estimated abundances, to avoid over-assigning reads to shared
+  sequence. Its references are distinct genomes. Our concatenation is not,
+  which E057's failure shows.
+- **StrainPGC with MIDAS v3** (Smith et al., *Genome Research*
+  35:1247–1260, 2025; [paper](https://genome.cshlp.org/content/35/5/1247)):
+  a strain's genes are those whose depth tracks the strain's own depth
+  across many samples (a depth-ratio and a correlation threshold), and MIDAS
+  v3 changes its pangenome database to reduce cross-mapping. For us, a
+  contig's depth correlation with its bin is a check that EM alone lacks.
+- **PanTax** (*Genome Research* 36:405–420, 2026;
+  [paper](https://genome.cshlp.org/content/36/2/405)): strain-level
+  profiling on pangenome variation graphs, because several linear
+  references make assignment ambiguous and biased. It motivates the
+  pan-assembly idea above.
+- **Fairy** (*Microbiome* 2024; [paper](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11323348/)):
+  fast approximate multi-sample coverage from k-mer sketches. Its authors
+  note that strains need stricter similarity thresholds. It gives speed,
+  not strain resolution.
+- **Multi-coverage binning** (Watson and Mattock, 2023;
+  [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9817263)): coverage
+  from many samples recovers more strain-level bins than one sample's,
+  which is the premise of multi-split depth.
+
+No binner we found reassigns tied reads by EM before binning. If
+per-assembly EM keeps, it is a new step for multi-sample binning.
+
+## Errors and costs
+
+- Job `20261205t174411z-e057` stopped at the build: Rust's `cc` crate found
+  no `ar` on the bare VM, and `pixi exec` runs no activation. Fixed with
+  conda-forge's binutils and explicit CC, CXX and AR (`936b03e`).
+- Build test 1 (`20261205t175013z-e057-build`) did nothing:
+  `gcp.sh run` re-split the quoted `bash -c` command. Build test 2
+  (`20261205t175316z-e057-build`) compiled, but `cp` failed on a relative
+  destination after `cd` (`d6a4dd5`). The three failed launches cost about
+  $0.10.
+- On the VM, the diagnostics step failed: E051's `latest()` reads the VM's
+  run log, which has no E053 run. They were rerun on the Mac.
+- macOS blocked gcloud's unsigned `gcloud-crc32c` helper, which showed a
+  dialog on every download and made composite-object downloads fail.
+  `scripts/gcp.sh` now switches it off and gives gcloud the `google-crc32c`
+  C library (docs/cloud.md).
+- `assembly_em.py`'s first version ran one sample at a time, with a slow
+  parser (about 30 minutes per sample); it was stopped and rerun four at a
+  time with numpy's parser.
+- **E057's credits:** about $3.70 (the job about $3.60, failed launches
+  about $0.10).

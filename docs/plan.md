@@ -261,6 +261,14 @@ first:**
    160 of the 167 missed twin pairs are same-species strains whose depth
    profiles are nearly identical (likely cross-mapping), so a strain-aware
    depth is the first lever for twins; taxonomy cannot reach them.
+   - *Strain-aware depth (E057, D036): drop EM over the concatenation;
+     depth stays the lever.* The oracle depth gains +41 NC (71 twin pairs).
+     EM over the ten-assembly concatenation scatters genomes (−20 NC beside,
+     −85 replacing), because most reads tie between copies of one sequence
+     in different assemblies. EM within each assembly separates 10 of
+     GI's 19 twin pairs (card 1, oracle 17), but in v0 on GI it gives +1
+     NC (oracle +14). Next: E058, per-assembly EM on the three dev sites,
+     from E057's saved equivalence classes; Oral holds most twins.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards;

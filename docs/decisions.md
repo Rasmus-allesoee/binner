@@ -4,6 +4,42 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D036 — 2026-12-06: EM over the multi-split concatenation is dropped; depth stays the lever for twins, competing only inside each assembly
+
+**Decision.**
+- E057 fails its pre-registered rule (drop). EM over tied placements on
+  the ten-assembly concatenation gives H3 = −20 NC beside the card's depth
+  and −85 replacing it. It enters neither the preparation nor `src`.
+- Depth stays M3's lever for composition twins. E058 tests EM within each
+  sample's assembly (`asm-em`), built from the equivalence classes E057
+  saved, on the three dev sites under the same rule.
+- The patched strobealign (`experiments/E057-strain-aware-depth/strobealign-em.patch`)
+  stays an experiment tool. Its classes file is the input of every next
+  variant.
+
+**Why.**
+- The truth-calibrated oracle depth gains +41 NC and 71 twin pairs, so the
+  drop rule's reading ("depth is not the lever") does not hold.
+- EM failed as an estimator: the concatenation holds a copy of each
+  sequence in every assembly that assembled it (49–91% of mapped bases tie
+  across assemblies), and EM shifts reads between such copies, scattering
+  each genome's contigs.
+- On Gastrointestinal, per-assembly EM separates 10 of 19 missed twin
+  pairs (card 1, oracle 17) and improves the kNN same-genome share. In v0 on Gastrointestinal (a Mac run) it gives +1 NC
+  (oracle +14). Oral, with 106 of the 167 twin pairs, decides.
+
+**Alternatives.**
+- *MAPQ-unique depth:* unusable on the concatenation (every copy is
+  multi-mapped), and MAM's per-target mapping cross-maps onto relatives
+  (E057, D4).
+- *Identity filter:* nothing to filter; every genome present is assembled
+  (E057, D2).
+- *Ties by alignment score, bin-informed EM, a non-redundant pan-assembly:*
+  later steps toward the oracle, after E058.
+
+**Revisit** if E058 drops too. Then the twins need sequence-level signals
+(read-pair links, a learned representation).
+
 ## D035 — 2026-12-05: the taxonomy mode holds on every dev site; it is v0's reference-assisted configuration and joins M3's milestone run
 
 **Decision.**
