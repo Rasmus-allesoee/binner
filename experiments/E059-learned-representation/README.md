@@ -284,7 +284,10 @@ too, so this bounds what any representation of these inputs could do for
 short contigs.
 - Skin, nca-resid: raw features 0.586. Training lowers it (0.544 after one
   epoch, 0.571 after ten), so validation and the best test epoch both keep
-  epoch 0.
+  epoch 0. With 3- and 5-mers (nca-resid-rich): the same, 0.547–0.573
+  after training.
+- Gastrointestinal: raw features 0.868; after training 0.854–0.862
+  (nca-resid) and 0.850–0.863 (nca-resid-rich). Epoch 0 again.
 
 On Oral only the richest model ran, as a confirmation after the rule was
 already decided. Validation chose epoch 5 on one fold, which was worse on
