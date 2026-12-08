@@ -174,6 +174,16 @@ The same mapping and tables for Skin's and Oral's ten samples each, then
 variant on both sites, every run id logged. `-M` is 100 unless job 1's
 slices show more than 1% of Skin's or Oral's pairs at the cap; then 200.
 
+*Revised 2026-12-08, after job 1's slices and before any Skin or Oral
+depth or run:* `-M` is 200 for both. "At the cap" understates truncation,
+because strobealign stops after `-M` *tried* pair placements, not `-M`
+tied ones, so a truncated tie set usually ends below the cap. On Skin's
+slice, 0.42% of pairs sit exactly at 100 when mapped at `-M 100`, but
+mapped at `-M 200`, 6.6% have more than 100 tied placements. The rule's
+purpose was to keep truncation under 1%; `-M 200` does that (0.03% at
+the cap on Skin, none on Oral). Gastrointestinal stays at `-M 100`: its
+ties are smaller, and 0.12–0.14% of its pairs reach the cap.
+
 ### Decision rule
 
 NC on all contigs, summed over the three dev sites, for the better passing
@@ -235,6 +245,76 @@ time). At the slice's 4.7× for `-M 100`:
 - The job (`vm-e060.sh`) and `variants.py` were run on the slice's files on
   the Mac first: the stream into `binner depth sample`, `binner depth
   merge`, and both variants' tables over all 520,419 contigs.
+
+### Step 2: job 1 and the gate (Gastrointestinal)
+
+*Job 1* (Spot n2-standard-32, commit `ce54d85`, 15:05–16:08 UTC, about
+$1): all ten samples mapped at `-M 100` and turned into classes and depth
+columns. Each sample took 239–906 s end to end, two at a time. Of the
+mapped pairs, 0.03–0.14% reached the cap, and 0.06–0.13% of templates were
+split across assemblies. The per-assembly EM ran its 1,000 iterations on
+every sample, as E058's did. The timing slices (1M pairs, 32 threads) gave
+Skin 63 s at `-M 100` and 89 s at `-M 200`, and Oral 32 s and 33 s. That
+led to the `-M 200` revision above.
+
+*Classes against E057's `--aemb` classes* (`compare_classes.py`, samples
+S0 and S1; `compare-classes-cami2-gastrointestinal-S0-S1.json`):
+
+| | S0 SAM | S0 `--aemb` | S1 SAM | S1 `--aemb` |
+| --- | ---: | ---: | ---: | ---: |
+| bases placed once | 10.7% | 17.0% | 4.7% | 9.8% |
+| mean tie size (bp-weighted) | 20.0 | 12.6 | 15.2 | 9.9 |
+| genomes per tie set | 10.2 | 5.8 | 7.4 | 4.3 |
+| assemblies per tie set | 6.0 | 5.5 | 5.3 | 4.9 |
+| bases in classes the other source has too | 77% | 94% | 83% | 95% |
+
+Ties by alignment score are coarser than `--aemb`'s chain-score ties, as
+the slice showed: twice as many genomes per tie set. The plain column moves
+little against the card's: Pearson 0.98 on log(1 + depth) for contigs of
+at least 1 kb, with 19–20% moved by more than 0.1. The per-assembly EM
+column moves more against E058's: Pearson 0.77–0.80, with 30% moved.
+
+*The gate* (Mac; E057's `depth_diagnostics.py` and this folder's
+`diagnose_depth.py`; `depth-diagnostics-cami2-gastrointestinal.json`,
+`diagnose-depth-cami2-gastrointestinal.json`):
+
+| Depth | kNN same genome | twin pairs r ≥ 2 | E059 normalised share | lost classes | wrong neighbours | strain share of wrong | v0 NC | run id |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| card alone (`--aemb`) | | | 0.848 | 0.633 | 0.154 | 87.7% | | |
+| working (card + E058's EM) | 0.8745 | 10 of 19 | 0.877 | 0.674 | 0.126 | 85.6% | 175 | `20261206T135630Z-96eba0` |
+| `sam` | 0.8773 | 10 of 19 | 0.879 | 0.670 | 0.123 | 85.9% | 175 | `20261208T160347Z-6e755e` |
+| `card+sam-em` | 0.8801 | 10 of 19 | 0.882 | 0.676 | 0.120 | 85.6% | 176 | `20261208T162727Z-e2f17a` |
+
+**Both variants pass**: the kNN share rises (+0.003 and +0.006, where the
+rule allowed a fall of 0.005), and v0's NC holds (175 and 176 against 175;
+at least 172 was needed). Secondary measures, for the working depth, `sam`
+and `card+sam-em` in that order:
+- NC at ≥ 2 kb: 183, 184, 184;
+- MQ: 205, 206, 206;
+- bp-weighted purity: 0.985, 0.983, 0.983;
+- assigned fraction: 0.826, 0.833, 0.828.
+
+The working depth's run is E058's run on the VM. The two variants ran on
+the Mac (v0 is deterministic across them, E057). `card+sam-em`'s run
+records a dirty tree because this note was being edited; no code differed
+from `c4e0174`.
+
+*What the gate says about the hypothesis:* the strain share of wrong
+neighbours does not fall. It stays at 86%, and the twin pairs separated
+stay at 10 of 19. So ties by alignment score do not separate strains better
+on Gastrointestinal. Both variants cut wrong neighbours a little (0.126 to
+0.120–0.123), mostly among non-strain neighbours. That is a small gain in
+the depth signal, not a strain mechanism. By the rule, job 2 still runs
+both variants. H3 decides on all three sites, and job 2 also answers the
+product question (D037): can one stock mapping replace the card's depth?
+
+*Job 2's estimate, redone from the slices (before the job):* each sample
+has 16.7 M pairs. At `-M 200`, Skin maps in about 25 minutes per sample
+(4.1 hours for ten) and Oral in about 9 minutes (1.5 hours), with about
+15% more for the pipe into `binner depth`, as on Gastrointestinal. The four
+v0 runs take about 1.5 hours, and the two indexes and setup about 0.3
+hours. **That is about 7.8 hours, about $7.30. The job's own budget is 585
+minutes, and the VM's hard cap is 10 hours (at most $9.30).**
 
 ## Verdict and next
 
