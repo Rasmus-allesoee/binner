@@ -3,8 +3,9 @@
 # the truth-free depth step from stock strobealign SAM (binner depth), then v0 with it.
 #
 # Usage: bash vm-e060.sh gi [BUDGET_MIN]                      (job 1; default 170)
-#        bash vm-e060.sh rest BUDGET_MIN VARIANTS [M]           (job 2; VARIANTS e.g.
-#                                                               sam,card+sam-em; M default 100)
+#        bash vm-e060.sh rest BUDGET_MIN VARIANTS [M] [SITES]   (job 2; VARIANTS e.g.
+#                                                               sam,card+sam-em; M default 100;
+#                                                               SITES default "cami2-oral,cami2-skin")
 #
 # Per site and sample: the mirrored reads (binner/reads/<site>/S<n>.fq.gz) stream from the
 # bucket through rapidgzip into stock strobealign 0.20.0 (prep environment; -t 15 --use-index
@@ -28,8 +29,8 @@ OUT="$B/binner/runs/E060"
 declare -A READS=([cami2-gastrointestinal]=gastrointestinal [cami2-skin]=skin [cami2-oral]=oral)
 case "$MODE" in
   gi) SITES="cami2-gastrointestinal"; BUDGET_MIN="${2:-170}"; VARIANTS=""; M=100 ;;
-  rest) SITES="cami2-oral cami2-skin"; BUDGET_MIN="${2:?budget}"; VARIANTS="${3:?variants}"
-        M="${4:-100}" ;;
+  rest) BUDGET_MIN="${2:?budget}"; VARIANTS="${3:?variants}"; M="${4:-100}"
+        SITES="${5:-cami2-oral,cami2-skin}"; SITES="${SITES//,/ }" ;;
   *) echo "unknown mode $MODE"; exit 2 ;;
 esac
 HERE="$PWD/experiments/E060-alignment-score-depth"
@@ -167,9 +168,11 @@ if [ "$MODE" = rest ]; then
   pixi run binbench refs --from "$D/semibin2-marker.hmm" || fail "refs install" 8
   gcloud storage cp "$B/binner/runs/E051/marker-cache/*" "$BINNER_RUNS/cache/" > /dev/null 2>&1 \
     || fail "fetch E051 marker caches" 8
-  for ds in $SITES; do
-    gcloud storage cp "$B/binner/datasets/$ds/truth.tsv" "$D/$ds/" > /dev/null 2>&1 \
-      || fail "fetch $ds truth" 8
+  for ds in $SITES; do  # contigs: only fetched above when the site was mapped in this job
+    for f in contigs.fna.gz truth.tsv; do
+      [ -s "$D/$ds/$f" ] || gcloud storage cp "$B/binner/datasets/$ds/$f" "$D/$ds/" \
+        > /dev/null 2>&1 || fail "fetch $ds $f" 8
+    done
   done
   echo "[$(stamp)] v0 runs"
   rcs=0

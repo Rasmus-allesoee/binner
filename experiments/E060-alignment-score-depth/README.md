@@ -206,6 +206,39 @@ variant:
 bp, pairs gained and lost (E057's `results.py`), runtime, mapping cost per
 sample.
 
+**Revised 2026-12-08 (evening): two sites, Gastrointestinal and Oral.**
+Written after job 2 was stopped and before any v0 run on Oral or Skin.
+Gastrointestinal's runs were already known (175 and 176 NC).
+- *Why Skin was dropped.* The owner stopped job 2 after Oral's ten
+  samples and two of Skin's (S1, S13) were mapped. Skin would cost 3–4
+  more VM hours, about $3.50: it is the slowest site for this route
+  (2,374–2,680 s of mapping per sample, against 951–1,522 s on Oral). It
+  would most likely show what Gastrointestinal shows. The gate already
+  found no strain separation there: the strain share of wrong neighbours
+  stays at 86%, and the twin pairs separated stay at 10 of 19. Skin also
+  has the largest tie sets (6.6% of its slice's pairs hold more than 100
+  tied placements), where ties by alignment score are coarsest. The job is
+  resumable from the bucket, which holds Skin's S1 and S13.
+- *When Skin comes back.* If the better variant reaches *keep* below, Skin
+  is proposed to the owner (not run unasked), because making a depth the
+  working depth needs the whole dev suite (AGENTS.md's promotion rule).
+  Otherwise Skin is not run for E060.
+- *H3₂ = NC(GI + Oral) − 382*, against E058's beside runs (175 + 207). The
+  thresholds keep E057's definition, 2% of the baseline, rounded to the
+  nearest NC:
+  - *keep:* H3₂ ≥ +8, and neither site loses more than 3;
+  - *change:* 1 ≤ H3₂ ≤ 7, or a site loses 4 or more;
+  - *drop:* H3₂ ≤ 0.
+
+  With Gastrointestinal at 0 and +1, keep needs Oral at 215 or more for
+  `sam`, or 214 or more for `card+sam-em`.
+- *The product's depth step:* `binner depth` qualifies if the better
+  variant gives at least 377 NC on the two sites (D032's 168 + 202 =
+  370, + 2%), and neither site falls more than 3 below D032 (GI 168, Oral
+  202). With Gastrointestinal's results, Oral needs 202 for `sam`, or 201
+  for `card+sam-em`. The limitation is recorded: Skin, the site where the
+  route is slowest and the ties are largest, is not checked.
+
 ### Cost (Spot n2-standard-32 at $0.93/hour, as E058)
 
 VM timings: `--aemb` took 99–193 s per Gastrointestinal sample and
@@ -217,6 +250,11 @@ time). At the slice's 4.7× for `-M 100`:
   sites (about 1.2 hours): **about 7 hours, $6.50; capped at 10 hours.**
   The estimate is redone from job 1's slices before job 2, and the note
   records it.
+- **Job 3 (added 2026-12-08, after job 2 was stopped):** Oral's two v0
+  runs only, from Oral's table in the bucket (`vm-e060.sh rest 170
+  sam,card+sam-em 200 cami2-oral`). E058's Oral beside run took 31 minutes
+  of binner time, so with setup: **about 1.3 hours, $1.20; capped at 3
+  hours.**
 - Job disks: 200 GB pd-balanced (reads stream; only classes are written).
 - The Mac's slice cost about $0.04 of egress.
 
