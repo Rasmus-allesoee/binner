@@ -1,0 +1,61 @@
+{
+ "site": "cami2-gastrointestinal",
+ "run": "20261206T135630Z-96eba0",
+ "contigs": 154716,
+ "tables": {
+  "working": {
+   "columns": 20,
+   "all": {
+    "n": 154716,
+    "bp": 1823033802,
+    "share": 0.8745,
+    "share_bp": 0.5186,
+    "norm": 0.8766,
+    "norm_bp": 0.8998
+   },
+   "lost_classes": {
+    "norm": 0.6744,
+    "norm_bp": 0.6399
+   },
+   "by_band": {
+    "1-1.5 kb": 0.87,
+    "1.5-2.5 kb": 0.8645,
+    "2.5-5 kb": 0.8717,
+    "5-10 kb": 0.9003,
+    "10-50 kb": 0.9169,
+    ">=50 kb": 0.9167
+   },
+   "neighbours_strain": 0.1074,
+   "neighbours_wrong": 0.1255,
+   "strain_share_of_wrong": 0.8563,
+   "seconds": 93
+  },
+  "card": {
+   "columns": 10,
+   "all": {
+    "n": 154716,
+    "bp": 1823033802,
+    "share": 0.8458,
+    "share_bp": 0.4996,
+    "norm": 0.8478,
+    "norm_bp": 0.8608
+   },
+   "lost_classes": {
+    "norm": 0.6332,
+    "norm_bp": 0.5773
+   },
+   "by_band": {
+    "1-1.5 kb": 0.8373,
+    "1.5-2.5 kb": 0.8359,
+    "2.5-5 kb": 0.8467,
+    "5-10 kb": 0.8726,
+    "10-50 kb": 0.893,
+    ">=50 kb": 0.8764
+   },
+   "neighbours_strain": 0.1351,
+   "neighbours_wrong": 0.1542,
+   "strain_share_of_wrong": 0.8766,
+   "seconds": 95
+  }
+ }
+}

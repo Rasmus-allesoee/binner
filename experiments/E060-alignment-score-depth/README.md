@@ -66,6 +66,35 @@ What this says:
   complete tie sets, while the 1/n column spreads reads over more strains.
   Only full depth tables can tell, as E057–E058 showed.
 
+## Research (2026-12-08)
+
+- **strobealign 0.20.0 is still the newest release** (2026-11-06). Its source
+  sets the limits of a stock route:
+  - map-only (`-x`, PAF) writes one placement per read, so ties need SAM;
+  - in SAM mode a pair's placements are tried in order of seed-chain score
+    and the search stops after `-M` tried pairs. `--st 1.0` keeps only
+    placements whose pair score (both mates' AS plus an insert-size term)
+    equals the best. `-N -1` removes the separate cap on secondaries;
+  - secondary records carry no SEQ, so their lines are short.
+- **Alignment against chain ties, as others measured it.** In strobealign
+  issue 430 (2024), VAMB's author compared `--aemb`, minimap2 and
+  strobealign's full alignment for binning and found no difference in
+  accuracy. VAMB now recommends `--aemb`. The AEMB paper (Pan et al.,
+  bioRxiv 2025.07.30.667338) also reports binning results similar to
+  Bowtie2 and BWA at 88–96% less runtime. Both kept one placement per read
+  in alignment mode, not every tie, but they make a large gain from ties by
+  alignment score unlikely.
+- **No binner we found builds depth from all tied placements.** VAMB
+  recommends `--aemb`'s 1/n split and SemiBin2 accepts it; the others take
+  BAM-based depth (MetaBAT2's script, CoverM). Per-assembly EM over ties
+  (E058) is still ours alone.
+- **A relevant benchmark** (Yazhini et al., *Briefings in Bioinformatics*
+  2025, bbaf617, read through Europe PMC): on CAMI2, deep-learning binners
+  beat MetaBAT2 by little, but on real datasets (human and neonatal gut,
+  soil; CheckM2) by much, and the contrastive ones (COMEBin, SemiBin2) led.
+  Post-binning reassembly improved low-coverage bins. This bears on D038
+  (real data is a trigger to revisit deep learning), not on E060's rule.
+
 ## Plan
 
 Written before any VM job and any v0 run (2026-12-08).
