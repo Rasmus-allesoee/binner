@@ -370,6 +370,31 @@ their header's timestamp, and so in sha256.
 | `sam` | **225** | **257** | 294 | 0.9588 | **0.5167** | **521** | `20261208T220303Z-915f6f` |
 | `card+sam-em` | 220 | 254 | **298** | **0.9617** | 0.5153 | 511 | `20261208T222630Z-8cc1d2` |
 
+*Pairs gained and lost against D032* (E057's `results.py`, which
+rescored every run with the harness's evaluator and reproduced its logged
+NC; `results-e060-<site>.json`). Pairs are NC genome–sample pairs; gains
+are counted by D032's loss class:
+
+| Site, depth | NC pairs | gained (twin, contaminated, in pool, short, mid, long) | lost | fragment-required NC |
+| --- | ---: | --- | ---: | ---: |
+| GI, D032 | 324 | | | 114 |
+| GI, working | 336 | 23 (4, 4, 12, 1, 0, 2) | 11 | 118 |
+| GI, `sam` | 342 | 31 (4, 8, 12, 2, 2, 3) | 13 | 123 |
+| GI, `card+sam-em` | 338 | 27 (4, 6, 12, 1, 1, 3) | 13 | 123 |
+| Oral, D032 | 457 | | | 150 |
+| Oral, working | 482 | 37 (9, 14, 8, 2, 1, 3) | 12 | 156 |
+| Oral, `sam` | 521 | **76 (24, 23, 11, 8, 4, 6)** | 12 | **181** |
+| Oral, `card+sam-em` | 511 | 65 (19, 22, 10, 6, 2, 6) | 11 | 173 |
+
+On Oral, `sam` recovers 24 of D032's missed twin pairs, against E058's
+9, and loses no more pairs. E057's twin diagnostic agrees
+(`depth-diagnostics-cami2-oral.json`; 106 missed twin pairs). The pairs
+whose depth centres sit at least 2 (or 1) spreads apart rise from 34 (64)
+with the working depth to 37 (75) with `sam` and 36 (77) with
+`card+sam-em`. The kNN same-genome share of the twins' copies rises from
+0.690 to 0.737. Its gain is spread over every class, and
+fragment-required genomes gain most (156 to 181).
+
 *What the depth does to v0's neighbours* (`diagnose_depth.py`; the
 "other" column is wrong neighbours that are not another strain of the
 same species):
