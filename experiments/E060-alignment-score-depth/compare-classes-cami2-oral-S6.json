@@ -1,0 +1,38 @@
+{
+ "site": "cami2-oral",
+ "names_sha256": "0a8ef4a110e13f7221c5a0e1a34c11d3a3db162952417f0bcf13e75bb232969b",
+ "samples": {
+  "S6": {
+   "sam": {
+    "bases_M": 4997.3,
+    "classes": 1923545,
+    "placed_once": 0.0384,
+    "tie_size": 17.85,
+    "genomes_per_tie": 5.435,
+    "assemblies_per_tie": 8.032,
+    "at_cap": 0.0,
+    "templates": 16657575,
+    "split_templates": 30261,
+    "em_iterations": 302
+   },
+   "aemb": {
+    "bases_M": 4995.8,
+    "classes": 1875247,
+    "placed_once": 0.1933,
+    "tie_size": 10.32,
+    "genomes_per_tie": 2.926,
+    "assemblies_per_tie": 6.256
+   },
+   "sam_bases_in_shared_classes": 0.7605,
+   "aemb_bases_in_shared_classes": 0.8381,
+   "plain_vs_card": {
+    "moved_0.1": 0.2382,
+    "pearson_log1p": 0.9533
+   },
+   "asm_em_vs_e058": {
+    "moved_0.1": 0.331,
+    "pearson_log1p": 0.8672
+   }
+  }
+ }
+}

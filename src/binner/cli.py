@@ -3,11 +3,15 @@
 - `binner run ...`: bin an assembly (`binner.pipeline`).
 - `binner taxa --metabuli FILE --out FILE`: a taxa file for v0's taxonomy mode from
   Metabuli's classification (`binner.taxonomy`).
+- `binner depth sample ...`: one sample's SAM (with secondary alignments) -> equivalence
+  classes, its plain and per-assembly EM depth columns, statistics (`binner.depth`).
+- `binner depth merge --out FILE SAMPLE_FILES...`: one depth table from the samples' columns.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 
@@ -45,6 +49,30 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_taxa.add_argument("--out", required=True, help="taxa file to write (TSV)")
 
+    p_depth = sub.add_parser("depth", help="depth from SAM with secondary alignments")
+    dsub = p_depth.add_subparsers(dest="depth_command", required=True)
+    p_ds = dsub.add_parser(
+        "sample", help="one sample's SAM -> classes, depth columns (plain, asm-em), statistics"
+    )
+    p_ds.add_argument("--sam", default="-", help="SAM file, or - for stdin (default)")
+    p_ds.add_argument("--name", required=True, help="sample name (the depth columns' names)")
+    p_ds.add_argument(
+        "--out-prefix", required=True,
+        help="writes PREFIX.classes.tsv.gz, PREFIX.depth.tsv.gz and PREFIX.json",
+    )  # fmt: skip
+    p_ds.add_argument(
+        "--separator",
+        help="multi-split reference: separator between assembly and contig name (e.g. C)",
+    )
+    p_ds.add_argument("--max-iterations", type=int, default=1000, help="EM cap (default 1000)")
+    p_ds.add_argument(
+        "--tolerance", type=float, default=1e-6, help="EM stop: moved-bases change (default 1e-6)"
+    )
+    p_ds.add_argument("--threads", type=int, default=1, help="EM threads (default: 1)")
+    p_dm = dsub.add_parser("merge", help="merge sample depth files into one depth table")
+    p_dm.add_argument("--out", required=True, help="depth table to write (TSV, .gz allowed)")
+    p_dm.add_argument("files", nargs="+", help="sample depth files (PREFIX.depth.tsv.gz)")
+
     args = parser.parse_args(argv)
     if args.command == "run":
         config = Config.from_yaml(args.config) if args.config else Config()
@@ -61,6 +89,25 @@ def main(argv: list[str] | None = None) -> int:
         taxa = metabuli_taxa(args.metabuli)
         write_taxa(args.out, taxa)
         print(f"{len(taxa)} contigs with taxa written to {args.out}")
+    elif args.command == "depth" and args.depth_command == "sample":
+        from binner.depth import run_sample
+
+        with contextlib.ExitStack() as stack:
+            stream = (
+                sys.stdin.buffer if args.sam == "-" else stack.enter_context(open(args.sam, "rb"))
+            )
+            stats = run_sample(
+                stream, args.name, args.out_prefix, args.separator,
+                max_iterations=args.max_iterations, tolerance=args.tolerance,
+                threads=args.threads,
+            )  # fmt: skip
+        summary = {k: stats[k] for k in ("records", "templates", "classes", "split_templates")}
+        print(json.dumps(summary | {"em": stats["em"]}))
+    elif args.command == "depth" and args.depth_command == "merge":
+        from binner.depth import merge_tables
+
+        columns = merge_tables(args.files, args.out)
+        print(f"{len(columns)} depth columns written to {args.out}")
     return 0
 
 

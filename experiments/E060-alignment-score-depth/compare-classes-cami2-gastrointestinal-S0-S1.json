@@ -1,0 +1,70 @@
+{
+ "site": "cami2-gastrointestinal",
+ "names_sha256": "64bf72674edc33b88a15b8eed57ef6dc6f5c1b384dae8c8a21f885e1ea5f1afd",
+ "samples": {
+  "S0": {
+   "sam": {
+    "bases_M": 4999.8,
+    "classes": 731747,
+    "placed_once": 0.1073,
+    "tie_size": 19.96,
+    "genomes_per_tie": 10.185,
+    "assemblies_per_tie": 5.995,
+    "at_cap": 0.00137,
+    "templates": 16666043,
+    "split_templates": 21229,
+    "em_iterations": 1000
+   },
+   "aemb": {
+    "bases_M": 4997.9,
+    "classes": 615662,
+    "placed_once": 0.1696,
+    "tie_size": 12.6,
+    "genomes_per_tie": 5.75,
+    "assemblies_per_tie": 5.467
+   },
+   "sam_bases_in_shared_classes": 0.7728,
+   "aemb_bases_in_shared_classes": 0.9382,
+   "plain_vs_card": {
+    "moved_0.1": 0.1978,
+    "pearson_log1p": 0.9799
+   },
+   "asm_em_vs_e058": {
+    "moved_0.1": 0.2949,
+    "pearson_log1p": 0.7726
+   }
+  },
+  "S1": {
+   "sam": {
+    "bases_M": 4999.8,
+    "classes": 726326,
+    "placed_once": 0.0471,
+    "tie_size": 15.19,
+    "genomes_per_tie": 7.386,
+    "assemblies_per_tie": 5.339,
+    "at_cap": 0.00122,
+    "templates": 16666164,
+    "split_templates": 18521,
+    "em_iterations": 1000
+   },
+   "aemb": {
+    "bases_M": 4998.1,
+    "classes": 660681,
+    "placed_once": 0.0981,
+    "tie_size": 9.94,
+    "genomes_per_tie": 4.268,
+    "assemblies_per_tie": 4.939
+   },
+   "sam_bases_in_shared_classes": 0.8339,
+   "aemb_bases_in_shared_classes": 0.9489,
+   "plain_vs_card": {
+    "moved_0.1": 0.1869,
+    "pearson_log1p": 0.9776
+   },
+   "asm_em_vs_e058": {
+    "moved_0.1": 0.3005,
+    "pearson_log1p": 0.7999
+   }
+  }
+ }
+}

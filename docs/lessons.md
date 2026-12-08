@@ -473,6 +473,39 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   (`/europepmc/webservices/rest/<PMCID>/fullTextXML`) serves journal full
   texts, and its search finds when a preprint has a journal version.
 
+## Depth from alignment-score ties (E060, 2026-12-09)
+
+- **Alignment scores separate strains only where strains differ.** Depth
+  from stock strobealign's SAM, with ties decided by alignment score, gains
+  18 NC on Oral, where the missed twins share 82% of their 31-mers. It
+  gains nothing on Gastrointestinal, where they share 99.5%. Check a
+  mechanism's precondition on each site before choosing where to gate it.
+- **A ratio can hide the effect it is meant to show.** The gate asked
+  whether the strain *share* of wrong neighbours falls. On Oral it rose
+  (73% to 76%), while strain neighbours per contig fell by 9% and the other
+  errors by 20%. Gate on absolute error rates.
+- **The first gate site can be the least informative one.**
+  Gastrointestinal passed the gate with no gain, and the owner nearly
+  stopped the experiment there. Oral, the site with the most distinct
+  strains, decided it. Put the site where the mechanism should work first,
+  or run the decisive site's v0 runs before the expensive confirmation.
+- **Accuracy and speed can be the same trade.** The SAM route maps 3–8×
+  slower than `--aemb`, because the mapper aligns every tied placement to
+  report its score. Those scores are what gain the 18 NC. The fast
+  chain-score ties give E058's depth. The slowdown grows with the tie
+  sets: smallest on Gastrointestinal (`-M 100`), largest on Skin.
+- **A SAM parser in numba keeps up with the mapper.** It reads about 1.8
+  million records per second per thread, so streaming the SAM into
+  `binner depth` adds 5–24% to the pipe and no BAM is written. Check the
+  parser and the EM against plain references first (byte-identical classes,
+  the Rust EM's printed values) before any VM time.
+- **"At the cap" understates truncation.** strobealign's `-M` counts the
+  placements it tried, not the tied ones it kept, so a truncated tie set
+  usually ends below the cap. Measure truncation by mapping a slice at a
+  higher cap.
+- **Timing slices predict the job.** One million pairs per site, mapped
+  on 32 threads, estimated Oral at 1.5 hours; it took 1.85.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

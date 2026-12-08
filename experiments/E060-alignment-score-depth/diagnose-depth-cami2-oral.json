@@ -1,0 +1,115 @@
+{
+ "site": "cami2-oral",
+ "run": "20261206T123118Z-145df8",
+ "contigs": 541954,
+ "tables": {
+  "working": {
+   "columns": 20,
+   "all": {
+    "n": 541954,
+    "bp": 2404881229,
+    "share": 0.6924,
+    "share_bp": 0.5986,
+    "norm": 0.6931,
+    "norm_bp": 0.7939
+   },
+   "lost_classes": {
+    "norm": 0.686,
+    "norm_bp": 0.7141
+   },
+   "by_band": {
+    "1-1.5 kb": 0.6176,
+    "1.5-2.5 kb": 0.6955,
+    "2.5-5 kb": 0.7699,
+    "5-10 kb": 0.8551,
+    "10-50 kb": 0.903,
+    ">=50 kb": 0.9085
+   },
+   "neighbours_strain": 0.2251,
+   "neighbours_wrong": 0.3076,
+   "strain_share_of_wrong": 0.7319,
+   "seconds": 844
+  },
+  "card": {
+   "columns": 10,
+   "all": {
+    "n": 541954,
+    "bp": 2404881229,
+    "share": 0.6502,
+    "share_bp": 0.5699,
+    "norm": 0.6509,
+    "norm_bp": 0.7593
+   },
+   "lost_classes": {
+    "norm": 0.6311,
+    "norm_bp": 0.652
+   },
+   "by_band": {
+    "1-1.5 kb": 0.5747,
+    "1.5-2.5 kb": 0.6512,
+    "2.5-5 kb": 0.7285,
+    "5-10 kb": 0.8199,
+    "10-50 kb": 0.867,
+    ">=50 kb": 0.8791
+   },
+   "neighbours_strain": 0.2628,
+   "neighbours_wrong": 0.3498,
+   "strain_share_of_wrong": 0.7515,
+   "seconds": 633
+  },
+  "sam": {
+   "columns": 20,
+   "all": {
+    "n": 541954,
+    "bp": 2404881229,
+    "share": 0.7298,
+    "share_bp": 0.6264,
+    "norm": 0.7305,
+    "norm_bp": 0.8401
+   },
+   "lost_classes": {
+    "norm": 0.743,
+    "norm_bp": 0.809
+   },
+   "by_band": {
+    "1-1.5 kb": 0.6576,
+    "1.5-2.5 kb": 0.7335,
+    "2.5-5 kb": 0.8062,
+    "5-10 kb": 0.8854,
+    "10-50 kb": 0.9242,
+    ">=50 kb": 0.9506
+   },
+   "neighbours_strain": 0.2042,
+   "neighbours_wrong": 0.2702,
+   "strain_share_of_wrong": 0.7556,
+   "seconds": 683
+  },
+  "card+sam-em": {
+   "columns": 20,
+   "all": {
+    "n": 541954,
+    "bp": 2404881229,
+    "share": 0.7278,
+    "share_bp": 0.623,
+    "norm": 0.7285,
+    "norm_bp": 0.8334
+   },
+   "lost_classes": {
+    "norm": 0.7362,
+    "norm_bp": 0.7962
+   },
+   "by_band": {
+    "1-1.5 kb": 0.6558,
+    "1.5-2.5 kb": 0.7316,
+    "2.5-5 kb": 0.8035,
+    "5-10 kb": 0.8826,
+    "10-50 kb": 0.925,
+    ">=50 kb": 0.9396
+   },
+   "neighbours_strain": 0.1983,
+   "neighbours_wrong": 0.2722,
+   "strain_share_of_wrong": 0.7287,
+   "seconds": 837
+  }
+ }
+}
