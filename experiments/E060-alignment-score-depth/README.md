@@ -255,6 +255,19 @@ time). At the slice's 4.7× for `-M 100`:
   sam,card+sam-em 200 cami2-oral`). E058's Oral beside run took 31 minutes
   of binner time, so with setup: **about 1.3 hours, $1.20; capped at 3
   hours.**
+- **Job 4 (added 2026-12-09, before any Skin run; the owner left the
+  choice to us):** Skin's remaining eight samples at `-M 200`, the merged
+  table, and one v0 run with `sam` (`vm-e060.sh rest 330 sam 200
+  cami2-skin`). Mapping takes four rounds of two samples at about 47
+  minutes, from S1's and S13's times. With setup, indexing and the v0 run
+  (E058's Skin run took 22 minutes of binner time): **about 3.9 hours,
+  $3.70; capped at 6 hours.**
+  - *Rule, as written in the Verdict:* `sam` becomes the working depth on
+    all three dev sites if Skin's NC falls no more than 3 below the working
+    depth's 198 (that is, at least 195).
+  - *Also reported:* the original three-site H3 = NC − 580 (keep ≥ +11,
+    no site losing more than 3).
+  - Only `sam` runs: it is the better variant and the product's layout.
 - Job disks: 200 GB pd-balanced (reads stream; only classes are written).
 - The Mac's slice cost about $0.04 of egress.
 
