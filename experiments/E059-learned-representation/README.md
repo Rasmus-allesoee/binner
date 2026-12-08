@@ -351,6 +351,50 @@ contigs v0 already has, +100 with contigs from 500 bp). But the unbinned
 contigs near a bin are mostly other genomes, often strains, or genomes with
 no bin. Reaching that ceiling needs the same strain separation first.
 
+### Follow-up (2026-12-08, during E060): a published embedding, VAMB's
+
+Step 3 trained our own encoders. Does a published binner's learned space
+do better on the same diagnostic? VAMB 5.0.4 (`vamb bin default`, seed 1,
+multi-split separator C, its default 2 kb floor, 32 latent dimensions, 300
+epochs) was trained on Gastrointestinal, with the working depth (D037, 20
+columns) as its abundance input, so both spaces see the same inputs. It
+took 1.8 hours on the Mac (6 threads). `vamb_latent.py` scores each
+contig's 10 nearest neighbours within its sample, on the 81,602 contigs
+both cover (v0's eligible contigs ≥ 2 kb). The scores are normalised as in
+step 2 (`vamb-latent-cami2-gastrointestinal.json`).
+
+| Space | all | all, bp | 1.5–2.5 kb | 2.5–5 kb | 5–10 kb | 10–50 kb | ≥ 50 kb |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| v0's raw features | **0.883** | 0.903 | **0.859** | **0.871** | **0.901** | **0.917** | 0.917 |
+| VAMB latent | 0.870 | 0.901 | 0.842 | 0.859 | 0.888 | 0.907 | 0.917 |
+| VAMB latent, cosine | 0.871 | **0.906** | 0.843 | 0.860 | 0.888 | 0.907 | 0.918 |
+| both (each block unit scale) | 0.875 | 0.904 | 0.850 | 0.864 | 0.891 | 0.910 | **0.921** |
+
+| Space | twin | contaminated | short-contig | mid-contig | long-contig | strain share of wrong |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| v0's raw features | **0.695** | **0.917** | **0.437** | **0.469** | 0.740 | 89.4% |
+| VAMB latent | 0.650 | 0.893 | 0.400 | 0.457 | **0.744** | 85.6% |
+| VAMB latent, cosine | 0.654 | 0.892 | 0.399 | 0.453 | 0.741 | 85.5% |
+| both | 0.665 | 0.898 | 0.410 | 0.461 | 0.741 | 86.8% |
+
+VAMB's space is behind raw features in every band below 50 kb and in
+every lost class but long-contig, where they tie. Weighted by bp, it is
+level. Its lower strain share of wrong neighbours is not a gain. VAMB
+makes more strain errors (about 0.114 of all neighbours, against 0.108)
+and more of every other kind (about 0.019, against 0.013). Adding the latent to raw
+features lands between the two. **D038 stands:** on simulated data with
+clean depth, a published learned space does not beat raw TNF plus depth
+on this diagnostic, as our own encoders did not. Two caveats:
+- the diagnostic measures neighbourhoods, while VAMB's clustering is built
+  for its own space;
+- real data (noisier depth, GC bias) is where learned spaces have their
+  published wins.
+
+SemiBin2's embedding was not scored. Its abundance input is its own, so
+the spaces would not see the same inputs. It would also train ten
+per-sample models, and the two results above make a different outcome on
+CAMI unlikely. It belongs in the real-data check instead.
+
 ## Verdict and next
 
 **Drop (D038).** Step 3 fails its pre-registered rule on Gastrointestinal
