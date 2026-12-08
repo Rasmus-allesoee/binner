@@ -29,7 +29,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-
 from common import HERE, K, knn, load_site, reach_cap, same_share, tables, v0_blocks
 
 
@@ -76,7 +75,8 @@ def main() -> None:
     cap = reach_cap(sub.copy)
     known = sub.copy >= 0
     out: dict = {"site": a.site, "run": site.run_id, "covered": int(keep.sum()),
-                 "eligible": len(keep), "latent_dims": int(z.shape[1]), "k": K, "spaces": {}}  # fmt: skip
+                 "eligible": len(keep), "latent_dims": int(z.shape[1]), "k": K,
+                 "spaces": {}}  # fmt: skip
     for name, x in spaces.items():
         t0 = time.perf_counter()
         nbr = knn(x, sub.samples)

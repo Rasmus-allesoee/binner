@@ -60,16 +60,19 @@ def main() -> None:
         c, sp = site.copy, site.species
         other = (c[nbr] != c[:, None]) & (c[nbr] >= 0)
         strain = other & (sp[nbr] == sp[:, None]) & (sp[:, None] >= 0)
-        wrong = (c[nbr] != c[:, None]).mean(axis=1)
+        wrong = c[nbr] != c[:, None]
+        reach = lost & (cap > 0) & ~np.isnan(share)
+        norm = share[reach] / cap[reach]
         entry = {
             "columns": int(depth.shape[1]),
             "all": t["all"],
-            "lost_classes": {"norm": round(float(np.nanmean((share / np.where(cap > 0, cap, np.nan))[lost & (cap > 0)])), 4),
-                             "norm_bp": round(float(np.nansum(((share / np.where(cap > 0, cap, np.nan)) * bp)[lost & (cap > 0)]) / bp[lost & (cap > 0)].sum()), 4)},  # noqa: E501  # fmt: skip
+            "lost_classes": {"norm": round(float(norm.mean()), 4),
+                             "norm_bp": round(float(np.average(norm, weights=bp[reach])), 4)},
             "by_band": {b: v.get("norm") for b, v in t["by_band"].items()},
             "neighbours_strain": round(float(strain.mean(axis=1)[known].mean()), 4),
-            "neighbours_wrong": round(float(wrong[known].mean()), 4),
-            "strain_share_of_wrong": round(float(strain[known].sum() / max(1, (c[nbr] != c[:, None])[known].sum())), 4),  # noqa: E501
+            "neighbours_wrong": round(float(wrong.mean(axis=1)[known].mean()), 4),
+            "strain_share_of_wrong": round(float(strain[known].sum()
+                                                 / max(1, wrong[known].sum())), 4),
             "seconds": round(time.perf_counter() - t0),
         }  # fmt: skip
         out["tables"][name] = entry
