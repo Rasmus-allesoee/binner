@@ -289,6 +289,16 @@ first:**
      bp). Recruiting to the nearest bin centre fails on strains (9–42%
      precision), so recruitment, and a learned recruiter, follow the depth
      step.
+   - *The depth step (E060, D039): keep on Gastrointestinal and Oral.*
+     `binner depth` streams stock strobealign's SAM with secondary
+     alignments and keeps each pair's placements tied at the best alignment
+     score. Its 1/n and per-assembly EM columns (`sam`) give Oral 225 NC
+     against 207 and Gastrointestinal 175 against 175 (H3₂ +18). Where
+     strains differ (Oral), strain neighbours fall by 9% and the other
+     wrong neighbours by 20%; Gastrointestinal's near-identical twins do not
+     move. It is the product's depth step. It maps 3–8× slower than
+     `--aemb`. It becomes the working depth once Skin is checked (the
+     owner's call). Upstream depth work stops here for now.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards;
@@ -325,6 +335,29 @@ first:**
      extra that gains on all three sites (+12 NC), need their own
      experiment before `src`. Crossing labels with the graph's clusters
      adds nothing.
+
+5. **Recover the genomes the pool already holds: selection and candidate
+   surgery (next, E061).** Under the working depth (580 NC), 375 reachable
+   genomes are missed: short-contig 124, contaminated 110, twin 80, "in
+   pool, not selected" 33, mid-contig 17, long-contig 11. SemiBin2, VAMB
+   and MetaBAT2 recover none of the short-contig losses and one twin
+   between them; what they recover lies in "in pool, not selected" (10–17
+   each) and "contaminated" (4–10 each). SemiBin2 recovers 37 of the 375
+   (`experiments/E060-alignment-score-depth/next-targets.json`). So 143
+   genomes are already more than 90% together in some candidate, and v0
+   loses them after clustering. That revisits D022's premise that the pool,
+   not the selection, is the limit. Candidates:
+   - selection: a score aimed at the NC thresholds, a CheckM2-based
+     estimate (as Binette uses), and a global choice (an integer program
+     or beam search) against DAS Tool's greedy pick;
+   - candidate surgery, added beside the pool: SemiBin2's marker-seeded
+     k-means split (worth 44–80 NC per site to SemiBin2 itself),
+     marker-driven recursive Leiden (adaptive resolution per candidate,
+     E023's idea rebuilt), QuickBin-style leave-one-out purification, and
+     CompleteBin's rule that drops short contigs carrying redundant
+     markers.
+   Each is measured offline on the logged pools first (E050: replaying
+   selection on a run's pool reproduces its bins).
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

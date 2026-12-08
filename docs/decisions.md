@@ -4,6 +4,64 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D039 — 2026-12-09: `binner depth`, from stock strobealign's SAM with ties by alignment score, is the product's depth step; its depth keeps on Gastrointestinal and Oral
+
+**Decision.**
+- E060 keeps under its rule, revised to two sites before any Oral run.
+  The `sam` depth gives H3₂ = +18 against E058's working depth (GI 175 →
+  175, Oral 207 → 225; 382 → 400). It has two columns per sample: the 1/n
+  split and the per-assembly EM, both over placements tied by alignment
+  score. `card+sam-em` (the card's `--aemb` column plus the SAM route's EM)
+  gives +14.
+- `binner depth` qualifies as the product's depth step (400 ≥ 377 on the
+  two sites; neither site below D032). The branch merges into `main`.
+  M3's milestone job makes the test sites' depth with it, in the `sam`
+  layout (20 columns for ten samples):
+  `strobealign -p -U -N -1 --st 1.0 -M 200 | binner depth sample`, then
+  `binner depth merge`.
+- *The working depth.* `sam` becomes the working depth on the multi-split
+  dev sites once Skin is checked, because a depth that replaces the working
+  one must hold on the whole dev suite (AGENTS.md's promotion rule).
+  Running Skin is the owner's decision. Until then, D037's depth stays the
+  three-site reference (580 NC). The GI and Oral tables are in the bucket
+  (`binner/runs/E060/<site>/depth-sam.tsv.gz`).
+- Upstream depth work stops here for now (the owner, 2026-12-08). The next
+  experiments improve the binning tool itself.
+
+**Why.**
+- *Ties by alignment score separate strains where strains differ.* On
+  Oral, whose missed twins share a median 82% of their 31-mers (E057),
+  strain neighbours fall by 9% and the other wrong neighbours by 20%; v0
+  gains 18 NC, 17 at ≥ 2 kb, 17 MQ and 39 NC pairs, at equal purity. On
+  Gastrointestinal (99.5% shared), nothing changes: there is little
+  for an alignment score to tell apart.
+- *Both columns gain.* Oral gains +13 from the SAM route's EM column alone
+  (`card+sam-em`), and +5 more when the SAM route's plain column replaces
+  the card's as well. So the value is in the alignment-score ties, not in
+  the EM.
+- *It needs one stock mapping.* `sam` takes both columns from one
+  strobealign run; `card+sam-em` would need a second, `--aemb` mapping.
+
+**Alternatives.**
+- *The patched `--aemb` (E057):* it maps 3–8× faster, but its ties are
+  chain-score ties: E058's working depth, 207 on Oral against 225. It
+  would also need a patched mapper. An upstream pull request to
+  strobealign would not bring the alignment-score ties, so the owner put it
+  off (2026-12-08).
+- *Keep the card's depth for the headline (D037's fallback):* 18 NC fewer
+  on Oral.
+- *`-M 100` everywhere:* Skin's slice showed it truncates 6.6% of pairs'
+  tie sets; `-M 200` keeps that under 0.1%.
+
+**Cost.** The SAM route maps 3–8× slower than `--aemb`: 53 minutes for
+Gastrointestinal, 1 hour 51 minutes for Oral, and about 3.9 hours for Skin
+on 32 vCPUs. The mapper's alignment of every tied placement is the cost;
+`binner depth` adds 5–24%.
+
+**Revisit** when Skin is mapped; on real data, whose many samples make
+mapping the dominant cost; and if strobealign gains a fast way to report
+alignment-score ties.
+
 ## D038 — 2026-12-07: no learned representation in v0 for now; raw features fail between strains, so the depth step comes next
 
 **Decision.**

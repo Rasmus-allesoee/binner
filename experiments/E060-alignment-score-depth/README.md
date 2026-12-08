@@ -1,7 +1,7 @@
 # E060 — A truth-free depth step from stock strobealign: ties by alignment score
 
-Status: running · Verdict: —
-Branch: `exp/E060-alignment-score-depth` · Datasets: `cami2-gastrointestinal`, `cami2-skin`, `cami2-oral` (multi-split, dev)
+Status: done · Verdict: keep on Gastrointestinal and Oral (D039); Skin is the owner's call
+Branch: `exp/E060-alignment-score-depth`, merged · Datasets: `cami2-gastrointestinal`, `cami2-oral` (multi-split, dev); `cami2-skin` mapped in part
 
 ## Question
 
@@ -354,6 +354,197 @@ v0 runs take about 1.5 hours, and the two indexes and setup about 0.3
 hours. **That is about 7.8 hours, about $7.30. The job's own budget is 585
 minutes, and the VM's hard cap is 10 hours (at most $9.30).**
 
+### Step 3: Oral (job 2's mapping, job 3's v0 runs)
+
+Job 2 mapped Oral's ten samples at `-M 200` (commit `43b1ad3`); the owner
+stopped it during Skin's mapping. Job 3 (commit `cddc980`, 22:00–22:49
+UTC, about $0.80) ran v0 with both variants from Oral's table in the
+bucket. The tables were rebuilt on the Mac from the same inputs for the
+diagnostics: their content is identical, though the gzip files differ in
+their header's timestamp, and so in sha256.
+
+| Depth | Oral NC | NC ≥ 2 kb | MQ | purity | assigned | NC pairs | run id |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| D032 (card) | 202 | 234 | 261 | 0.9608 | 0.4649 | 457 | `20261204T132329Z-b9b5db` |
+| working (card + E058's EM) | 207 | 240 | 277 | 0.9586 | 0.4900 | 482 | `20261206T123118Z-145df8` |
+| `sam` | **225** | **257** | 294 | 0.9588 | **0.5167** | **521** | `20261208T220303Z-915f6f` |
+| `card+sam-em` | 220 | 254 | **298** | **0.9617** | 0.5153 | 511 | `20261208T222630Z-8cc1d2` |
+
+*What the depth does to v0's neighbours* (`diagnose_depth.py`; the
+"other" column is wrong neighbours that are not another strain of the
+same species):
+
+| Site, depth | E059 normalised share | lost classes | strain neighbours | other wrong neighbours | strain share of wrong |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GI, working | 0.877 | 0.674 | 0.107 | 0.018 | 85.6% |
+| GI, `sam` | 0.879 | 0.670 | 0.106 | 0.017 | 85.9% |
+| GI, `card+sam-em` | 0.882 | 0.676 | 0.103 | 0.017 | 85.6% |
+| Oral, card alone | 0.651 | 0.631 | 0.263 | 0.087 | 75.2% |
+| Oral, working | 0.693 | 0.686 | 0.225 | 0.083 | 73.2% |
+| Oral, `sam` | **0.731** | **0.743** | 0.204 | **0.066** | 75.6% |
+| Oral, `card+sam-em` | 0.729 | 0.736 | **0.198** | 0.074 | 72.9% |
+
+- **On Oral the SAM route lowers strain errors and the others.** Strain
+  neighbours fall by 9–12% (0.225 to 0.198–0.204), the other wrong
+  neighbours by 10–20%, and the lost classes' share rises by 0.05–0.06.
+  Every length band gains (1–1.5 kb: 0.618 to 0.658; ≥ 50 kb: 0.909 to
+  0.951).
+- **The pre-registered measure missed it.** The gate asked whether the
+  strain *share* of wrong neighbours falls. On Oral it rises for `sam`
+  (73.2% to 75.6%), because the other errors fall even faster. Strain
+  neighbours per contig, an absolute rate, is the measure that tracks
+  the result.
+- **Why Oral and not Gastrointestinal.** E057 measured how alike the
+  missed twins are: Gastrointestinal's share a median 99.5% of their
+  31-mers, Oral's 82%. Alignment scores count mismatches, so they break
+  ties only where strains differ. On Gastrointestinal's near-identical
+  twins there is little to break, which matches E057's expectation that
+  "Oral decides".
+
+*Classes on one Oral sample* (S6, `compare-classes-cami2-oral-S6.json`):
+
+| S6 | SAM route | `--aemb` (E057) |
+| --- | ---: | ---: |
+| bases placed once | 3.8% | 19.3% |
+| mean tie size (bp-weighted) | 17.9 | 10.3 |
+| genomes per tie set | 5.4 | 2.9 |
+| assemblies per tie set | 8.0 | 6.3 |
+| bases in classes the other source has too | 76% | 84% |
+
+Here too the alignment-score ties are coarser than the chain-score ties,
+so the gain does not come from narrower ties. *A likely reason, not
+tested:* a read's true source always ties for the best alignment score,
+so the EM can share the read by abundance. Chain scores are blind to
+mismatches, so `--aemb` places a read on one location more often, and
+often on the wrong strain. E057 measured that kind of cross-mapping: in
+samples where a twin is absent, its contigs carry about half of their
+partner's coverage. The per-assembly EM converged on S6 in 302
+iterations. The plain column moves more against the card's here than on
+Gastrointestinal (Pearson 0.95 against 0.98).
+
+### Step 4: mapping speed, the stock SAM route against `--aemb`
+
+Each sample is timed end to end: the reads stream from the bucket through
+`rapidgzip` into strobealign, two samples at a time on n2-standard-32.
+The SAM route runs strobealign on 15 threads, piped into `binner depth`.
+The reference is E057's patched `--aemb` on 16 threads, which also wrote
+its equivalence classes and ran its own EM over the concatenation. That
+EM was dropped in E057 and the product would not run it, so the ratio is
+also given without it (`scratch/E060/speed/`; the job logs of E057 and
+E060):
+
+| Site (`-M`) | Samples | SAM route per sample | `--aemb` per sample | Ratio | Ratio without E057's EM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gastrointestinal (100) | 10 | 239–906 s | 110–211 s | 2.2–4.3× (median 3.4) | 2.5–5.5× (median 4.1) |
+| Oral (200) | 10 | 1,057–1,673 s | 347–443 s | 3.0–3.8× (median 3.3) | 4.3–6.2× (median 5.1) |
+| Skin (200) | 2 (S1, S13) | 2,620–2,817 s | 388–397 s | 6.6–7.3× | 10.4–11.9× |
+
+- **The cost is strobealign's.** `binner depth` adds 5–24% to the pipe:
+  it parses about 1.8 million SAM records per second per thread and keeps
+  up with the mapper. The mapper itself is slow here because it aligns
+  every tied placement up to `-M` (base-level alignment, to report `AS`)
+  and prints each as a SAM line. `--aemb` maps without base-level
+  alignment and only counts.
+- **The slowdown grows with the ties.** It is smallest on Gastrointestinal
+  (`-M 100`, smaller tie sets) and largest on Skin, whose slice had 6.6%
+  of its pairs with more than 100 tied placements.
+- **What it costs per site** (wall clock on 32 vCPUs, ten samples): 53
+  minutes for Gastrointestinal, 1 hour 51 minutes for Oral, and about 3.9
+  hours for Skin (estimated from its first two samples). E057's `--aemb`
+  took about 15, 33 and 34 minutes. On real data with more samples, this
+  is the depth step's dominant cost.
+- *A faster route exists in principle:* E057's patch makes `--aemb` write
+  its tie classes (chain-score ties, no alignment) at `--aemb`'s speed. If
+  strobealign accepted it upstream, the product could get its classes from
+  a stock release. Not pursued now (the owner's call, 2026-12-08).
+
 ## Verdict and next
 
+**Keep (D039), on Gastrointestinal and Oral**, under the rule revised
+before any Oral run:
+
+| Depth | GI NC | Oral NC | Two sites | H3₂ | Site losses |
+| --- | ---: | ---: | ---: | ---: | --- |
+| D032 (card) | 168 | 202 | 370 | | |
+| working (card + E058's EM) | 175 | 207 | 382 | 0 | |
+| `sam` | 175 | 225 | **400** | **+18** | none |
+| `card+sam-em` | 176 | 220 | 396 | +14 | none |
+
+- **H3₂ = +18 for `sam`, the better variant: keep** (≥ +8, and no site
+  loses). `card+sam-em` also keeps (+14).
+- **The product's depth step qualifies:** 400 NC ≥ 377, and neither site
+  falls below D032 (GI 175 ≥ 168, Oral 225 ≥ 202). `binner depth` merges
+  into `main`, and M3's milestone job makes the test sites' depth with it
+  (`sam` layout, `-M 200`).
+- **The hypothesis holds where its precondition holds.** Ties by alignment
+  score lower strain errors on Oral, whose twins differ (82% shared
+  31-mers), and leave Gastrointestinal's near-identical twins (99.5%) as
+  they were. The gate's ratio measure, the strain share of wrong
+  neighbours, did not show it; strain neighbours per contig did.
+- **Skin.** By the revised rule, a keep makes Skin the owner's decision,
+  because replacing the working depth needs the whole dev suite. The
+  reason given for dropping Skin was that it would likely show what
+  Gastrointestinal shows. Oral now argues the other way: Skin's missed
+  twins are the most distinct of the three sites (78% shared 31-mers,
+  E057), so it is the site most likely to gain. Skin's remaining eight
+  samples and one `sam` v0 run would take about 4 hours (about $4; S1 and
+  S13 are mapped already; the job resumes from the bucket).
+- **Speed.** The SAM route maps 3–8× slower than `--aemb` (Step 4), and
+  that is the price of the gain. The alignment scores come only from
+  aligning every tied placement, and the fast chain-score ties are
+  E058's depth (207 on Oral). The upstream strobealign pull request the
+  owner raised would make `--aemb`'s chain-score classes fast and stock,
+  but would not give this depth.
+
+**What changes now.**
+- `src/binner/depth.py` and `binner depth` (`sample`, `merge`) join
+  `main`, with numba as a dependency. The default config is unchanged.
+- The working depth stays D037's (580 NC over three sites) until Skin is
+  checked. Then `sam` replaces it if Skin loses no more than 3 NC against
+  198, and the cards gain `files.depth_sam`.
+- Upstream depth work stops here for now (the owner, 2026-12-08).
+
+**Next (recommended): E061, recover the genomes v0's pool already holds:
+selection and candidate surgery** (plan.md, target 5). Under the working
+depth, 143 of the 375 missed reachable genomes are already more than 90%
+together in some candidate: 33 have an NC candidate that selection did not
+take, and 110 have a candidate contaminated by a genome of different
+composition. The baselines confirm the target (`next_targets.py`,
+`next-targets.json`). SemiBin2 recovers 37 of v0's misses, 27 of them in
+these two classes, and none of the short-contig or twin losses. VAMB and
+MetaBAT2 show the same pattern. SemiBin2's own marker reclustering is worth
+44–80 NC per site to it. The mechanisms (NC-aimed and global selection,
+marker-seeded splits, recursive Leiden, purification) are cheap to test
+offline on the logged pools.
+
 ## Errors and costs
+
+- **Cloud cost:** about $5.10 of Spot n2-standard-32 time, all Free Trial
+  credits (estimated at $0.93 per hour, not billed figures):
+  - job 1 (Gastrointestinal mapping and timing slices): 1.0 hour, about
+    $1;
+  - job 2 (Oral and part of Skin), stopped by the owner after 3.6 hours:
+    about $3.30;
+  - job 3 (Oral's two v0 runs): 49 minutes, about $0.80.
+
+  The Mac's downloads (a slice of reads, Oral's table and S6's classes)
+  were under 1 GB.
+- **Job 2 was stopped on purpose,** not preempted. Skin's S1 and S13 are
+  in the bucket, and `vm-e060.sh` resumes from them.
+- **`vm-e060.sh` fetched contigs only when it mapped a site.** A run from a
+  table already in the bucket would have failed. This was fixed before job
+  3, which also gained a site argument.
+- **`variants.py` rewrites the `sam` table in place:** that variant is the
+  SAM table itself. It is safe because the script reads both inputs fully
+  before writing. The Mac's copy was checked against the bucket's.
+- **The depth checksums in the run log differ between the Mac's and the
+  VM's tables** because gzip writes a timestamp into each file's header.
+  Their content is the same: the same script and the same two inputs.
+- **E059's diagnostics need the repository root as working directory**
+  (they read `configs/default.yaml`). `vamb_latent.py` failed once when run
+  from its own folder.
+- **The gate's ratio measure was the wrong one** (see Verdict): it is kept
+  as pre-registered and reported beside the absolute rate.
+- **The rule was revised twice, both times before the runs it governs:**
+  `-M 200` for Skin and Oral (after the slices), and two sites (after job 2
+  was stopped).

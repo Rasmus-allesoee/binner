@@ -46,7 +46,7 @@ def main() -> None:
             for c in card:
                 out.write("\t".join([c, *sam[c]]) + "\n")
         elif variant == "card+sam-em":
-            out.write("\t".join(["contig_id", *samples, *sam_h[1 + n:]]) + "\n")
+            out.write("\t".join(["contig_id", *samples, *sam_h[1 + n :]]) + "\n")
             for c, values in card.items():
                 out.write("\t".join([c, *values, *sam[c][n:]]) + "\n")
         else:

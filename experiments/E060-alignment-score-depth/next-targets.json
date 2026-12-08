@@ -1,0 +1,216 @@
+{
+ "sites": {
+  "cami2-gastrointestinal": {
+   "v0_run": "20261206T135630Z-96eba0",
+   "v0_nc": 175,
+   "missed": 38,
+   "missed_by_class": {
+    "short-contig": 4,
+    "mid-contig": 7,
+    "twin": 4,
+    "long-contig": 3,
+    "contaminated": 10,
+    "in pool, not selected": 10
+   },
+   "baselines": {
+    "semibin2": {
+     "run_id": "20261130T120351Z-ddeff6",
+     "nc": 153,
+     "nc_missed_by_v0": 17,
+     "by_class": {
+      "contaminated": 4,
+      "in pool, not selected": 8,
+      "mid-contig": 3,
+      "long-contig": 2
+     },
+     "v0_nc_it_misses": 39
+    },
+    "semibin2-prerecluster": {
+     "run_id": "20261130T120355Z-1ec935",
+     "nc": 93,
+     "nc_missed_by_v0": 10,
+     "by_class": {
+      "in pool, not selected": 3,
+      "long-contig": 2,
+      "contaminated": 4,
+      "mid-contig": 1
+     },
+     "v0_nc_it_misses": 92
+    },
+    "vamb": {
+     "run_id": "20261130T041644Z-114207",
+     "nc": 125,
+     "nc_missed_by_v0": 10,
+     "by_class": {
+      "in pool, not selected": 5,
+      "twin": 1,
+      "mid-contig": 2,
+      "long-contig": 2
+     },
+     "v0_nc_it_misses": 60
+    },
+    "metabat2": {
+     "run_id": "20261130T042405Z-30b16d",
+     "nc": 111,
+     "nc_missed_by_v0": 9,
+     "by_class": {
+      "in pool, not selected": 4,
+      "mid-contig": 1,
+      "long-contig": 2,
+      "contaminated": 2
+     },
+     "v0_nc_it_misses": 73
+    }
+   }
+  },
+  "cami2-oral": {
+   "v0_run": "20261206T123118Z-145df8",
+   "v0_nc": 207,
+   "missed": 131,
+   "missed_by_class": {
+    "mid-contig": 5,
+    "in pool, not selected": 13,
+    "contaminated": 31,
+    "twin": 47,
+    "short-contig": 31,
+    "long-contig": 4
+   },
+   "baselines": {
+    "semibin2": {
+     "run_id": "20261130T070744Z-2ea7ca",
+     "nc": 156,
+     "nc_missed_by_v0": 11,
+     "by_class": {
+      "contaminated": 3,
+      "in pool, not selected": 7,
+      "long-contig": 1
+     },
+     "v0_nc_it_misses": 62
+    },
+    "semibin2-prerecluster": {
+     "run_id": "20261130T070757Z-39854c",
+     "nc": 110,
+     "nc_missed_by_v0": 7,
+     "by_class": {
+      "in pool, not selected": 5,
+      "long-contig": 1,
+      "contaminated": 1
+     },
+     "v0_nc_it_misses": 104
+    },
+    "vamb": {
+     "run_id": "20261129T153917Z-faf99f",
+     "nc": 146,
+     "nc_missed_by_v0": 8,
+     "by_class": {
+      "in pool, not selected": 5,
+      "long-contig": 1,
+      "contaminated": 2
+     },
+     "v0_nc_it_misses": 69
+    },
+    "metabat2": {
+     "run_id": "20261129T142728Z-3bab50",
+     "nc": 111,
+     "nc_missed_by_v0": 8,
+     "by_class": {
+      "contaminated": 3,
+      "in pool, not selected": 4,
+      "long-contig": 1
+     },
+     "v0_nc_it_misses": 104
+    }
+   }
+  },
+  "cami2-skin": {
+   "v0_run": "20261206T132519Z-a311b2",
+   "v0_nc": 198,
+   "missed": 206,
+   "missed_by_class": {
+    "twin": 29,
+    "contaminated": 69,
+    "in pool, not selected": 10,
+    "short-contig": 89,
+    "mid-contig": 5,
+    "long-contig": 4
+   },
+   "baselines": {
+    "semibin2": {
+     "run_id": "20261130T120413Z-0656dd",
+     "nc": 142,
+     "nc_missed_by_v0": 9,
+     "by_class": {
+      "long-contig": 3,
+      "contaminated": 3,
+      "mid-contig": 1,
+      "in pool, not selected": 2
+     },
+     "v0_nc_it_misses": 65
+    },
+    "semibin2-prerecluster": {
+     "run_id": "20261130T120421Z-8e97ef",
+     "nc": 62,
+     "nc_missed_by_v0": 4,
+     "by_class": {
+      "in pool, not selected": 2,
+      "contaminated": 1,
+      "long-contig": 1
+     },
+     "v0_nc_it_misses": 140
+    },
+    "vamb": {
+     "run_id": "20261130T054737Z-4361ea",
+     "nc": 109,
+     "nc_missed_by_v0": 5,
+     "by_class": {
+      "long-contig": 3,
+      "contaminated": 2
+     },
+     "v0_nc_it_misses": 94
+    },
+    "metabat2": {
+     "run_id": "20261130T061137Z-7b58bd",
+     "nc": 88,
+     "nc_missed_by_v0": 7,
+     "by_class": {
+      "long-contig": 3,
+      "contaminated": 2,
+      "in pool, not selected": 2
+     },
+     "v0_nc_it_misses": 117
+    }
+   }
+  }
+ },
+ "totals": {
+  "semibin2": {
+   "contaminated": 10,
+   "in pool, not selected": 17,
+   "mid-contig": 4,
+   "long-contig": 6,
+   "all": 37
+  },
+  "semibin2-prerecluster": {
+   "in pool, not selected": 10,
+   "long-contig": 4,
+   "contaminated": 6,
+   "mid-contig": 1,
+   "all": 21
+  },
+  "vamb": {
+   "in pool, not selected": 10,
+   "twin": 1,
+   "mid-contig": 2,
+   "long-contig": 6,
+   "contaminated": 4,
+   "all": 23
+  },
+  "metabat2": {
+   "in pool, not selected": 10,
+   "mid-contig": 1,
+   "long-contig": 6,
+   "contaminated": 7,
+   "all": 24
+  }
+ }
+}
