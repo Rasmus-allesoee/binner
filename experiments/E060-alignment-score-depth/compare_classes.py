@@ -12,7 +12,7 @@ Per sample, over the classes of each source (bases = mate-1 + mate-2 bases):
   E058's (`depth-card-asm-em.tsv.gz`), on contigs >= 1 kb: the share moved by more than
   0.1 in log(1 + depth), and the Pearson correlation of log(1 + depth).
 
-Usage: python compare_classes.py SITE SAM_DIR AEMB_DIR [--cap 100]
+Usage: python compare_classes.py SITE SAM_DIR AEMB_DIR [--cap 100] [--samples S ...] [--out F]
   SAM_DIR holds <sample>.classes.tsv.gz, <sample>.json and <sample>.depth.tsv.gz;
   AEMB_DIR holds E057's <sample>.classes.tsv.gz.
 Output: compare-classes-<site>.json next to this script.
@@ -96,6 +96,8 @@ def main() -> None:
     p.add_argument("sam_dir", type=Path)
     p.add_argument("aemb_dir", type=Path)
     p.add_argument("--cap", type=int, default=100)
+    p.add_argument("--samples", nargs="*", help="only these samples (default: all)")
+    p.add_argument("--out", type=Path, help="output JSON (default: next to this script)")
     a = p.parse_args()
     ds = load_registry()[a.site]
     names, lengths = fasta_index(ds.path("contigs"))
@@ -114,7 +116,7 @@ def main() -> None:
         raise SystemExit("the depth tables' contig order differs from the FASTA's")
     big = lengths >= 1000
     out: dict = {"site": a.site, "names_sha256": names_digest(names), "samples": {}}
-    for s in [h for h in card]:
+    for s in a.samples or list(card):
         stats = json.loads((a.sam_dir / f"{s}.json").read_text())
         if stats["names_sha256"] != out["names_sha256"]:
             raise SystemExit(f"{s}: the SAM header's contigs differ from the FASTA's")
@@ -143,7 +145,7 @@ def main() -> None:
         out["samples"][s] = entry
         print(s, json.dumps(entry), flush=True)
     del asm
-    (HERE / f"compare-classes-{a.site}.json").write_text(json.dumps(out, indent=1) + "\n")
+    (a.out or HERE / f"compare-classes-{a.site}.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
 if __name__ == "__main__":
