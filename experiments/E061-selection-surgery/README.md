@@ -107,6 +107,18 @@ gained and lost by class.
   - S2, global: per sample, an integer program picks the disjoint set of
     marker-estimated NC candidates with the most members, with ties broken
     by DAS Tool score. DAS Tool then fills in from the trimmed rest.
+  - S3, NC first by size (*added 2026-12-09 after step 1's Gastrointestinal
+    diagnosis, before any variant was measured*): as S1, but the
+    marker-estimated NC candidates rank by size (bp), larger first, then by
+    DAS Tool score. The diagnosis showed why. All 28 of GI's "in pool,
+    not selected" copies lost to another version of the same copy. In
+    about 20 of them, a smaller version won by about 0.01 of score: for
+    example, a genome's longest contig against the contig plus a second
+    long contig, which adds one duplicated family. Four lost the other
+    way: a larger version won an exact tie by size (E050's tie-break) and
+    carried another genome's marker-free contigs. S3 bets that the first
+    case is more common, and the purity condition of the rule guards the
+    second.
 - *Surgery,* added as extra candidates beside the pool:
   - C1, SemiBin2's rule: k from the median family count, then
     length-weighted k-means seeded by that family's contigs, in three
@@ -121,6 +133,11 @@ gained and lost by class.
       contamination is ≤ 5%;
     - then drop marker-free contigs beyond the candidate's own
       99th-percentile distance (QuickBin's leave-one-out idea);
+    - *made precise before measuring (2026-12-09):* distances are in v0's
+      features, to the bp-weighted centre of the contigs that remain. The
+      99th percentile is taken over the remaining contigs that carry a
+      family present once, the candidate's trusted core. Each step yields
+      a candidate added beside the original;
   - C4, CompleteBin's rule: in candidates with 5–10% contamination, drop
     contigs under 2.5 kb that carry a duplicated family.
 - *Combinations* of the winners (selection × surgery).

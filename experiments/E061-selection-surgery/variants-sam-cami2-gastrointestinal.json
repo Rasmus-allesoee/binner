@@ -1,0 +1,76 @@
+{
+ "site": "cami2-gastrointestinal",
+ "baseline": {
+  "nc": 175,
+  "nc_2kb": 184,
+  "pairs": 342,
+  "frag": 123,
+  "multi": 131,
+  "mq": 206,
+  "purity": 0.9825,
+  "assigned": 0.8329,
+  "bins": 442
+ },
+ "run": "20261208T160347Z-6e755e",
+ "variants": {
+  "pool+S1-nc-first": {
+   "nc": 175,
+   "nc_2kb": 184,
+   "pairs": 341,
+   "frag": 123,
+   "multi": 131,
+   "mq": 206,
+   "purity": 0.9825,
+   "assigned": 0.8327,
+   "bins": 442,
+   "gained": 0,
+   "lost": 0,
+   "gained_by_class": {},
+   "delta_nc": 0,
+   "delta_purity": 0.0,
+   "pool_size": 322802,
+   "seconds": 33
+  },
+  "pool+S2-global": {
+   "nc": 175,
+   "nc_2kb": 184,
+   "pairs": 336,
+   "frag": 121,
+   "multi": 128,
+   "mq": 206,
+   "purity": 0.9835,
+   "assigned": 0.8272,
+   "bins": 442,
+   "gained": 3,
+   "lost": 3,
+   "gained_by_class": {
+    "in pool, not selected": 3
+   },
+   "delta_nc": 0,
+   "delta_purity": 0.001,
+   "pool_size": 322802,
+   "seconds": 55
+  },
+  "pool+S3-nc-first-by-size": {
+   "nc": 177,
+   "nc_2kb": 186,
+   "pairs": 355,
+   "frag": 125,
+   "multi": 133,
+   "mq": 205,
+   "purity": 0.981,
+   "assigned": 0.8435,
+   "bins": 442,
+   "gained": 4,
+   "lost": 2,
+   "gained_by_class": {
+    "in pool, not selected": 4
+   },
+   "delta_nc": 2,
+   "delta_purity": -0.0015,
+   "pool_size": 322802,
+   "seconds": 40
+  }
+ },
+ "seconds": 267
+}
