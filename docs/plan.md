@@ -302,9 +302,13 @@ first:**
      Upstream depth work stops here for now.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
-     CompleteBin's 900 bp floor), which the all-contigs universe rewards;
+     CompleteBin's 900 bp floor), which the all-contigs universe rewards
+     (*next, E062; target 6*);
    - read-pair links between contigs, from the mirrored reads (QuickBin,
-     METAMVGL, Binnacle);
+     METAMVGL, Binnacle). *Measured on CAMI (E061): absent.* Only
+     0.01–0.04% of pairs link two contigs, mostly across genomes, because
+     gold-standard contigs end where read coverage ends. Revisit on real
+     assemblies;
    - a learned or pretrained representation (GenomeFace, COMEBin,
      SemiBin2), held to M2's rule: it must beat raw features on E044's kNN
      diagnostic. This includes genome language models and CompleteBin's
@@ -338,7 +342,7 @@ first:**
      adds nothing.
 
 5. **Recover the genomes the pool already holds: selection and candidate
-   surgery (next, E061).** Under the working depth (580 NC), 375 reachable
+   surgery (E061, D040: change).** Under the working depth (580 NC), 375 reachable
    genomes are missed: short-contig 124, contaminated 110, twin 80, "in
    pool, not selected" 33, mid-contig 17, long-contig 11. SemiBin2, VAMB
    and MetaBAT2 recover none of the short-contig losses and one twin
@@ -359,6 +363,32 @@ first:**
      markers.
    Each is measured offline on the logged pools first (E050: replaying
    selection on a run's pool reproduces its bins).
+   - *Measured (E061, D040): change.* The best truth-free variant, SemiBin2's
+     split in TNF plus S4 (exact marker ties go to the version that fits
+     v0's kNN graph better), gains +7 NC over the three sites (603 → 610),
+     with purity up on every site. S4 alone gives +5 and gains on every
+     site. It stays a candidate to bundle with a later change to bins.
+     Ranking marker-estimated NC candidates first (greedy or by integer
+     program) loses on Skin. Recursive Leiden adds nothing, and marker-only
+     purification collapses purity. Perfect selection would add +29 and
+     truth-cleaned candidates +91. But true-label oracles show v0's
+     features separate only a quarter (Oral) to a tenth (Skin) of the
+     contaminated mixtures, so the pool is limited by the features.
+6. **Complete bins with short contigs: recruitment (next, E062).** Under
+   the `sam` depth, v0 misses 352 reachable genomes: short-contig 137,
+   contaminated 93, twin 62, "in pool, not selected" 34, mid-contig 18,
+   long-contig 8. Perfect recruitment of unbinned contigs would add +69 NC
+   (≥ 1 kb) or +100 (≥ 500 bp) (E059). E059's nearest-centre recruiter
+   failed on strains (9–42% precision), and the `sam` depth has since lowered
+   strain neighbours (E060). The plan:
+   - re-measure the ceiling and the old recruiter under `sam`;
+   - then a likelihood recruiter. Each bin is a genome model: reads per
+     sample proportional to the contig's length and the bin's abundance
+     (Poisson or negative binomial), and the bin's 4-mer composition as a
+     multinomial. A contig joins a bin only when that bin explains it far
+     better than every other bin and an "unbinned genome" background, with
+     calibrated rejection;
+   - offline on the logged bins first.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

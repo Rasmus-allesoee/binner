@@ -1,0 +1,1976 @@
+{
+ "site": "cami2-oral",
+ "baseline": "sam",
+ "run": "20261208T220303Z-915f6f",
+ "pairs": 30,
+ "nc": {
+  "v0": {
+   "knn": 8,
+   "anchors": 3,
+   "linear": 17
+  },
+  "tnf": {
+   "knn": 3,
+   "anchors": 2,
+   "linear": 5
+  },
+  "depth": {
+   "knn": 7,
+   "anchors": 2,
+   "linear": 11
+  }
+ },
+ "rows": [
+  {
+   "pair": [
+    "S6",
+    "OTU_97.44061.0"
+   ],
+   "candidate": "L1.8",
+   "contigs": 166,
+   "anchors": 67,
+   "whole": {
+    "completeness": 0.9995,
+    "contamination": 0.5429,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9995,
+     "contamination": 0.0718,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9995,
+     "contamination": 0.0617,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9995,
+     "contamination": 0.0168,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9995,
+     "contamination": 0.0723,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9995,
+     "contamination": 0.0613,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9995,
+     "contamination": 0.0033,
+     "nc": true
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9995,
+     "contamination": 0.0665,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9995,
+     "contamination": 0.0918,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9995,
+     "contamination": 0.0689,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S6",
+    "OTU_97.16729.0"
+   ],
+   "candidate": "L0.6938",
+   "contigs": 381,
+   "anchors": 169,
+   "whole": {
+    "completeness": 0.9481,
+    "contamination": 0.8286,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9358,
+     "contamination": 0.0,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9358,
+     "contamination": 0.005,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.938,
+     "contamination": 0.0,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.938,
+     "contamination": 0.0,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9358,
+     "contamination": 0.005,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.938,
+     "contamination": 0.0,
+     "nc": true
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.3415,
+     "contamination": 0.5962,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8907,
+     "contamination": 0.3376,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.004,
+     "contamination": 0.6163,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S6",
+    "OTU_97.360.1"
+   ],
+   "candidate": "L0.6938",
+   "contigs": 381,
+   "anchors": 169,
+   "whole": {
+    "completeness": 0.9986,
+    "contamination": 0.7885,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9977,
+     "contamination": 0.0088,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9937,
+     "contamination": 0.0118,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.9814,
+     "contamination": 0.0039,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9944,
+     "contamination": 0.0057,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9937,
+     "contamination": 0.0075,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.9814,
+     "contamination": 0.0038,
+     "nc": true
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9292,
+     "contamination": 0.0533,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9206,
+     "contamination": 0.1159,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.2909,
+     "contamination": 0.1624,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S6",
+    "OTU_97.28595.0"
+   ],
+   "candidate": "L40.4634",
+   "contigs": 515,
+   "anchors": 61,
+   "whole": {
+    "completeness": 0.9908,
+    "contamination": 0.28,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.8966,
+     "contamination": 0.0158,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9898,
+     "contamination": 0.117,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9847,
+     "contamination": 0.0033,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9898,
+     "contamination": 0.267,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9908,
+     "contamination": 0.2695,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9862,
+     "contamination": 0.108,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8938,
+     "contamination": 0.0094,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9898,
+     "contamination": 0.1075,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9847,
+     "contamination": 0.0067,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S7",
+    "OTU_97.18127.0"
+   ],
+   "candidate": "L88.66162",
+   "contigs": 7906,
+   "anchors": 423,
+   "whole": {
+    "completeness": 0.9084,
+    "contamination": 0.8809,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.8591,
+     "contamination": 0.0699,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8764,
+     "contamination": 0.1717,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8736,
+     "contamination": 0.0354,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.8042,
+     "contamination": 0.7464,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8521,
+     "contamination": 0.7944,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.4585,
+     "contamination": 0.2058,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8426,
+     "contamination": 0.0302,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8698,
+     "contamination": 0.1406,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8611,
+     "contamination": 0.0494,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.25442.0"
+   ],
+   "candidate": "L88.69405",
+   "contigs": 482,
+   "anchors": 68,
+   "whole": {
+    "completeness": 0.9201,
+    "contamination": 0.1285,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9072,
+     "contamination": 0.0702,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9185,
+     "contamination": 0.1169,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9043,
+     "contamination": 0.0319,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9201,
+     "contamination": 0.1285,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9201,
+     "contamination": 0.1231,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9183,
+     "contamination": 0.092,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8998,
+     "contamination": 0.0581,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9185,
+     "contamination": 0.1122,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9,
+     "contamination": 0.0442,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.32946.0"
+   ],
+   "candidate": "L88.86223",
+   "contigs": 6807,
+   "anchors": 561,
+   "whole": {
+    "completeness": 0.9214,
+    "contamination": 0.8941,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.7914,
+     "contamination": 0.1957,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.7913,
+     "contamination": 0.2782,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7524,
+     "contamination": 0.1226,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.2323,
+     "contamination": 0.8003,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.3735,
+     "contamination": 0.5867,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.0203,
+     "contamination": 0.5879,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.7258,
+     "contamination": 0.1403,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.762,
+     "contamination": 0.2153,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7196,
+     "contamination": 0.1728,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.14835.0"
+   ],
+   "candidate": "L56.76773",
+   "contigs": 7187,
+   "anchors": 415,
+   "whole": {
+    "completeness": 0.9598,
+    "contamination": 0.8433,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9248,
+     "contamination": 0.1338,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9465,
+     "contamination": 0.2333,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9174,
+     "contamination": 0.0337,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9272,
+     "contamination": 0.5317,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9513,
+     "contamination": 0.6339,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7555,
+     "contamination": 0.216,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8772,
+     "contamination": 0.0344,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9048,
+     "contamination": 0.0874,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9027,
+     "contamination": 0.0642,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.1906.0"
+   ],
+   "candidate": "L48.95403",
+   "contigs": 414,
+   "anchors": 81,
+   "whole": {
+    "completeness": 0.9247,
+    "contamination": 0.5379,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.822,
+     "contamination": 0.029,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9108,
+     "contamination": 0.0599,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9186,
+     "contamination": 0.0161,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9132,
+     "contamination": 0.4788,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9247,
+     "contamination": 0.4531,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8441,
+     "contamination": 0.1978,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.7717,
+     "contamination": 0.0066,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9108,
+     "contamination": 0.046,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.9186,
+     "contamination": 0.029,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.41395.1"
+   ],
+   "candidate": "L56.92968",
+   "contigs": 397,
+   "anchors": 61,
+   "whole": {
+    "completeness": 0.9814,
+    "contamination": 0.2475,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9814,
+     "contamination": 0.005,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9814,
+     "contamination": 0.0418,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.9814,
+     "contamination": 0.0013,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9814,
+     "contamination": 0.2418,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9814,
+     "contamination": 0.2329,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9604,
+     "contamination": 0.0398,
+     "nc": true
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9814,
+     "contamination": 0.0013,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9814,
+     "contamination": 0.0193,
+     "nc": true
+    },
+    "linear": {
+     "completeness": 0.9814,
+     "contamination": 0.0024,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S13",
+    "OTU_97.4925.0"
+   ],
+   "candidate": "L88.150682",
+   "contigs": 8508,
+   "anchors": 706,
+   "whole": {
+    "completeness": 0.9295,
+    "contamination": 0.9247,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.7636,
+     "contamination": 0.1391,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8186,
+     "contamination": 0.2603,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7781,
+     "contamination": 0.0663,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.0,
+     "contamination": 1.0,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.4287,
+     "contamination": 0.2518,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.0072,
+     "contamination": 0.0,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.6381,
+     "contamination": 0.0504,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8043,
+     "contamination": 0.1469,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.6767,
+     "contamination": 0.1771,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S15",
+    "OTU_97.27797.1"
+   ],
+   "candidate": "L88.261201",
+   "contigs": 2190,
+   "anchors": 155,
+   "whole": {
+    "completeness": 0.9622,
+    "contamination": 0.624,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.8853,
+     "contamination": 0.1013,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9333,
+     "contamination": 0.219,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8912,
+     "contamination": 0.0833,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9571,
+     "contamination": 0.5874,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9359,
+     "contamination": 0.5942,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7922,
+     "contamination": 0.1921,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8475,
+     "contamination": 0.0723,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9264,
+     "contamination": 0.2018,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8731,
+     "contamination": 0.1276,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S15",
+    "OTU_97.6437.0"
+   ],
+   "candidate": "L56.254297",
+   "contigs": 1192,
+   "anchors": 67,
+   "whole": {
+    "completeness": 0.9546,
+    "contamination": 0.2187,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9346,
+     "contamination": 0.0255,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9437,
+     "contamination": 0.0704,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9433,
+     "contamination": 0.0204,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9531,
+     "contamination": 0.1929,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9443,
+     "contamination": 0.1968,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9124,
+     "contamination": 0.0904,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9343,
+     "contamination": 0.0214,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9419,
+     "contamination": 0.0691,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9415,
+     "contamination": 0.0209,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.32128.0"
+   ],
+   "candidate": "L88.334999",
+   "contigs": 8246,
+   "anchors": 197,
+   "whole": {
+    "completeness": 0.972,
+    "contamination": 0.6608,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9204,
+     "contamination": 0.189,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.946,
+     "contamination": 0.3322,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8723,
+     "contamination": 0.0906,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9473,
+     "contamination": 0.5954,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9705,
+     "contamination": 0.6511,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7739,
+     "contamination": 0.1732,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8679,
+     "contamination": 0.0764,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9304,
+     "contamination": 0.2446,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8004,
+     "contamination": 0.2223,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.41224.0"
+   ],
+   "candidate": "L88.350842",
+   "contigs": 7068,
+   "anchors": 402,
+   "whole": {
+    "completeness": 0.9563,
+    "contamination": 0.8553,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9324,
+     "contamination": 0.0271,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.897,
+     "contamination": 0.0565,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9393,
+     "contamination": 0.0136,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.849,
+     "contamination": 0.6465,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8992,
+     "contamination": 0.7507,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7062,
+     "contamination": 0.1362,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9305,
+     "contamination": 0.0219,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.8836,
+     "contamination": 0.0373,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9343,
+     "contamination": 0.0172,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.40059.0"
+   ],
+   "candidate": "L88.354283",
+   "contigs": 2555,
+   "anchors": 166,
+   "whole": {
+    "completeness": 0.9508,
+    "contamination": 0.6678,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9419,
+     "contamination": 0.0043,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9419,
+     "contamination": 0.094,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9503,
+     "contamination": 0.0,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9463,
+     "contamination": 0.5602,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9508,
+     "contamination": 0.5886,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.883,
+     "contamination": 0.1225,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9324,
+     "contamination": 0.0024,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9389,
+     "contamination": 0.0661,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9492,
+     "contamination": 0.0022,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.29722.0"
+   ],
+   "candidate": "L32.403710",
+   "contigs": 412,
+   "anchors": 102,
+   "whole": {
+    "completeness": 0.9661,
+    "contamination": 0.5053,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9661,
+     "contamination": 0.0804,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9661,
+     "contamination": 0.1455,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9642,
+     "contamination": 0.0034,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9631,
+     "contamination": 0.033,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9661,
+     "contamination": 0.1099,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9596,
+     "contamination": 0.0074,
+     "nc": true
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9598,
+     "contamination": 0.1379,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9661,
+     "contamination": 0.1745,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9644,
+     "contamination": 0.1228,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.837.0"
+   ],
+   "candidate": "L48.410742",
+   "contigs": 6073,
+   "anchors": 650,
+   "whole": {
+    "completeness": 0.9682,
+    "contamination": 0.9237,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.8204,
+     "contamination": 0.104,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8643,
+     "contamination": 0.0947,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8332,
+     "contamination": 0.0942,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.0,
+     "contamination": 1.0,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.2126,
+     "contamination": 0.0,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.001,
+     "contamination": 0.8491,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8467,
+     "contamination": 0.1118,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8647,
+     "contamination": 0.111,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8306,
+     "contamination": 0.0846,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.30649.1"
+   ],
+   "candidate": "L88.399130",
+   "contigs": 6785,
+   "anchors": 739,
+   "whole": {
+    "completeness": 0.9002,
+    "contamination": 0.9374,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.5038,
+     "contamination": 0.3847,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.5094,
+     "contamination": 0.3985,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.4934,
+     "contamination": 0.2394,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.0,
+     "contamination": 1.0,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.1561,
+     "contamination": 0.0,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.0038,
+     "contamination": 0.7439,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.4282,
+     "contamination": 0.2908,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.3952,
+     "contamination": 0.2704,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.4555,
+     "contamination": 0.264,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.23602.1"
+   ],
+   "candidate": "L56.410742",
+   "contigs": 7247,
+   "anchors": 822,
+   "whole": {
+    "completeness": 0.9066,
+    "contamination": 0.938,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.7985,
+     "contamination": 0.1917,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.7878,
+     "contamination": 0.2428,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7678,
+     "contamination": 0.1311,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.3243,
+     "contamination": 0.6037,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.2778,
+     "contamination": 0.4808,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.1195,
+     "contamination": 0.6054,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.7575,
+     "contamination": 0.1225,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.757,
+     "contamination": 0.2116,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7388,
+     "contamination": 0.1501,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.23847.0"
+   ],
+   "candidate": "L50.403950",
+   "contigs": 1448,
+   "anchors": 140,
+   "whole": {
+    "completeness": 0.9141,
+    "contamination": 0.6676,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.7319,
+     "contamination": 0.1768,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.6871,
+     "contamination": 0.1936,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8023,
+     "contamination": 0.0789,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.6711,
+     "contamination": 0.3898,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.6519,
+     "contamination": 0.3485,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7768,
+     "contamination": 0.1103,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.7008,
+     "contamination": 0.258,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.7118,
+     "contamination": 0.2201,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.2541,
+     "contamination": 0.084,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.1292.0"
+   ],
+   "candidate": "L88.399130",
+   "contigs": 6785,
+   "anchors": 739,
+   "whole": {
+    "completeness": 0.9685,
+    "contamination": 0.9312,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.775,
+     "contamination": 0.1425,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.82,
+     "contamination": 0.1668,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7737,
+     "contamination": 0.1188,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.1186,
+     "contamination": 0.8331,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.6108,
+     "contamination": 0.593,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.0,
+     "contamination": 1.0,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.716,
+     "contamination": 0.1033,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8151,
+     "contamination": 0.1507,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.6729,
+     "contamination": 0.1344,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.32764.1"
+   ],
+   "candidate": "L41.398736",
+   "contigs": 1464,
+   "anchors": 141,
+   "whole": {
+    "completeness": 0.9717,
+    "contamination": 0.5777,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9166,
+     "contamination": 0.1461,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9447,
+     "contamination": 0.1925,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9341,
+     "contamination": 0.0385,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9154,
+     "contamination": 0.2743,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9441,
+     "contamination": 0.359,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8852,
+     "contamination": 0.0702,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.7879,
+     "contamination": 0.1628,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.873,
+     "contamination": 0.1638,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8402,
+     "contamination": 0.2119,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.688.0"
+   ],
+   "candidate": "L48.410742",
+   "contigs": 6073,
+   "anchors": 650,
+   "whole": {
+    "completeness": 0.9799,
+    "contamination": 0.9212,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.8353,
+     "contamination": 0.1431,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8707,
+     "contamination": 0.1721,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8297,
+     "contamination": 0.1087,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.0884,
+     "contamination": 0.8748,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.42,
+     "contamination": 0.3895,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.0045,
+     "contamination": 0.5248,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8075,
+     "contamination": 0.1023,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.867,
+     "contamination": 0.1297,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8132,
+     "contamination": 0.116,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.43518.0"
+   ],
+   "candidate": "L56.434688",
+   "contigs": 1769,
+   "anchors": 82,
+   "whole": {
+    "completeness": 0.9798,
+    "contamination": 0.3574,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9757,
+     "contamination": 0.0146,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9579,
+     "contamination": 0.1793,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9748,
+     "contamination": 0.0035,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9719,
+     "contamination": 0.2962,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9798,
+     "contamination": 0.3508,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9077,
+     "contamination": 0.0686,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9728,
+     "contamination": 0.0046,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9544,
+     "contamination": 0.1209,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9685,
+     "contamination": 0.0071,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.26306.0"
+   ],
+   "candidate": "L82.432954",
+   "contigs": 616,
+   "anchors": 101,
+   "whole": {
+    "completeness": 0.9744,
+    "contamination": 0.5506,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.8894,
+     "contamination": 0.035,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8839,
+     "contamination": 0.0183,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9449,
+     "contamination": 0.0141,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.6933,
+     "contamination": 0.3297,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.7618,
+     "contamination": 0.2897,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.7809,
+     "contamination": 0.1491,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.903,
+     "contamination": 0.0072,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.8872,
+     "contamination": 0.0063,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9088,
+     "contamination": 0.0055,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.26895.0"
+   ],
+   "candidate": "L58.443230",
+   "contigs": 616,
+   "anchors": 101,
+   "whole": {
+    "completeness": 0.9445,
+    "contamination": 0.5142,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9005,
+     "contamination": 0.0811,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9115,
+     "contamination": 0.0835,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9205,
+     "contamination": 0.0304,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.6151,
+     "contamination": 0.2727,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.7079,
+     "contamination": 0.1781,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8118,
+     "contamination": 0.1473,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9222,
+     "contamination": 0.0831,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9374,
+     "contamination": 0.122,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9178,
+     "contamination": 0.0494,
+     "nc": true
+    }
+   }
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.23.1"
+   ],
+   "candidate": "L48.476854",
+   "contigs": 743,
+   "anchors": 81,
+   "whole": {
+    "completeness": 0.9087,
+    "contamination": 0.2141,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9069,
+     "contamination": 0.066,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9087,
+     "contamination": 0.1548,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8987,
+     "contamination": 0.019,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9068,
+     "contamination": 0.1985,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9078,
+     "contamination": 0.1932,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.884,
+     "contamination": 0.0881,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9049,
+     "contamination": 0.0589,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9082,
+     "contamination": 0.152,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8959,
+     "contamination": 0.0317,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.40690.0"
+   ],
+   "candidate": "L56.451248",
+   "contigs": 9784,
+   "anchors": 227,
+   "whole": {
+    "completeness": 0.9672,
+    "contamination": 0.7198,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9044,
+     "contamination": 0.1985,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8511,
+     "contamination": 0.3042,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8498,
+     "contamination": 0.0986,
+     "nc": false
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.8819,
+     "contamination": 0.6281,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9595,
+     "contamination": 0.6933,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.6285,
+     "contamination": 0.2261,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.8237,
+     "contamination": 0.084,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.8306,
+     "contamination": 0.2143,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.8229,
+     "contamination": 0.143,
+     "nc": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.24659.0"
+   ],
+   "candidate": "L40.463011",
+   "contigs": 1327,
+   "anchors": 33,
+   "whole": {
+    "completeness": 0.9995,
+    "contamination": 0.2592,
+    "nc": false
+   },
+   "v0": {
+    "knn": {
+     "completeness": 0.9971,
+     "contamination": 0.0212,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9995,
+     "contamination": 0.2577,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9977,
+     "contamination": 0.0019,
+     "nc": true
+    }
+   },
+   "tnf": {
+    "knn": {
+     "completeness": 0.9949,
+     "contamination": 0.2387,
+     "nc": false
+    },
+    "anchors": {
+     "completeness": 0.9995,
+     "contamination": 0.2577,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9888,
+     "contamination": 0.0507,
+     "nc": false
+    }
+   },
+   "depth": {
+    "knn": {
+     "completeness": 0.9955,
+     "contamination": 0.0005,
+     "nc": true
+    },
+    "anchors": {
+     "completeness": 0.9995,
+     "contamination": 0.2577,
+     "nc": false
+    },
+    "linear": {
+     "completeness": 0.9972,
+     "contamination": 0.0022,
+     "nc": true
+    }
+   }
+  }
+ ],
+ "seconds": 117
+}

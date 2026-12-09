@@ -4,6 +4,52 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D040 — 2026-12-09: selection and candidate surgery stay as they are; the pool is limited by the features, and recruitment of short contigs comes next
+
+**Decision.**
+- E061 ends with *change*: its best truth-free variant gains +7 NC over the
+  three dev sites (C1 in TNF + S4; GI 0, Oral +2, Skin +5), below its +12
+  keep bar. Nothing enters `src/binner`, and the default config is
+  unchanged.
+- S4 (DAS Tool with exact marker ties going to the lower misfit in v0's
+  kNN graph) stays a measured candidate. It gains on every site (+5),
+  raises purity on every site, and held on Skin, which was not used to
+  design it. It joins `src` only together with a later change to
+  selection or bins, measured end to end.
+- The next experiment is E062: recruitment of short contigs into finished
+  bins under the `sam` depth, with a likelihood test per bin (reads per
+  sample and 4-mer composition) instead of a distance.
+
+**Why.**
+- *Selection is near its truth-free limit.* What it still loses are exact
+  ties between versions of one genome, which markers cannot rank. The
+  graph ranks them only where the foreign contigs are another species.
+  Ranking marker-estimated NC candidates first, greedily or by a global
+  integer program, loses on Skin: marker estimates are too noisy at the NC
+  thresholds.
+- *Cleaning is limited by the features.* Truth-cleaned candidates would
+  add +91, but even true labels let v0's features separate only a quarter
+  (Oral) or a tenth (Skin) of the contaminated mixtures. Splits,
+  recursive Leiden and purification cannot do better.
+- *Recruitment has the largest measured headroom* (E059: +69 NC from
+  unbinned contigs ≥ 1 kb, +100 from 500 bp). Short-contig genomes are the
+  largest loss class under `sam` (137 of 352). E059's recruiter failed on
+  strains, and the `sam` depth has since lowered strain neighbours (E060;
+  D038's first condition).
+
+**Alternatives considered.**
+- *Promote S4 now.* It meets AGENTS.md's promotion rule (wins overall, no
+  site loses), but not E061's pre-registered +12. The rule stands.
+- *Read-pair links as new evidence.* They are absent on CAMI's
+  gold-standard assemblies (0.01–0.04% of pairs, mostly across genomes).
+  Revisit them on real assemblies.
+- *A better representation for Skin's species blobs.* E059 found no
+  learned metric of these inputs better than raw features, and the
+  taxonomy mode already reaches those genomes (Skin 232 NC).
+
+**Revisit** when a change to bins enters `src` (bundle S4 with it), or on
+real data, where read pairs and assembly graphs link contigs.
+
 ## D039 — 2026-12-09: `binner depth`, from stock strobealign's SAM with ties by alignment score, is the product's depth step; its depth keeps on Gastrointestinal and Oral
 
 **Decision.**

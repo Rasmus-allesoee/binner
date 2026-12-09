@@ -1,0 +1,115 @@
+{
+ "site": "cami2-gastrointestinal",
+ "samples": {
+  "S0": {
+   "templates": 16676192,
+   "linking_templates": 6691,
+   "linked_contig_pairs": 5937,
+   "pairs_both_eligible": 2391,
+   "pairs_both_eligible_3plus": 53,
+   "same_genome_share_eligible": 0.1409,
+   "same_genome_share_eligible_3plus": 0.0377,
+   "eligible_contigs_in_sample": 34843,
+   "eligible_contigs_with_3plus_link": 72
+  },
+  "S1": {
+   "templates": 16674744,
+   "linking_templates": 6163,
+   "linked_contig_pairs": 5609,
+   "pairs_both_eligible": 2055,
+   "pairs_both_eligible_3plus": 33,
+   "same_genome_share_eligible": 0.273,
+   "same_genome_share_eligible_3plus": 0.0303,
+   "eligible_contigs_in_sample": 27115,
+   "eligible_contigs_with_3plus_link": 15
+  },
+  "S10": {
+   "templates": 16674210,
+   "linking_templates": 3407,
+   "linked_contig_pairs": 3089,
+   "pairs_both_eligible": 1036,
+   "pairs_both_eligible_3plus": 18,
+   "same_genome_share_eligible": 0.1593,
+   "same_genome_share_eligible_3plus": 0.1111,
+   "eligible_contigs_in_sample": 4257,
+   "eligible_contigs_with_3plus_link": 2
+  },
+  "S11": {
+   "templates": 16670880,
+   "linking_templates": 6714,
+   "linked_contig_pairs": 6422,
+   "pairs_both_eligible": 551,
+   "pairs_both_eligible_3plus": 8,
+   "same_genome_share_eligible": 0.7114,
+   "same_genome_share_eligible_3plus": 0.125,
+   "eligible_contigs_in_sample": 38927,
+   "eligible_contigs_with_3plus_link": 2
+  },
+  "S12": {
+   "templates": 16671661,
+   "linking_templates": 1592,
+   "linked_contig_pairs": 1305,
+   "pairs_both_eligible": 253,
+   "pairs_both_eligible_3plus": 11,
+   "same_genome_share_eligible": 0.3162,
+   "same_genome_share_eligible_3plus": 0.2727,
+   "eligible_contigs_in_sample": 2932,
+   "eligible_contigs_with_3plus_link": 10
+  },
+  "S2": {
+   "templates": 16677066,
+   "linking_templates": 7274,
+   "linked_contig_pairs": 6367,
+   "pairs_both_eligible": 2419,
+   "pairs_both_eligible_3plus": 68,
+   "same_genome_share_eligible": 0.1228,
+   "same_genome_share_eligible_3plus": 0.1324,
+   "eligible_contigs_in_sample": 16967,
+   "eligible_contigs_with_3plus_link": 12
+  },
+  "S3": {
+   "templates": 16673976,
+   "linking_templates": 5263,
+   "linked_contig_pairs": 4814,
+   "pairs_both_eligible": 1867,
+   "pairs_both_eligible_3plus": 29,
+   "same_genome_share_eligible": 0.1569,
+   "same_genome_share_eligible_3plus": 0.069,
+   "eligible_contigs_in_sample": 12103,
+   "eligible_contigs_with_3plus_link": 3
+  },
+  "S4": {
+   "templates": 16672190,
+   "linking_templates": 2364,
+   "linked_contig_pairs": 2078,
+   "pairs_both_eligible": 632,
+   "pairs_both_eligible_3plus": 4,
+   "same_genome_share_eligible": 0.5,
+   "same_genome_share_eligible_3plus": 0.0,
+   "eligible_contigs_in_sample": 8371,
+   "eligible_contigs_with_3plus_link": 2
+  },
+  "S5": {
+   "templates": 16675112,
+   "linking_templates": 3668,
+   "linked_contig_pairs": 3177,
+   "pairs_both_eligible": 1446,
+   "pairs_both_eligible_3plus": 30,
+   "same_genome_share_eligible": 0.0788,
+   "same_genome_share_eligible_3plus": 0.0667,
+   "eligible_contigs_in_sample": 3962,
+   "eligible_contigs_with_3plus_link": 2
+  },
+  "S9": {
+   "templates": 16673194,
+   "linking_templates": 1801,
+   "linked_contig_pairs": 1422,
+   "pairs_both_eligible": 454,
+   "pairs_both_eligible_3plus": 6,
+   "same_genome_share_eligible": 0.2577,
+   "same_genome_share_eligible_3plus": 0.0,
+   "eligible_contigs_in_sample": 5239,
+   "eligible_contigs_with_3plus_link": 9
+  }
+ }
+}

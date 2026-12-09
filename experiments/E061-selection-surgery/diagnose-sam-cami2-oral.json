@@ -1,0 +1,2367 @@
+{
+ "site": "cami2-oral",
+ "baseline": "sam",
+ "run": "20261208T220303Z-915f6f",
+ "baseline_numbers": {
+  "nc": 225,
+  "nc_2kb": 257,
+  "pairs": 521,
+  "frag": 181,
+  "multi": 182,
+  "mq": 294,
+  "purity": 0.9588,
+  "assigned": 0.5167,
+  "bins": 788
+ },
+ "classes": {
+  "NC": 521,
+  "mid-contig": 26,
+  "contaminated": 30,
+  "twin": 47,
+  "short-contig": 69,
+  "in pool, not selected": 19,
+  "long-contig": 4
+ },
+ "selection_ceiling": {
+  "nc": 237,
+  "pairs": 539,
+  "replay_nc": 225
+ },
+ "in_pool": [
+  {
+   "pair": [
+    "S7",
+    "OTU_97.37776.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "nc_candidate": {
+    "name": "L40.20562",
+    "marker": {
+     "completeness": 92.5,
+     "contamination": 4.7,
+     "score": 0.8716,
+     "bp": 2088979,
+     "contigs": 205
+    },
+    "truth": {
+     "copy": 125,
+     "completeness": 0.9187,
+     "contamination": 0.0488
+    }
+   },
+   "nc_candidates": 5,
+   "estimated_nc": true,
+   "share_unselected": 0.0469,
+   "winner": {
+    "name": "L64.20562",
+    "score": 0.8863,
+    "completeness": 89.7,
+    "contamination": 0.9,
+    "bp": 1990993,
+    "trimmed": false,
+    "share_of_candidate": 0.9531,
+    "truth": {
+     "copy": 125,
+     "completeness": 0.8819,
+     "contamination": 0.0421
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.35376.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "nc_candidate": {
+    "name": "L8.102545",
+    "marker": {
+     "completeness": 94.4,
+     "contamination": 0.0,
+     "score": 0.9439,
+     "bp": 2072101,
+     "contigs": 350
+    },
+    "truth": {
+     "copy": 337,
+     "completeness": 0.9627,
+     "contamination": 0.0207
+    }
+   },
+   "nc_candidates": 25,
+   "estimated_nc": true,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L80.102545",
+    "score": 0.9439,
+    "completeness": 94.4,
+    "contamination": 0.0,
+    "bp": 2198411,
+    "trimmed": true,
+    "share_of_candidate": 1.0,
+    "truth": {
+     "copy": 337,
+     "completeness": 0.9774,
+     "contamination": 0.0629
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S13",
+    "OTU_97.23.1"
+   ],
+   "genome_nc_elsewhere": true,
+   "nc_candidate": {
+    "name": "L32.137985",
+    "marker": {
+     "completeness": 69.2,
+     "contamination": 1.9,
+     "score": 0.666,
+     "bp": 2010133,
+     "contigs": 280
+    },
+    "truth": {
+     "copy": 466,
+     "completeness": 0.9274,
+     "contamination": 0.0254
+    }
+   },
+   "nc_candidates": 3,
+   "estimated_nc": false,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L40.137985",
+    "score": 0.7075,
+    "completeness": 82.2,
+    "contamination": 9.3,
+    "bp": 2275290,
+    "trimmed": true,
+    "share_of_candidate": 1.0,
+    "truth": {
+     "copy": 466,
+     "completeness": 0.9545,
+     "contamination": 0.1138
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S15",
+    "OTU_97.29395.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L80.248953",
+    "marker": {
+     "completeness": 90.7,
+     "contamination": 0.0,
+     "score": 0.9065,
+     "bp": 2116689,
+     "contigs": 181
+    },
+    "truth": {
+     "copy": 747,
+     "completeness": 0.9285,
+     "contamination": 0.0478
+    }
+   },
+   "nc_candidates": 3,
+   "estimated_nc": true,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L88.248953",
+    "score": 0.9406,
+    "completeness": 97.2,
+    "contamination": 2.8,
+    "bp": 2216060,
+    "trimmed": false,
+    "share_of_candidate": 1.0,
+    "truth": {
+     "copy": 747,
+     "completeness": 0.9606,
+     "contamination": 0.0591
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S15",
+    "OTU_97.14639.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L58.272044",
+    "marker": {
+     "completeness": 93.5,
+     "contamination": 0.9,
+     "score": 0.9239,
+     "bp": 2101403,
+     "contigs": 470
+    },
+    "truth": {
+     "copy": 766,
+     "completeness": 0.9014,
+     "contamination": 0.0132
+    }
+   },
+   "nc_candidates": 1,
+   "estimated_nc": true,
+   "share_unselected": 0.0025,
+   "winner": {
+    "name": "L90.272044",
+    "score": 0.9239,
+    "completeness": 93.5,
+    "contamination": 0.9,
+    "bp": 2116606,
+    "trimmed": false,
+    "share_of_candidate": 0.9975,
+    "truth": {
+     "copy": 766,
+     "completeness": 0.8991,
+     "contamination": 0.0228
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.2083.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L5.379472",
+    "marker": {
+     "completeness": 85.0,
+     "contamination": 0.0,
+     "score": 0.8505,
+     "bp": 2152390,
+     "contigs": 539
+    },
+    "truth": {
+     "copy": 900,
+     "completeness": 0.9537,
+     "contamination": 0.039
+    }
+   },
+   "nc_candidates": 19,
+   "estimated_nc": false,
+   "share_unselected": 0.0007,
+   "winner": {
+    "name": "L41.379472",
+    "score": 0.8505,
+    "completeness": 85.0,
+    "contamination": 0.0,
+    "bp": 2675078,
+    "trimmed": false,
+    "share_of_candidate": 0.9993,
+    "truth": {
+     "copy": 900,
+     "completeness": 0.9612,
+     "contamination": 0.2206
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.6325.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L80.333881",
+    "marker": {
+     "completeness": 98.1,
+     "contamination": 1.9,
+     "score": 0.9605,
+     "bp": 2143416,
+     "contigs": 124
+    },
+    "truth": {
+     "copy": 988,
+     "completeness": 0.9598,
+     "contamination": 0.029
+    }
+   },
+   "nc_candidates": 4,
+   "estimated_nc": true,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L80.333881",
+    "score": 0.9605,
+    "completeness": 98.1,
+    "contamination": 1.9,
+    "bp": 1991906,
+    "trimmed": true,
+    "share_of_candidate": 0.9293,
+    "truth": {
+     "copy": 988,
+     "completeness": 0.89,
+     "contamination": 0.0313
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.38106.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "nc_candidate": {
+    "name": "L0.374201",
+    "marker": {
+     "completeness": 100.0,
+     "contamination": 0.0,
+     "score": 1.0,
+     "bp": 2172893,
+     "contigs": 1
+    },
+    "truth": {
+     "copy": 1095,
+     "completeness": 1.0,
+     "contamination": 0.0
+    }
+   },
+   "nc_candidates": 1,
+   "estimated_nc": true,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "G.570",
+    "score": 1.0,
+    "completeness": 100.0,
+    "contamination": 0.0,
+    "bp": 2324403,
+    "trimmed": false,
+    "share_of_candidate": 1.0,
+    "truth": {
+     "copy": 1095,
+     "completeness": 1.0,
+     "contamination": 0.0652
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.44267.1"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L59.408877",
+    "marker": {
+     "completeness": 87.9,
+     "contamination": 0.9,
+     "score": 0.8674,
+     "bp": 2083090,
+     "contigs": 645
+    },
+    "truth": {
+     "copy": 1153,
+     "completeness": 0.9147,
+     "contamination": 0.0463
+    }
+   },
+   "nc_candidates": 13,
+   "estimated_nc": false,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L73.408877",
+    "score": 0.8674,
+    "completeness": 87.9,
+    "contamination": 0.9,
+    "bp": 2150081,
+    "trimmed": false,
+    "share_of_candidate": 1.0,
+    "truth": {
+     "copy": 1153,
+     "completeness": 0.9201,
+     "contamination": 0.0706
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.32420.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "nc_candidate": {
+    "name": "L0.405834",
+    "marker": {
+     "completeness": 93.5,
+     "contamination": 0.0,
+     "score": 0.9346,
+     "bp": 2303134,
+     "contigs": 283
+    },
+    "truth": {
+     "copy": 1177,
+     "completeness": 0.9883,
+     "contamination": 0.044
+    }
+   },
+   "nc_candidates": 44,
+   "estimated_nc": true,
+   "share_unselected": 0.0038,
+   "winner": {
+    "name": "L33.405834",
+    "score": 0.9346,
+    "completeness": 93.5,
+    "contamination": 0.0,
+    "bp": 2330118,
+    "trimmed": false,
+    "share_of_candidate": 0.9962,
+    "truth": {
+     "copy": 1177,
+     "completeness": 0.9898,
+     "contamination": 0.0536
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.2610.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L50.437249",
+    "marker": {
+     "completeness": 87.9,
+     "contamination": 0.9,
+     "score": 0.8674,
+     "bp": 1995534,
+     "contigs": 246
+    },
+    "truth": {
+     "copy": 1240,
+     "completeness": 0.9047,
+     "contamination": 0.0208
+    }
+   },
+   "nc_candidates": 1,
+   "estimated_nc": false,
+   "share_unselected": 0.0366,
+   "winner": {
+    "name": "L24.437249",
+    "score": 0.8785,
+    "completeness": 87.9,
+    "contamination": 0.0,
+    "bp": 1940534,
+    "trimmed": false,
+    "share_of_candidate": 0.9634,
+    "truth": {
+     "copy": 1240,
+     "completeness": 0.8985,
+     "contamination": 0.0
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.23341.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L7.446925",
+    "marker": {
+     "completeness": 90.7,
+     "contamination": 4.7,
+     "score": 0.8522,
+     "bp": 2850880,
+     "contigs": 327
+    },
+    "truth": {
+     "copy": 1250,
+     "completeness": 0.9238,
+     "contamination": 0.0273
+    }
+   },
+   "nc_candidates": 8,
+   "estimated_nc": true,
+   "share_unselected": 0.0074,
+   "winner": {
+    "name": "L61.446925",
+    "score": 0.8522,
+    "completeness": 90.7,
+    "contamination": 4.7,
+    "bp": 2936923,
+    "trimmed": false,
+    "share_of_candidate": 0.992,
+    "truth": {
+     "copy": 1250,
+     "completeness": 0.9268,
+     "contamination": 0.0527
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.43108.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L4.429611",
+    "marker": {
+     "completeness": 90.7,
+     "contamination": 1.9,
+     "score": 0.8848,
+     "bp": 2610140,
+     "contigs": 322
+    },
+    "truth": {
+     "copy": 1311,
+     "completeness": 0.9798,
+     "contamination": 0.0124
+    }
+   },
+   "nc_candidates": 33,
+   "estimated_nc": true,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L27.429611",
+    "score": 0.8848,
+    "completeness": 90.7,
+    "contamination": 1.9,
+    "bp": 2870035,
+    "trimmed": false,
+    "share_of_candidate": 1.0,
+    "truth": {
+     "copy": 1311,
+     "completeness": 0.9835,
+     "contamination": 0.0985
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.13257.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L36.440785",
+    "marker": {
+     "completeness": 92.5,
+     "contamination": 1.9,
+     "score": 0.9098,
+     "bp": 2222300,
+     "contigs": 271
+    },
+    "truth": {
+     "copy": 1318,
+     "completeness": 0.971,
+     "contamination": 0.0469
+    }
+   },
+   "nc_candidates": 21,
+   "estimated_nc": true,
+   "share_unselected": 0.0061,
+   "winner": {
+    "name": "L75.440785",
+    "score": 0.9098,
+    "completeness": 92.5,
+    "contamination": 1.9,
+    "bp": 2294856,
+    "trimmed": false,
+    "share_of_candidate": 0.9914,
+    "truth": {
+     "copy": 1318,
+     "completeness": 0.9832,
+     "contamination": 0.0654
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.26911.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "G4.499",
+    "marker": {
+     "completeness": 96.3,
+     "contamination": 0.9,
+     "score": 0.9521,
+     "bp": 6818186,
+     "contigs": 7
+    },
+    "truth": {
+     "copy": 1343,
+     "completeness": 0.9622,
+     "contamination": 0.0
+    }
+   },
+   "nc_candidates": 2,
+   "estimated_nc": true,
+   "share_unselected": 0.1975,
+   "winner": {
+    "name": "G.480",
+    "score": 0.9626,
+    "completeness": 96.3,
+    "contamination": 0.0,
+    "bp": 5471728,
+    "trimmed": false,
+    "share_of_candidate": 0.8025,
+    "truth": {
+     "copy": 1343,
+     "completeness": 0.7722,
+     "contamination": 0.0
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.142.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L40.518408",
+    "marker": {
+     "completeness": 73.8,
+     "contamination": 0.0,
+     "score": 0.7383,
+     "bp": 3323942,
+     "contigs": 1145
+    },
+    "truth": {
+     "copy": 1387,
+     "completeness": 0.9023,
+     "contamination": 0.0116
+    }
+   },
+   "nc_candidates": 6,
+   "estimated_nc": false,
+   "share_unselected": 0.0092,
+   "winner": {
+    "name": "L43.518408",
+    "score": 0.7477,
+    "completeness": 74.8,
+    "contamination": 0.0,
+    "bp": 3304435,
+    "trimmed": false,
+    "share_of_candidate": 0.9908,
+    "truth": {
+     "copy": 1387,
+     "completeness": 0.8966,
+     "contamination": 0.012
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.5089.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "L7.494110",
+    "marker": {
+     "completeness": 83.2,
+     "contamination": 8.4,
+     "score": 0.729,
+     "bp": 1479154,
+     "contigs": 353
+    },
+    "truth": {
+     "copy": 1458,
+     "completeness": 0.9248,
+     "contamination": 0.0498
+    }
+   },
+   "nc_candidates": 9,
+   "estimated_nc": false,
+   "share_unselected": 0.0,
+   "winner": {
+    "name": "L6.494110",
+    "score": 0.729,
+    "completeness": 83.2,
+    "contamination": 8.4,
+    "bp": 1490147,
+    "trimmed": false,
+    "share_of_candidate": 0.9979,
+    "truth": {
+     "copy": 1458,
+     "completeness": 0.9301,
+     "contamination": 0.0515
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "contaminated"
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.37776.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "nc_candidate": {
+    "name": "L72.495061",
+    "marker": {
+     "completeness": 86.9,
+     "contamination": 4.7,
+     "score": 0.8135,
+     "bp": 2060390,
+     "contigs": 229
+    },
+    "truth": {
+     "copy": 1543,
+     "completeness": 0.9067,
+     "contamination": 0.0485
+    }
+   },
+   "nc_candidates": 2,
+   "estimated_nc": false,
+   "share_unselected": 0.1099,
+   "winner": {
+    "name": "L89.495061",
+    "score": 0.8295,
+    "completeness": 91.6,
+    "contamination": 7.5,
+    "bp": 1911520,
+    "trimmed": false,
+    "share_of_candidate": 0.8883,
+    "truth": {
+     "copy": 1543,
+     "completeness": 0.8427,
+     "contamination": 0.0468
+    },
+    "estimated_nc": false
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.20031.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "nc_candidate": {
+    "name": "G4.347",
+    "marker": {
+     "completeness": 100.0,
+     "contamination": 0.9,
+     "score": 0.9897,
+     "bp": 6815179,
+     "contigs": 4
+    },
+    "truth": {
+     "copy": 1611,
+     "completeness": 1.0,
+     "contamination": 0.0
+    }
+   },
+   "nc_candidates": 2,
+   "estimated_nc": true,
+   "share_unselected": 0.5221,
+   "winner": {
+    "name": "G.332",
+    "score": 0.9907,
+    "completeness": 99.1,
+    "contamination": 0.0,
+    "bp": 3257085,
+    "trimmed": false,
+    "share_of_candidate": 0.4779,
+    "truth": {
+     "copy": 1611,
+     "completeness": 0.4779,
+     "contamination": 0.0
+    },
+    "estimated_nc": true
+   },
+   "reason": "same copy",
+   "same_copy_fault": "incomplete"
+  }
+ ],
+ "in_pool_summary": {
+  "pairs": 19,
+  "reasons": {
+   "same copy/incomplete": 8,
+   "same copy/contaminated": 11
+  },
+  "genomes_not_nc_anywhere": 13,
+  "nc_candidate_estimated_nc": 12,
+  "winner_estimated_nc": 11,
+  "winner_scored_higher": 19
+ },
+ "contaminated": [
+  {
+   "pair": [
+    "S6",
+    "OTU_97.44061.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L1.8",
+   "marker": {
+    "completeness": 100.0,
+    "contamination": 99.1,
+    "score": -0.0617,
+    "bp": 4354637,
+    "contigs": 166
+   },
+   "cover": 0.9995,
+   "contamination": 0.5429,
+   "partner": {
+    "genome": "OTU_97.23363.0",
+    "share": 0.5026,
+    "contigs": 75,
+    "median_length": 23626,
+    "same_species": false,
+    "families": 101,
+    "families_shared": 100
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9995,
+      "contamination": 0.0751
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9995,
+      "contamination": 0.0785
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9995,
+      "contamination": 0.1049
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S6",
+    "OTU_97.16729.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L0.6938",
+   "marker": {
+    "completeness": 100.0,
+    "contamination": 377.6,
+    "score": -1.4822,
+    "bp": 10296803,
+    "contigs": 381
+   },
+   "cover": 0.9481,
+   "contamination": 0.8286,
+   "partner": {
+    "genome": "OTU_97.23363.0",
+    "share": 0.2126,
+    "contigs": 75,
+    "median_length": 23626,
+    "same_species": false,
+    "families": 101,
+    "families_shared": 93
+   },
+   "c1": {
+    "v0": {
+     "k": 5,
+     "nc": true,
+     "best": {
+      "completeness": 0.9358,
+      "contamination": 0.005
+     }
+    },
+    "tnf": {
+     "k": 5,
+     "nc": true,
+     "best": {
+      "completeness": 0.9358,
+      "contamination": 0.005
+     }
+    },
+    "depth": {
+     "k": 5,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S6",
+    "OTU_97.360.1"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L0.6938",
+   "marker": {
+    "completeness": 100.0,
+    "contamination": 377.6,
+    "score": -1.4822,
+    "bp": 10296803,
+    "contigs": 381
+   },
+   "cover": 0.9986,
+   "contamination": 0.7885,
+   "partner": {
+    "genome": "OTU_97.23363.0",
+    "share": 0.2126,
+    "contigs": 75,
+    "median_length": 23626,
+    "same_species": false,
+    "families": 101,
+    "families_shared": 98
+   },
+   "c1": {
+    "v0": {
+     "k": 5,
+     "nc": true,
+     "best": {
+      "completeness": 0.9946,
+      "contamination": 0.0089
+     }
+    },
+    "tnf": {
+     "k": 5,
+     "nc": true,
+     "best": {
+      "completeness": 0.9937,
+      "contamination": 0.0089
+     }
+    },
+    "depth": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.5978,
+      "contamination": 0.3817
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S6",
+    "OTU_97.28595.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L40.4634",
+   "marker": {
+    "completeness": 98.1,
+    "contamination": 26.2,
+    "score": 0.6905,
+    "bp": 2787440,
+    "contigs": 515
+   },
+   "cover": 0.9908,
+   "contamination": 0.28,
+   "partner": {
+    "genome": "OTU_97.23667.0",
+    "share": 0.2573,
+    "contigs": 446,
+    "median_length": 1401,
+    "same_species": true,
+    "families": 28,
+    "families_shared": 28
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S7",
+    "OTU_97.18127.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.66162",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 428.0,
+    "score": -1.7099,
+    "bp": 13391353,
+    "contigs": 7906
+   },
+   "cover": 0.9084,
+   "contamination": 0.8809,
+   "partner": {
+    "genome": "OTU_97.5805.0",
+    "share": 0.0719,
+    "contigs": 627,
+    "median_length": 1361,
+    "same_species": false,
+    "families": 32,
+    "families_shared": 29
+   },
+   "c1": {
+    "v0": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.8873,
+      "contamination": 0.2781
+     }
+    },
+    "tnf": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.3724,
+      "contamination": 0.8592
+     }
+    },
+    "depth": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.8873,
+      "contamination": 0.2788
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.25442.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "candidate": "L88.69405",
+   "marker": {
+    "completeness": 89.7,
+    "contamination": 9.3,
+    "score": 0.788,
+    "bp": 2192642,
+    "contigs": 482
+   },
+   "cover": 0.9201,
+   "contamination": 0.1285,
+   "partner": {
+    "genome": "OTU_97.43007.0",
+    "share": 0.0759,
+    "contigs": 127,
+    "median_length": 1209,
+    "same_species": true,
+    "families": 6,
+    "families_shared": 6
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.32946.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.86223",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 683.2,
+    "score": -3.0139,
+    "bp": 15896136,
+    "contigs": 6807
+   },
+   "cover": 0.9214,
+   "contamination": 0.8941,
+   "partner": {
+    "genome": "OTU_97.976.0",
+    "share": 0.1084,
+    "contigs": 263,
+    "median_length": 4814,
+    "same_species": false,
+    "families": 81,
+    "families_shared": 75
+   },
+   "c1": {
+    "v0": {
+     "k": 8,
+     "nc": false,
+     "best": {
+      "completeness": 0.6908,
+      "contamination": 0.5197
+     }
+    },
+    "tnf": {
+     "k": 8,
+     "nc": false,
+     "best": {
+      "completeness": 0.5303,
+      "contamination": 0.8005
+     }
+    },
+    "depth": {
+     "k": 8,
+     "nc": false,
+     "best": {
+      "completeness": 0.6908,
+      "contamination": 0.5201
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.14835.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L56.76773",
+   "marker": {
+    "completeness": 100.0,
+    "contamination": 439.3,
+    "score": -1.7794,
+    "bp": 14509147,
+    "contigs": 7187
+   },
+   "cover": 0.9598,
+   "contamination": 0.8433,
+   "partner": {
+    "genome": "OTU_97.29547.0",
+    "share": 0.1078,
+    "contigs": 698,
+    "median_length": 1836,
+    "same_species": false,
+    "families": 70,
+    "families_shared": 62
+   },
+   "c1": {
+    "v0": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.9504,
+      "contamination": 0.4983
+     }
+    },
+    "tnf": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.6316,
+      "contamination": 0.6803
+     }
+    },
+    "depth": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.9455,
+      "contamination": 0.5149
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.1906.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "candidate": "L48.95403",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 75.7,
+    "score": 0.2046,
+    "bp": 3270583,
+    "contigs": 414
+   },
+   "cover": 0.9247,
+   "contamination": 0.5379,
+   "partner": {
+    "genome": "OTU_97.44769.0",
+    "share": 0.3789,
+    "contigs": 166,
+    "median_length": 5899,
+    "same_species": true,
+    "families": 71,
+    "families_shared": 65
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.8305,
+      "contamination": 0.341
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.8518,
+      "contamination": 0.4596
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.8305,
+      "contamination": 0.3416
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S8",
+    "OTU_97.41395.1"
+   ],
+   "genome_nc_elsewhere": true,
+   "candidate": "L56.92968",
+   "marker": {
+    "completeness": 97.2,
+    "contamination": 29.0,
+    "score": 0.6483,
+    "bp": 2121391,
+    "contigs": 397
+   },
+   "cover": 0.9814,
+   "contamination": 0.2475,
+   "partner": {
+    "genome": "OTU_97.9740.1",
+    "share": 0.2287,
+    "contigs": 303,
+    "median_length": 1441,
+    "same_species": true,
+    "families": 29,
+    "families_shared": 29
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S13",
+    "OTU_97.4925.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.150682",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 1007.5,
+    "score": -4.6354,
+    "bp": 20163250,
+    "contigs": 8508
+   },
+   "cover": 0.9295,
+   "contamination": 0.9247,
+   "partner": {
+    "genome": "OTU_97.8405.0",
+    "share": 0.0767,
+    "contigs": 169,
+    "median_length": 7409,
+    "same_species": false,
+    "families": 72,
+    "families_shared": 65
+   },
+   "c1": {
+    "v0": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.6356,
+      "contamination": 0.3725
+     }
+    },
+    "tnf": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.1746,
+      "contamination": 0.8799
+     }
+    },
+    "depth": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.6363,
+      "contamination": 0.3811
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S15",
+    "OTU_97.27797.1"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.261201",
+   "marker": {
+    "completeness": 97.2,
+    "contamination": 121.5,
+    "score": -0.1144,
+    "bp": 5782495,
+    "contigs": 2190
+   },
+   "cover": 0.9622,
+   "contamination": 0.624,
+   "partner": {
+    "genome": "OTU_97.14114.0",
+    "share": 0.2014,
+    "contigs": 639,
+    "median_length": 1584,
+    "same_species": true,
+    "families": 41,
+    "families_shared": 38
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9393,
+      "contamination": 0.4177
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.7528,
+      "contamination": 0.5958
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9393,
+      "contamination": 0.4177
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S15",
+    "OTU_97.6437.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L56.254297",
+   "marker": {
+    "completeness": 78.5,
+    "contamination": 10.3,
+    "score": 0.6551,
+    "bp": 4999899,
+    "contigs": 1192
+   },
+   "cover": 0.9546,
+   "contamination": 0.2187,
+   "partner": {
+    "genome": "OTU_97.27900.0",
+    "share": 0.1814,
+    "contigs": 460,
+    "median_length": 1670,
+    "same_species": true,
+    "families": 35,
+    "families_shared": 11
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.32128.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.334999",
+   "marker": {
+    "completeness": 98.1,
+    "contamination": 186.9,
+    "score": -0.5133,
+    "bp": 20765134,
+    "contigs": 8246
+   },
+   "cover": 0.972,
+   "contamination": 0.6608,
+   "partner": {
+    "genome": "OTU_97.1043.1",
+    "share": 0.2812,
+    "contigs": 2411,
+    "median_length": 1997,
+    "same_species": true,
+    "families": 79,
+    "families_shared": 78
+   },
+   "c1": {
+    "v0": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.8434,
+      "contamination": 0.3321
+     }
+    },
+    "tnf": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.4936,
+      "contamination": 0.6434
+     }
+    },
+    "depth": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.7819,
+      "contamination": 0.3602
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.41224.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "candidate": "L88.350842",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 419.6,
+    "score": -1.6792,
+    "bp": 12196981,
+    "contigs": 7068
+   },
+   "cover": 0.9563,
+   "contamination": 0.8553,
+   "partner": {
+    "genome": "OTU_97.34565.0",
+    "share": 0.1403,
+    "contigs": 708,
+    "median_length": 2027,
+    "same_species": false,
+    "families": 75,
+    "families_shared": 69
+   },
+   "c1": {
+    "v0": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.8793,
+      "contamination": 0.2687
+     }
+    },
+    "tnf": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.4914,
+      "contamination": 0.6826
+     }
+    },
+    "depth": {
+     "k": 5,
+     "nc": false,
+     "best": {
+      "completeness": 0.8793,
+      "contamination": 0.2686
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S16",
+    "OTU_97.40059.0"
+   ],
+   "genome_nc_elsewhere": true,
+   "candidate": "L88.354283",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 157.9,
+    "score": -0.3028,
+    "bp": 6234945,
+    "contigs": 2555
+   },
+   "cover": 0.9508,
+   "contamination": 0.6678,
+   "partner": {
+    "genome": "OTU_97.27695.0",
+    "share": 0.2463,
+    "contigs": 573,
+    "median_length": 2198,
+    "same_species": true,
+    "families": 65,
+    "families_shared": 48
+   },
+   "c1": {
+    "v0": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.8755,
+      "contamination": 0.4154
+     }
+    },
+    "tnf": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.7469,
+      "contamination": 0.5864
+     }
+    },
+    "depth": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.8755,
+      "contamination": 0.4124
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.29722.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L32.403710",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 77.6,
+    "score": 0.133,
+    "bp": 3804987,
+    "contigs": 412
+   },
+   "cover": 0.9661,
+   "contamination": 0.5053,
+   "partner": {
+    "genome": "OTU_97.28688.0",
+    "share": 0.4414,
+    "contigs": 185,
+    "median_length": 7060,
+    "same_species": false,
+    "families": 86,
+    "families_shared": 83
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9661,
+      "contamination": 0.2638
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9661,
+      "contamination": 0.1131
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9661,
+      "contamination": 0.3006
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.837.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L48.410742",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 901.9,
+    "score": -4.113,
+    "bp": 22902025,
+    "contigs": 6073
+   },
+   "cover": 0.9682,
+   "contamination": 0.9237,
+   "partner": {
+    "genome": "OTU_97.43007.1",
+    "share": 0.0835,
+    "contigs": 165,
+    "median_length": 7562,
+    "same_species": false,
+    "families": 75,
+    "families_shared": 66
+   },
+   "c1": {
+    "v0": {
+     "k": 10,
+     "nc": false,
+     "best": {
+      "completeness": 0.7276,
+      "contamination": 0.3795
+     }
+    },
+    "tnf": {
+     "k": 10,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 10,
+     "nc": false,
+     "best": {
+      "completeness": 0.7086,
+      "contamination": 0.3763
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.30649.1"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.399130",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 1045.8,
+    "score": -4.8327,
+    "bp": 26091293,
+    "contigs": 6785
+   },
+   "cover": 0.9002,
+   "contamination": 0.9374,
+   "partner": {
+    "genome": "OTU_97.43007.1",
+    "share": 0.0756,
+    "contigs": 175,
+    "median_length": 7490,
+    "same_species": false,
+    "families": 100,
+    "families_shared": 81
+   },
+   "c1": {
+    "v0": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.3773,
+      "contamination": 0.8006
+     }
+    },
+    "tnf": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.1621,
+      "contamination": 0.8661
+     }
+    },
+    "depth": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.3773,
+      "contamination": 0.8122
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.23602.1"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L56.410742",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 1215.0,
+    "score": -5.6785,
+    "bp": 28499237,
+    "contigs": 7247
+   },
+   "cover": 0.9066,
+   "contamination": 0.938,
+   "partner": {
+    "genome": "OTU_97.43007.1",
+    "share": 0.0685,
+    "contigs": 167,
+    "median_length": 7896,
+    "same_species": false,
+    "families": 98,
+    "families_shared": 64
+   },
+   "c1": {
+    "v0": {
+     "k": 14,
+     "nc": false,
+     "best": {
+      "completeness": 0.35,
+      "contamination": 0.7855
+     }
+    },
+    "tnf": {
+     "k": 14,
+     "nc": false,
+     "best": {
+      "completeness": 0.3899,
+      "contamination": 0.6836
+     }
+    },
+    "depth": {
+     "k": 14,
+     "nc": false,
+     "best": {
+      "completeness": 0.3261,
+      "contamination": 0.7977
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.23847.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L50.403950",
+   "marker": {
+    "completeness": 96.3,
+    "contamination": 86.9,
+    "score": 0.1319,
+    "bp": 5175782,
+    "contigs": 1448
+   },
+   "cover": 0.9141,
+   "contamination": 0.6676,
+   "partner": {
+    "genome": "OTU_97.32764.1",
+    "share": 0.4236,
+    "contigs": 318,
+    "median_length": 5006,
+    "same_species": false,
+    "families": 96,
+    "families_shared": 63
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.1944,
+      "contamination": 0.6955
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.1292.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L88.399130",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 1045.8,
+    "score": -4.8327,
+    "bp": 26091293,
+    "contigs": 6785
+   },
+   "cover": 0.9685,
+   "contamination": 0.9312,
+   "partner": {
+    "genome": "OTU_97.43007.1",
+    "share": 0.0756,
+    "contigs": 175,
+    "median_length": 7490,
+    "same_species": false,
+    "families": 100,
+    "families_shared": 99
+   },
+   "c1": {
+    "v0": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.6907,
+      "contamination": 0.5242
+     }
+    },
+    "tnf": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.5111,
+      "contamination": 0.7928
+     }
+    },
+    "depth": {
+     "k": 12,
+     "nc": false,
+     "best": {
+      "completeness": 0.6942,
+      "contamination": 0.5298
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.32764.1"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L41.398736",
+   "marker": {
+    "completeness": 96.3,
+    "contamination": 86.0,
+    "score": 0.1308,
+    "bp": 5210995,
+    "contigs": 1464
+   },
+   "cover": 0.9717,
+   "contamination": 0.5777,
+   "partner": {
+    "genome": "OTU_97.23847.0",
+    "share": 0.3281,
+    "contigs": 338,
+    "median_length": 4005,
+    "same_species": false,
+    "families": 61,
+    "families_shared": 60
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9656,
+      "contamination": 0.4637
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.8467,
+      "contamination": 0.5201
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9679,
+      "contamination": 0.4653
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S17",
+    "OTU_97.688.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L48.410742",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 901.9,
+    "score": -4.113,
+    "bp": 22902025,
+    "contigs": 6073
+   },
+   "cover": 0.9799,
+   "contamination": 0.9212,
+   "partner": {
+    "genome": "OTU_97.43007.1",
+    "share": 0.0835,
+    "contigs": 165,
+    "median_length": 7562,
+    "same_species": false,
+    "families": 75,
+    "families_shared": 71
+   },
+   "c1": {
+    "v0": {
+     "k": 10,
+     "nc": false,
+     "best": {
+      "completeness": 0.6628,
+      "contamination": 0.2534
+     }
+    },
+    "tnf": {
+     "k": 10,
+     "nc": false,
+     "best": {
+      "completeness": 0.4184,
+      "contamination": 0.8155
+     }
+    },
+    "depth": {
+     "k": 10,
+     "nc": false,
+     "best": {
+      "completeness": 0.6175,
+      "contamination": 0.5875
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.43518.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L56.434688",
+   "marker": {
+    "completeness": 96.3,
+    "contamination": 37.4,
+    "score": 0.5485,
+    "bp": 6349712,
+    "contigs": 1769
+   },
+   "cover": 0.9798,
+   "contamination": 0.3574,
+   "partner": {
+    "genome": "OTU_97.26568.0",
+    "share": 0.3559,
+    "contigs": 1286,
+    "median_length": 1489,
+    "same_species": true,
+    "families": 41,
+    "families_shared": 38
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.26306.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L82.432954",
+   "marker": {
+    "completeness": 96.3,
+    "contamination": 86.0,
+    "score": 0.0958,
+    "bp": 4904337,
+    "contigs": 616
+   },
+   "cover": 0.9744,
+   "contamination": 0.5506,
+   "partner": {
+    "genome": "OTU_97.26895.0",
+    "share": 0.4815,
+    "contigs": 295,
+    "median_length": 6030,
+    "same_species": false,
+    "families": 80,
+    "families_shared": 75
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.7569,
+      "contamination": 0.0031
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.5125,
+      "contamination": 0.5115
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.7514,
+      "contamination": 0.0031
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S18",
+    "OTU_97.26895.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L58.443230",
+   "marker": {
+    "completeness": 97.2,
+    "contamination": 93.5,
+    "score": 0.0258,
+    "bp": 4888197,
+    "contigs": 616
+   },
+   "cover": 0.9445,
+   "contamination": 0.5142,
+   "partner": {
+    "genome": "OTU_97.26306.0",
+    "share": 0.4435,
+    "contigs": 255,
+    "median_length": 6749,
+    "same_species": false,
+    "families": 86,
+    "families_shared": 83
+   },
+   "c1": {
+    "v0": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9445,
+      "contamination": 0.2579
+     }
+    },
+    "tnf": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.53,
+      "contamination": 0.4686
+     }
+    },
+    "depth": {
+     "k": 2,
+     "nc": false,
+     "best": {
+      "completeness": 0.9445,
+      "contamination": 0.2623
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.23.1"
+   ],
+   "genome_nc_elsewhere": true,
+   "candidate": "L48.476854",
+   "marker": {
+    "completeness": 88.8,
+    "contamination": 29.0,
+    "score": 0.5788,
+    "bp": 2414064,
+    "contigs": 743
+   },
+   "cover": 0.9087,
+   "contamination": 0.2141,
+   "partner": {
+    "genome": "OTU_97.34565.0",
+    "share": 0.0866,
+    "contigs": 95,
+    "median_length": 1860,
+    "same_species": false,
+    "families": 10,
+    "families_shared": 8
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.40690.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L56.451248",
+   "marker": {
+    "completeness": 99.1,
+    "contamination": 215.0,
+    "score": -0.6218,
+    "bp": 19834288,
+    "contigs": 9784
+   },
+   "cover": 0.9672,
+   "contamination": 0.7198,
+   "partner": {
+    "genome": "OTU_97.3317.0",
+    "share": 0.2573,
+    "contigs": 2430,
+    "median_length": 1761,
+    "same_species": false,
+    "families": 71,
+    "families_shared": 64
+   },
+   "c1": {
+    "v0": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.8726,
+      "contamination": 0.4792
+     }
+    },
+    "tnf": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.5711,
+      "contamination": 0.6661
+     }
+    },
+    "depth": {
+     "k": 3,
+     "nc": false,
+     "best": {
+      "completeness": 0.8623,
+      "contamination": 0.4608
+     }
+    }
+   }
+  },
+  {
+   "pair": [
+    "S19",
+    "OTU_97.24659.0"
+   ],
+   "genome_nc_elsewhere": false,
+   "candidate": "L40.463011",
+   "marker": {
+    "completeness": 100.0,
+    "contamination": 6.5,
+    "score": 0.928,
+    "bp": 9802048,
+    "contigs": 1327
+   },
+   "cover": 0.9995,
+   "contamination": 0.2592,
+   "partner": {
+    "genome": "OTU_97.35552.0",
+    "share": 0.2431,
+    "contigs": 1039,
+    "median_length": 1928,
+    "same_species": true,
+    "families": 5,
+    "families_shared": 5
+   },
+   "c1": {
+    "v0": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "tnf": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    },
+    "depth": {
+     "k": 0,
+     "nc": false,
+     "best": null
+    }
+   }
+  }
+ ],
+ "contaminated_summary": {
+  "pairs": 30,
+  "genomes_not_nc_anywhere": 24,
+  "partner_same_species": 10,
+  "partner_share_median": 0.2126,
+  "partner_contigs_median": 279.0,
+  "partner_median_length_median": 4409.5,
+  "marker_contamination_over_5": 30,
+  "partner_without_markers": 0,
+  "c1_split_at_all": {
+   "v0": 23,
+   "tnf": 23,
+   "depth": 23
+  },
+  "c1_nc": {
+   "v0": 2,
+   "tnf": 2,
+   "depth": 0
+  }
+ },
+ "surgery_ceiling": {
+  "cleaned_candidates": 47547,
+  "dastool": {
+   "nc": 264,
+   "nc_2kb": 322,
+   "pairs": 580,
+   "frag": 225,
+   "multi": 226,
+   "mq": 365,
+   "purity": 0.9835,
+   "assigned": 0.5452,
+   "bins": 855
+  },
+  "selection_ceiling": {
+   "nc": 271,
+   "pairs": 593
+  }
+ },
+ "seconds": 674
+}
