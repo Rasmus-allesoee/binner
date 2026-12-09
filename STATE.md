@@ -161,8 +161,9 @@ on the binning tool itself.
 > that bin explains it far better than every other bin and an "unbinned
 > genome" background, with calibrated rejection. Compare against the
 > distance recruiter and against published recruiters (QuickBin's
-> residue, CompleteBin's short-contig handling). Research newly released
-> tools first.
+> residue, CompleteBin v4's short-contig handling). Research newly released
+> tools first. Use the
+> [October 21, 2026 CompleteBin preprint](https://www.biorxiv.org/content/10.1101/2025.04.20.649691v4.full).
 > 4. If a recruiter wins offline, put it in `src/binner` behind a config
 > key on a branch `exp/E062-...`, together with E061's S4 tie-break if the
 > two combine. Confirm end to end with logged runs (the Mac, or one Spot
