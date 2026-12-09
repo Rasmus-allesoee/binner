@@ -289,7 +289,7 @@ first:**
      bp). Recruiting to the nearest bin centre fails on strains (9–42%
      precision), so recruitment, and a learned recruiter, follow the depth
      step.
-   - *The depth step (E060, D039): keep on Gastrointestinal and Oral.*
+   - *The depth step (E060, D039): keep; Skin confirmed it.*
      `binner depth` streams stock strobealign's SAM with secondary
      alignments and keeps each pair's placements tied at the best alignment
      score. Its 1/n and per-assembly EM columns (`sam`) give Oral 225 NC
@@ -297,8 +297,9 @@ first:**
      strains differ (Oral), strain neighbours fall by 9% and the other
      wrong neighbours by 20%; Gastrointestinal's near-identical twins do not
      move. It is the product's depth step. It maps 3–8× slower than
-     `--aemb`. It becomes the working depth once Skin is checked (the
-     owner's call). Upstream depth work stops here for now.
+     `--aemb`. Skin gives 203 against 198, so `sam` is the working depth
+     on all three dev sites: 603 NC against 580 (`files.depth_sam`).
+     Upstream depth work stops here for now.
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards;

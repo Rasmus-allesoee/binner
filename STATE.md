@@ -32,8 +32,8 @@ never drop useful, valid information to meet it (AGENTS.md).
     not move.
   - It maps 3–8× slower than `--aemb`; the alignment scores are the gain.
   - `binner depth` is the product's depth step and is merged.
-  - The owner stopped Skin's mapping (2 of 10 samples done). Skin decides
-    whether `sam` replaces D037's working depth.
+  - Skin confirmed it (job 4, 2026-12-09): 203 NC against 198. **`sam` is
+    the working depth on all three dev sites: 603 NC, +23 against 580.**
 
 **v0** (`configs/default.yaml`, D032, reference-free):
 - marker genes (SemiBin2's 107-family panel);
@@ -59,8 +59,8 @@ never drop useful, valid information to meet it (AGENTS.md).
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Gastrointestinal | 168 | 175 | 175 | 181 | 182 |
 | Oral | 202 | 207 | **225** | 211 | 229 |
-| Skin | 194 | 198 | not run | 232 | 194 |
-| **Three sites** | **564** (631 at ≥ 2 kb) | **580** (647) | — | **624** (702) | **605** (661) |
+| Skin | 194 | 198 | **203** | 232 | 194 |
+| **Three sites** | **564** (631 at ≥ 2 kb) | **580** (647) | **603** (669) | **624** (702) | **605** (661) |
 
 - SemiBin2 gives 451 on the three dev sites (491 at ≥ 2 kb). MAM targets:
   v0 114 against 87.
@@ -88,11 +88,13 @@ lies in "in pool, not selected" and "contaminated".
 - `configs/default.yaml` = `configs/e053.yaml` (digest `60372490793e`).
   D032 dev runs: Oral `20261204T132329Z-b9b5db`, GI
   `20261204T130250Z-6a80b3`, Skin `20261204T130828Z-765515`.
-- Working-depth runs (E058 beside): GI `20261206T135630Z-96eba0`, Oral
+- D037's working-depth runs (E058 beside): GI `20261206T135630Z-96eba0`, Oral
   `20261206T123118Z-145df8`, Skin `20261206T132519Z-a311b2`.
-- `sam`-depth runs (E060): GI `20261208T160347Z-6e755e`, Oral
-  `20261208T220303Z-915f6f`; `card+sam-em`: GI `20261208T162727Z-e2f17a`,
-  Oral `20261208T222630Z-8cc1d2`.
+- **Working-depth runs now (`sam`, E060, D039):** GI
+  `20261208T160347Z-6e755e`, Oral `20261208T220303Z-915f6f`, Skin
+  `20261209T031447Z-1bf778`. Pass `--depth data/<site>/depth-sam.tsv.gz`
+  (`files.depth_sam`). `card+sam-em`: GI `20261208T162727Z-e2f17a`, Oral
+  `20261208T222630Z-8cc1d2`.
 - Reference-assisted: `configs/e055-taxonomy.yaml`; runs GI
   `20261205T133547Z-b76ad4`, Oral `20261205T134243Z-8e8524`, Skin
   `20261205T052636Z-07e846`.
@@ -100,12 +102,6 @@ lies in "in pool, not selected" and "contaminated".
   them with Metabuli (D035; about $4) and makes their depth with `binner
   depth` (D039).
 - **Nothing in flight.** The VM is TERMINATED, and no job disk is left.
-- **Open decision (owner): Skin's `sam` depth.** Eight samples left to map
-  plus one v0 run: about 4 hours, about $4. `vm-e060.sh rest BUDGET sam 200
-  cami2-skin` resumes from the bucket. Skin's twins are the most distinct
-  of the three sites (78% shared 31-mers), so it is the site most likely to
-  gain. A Skin loss of no more than 3 against 198 makes `sam` the working
-  depth (D039).
 - Bucket additions: `binner/runs/E060/` (4.4 GB) holds per-sample classes
   and depth for GI and Oral, Skin's S1 and S13, the merged tables, and the
   v0 run folders.
@@ -127,9 +123,8 @@ lies in "in pool, not selected" and "contaminated".
 ## Cloud
 
 - Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU; SSD quota 812 GB.
-- The binner repo's VM jobs have used about $72 (E060: about $5.10).
-- Plan the remaining credits: Skin's `sam` depth if the owner wants it
-  (about $4), M3's milestone job (Metabuli, test-site mapping with `binner
+- The binner repo's VM jobs have used about $75 (E060: about $8.50).
+- Plan the remaining credits: M3's milestone job (Metabuli, test-site mapping with `binner
   depth` and runs, about $8–12), and E061's end-to-end check (about $2).
 - D026: credits go to our binner, Spot for every job, external tools only
   when a claim needs them.

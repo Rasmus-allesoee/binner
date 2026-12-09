@@ -25,6 +25,11 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   Running Skin is the owner's decision. Until then, D037's depth stays the
   three-site reference (580 NC). The GI and Oral tables are in the bucket
   (`binner/runs/E060/<site>/depth-sam.tsv.gz`).
+  - *Update 2026-12-09, after E060's job 4:* Skin gives 203 NC against
+    198 (rule: at least 195). **`sam` is the working depth on all three
+    dev sites: 603 NC, H3 = +23 against 580** (669 at ≥ 2 kb). The three
+    cards name `files.depth_sam`. Pass it with `binbench run --depth
+    data/<site>/depth-sam.tsv.gz`.
 - Upstream depth work stops here for now (the owner, 2026-12-08). The next
   experiments improve the binning tool itself.
 

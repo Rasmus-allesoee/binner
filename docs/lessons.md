@@ -505,6 +505,12 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   higher cap.
 - **Timing slices predict the job.** One million pairs per site, mapped
   on 32 threads, estimated Oral at 1.5 hours; it took 1.85.
+- **Distinct strains alone did not predict the gain.** Skin's missed twins
+  are the most distinct (78% shared 31-mers against Oral's 82%), yet Skin
+  gained 5 NC against Oral's 18 (job 4). Skin also has the largest tie
+  sets (6.6% of its slice's pairs had more than 100 tied placements),
+  which `-M 200` may truncate; this was not measured. Treat a single
+  precondition measure as a hint for ordering sites, not as a forecast.
 
 ## Where dl_binner ended
 

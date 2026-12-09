@@ -1,7 +1,7 @@
 # E060 — A truth-free depth step from stock strobealign: ties by alignment score
 
-Status: done · Verdict: keep on Gastrointestinal and Oral (D039); Skin is the owner's call
-Branch: `exp/E060-alignment-score-depth`, merged · Datasets: `cami2-gastrointestinal`, `cami2-oral` (multi-split, dev); `cami2-skin` mapped in part
+Status: done · Verdict: keep (D039); Skin confirmed it, and `sam` is the working depth on all three dev sites
+Branch: `exp/E060-alignment-score-depth`, merged · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
 
 ## Question
 
@@ -460,7 +460,28 @@ partner's coverage. The per-assembly EM converged on S6 in 302
 iterations. The plain column moves more against the card's here than on
 Gastrointestinal (Pearson 0.95 against 0.98).
 
-### Step 4: mapping speed, the stock SAM route against `--aemb`
+### Step 4: Skin (job 4)
+
+Job 4 (`20261208t235356z-e060-skin`, commit `9dce630`, Spot
+n2-standard-32, 23:55–03:32 UTC) mapped Skin's other eight samples at
+`-M 200`, merged the table with S1's and S13's from the bucket, and ran v0
+once with `sam` (run `20261209T031447Z-1bf778`):
+
+| Skin | NC | NC ≥ 2 kb | NC pairs | MQ | purity | assigned |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| D032 (card) | 194 | | | | | |
+| working (D037, `20261206T132519Z-a311b2`) | 198 | 224 | 359 | 267 | 0.9607 | 0.590 |
+| `sam` | **203** | 228 | 375 | 266 | 0.9617 | 0.609 |
+
+- **The rule says replace:** 203 ≥ 195. `sam` becomes the working depth
+  on all three dev sites.
+- **Three sites:** 175 + 225 + 203 = **603 NC** against the working
+  depth's 580: H3 = **+23** (keep ≥ +11), and no site loses. At ≥ 2 kb,
+  669 against 647.
+- Skin gains less than Oral (+5 against +18) but more pairs (+16):
+  its genomes are recovered in more samples.
+
+### Step 5: mapping speed, the stock SAM route against `--aemb`
 
 Each sample is timed end to end: the reads stream from the bucket through
 `rapidgzip` into strobealign, two samples at a time on n2-standard-32.
@@ -475,7 +496,7 @@ E060):
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Gastrointestinal (100) | 10 | 239–906 s | 110–211 s | 2.2–4.3× (median 3.4) | 2.5–5.5× (median 4.1) |
 | Oral (200) | 10 | 1,057–1,673 s | 347–443 s | 3.0–3.8× (median 3.3) | 4.3–6.2× (median 5.1) |
-| Skin (200) | 2 (S1, S13) | 2,620–2,817 s | 388–397 s | 6.6–7.3× | 10.4–11.9× |
+| Skin (200) | 10 | 1,429–3,619 s | 260–453 s | 5.5–8.0× (median 7.3) | 8.8–13.4× (median 12.2) |
 
 - **The cost is strobealign's.** `binner depth` adds 5–24% to the pipe:
   it parses about 1.8 million SAM records per second per thread and keeps
@@ -487,8 +508,9 @@ E060):
   (`-M 100`, smaller tie sets) and largest on Skin, whose slice had 6.6%
   of its pairs with more than 100 tied placements.
 - **What it costs per site** (wall clock on 32 vCPUs, ten samples): 53
-  minutes for Gastrointestinal, 1 hour 51 minutes for Oral, and about 3.9
-  hours for Skin (estimated from its first two samples). E057's `--aemb`
+  minutes for Gastrointestinal, 1 hour 51 minutes for Oral, and about 4.0
+  hours for Skin (47 minutes for S1 and S13 in job 2, 3 hours 17 minutes
+  for the other eight in job 4). E057's `--aemb`
   took about 15, 33 and 34 minutes. On real data with more samples, this
   is the depth step's dominant cost.
 - *A faster route exists in principle:* E057's patch makes `--aemb` write
@@ -519,6 +541,9 @@ before any Oral run:
   31-mers), and leave Gastrointestinal's near-identical twins (99.5%) as
   they were. The gate's ratio measure, the strain share of wrong
   neighbours, did not show it; strain neighbours per contig did.
+- **Skin (added 2026-12-09, after job 4).** Skin gives 203 NC against 198,
+  so `sam` is the working depth on all three dev sites: 603 NC, H3 = +23
+  (Step 4). The paragraph below is kept as it was written before job 4.
 - **Skin.** By the revised rule, a keep makes Skin the owner's decision,
   because replacing the working depth needs the whole dev suite. The
   reason given for dropping Skin was that it would likely show what
@@ -527,7 +552,7 @@ before any Oral run:
   E057), so it is the site most likely to gain. Skin's remaining eight
   samples and one `sam` v0 run would take about 4 hours (about $4; S1 and
   S13 are mapped already; the job resumes from the bucket).
-- **Speed.** The SAM route maps 3–8× slower than `--aemb` (Step 4), and
+- **Speed.** The SAM route maps 3–8× slower than `--aemb` (Step 5), and
   that is the price of the gain. The alignment scores come only from
   aligning every tied placement, and the fast chain-score ties are
   E058's depth (207 on Oral). The upstream strobealign pull request the
@@ -539,7 +564,9 @@ before any Oral run:
   `main`, with numba as a dependency. The default config is unchanged.
 - The working depth stays D037's (580 NC over three sites) until Skin is
   checked. Then `sam` replaces it if Skin loses no more than 3 NC against
-  198, and the cards gain `files.depth_sam`.
+  198, and the cards gain `files.depth_sam`. *Done 2026-12-09:* Skin gave 203, `sam`
+  is the working depth (603 NC), and the three cards name
+  `files.depth_sam`.
 - Upstream depth work stops here for now (the owner, 2026-12-08).
 
 **Next (recommended): E061, recover the genomes v0's pool already holds:
@@ -557,13 +584,15 @@ offline on the logged pools.
 
 ## Errors and costs
 
-- **Cloud cost:** about $5.10 of Spot n2-standard-32 time, all Free Trial
+- **Cloud cost:** about $8.50 of Spot n2-standard-32 time, all Free Trial
   credits (estimated at $0.93 per hour, not billed figures):
   - job 1 (Gastrointestinal mapping and timing slices): 1.0 hour, about
     $1;
   - job 2 (Oral and part of Skin), stopped by the owner after 3.6 hours:
     about $3.30;
-  - job 3 (Oral's two v0 runs): 49 minutes, about $0.80.
+  - job 3 (Oral's two v0 runs): 49 minutes, about $0.80;
+  - job 4 (Skin's other eight samples and one v0 run): 3.6 hours, about
+    $3.40 (estimated at 3.9 hours, $3.70).
 
   The Mac's downloads (a slice of reads, Oral's table and S6's classes)
   were under 1 GB.
