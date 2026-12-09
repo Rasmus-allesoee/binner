@@ -22,6 +22,7 @@ files:
   split_depth: split_depth
   taxonomy: taxonomy/metabuli-gtdb226-taxa.tsv.gz
   depth_card_asm_em: depth-card-asm-em.tsv.gz
+  depth_sam: depth-sam.tsv.gz
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
@@ -76,3 +77,16 @@ notes: >
   20261206T135630Z-96eba0). sha256
   337c1af6fab92f3c9fcd1badc566e7fab8cd38a44c8433a77ecc7106d358527d (21,177,648
   bytes).
+  The `sam` depth, the working depth on the multi-split dev sites (E060,
+  D039): depth-sam.tsv.gz holds ten 1/n columns, then ten <sample>_asm_em
+  columns. For both, each sample's read pairs keep their placements tied at
+  the best alignment score (stock strobealign 0.20.0 -N -1 -M 100, streamed
+  into `binner depth sample`, then `binner depth merge`): 1/n splits a pair's
+  bases over its tied contigs, and asm_em gives them to every assembly with a
+  tied placement and splits them inside it by EM. It is truth-free and made by
+  the product's own depth step. Made by job 20261208t150359z-e060-gi (commit ce54d85),
+  experiments/E060-alignment-score-depth/vm-e060.sh. v0 (D032's config) with
+  it gives 175 NC (run 20261208T160347Z-6e755e). sha256
+  9c730a5231eb335581f6a18cea7d7db14e0e8178eda3545d524e744d80f177f5 (17,866,211
+  bytes); sha256 of its uncompressed content
+  ea27a30944b3d08badd1cc5646499e6a8f1a3fa967070aeeb59878c61a0125d2.
