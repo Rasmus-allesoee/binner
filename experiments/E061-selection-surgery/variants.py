@@ -7,12 +7,13 @@ For one multi-split dev site and a baseline (`common.BASELINES`):
 1. Checks: DAS Tool replayed on the run's pool reproduces the run's bins, and
    `selection.ranked_dastool` with DAS Tool's own order gives exactly the same bins.
 2. Each variant: a pool (the run's, or the run's plus surgery candidates) and a selector
-   (DAS Tool, S1, S2, S3). Scored with the harness's evaluator: NC on all contigs, at
+   (DAS Tool, S1-S5). Scored with the harness's evaluator: NC on all contigs, at
    >= 2 kb, pairs, MQ, purity, assigned; and the genomes it gains and loses against the
    baseline, by the baseline's loss class (E054's classes).
 
 Usage: pixi run python experiments/E061-selection-surgery/variants.py SITE [--baseline sam]
-       [--only NAME ...]
+       [--only NAME ...]   (a variant name such as C2+S2-global, or a pool name such as C2)
+       [--selectors NAME ...]   (selector names, such as S4-misfit-ties)
 Output: variants-<baseline>-<site>.json next to this script (merged with earlier runs),
 and a summary on stdout.
 """
@@ -29,20 +30,76 @@ import common as C
 import numpy as np
 import selection as S
 import surgery as X
+from scipy import sparse
 
+from binner.graph import knn, knn_edges
 from binner.select import dastool
 
 
-def selectors() -> dict:
-    return {
+def selectors(site=None) -> dict:
+    """The selectors by name; S2b, S4 and S5 need the site (S4 and S5 its kNN graph)."""
+    out = {
         "dastool": dastool,
         "S1-nc-first": partial(S.ranked_dastool, rank=S.nc_first),
         "S2-global": S.global_nc,
         "S3-nc-first-by-size": partial(S.ranked_dastool, rank=S.nc_first_by_size),
     }
+    if site is not None:
+        misfit = _Lazy(lambda: S.Misfit(*knn_graph(site), site.lengths))
+        out |= {
+            "S2b-global-lex": partial(S.global_nc, lexicographic=True),
+            "S4-misfit-ties": lambda *a, **k: S.ranked_dastool(*a, **k, tie=misfit()),
+            "S5-global-misfit": lambda *a, **k: S.global_nc(*a, **k, lexicographic=True,
+                                                             third=misfit()),
+        }  # fmt: skip
+    return out
 
 
-SURGERY = ("C1-v0", "C1-tnf", "C1-depth", "C3", "C4")
+class _Lazy:
+    """Build an expensive object on first use only."""
+
+    def __init__(self, make):
+        self.make, self.value = make, None
+
+    def __call__(self):
+        if self.value is None:
+            self.value = self.make()
+        return self.value
+
+
+SURGERY = ("C1-v0", "C1-tnf", "C1-depth", "C2", "C3", "C4")
+
+
+def knn_graph(site, threads: int = 8) -> tuple[sparse.csr_matrix, np.ndarray]:
+    """v0's per-sample kNN graph (the pipeline's k, exact) as a symmetric distance matrix,
+    and each contig's sample-graph median distance (Leiden's scale); cached."""
+    path = C.SCRATCH / site.name / f"knn-{site.run.record['run_id']}.npz"
+    run = site.run
+    if path.exists():
+        z = np.load(path)
+        u, v, d, scale = z["u"], z["v"], z["d"], z["scale"]
+    else:
+        x = np.hstack([site.tnf, site.dep]).astype(np.float32)
+        us, vs, ds = [], [], []
+        scale = np.zeros(len(run.ids))
+        for s in range(len(run.sample_names)):
+            idx = np.flatnonzero(run.samples == s)
+            if len(idx) < 2:
+                continue
+            lu, lv, ld = knn_edges(*knn(x[idx], min(run.config.knn_k, len(idx) - 1),
+                                        threads=threads))  # fmt: skip
+            us.append(idx[lu])
+            vs.append(idx[lv])
+            ds.append(ld)
+            scale[idx] = np.median(ld)
+        u, v, d = np.concatenate(us), np.concatenate(vs), np.concatenate(ds)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, u=u, v=v, d=d, scale=scale)
+    n = len(run.ids)
+    adjacency = sparse.csr_matrix((np.concatenate([d, d]), (np.concatenate([u, v]),
+                                                            np.concatenate([v, u]))),
+                                  shape=(n, n))  # fmt: skip
+    return adjacency, scale
 
 
 def surgery_pool(site, kind: str) -> list:
@@ -50,6 +107,7 @@ def surgery_pool(site, kind: str) -> list:
     v0 = np.hstack([site.tnf, site.dep])
     space = {"C1-v0": v0, "C1-tnf": site.tnf, "C1-depth": site.dep}
     table = C.hr.marker_table(site.run) if kind.startswith("C1") else None
+    adjacency, scale = knn_graph(site) if kind == "C2" else (None, None)
     min_bp = site.run.config.min_bin_bp
     out, seen = [], set()
     t0 = time.perf_counter()
@@ -61,6 +119,9 @@ def surgery_pool(site, kind: str) -> list:
         seen.add(key)
         if kind.startswith("C1"):
             parts = X.semibin_split(table, space[kind], site.lengths, m)
+        elif kind == "C2":
+            parts = X.recursive_leiden(site.counts, adjacency, float(scale[m[0]]),
+                                       site.lengths, m, min_bp)  # fmt: skip
         elif kind == "C3":
             parts = X.purify(site.counts, v0, site.lengths, m)
         else:
@@ -92,7 +153,8 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("site")
     p.add_argument("--baseline", default="sam", choices=sorted(C.BASELINES))
-    p.add_argument("--only", nargs="*", help="variant names to run (default: all)")
+    p.add_argument("--only", nargs="*", help="variant or pool names to run (default: all)")
+    p.add_argument("--selectors", nargs="*", help="selector names to run (default: all)")
     a = p.parse_args()
     t0 = time.perf_counter()
     site = C.load(a.site, a.baseline)
@@ -114,9 +176,11 @@ def main() -> None:
     variants = out.setdefault("variants", {})
     built: dict = {}
     for pool_name, make in pools.items():
-        for sel_name, selector in selectors().items():
+        for sel_name, selector in selectors(site).items():
             name = f"{pool_name}+{sel_name}"
-            if name == "pool+dastool" or (a.only and name not in a.only):
+            if name == "pool+dastool" or (a.only and not {name, pool_name} & set(a.only)):
+                continue
+            if a.selectors and sel_name not in a.selectors:
                 continue
             t1 = time.perf_counter()
             if pool_name not in built:

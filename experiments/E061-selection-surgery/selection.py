@@ -12,7 +12,19 @@ stay DAS Tool's: they read the DAS Tool score, whatever the order.
 - `nc_first_by_size` (S3): the same, but the estimated-NC bins larger first.
 - `global_nc` (S2): per sample, an integer program (HiGHS) picks the disjoint set of
   estimated-NC candidates with the most members (ties by DAS Tool score); DAS Tool then
-  picks from the rest, trimmed of the chosen contigs.
+  picks from the rest, trimmed of the chosen contigs. Its first run put the tie-break in
+  the objective as 1e-3 x score, below HiGHS's default relative gap (1e-4), so the
+  tie-break was not enforced (`lexicographic=False` keeps that run reproducible).
+  `lexicographic=True` (S2b) solves in three stages: the most candidates, then the
+  largest total DAS Tool score, then the third key (DAS Tool's: the largest total size).
+- `Misfit` (S4, S5): a candidate's misfit in v0's kNN graph (k = 100, every edge,
+  weight exp(-d / the sample's median d), as the Leiden grid at bandwidth 1). A member
+  misfits when less than half its edge weight stays in the candidate, an outsider when
+  more than half its edge weight goes into it; misfit = bp of both, over the
+  candidate's bp. A version that misses its genome's own contigs has misfit outsiders;
+  a version carrying another genome's contigs has misfit members.
+- S4: DAS Tool, but exact score ties go to the lower misfit (then size, then N50).
+- S5: S2b with the lowest total misfit as the third key.
 """
 
 from __future__ import annotations
@@ -70,8 +82,13 @@ def ranked_dastool(
     lengths: np.ndarray,
     params: DasToolParams | None = None,
     rank: Callable[[DasToolParams], Rank] | None = None,
+    tie: Callable[[np.ndarray], float] | None = None,
 ) -> tuple[list[Selected], dict]:
-    """DAS Tool's cherry pick with a pluggable pick order (see the module docstring)."""
+    """DAS Tool's cherry pick with a pluggable pick order (see the module docstring).
+
+    With `tie`, the live candidates that share the top's first rank key (DAS Tool's
+    order: an exact score tie) go to the lowest `tie(members)` first.
+    """
     p = params or DasToolParams()
     key = (rank or dastool_rank)(p)
     n_families = counts.shape[1]
@@ -123,11 +140,35 @@ def ranked_dastool(
         rescore(name)
     selected: list[Selected] = []
     post = 0
+    tie_cost: dict[tuple[str, int], float] = {}
+
+    def valid(entry) -> bool:
+        return entry[-1] == version[entry[-2]] and entry[-2] in evals
+
+    def cost(entry) -> float:
+        k = (entry[-2], entry[-1])
+        if k not in tie_cost:
+            members = live[entry[-2]]
+            tie_cost[k] = tie(np.fromiter(members, dtype=np.int64, count=len(members)))
+        return tie_cost[k]
+
     while heap:
         item = heapq.heappop(heap)
-        name, v = item[-2], item[-1]
-        if v != version[name] or name not in evals:
+        if not valid(item):
             continue
+        if tie is not None:
+            group = [item]
+            while heap and heap[0][0] == item[0]:
+                other = heapq.heappop(heap)
+                if valid(other):
+                    group.append(other)
+            if len(group) > 1:
+                best = min(group, key=lambda e: (cost(e), e))
+                for e in group:
+                    if e is not best:
+                        heapq.heappush(heap, e)
+                item = best
+        name = item[-2]
         q, score, bin_n50, size = evals[name]
         if not (score > min(0.0, p.score_threshold) and post <= p.max_iter_post_threshold):
             if rank is None:
@@ -159,13 +200,25 @@ def ranked_dastool(
     return selected, {"selected": len(selected), "picks_below_threshold": post}
 
 
+def _solve(c: np.ndarray, constraints: list) -> np.ndarray:
+    result = milp(c=c, constraints=constraints, integrality=np.ones(len(c)),
+                  bounds=Bounds(0, 1), options={"mip_rel_gap": 0.0})  # fmt: skip
+    if not result.success:
+        raise RuntimeError(result.message)
+    return result.x > 0.5
+
+
 def global_nc(
     candidates: Sequence[tuple[str, np.ndarray]],
     counts: sparse.csr_matrix,
     lengths: np.ndarray,
     params: DasToolParams | None = None,
+    lexicographic: bool = False,
+    third: Callable[[np.ndarray], float] | None = None,
 ) -> tuple[list[Selected], dict]:
-    """S2: the most disjoint estimated-NC candidates (integer program), then DAS Tool."""
+    """S2 (S2b, S5): the most disjoint estimated-NC candidates (integer program), then
+    DAS Tool on the trimmed rest. With `lexicographic`, exact stages (module docstring);
+    `third(members)` is minimised in the last stage (default: minus the size)."""
     p = params or DasToolParams()
     n_families = counts.shape[1]
     seen, chosen_from = set(), []
@@ -188,15 +241,28 @@ def global_nc(
                                       shape=(counts.shape[0], n))  # fmt: skip
         shared = np.asarray(by_contig.sum(axis=1)).ravel() > 1
         scores = np.array([s for _, _, _, s in chosen_from])
-        objective = -(1.0 + 1e-3 * scores)  # most bins first, then DAS Tool score
         constraints = []
         if shared.any():
             constraints.append(LinearConstraint(by_contig[shared], -np.inf, 1))
-        result = milp(c=objective, constraints=constraints, integrality=np.ones(n),
-                      bounds=Bounds(0, 1))  # fmt: skip
-        if not result.success:
-            raise RuntimeError(result.message)
-        for i in np.flatnonzero(result.x > 0.5):
+        if not lexicographic:
+            objective = -(1.0 + 1e-3 * scores)  # most bins first, then DAS Tool score
+            result = milp(c=objective, constraints=constraints, integrality=np.ones(n),
+                          bounds=Bounds(0, 1))  # fmt: skip
+            if not result.success:
+                raise RuntimeError(result.message)
+            x = result.x > 0.5
+        else:
+            ones = np.ones(n)
+            most = int(_solve(-ones, constraints).sum())
+            constraints.append(LinearConstraint(ones, most, np.inf))
+            best = float(scores[_solve(-scores, constraints)].sum())
+            constraints.append(LinearConstraint(scores, best - 1e-6, np.inf))
+            if third is None:
+                key = -np.array([lengths[m].sum() for _, m, _, _ in chosen_from]) / 1e6
+            else:
+                key = np.array([third(m) for _, m, _, _ in chosen_from])
+            x = _solve(key, constraints)
+        for i in np.flatnonzero(x):
             name, members, q, score = chosen_from[i]
             ls = lengths[members]
             picked.append(Selected(name, members, q, score, n50(ls), int(ls.sum()), False))
@@ -209,3 +275,36 @@ def global_nc(
             rest.append((name, keep))
     more, stats = dastool(rest, counts, lengths, p)
     return picked + more, {"global": len(picked), **stats}
+
+
+class Misfit:
+    """S4, S5: a candidate's misfit in v0's kNN graph (module docstring).
+
+    `adjacency` holds the per-sample kNN graph's squared distances (symmetric), `scale`
+    each contig's sample median of them.
+    """
+
+    def __init__(self, adjacency: sparse.csr_matrix, scale: np.ndarray, lengths: np.ndarray):
+        a = adjacency.tocoo()
+        w = np.exp(-a.data / scale[a.row])
+        self.weights = sparse.csr_matrix((w, (a.row, a.col)), shape=a.shape)
+        self.total = np.asarray(self.weights.sum(axis=1)).ravel()
+        self.lengths = lengths.astype(np.float64)
+
+    def __call__(self, members: np.ndarray) -> float:
+        members = np.unique(np.asarray(members, dtype=np.int64))
+        rows = self.weights[members].tocoo()
+        if rows.nnz == 0:
+            return 0.0
+        cols, inverse = np.unique(rows.col, return_inverse=True)
+        into = np.bincount(inverse, weights=rows.data)
+        pos = np.searchsorted(members, cols)
+        inside = (pos < len(members)) & (members[np.minimum(pos, len(members) - 1)] == cols)
+        member_into = np.zeros(len(members))
+        member_into[pos[inside]] = into[inside]
+        bad_members = member_into < 0.5 * self.total[members]
+        out = cols[~inside]
+        bad_out = into[~inside] > 0.5 * self.total[out]
+        bp = self.lengths[members].sum()
+        return float((self.lengths[members][bad_members].sum()
+                      + self.lengths[out][bad_out].sum()) / bp)  # fmt: skip

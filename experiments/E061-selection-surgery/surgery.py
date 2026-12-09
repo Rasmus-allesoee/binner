@@ -15,6 +15,14 @@ lengths and v0's features. The diagnosis and the offline variants call them.
   present once (the trusted core). Each step that changes something gives a candidate.
 - `drop_short_redundant` (C4): CompleteBin's rule. In a candidate with 5-10% marker
   contamination, drop the contigs under 2.5 kb that carry a duplicated family.
+- `recursive_leiden` (C2): for a candidate with more than 4 duplicated families (E053's
+  tolerance), RBER Leiden (the pipeline's: node sizes are contig lengths, edge weights
+  exp(-d / scale), the sample graph's median distance as scale) on the candidate's
+  induced kNN subgraph, at the pipeline's resolutions in rising order. Each
+  resolution's parts of at least `min_bp` become candidates; it stops at the first
+  resolution where no such part duplicates more than 4 families. RBER's resolution is
+  relative to the graph's density, so on a candidate's subgraph it adapts to the local
+  density, unlike the global grid.
 """
 
 from __future__ import annotations
@@ -109,3 +117,47 @@ def drop_short_redundant(counts: sparse.csr_matrix, lengths: np.ndarray,
     if not drop.any() or drop.all():
         return []
     return [members[~drop]]
+
+
+TOLERANCE = 4
+RESOLUTIONS = (1.0, 5.0, 10.0, 30.0, 50.0, 70.0, 90.0, 110.0)
+
+
+def duplicated_families(counts: sparse.csr_matrix, members: np.ndarray) -> int:
+    per_family = np.asarray(counts[members].sum(axis=0)).ravel()
+    return int((per_family > 1).sum())
+
+
+def recursive_leiden(counts: sparse.csr_matrix, adjacency: sparse.csr_matrix, scale: float,
+                     lengths: np.ndarray, members: np.ndarray, min_bp: int) -> list:  # fmt: skip
+    """C2: parts of a candidate from Leiden on its induced subgraph (module docstring)."""
+    import igraph
+    import leidenalg
+
+    if duplicated_families(counts, members) <= TOLERANCE:
+        return []
+    sub = adjacency[members][:, members].tocoo()
+    keep = sub.row < sub.col
+    if not keep.any():
+        return []
+    graph = igraph.Graph(n=len(members), directed=False)
+    graph.add_edges(np.column_stack([sub.row[keep], sub.col[keep]]).astype(np.int64))
+    weights = np.exp(-sub.data[keep] / scale).tolist()
+    sizes = [int(s) for s in lengths[members]]
+    out = []
+    for resolution in RESOLUTIONS:
+        partition = leidenalg.RBERVertexPartition(
+            graph, weights=weights, node_sizes=sizes, resolution_parameter=resolution
+        )
+        optimiser = leidenalg.Optimiser()
+        optimiser.consider_comms = leidenalg.ALL_NEIGH_COMMS
+        optimiser.refine_consider_comms = leidenalg.ALL_NEIGH_COMMS
+        optimiser.set_rng_seed(0)
+        optimiser.optimise_partition(partition, n_iterations=-1)
+        labels = np.asarray(partition.membership)
+        parts = [members[labels == k] for k in np.unique(labels)]
+        parts = [p for p in parts if lengths[p].sum() >= min_bp and len(p) < len(members)]
+        out.extend(parts)
+        if all(duplicated_families(counts, p) <= TOLERANCE for p in parts):
+            break
+    return out

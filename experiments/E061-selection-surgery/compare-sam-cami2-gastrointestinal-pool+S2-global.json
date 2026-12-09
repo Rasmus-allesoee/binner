@@ -1,0 +1,753 @@
+{
+ "site": "cami2-gastrointestinal",
+ "pool": "pool",
+ "selector": "S2-global",
+ "gained": [
+  {
+   "pair": [
+    "S0",
+    "OTU_97.38148.1"
+   ],
+   "genome_nc_other": false,
+   "copy_bp": 4133738,
+   "baseline": [
+    {
+     "bin": "G.1068",
+     "share_of_copy": 1.0,
+     "marker": [
+      100.0,
+      0.0,
+      1.0
+     ],
+     "truth": [
+      1.0,
+      0.053,
+      true
+     ],
+     "bp": 4365016,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "G.1052",
+     "share_of_copy": 1.0,
+     "marker": [
+      100.0,
+      0.0,
+      1.0
+     ],
+     "truth": [
+      1.0,
+      0.0267,
+      true
+     ],
+     "bp": 4247007,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S2",
+    "OTU_97.43129.1"
+   ],
+   "genome_nc_other": false,
+   "copy_bp": 4791757,
+   "baseline": [
+    {
+     "bin": "L80.70170",
+     "share_of_copy": 0.9942,
+     "marker": [
+      95.3,
+      0.0,
+      0.9533
+     ],
+     "truth": [
+      0.9942,
+      0.0867,
+      true
+     ],
+     "bp": 5216044,
+     "trimmed": false
+    },
+    {
+     "bin": "L57.74777",
+     "share_of_copy": 0.0002,
+     "marker": [
+      53.3,
+      0.9,
+      0.5175
+     ],
+     "truth": [
+      0.7016,
+      0.1864,
+      false
+     ],
+     "bp": 2611980,
+     "trimmed": true
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L4.70170",
+     "share_of_copy": 0.9688,
+     "marker": [
+      95.3,
+      0.0,
+      0.9533
+     ],
+     "truth": [
+      0.9688,
+      0.0016,
+      true
+     ],
+     "bp": 4649435,
+     "trimmed": false
+    },
+    {
+     "bin": "L57.74777",
+     "share_of_copy": 0.0002,
+     "marker": [
+      53.3,
+      0.9,
+      0.5175
+     ],
+     "truth": [
+      0.7024,
+      0.1862,
+      false
+     ],
+     "bp": 2614337,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S3",
+    "OTU_97.27694.0"
+   ],
+   "genome_nc_other": false,
+   "copy_bp": 2398168,
+   "baseline": [
+    {
+     "bin": "L81.88986",
+     "share_of_copy": 0.9986,
+     "marker": [
+      93.5,
+      0.0,
+      0.9346
+     ],
+     "truth": [
+      0.9986,
+      0.0576,
+      true
+     ],
+     "bp": 2541321,
+     "trimmed": false
+    },
+    {
+     "bin": "L89.85439",
+     "share_of_copy": 0.0005,
+     "marker": [
+      85.0,
+      0.9,
+      0.8392
+     ],
+     "truth": [
+      0.9425,
+      0.0055,
+      false
+     ],
+     "bp": 2306210,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L4.88986",
+     "share_of_copy": 0.997,
+     "marker": [
+      93.5,
+      0.0,
+      0.9346
+     ],
+     "truth": [
+      0.997,
+      0.0047,
+      true
+     ],
+     "bp": 2402057,
+     "trimmed": false
+    },
+    {
+     "bin": "L49.85439",
+     "share_of_copy": 0.0005,
+     "marker": [
+      85.0,
+      0.9,
+      0.8392
+     ],
+     "truth": [
+      0.9445,
+      0.0084,
+      false
+     ],
+     "bp": 2318019,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S3",
+    "OTU_97.30976.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 1274063,
+   "baseline": [
+    {
+     "bin": "G.1086",
+     "share_of_copy": 1.0,
+     "marker": [
+      98.1,
+      0.0,
+      0.9813
+     ],
+     "truth": [
+      1.0,
+      0.1138,
+      true
+     ],
+     "bp": 1437695,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L0.80238",
+     "share_of_copy": 1.0,
+     "marker": [
+      98.1,
+      0.0,
+      0.9813
+     ],
+     "truth": [
+      1.0,
+      0.0,
+      true
+     ],
+     "bp": 1274063,
+     "trimmed": false
+    }
+   ]
+  }
+ ],
+ "lost": [
+  {
+   "pair": [
+    "S1",
+    "OTU_97.5710.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 4144686,
+   "baseline": [
+    {
+     "bin": "L0.40509",
+     "share_of_copy": 0.9973,
+     "marker": [
+      97.2,
+      5.6,
+      0.9151
+     ],
+     "truth": [
+      0.9973,
+      0.0,
+      true
+     ],
+     "bp": 4133673,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "G4.824",
+     "share_of_copy": 0.891,
+     "marker": [
+      90.7,
+      3.7,
+      0.8693
+     ],
+     "truth": [
+      0.891,
+      0.0,
+      true
+     ],
+     "bp": 3692822,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S1",
+    "OTU_97.680.1"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 3871913,
+   "baseline": [
+    {
+     "bin": "L88.48786",
+     "share_of_copy": 0.9399,
+     "marker": [
+      84.1,
+      0.0,
+      0.8411
+     ],
+     "truth": [
+      0.9399,
+      0.0459,
+      true
+     ],
+     "bp": 3814304,
+     "trimmed": true
+    },
+    {
+     "bin": "L66.48786",
+     "share_of_copy": 0.019,
+     "marker": [
+      92.5,
+      2.8,
+      0.893
+     ],
+     "truth": [
+      0.9399,
+      0.0136,
+      false
+     ],
+     "bp": 5408042,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L88.48786",
+     "share_of_copy": 0.9465,
+     "marker": [
+      84.1,
+      0.0,
+      0.8411
+     ],
+     "truth": [
+      0.9465,
+      0.0708,
+      true
+     ],
+     "bp": 3943704,
+     "trimmed": false
+    },
+    {
+     "bin": "L2.48786",
+     "share_of_copy": 0.0124,
+     "marker": [
+      92.5,
+      2.8,
+      0.893
+     ],
+     "truth": [
+      0.9216,
+      0.0091,
+      false
+     ],
+     "bp": 5278642,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S10",
+    "OTU_97.10948.0"
+   ],
+   "genome_nc_other": false,
+   "copy_bp": 5726506,
+   "baseline": [
+    {
+     "bin": "G4.774",
+     "share_of_copy": 0.9587,
+     "marker": [
+      91.6,
+      2.8,
+      0.8835
+     ],
+     "truth": [
+      0.9587,
+      0.0,
+      true
+     ],
+     "bp": 5489782,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "G4.391",
+     "share_of_copy": 0.8788,
+     "marker": [
+      91.6,
+      2.8,
+      0.8835
+     ],
+     "truth": [
+      0.8788,
+      0.0,
+      true
+     ],
+     "bp": 5032466,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S10",
+    "OTU_97.37643.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 4364757,
+   "baseline": [
+    {
+     "bin": "L56.108003",
+     "share_of_copy": 0.9236,
+     "marker": [
+      98.1,
+      3.7,
+      0.9398
+     ],
+     "truth": [
+      0.9236,
+      0.0,
+      true
+     ],
+     "bp": 4031388,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L0.108003",
+     "share_of_copy": 0.8461,
+     "marker": [
+      98.1,
+      3.7,
+      0.9398
+     ],
+     "truth": [
+      0.8461,
+      0.0,
+      true
+     ],
+     "bp": 3692872,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S11",
+    "OTU_97.33712.0"
+   ],
+   "genome_nc_other": false,
+   "copy_bp": 3652823,
+   "baseline": [
+    {
+     "bin": "L48.131573",
+     "share_of_copy": 0.967,
+     "marker": [
+      95.3,
+      0.0,
+      0.9533
+     ],
+     "truth": [
+      0.967,
+      0.0,
+      true
+     ],
+     "bp": 3532335,
+     "trimmed": false
+    },
+    {
+     "bin": "L72.118852",
+     "share_of_copy": 0.0097,
+     "marker": [
+      94.4,
+      3.7,
+      0.9015
+     ],
+     "truth": [
+      0.9787,
+      0.0275,
+      false
+     ],
+     "bp": 5111146,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L2.131573",
+     "share_of_copy": 0.8278,
+     "marker": [
+      95.3,
+      0.0,
+      0.9533
+     ],
+     "truth": [
+      0.8278,
+      0.0,
+      true
+     ],
+     "bp": 3023960,
+     "trimmed": false
+    },
+    {
+     "bin": "L2.127879",
+     "share_of_copy": 0.0008,
+     "marker": [
+      87.9,
+      3.7,
+      0.8343
+     ],
+     "truth": [
+      0.8978,
+      0.0787,
+      false
+     ],
+     "bp": 5174385,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S3",
+    "OTU_97.40668.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 4840105,
+   "baseline": [
+    {
+     "bin": "L89.81524",
+     "share_of_copy": 0.9758,
+     "marker": [
+      94.4,
+      1.9,
+      0.9286
+     ],
+     "truth": [
+      0.9758,
+      0.0065,
+      true
+     ],
+     "bp": 4753759,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L41.81524",
+     "share_of_copy": 0.8778,
+     "marker": [
+      94.4,
+      1.9,
+      0.9286
+     ],
+     "truth": [
+      0.8778,
+      0.0044,
+      true
+     ],
+     "bp": 4267535,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S3",
+    "OTU_97.4566.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 4059481,
+   "baseline": [
+    {
+     "bin": "L5.86907",
+     "share_of_copy": 0.9122,
+     "marker": [
+      92.5,
+      2.8,
+      0.893
+     ],
+     "truth": [
+      0.9122,
+      0.0,
+      true
+     ],
+     "bp": 3702882,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L6.86907",
+     "share_of_copy": 0.8501,
+     "marker": [
+      92.5,
+      2.8,
+      0.893
+     ],
+     "truth": [
+      0.8501,
+      0.0,
+      true
+     ],
+     "bp": 3451160,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S5",
+    "OTU_97.326.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 4623353,
+   "baseline": [
+    {
+     "bin": "L8.99641",
+     "share_of_copy": 0.9686,
+     "marker": [
+      98.1,
+      2.8,
+      0.9501
+     ],
+     "truth": [
+      0.9686,
+      0.0,
+      true
+     ],
+     "bp": 4478070,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L1.99641",
+     "share_of_copy": 0.8366,
+     "marker": [
+      98.1,
+      2.8,
+      0.9501
+     ],
+     "truth": [
+      0.8366,
+      0.0,
+      true
+     ],
+     "bp": 3867892,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S9",
+    "OTU_97.19720.0"
+   ],
+   "genome_nc_other": false,
+   "copy_bp": 5816479,
+   "baseline": [
+    {
+     "bin": "G4.896",
+     "share_of_copy": 0.9193,
+     "marker": [
+      95.3,
+      3.7,
+      0.9111
+     ],
+     "truth": [
+      0.9193,
+      0.0,
+      true
+     ],
+     "bp": 5346943,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "G4.562",
+     "share_of_copy": 0.8949,
+     "marker": [
+      95.3,
+      3.7,
+      0.9111
+     ],
+     "truth": [
+      0.8949,
+      0.0,
+      true
+     ],
+     "bp": 5205223,
+     "trimmed": false
+    }
+   ]
+  },
+  {
+   "pair": [
+    "S9",
+    "OTU_97.2555.0"
+   ],
+   "genome_nc_other": true,
+   "copy_bp": 2871310,
+   "baseline": [
+    {
+     "bin": "L73.106718",
+     "share_of_copy": 0.926,
+     "marker": [
+      95.3,
+      0.0,
+      0.9533
+     ],
+     "truth": [
+      0.926,
+      0.0,
+      true
+     ],
+     "bp": 2658834,
+     "trimmed": false
+    }
+   ],
+   "variant": [
+    {
+     "bin": "L26.106718",
+     "share_of_copy": 0.8652,
+     "marker": [
+      95.3,
+      0.0,
+      0.9533
+     ],
+     "truth": [
+      0.8652,
+      0.0,
+      true
+     ],
+     "bp": 2484373,
+     "trimmed": false
+    }
+   ]
+  }
+ ]
+}
