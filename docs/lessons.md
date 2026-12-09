@@ -512,6 +512,45 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   which `-M 200` may truncate; this was not measured. Treat a single
   precondition measure as a hint for ordering sites, not as a forecast.
 
+## Selection and candidate surgery (E061, 2026-12-09)
+
+- **Ask what the competing versions differ by.** Every genome that S2's
+  integer program won or lost against DAS Tool was an exact marker tie
+  between two versions of that genome. Markers cannot rank versions that
+  differ only by marker-free contigs, so no marker score, greedy or
+  global, can fix those losses.
+- **A tie-break in the graph that built the candidates is partly
+  circular.** Misfit (members whose edge weight leaves a candidate, plus
+  outsiders whose weight enters it) caught foreign contigs of another
+  species on Skin. It missed foreign strains on Gastrointestinal, where
+  the graph already holds them together. New evidence has to come from
+  outside the features that made the clusters.
+- **Do not threshold noisy estimates.** Ranking candidates that pass the
+  marker NC box first lost on Skin. Versions at 5.6% marker contamination
+  were clean in truth, and versions at 4.7% were not. A continuous score
+  (DAS Tool's) ranks better than a box near its edges.
+- **An objective tie-break must exceed the solver's gap.** S2's 1e-3 ×
+  score term sat below HiGHS's default relative gap (1e-4), so ties fell
+  to the solver's path. Use exact lexicographic stages, or set the gap to
+  zero and check that the tie-break binds.
+- **Bound a mechanism with a truth-label oracle before tuning it.** With
+  every contig's true label, a nearest-neighbour vote in v0's features
+  separated 8 of 30 (Oral) and 6 of 64 (Skin) contaminated mixtures, so
+  no split algorithm could reach the +91 truth-cleaning ceiling. That
+  ended the search for a better split in one run.
+- **Purifying by markers alone makes clean-looking mixtures.** Removing
+  duplicated-marker contigs leaves the partner's marker-free contigs, and
+  selection then prefers the result (purity −0.04 on GI, −0.17 on Oral).
+- **Recursive Leiden on a candidate's subgraph adds nothing** when the
+  global grid has already run the same resolutions on the same graph.
+- **CAMI's gold-standard contigs are not linked by read pairs.** They end
+  where read coverage ends, and 2 × 150 bp reads on 270 bp fragments
+  cannot span such a gap. Only 0.01–0.04% of pairs link two contigs, mostly
+  across genomes.
+- **A holdout site is cheap and worth keeping.** S4 was designed on GI and
+  Oral and confirmed on Skin. The NC-first selectors looked neutral or
+  good on GI and Oral and failed on Skin.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

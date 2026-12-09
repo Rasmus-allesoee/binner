@@ -1,7 +1,7 @@
 # E061 — Recover the genomes v0's pool already holds: selection and candidate surgery
 
-Status: running · Verdict: —
-Branch: `exp/E061-selection-surgery` · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
+Status: done · Verdict: change (best: C1 in TNF + S4, +7 NC over three sites; nothing enters `src`)
+Branch: `exp/E061-selection-surgery`, merged (experiment files only; nothing in `src`) · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
 
 ## Question
 
@@ -210,8 +210,9 @@ hours, about $1.40, capped at 3 hours.
 
 ## Results
 
-All numbers are offline replays on the logged pools of E060's `sam` runs
-(GI `20261208T160347Z-6e755e`, Oral `20261208T220303Z-915f6f`). Each
+All numbers are offline replays on the logged pools of E060's `sam` runs,
+the working depth since Skin held (D039): GI `20261208T160347Z-6e755e`,
+Oral `20261208T220303Z-915f6f`, Skin `20261209T031447Z-1bf778`. Each
 replay of DAS Tool reproduces its run's bins exactly. Scoring uses the
 harness's evaluator (`diagnose-sam-<site>.json`,
 `variants-sam-<site>.json`).
@@ -304,6 +305,56 @@ harness's evaluator (`diagnose-sam-<site>.json`,
   Every C1 space helps a little; v0's features help most.
 - **C2 adds nothing again, and C3 collapses purity** (0.788).
 
+### Step 2: the registered tie-breaks (S2b, S4, S5) and Skin, the holdout
+
+S2b, S4 and S5 were registered after the tables above and before any of
+them ran; Skin's variants ran after all three were registered (C2 and C3
+skipped, as registered).
+
+| Pool | Selector | GI | Oral | Skin | Three sites | purity change (GI, Oral, Skin) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| pool | DAS Tool (baseline) | 175 | 225 | 203 | 603 | |
+| pool | S1 | 175 | 225 | 200 | −3 | 0, 0, −0.0002 |
+| pool | S2 (first run, not eligible) | 175 | 229 | 198 | −1 | +0.0010, +0.0010, +0.0003 |
+| pool | S2b | 175 | 226 | 199 | −3 | +0.0003, +0.0003, −0.0001 |
+| pool | S3 | 177 | 221 | 198 | −7 | −0.0015, −0.0035, −0.0020 |
+| pool | **S4** | 176 | 226 | 206 | **+5** | +0.0003, +0.0011, +0.0014 |
+| pool | S5 | 176 | 227 | 200 | 0 | +0.0006, +0.0007, +0.0003 |
+| C1 TNF | DAS Tool | 175 | 226 | 204 | +2 | +0.0004, −0.0003, +0.0014 |
+| C1 TNF | **S4** | 175 | 227 | 208 | **+7** | +0.0008, +0.0007, +0.0028 |
+| C1 TNF | S5 | 177 | 228 | 203 | +5 | +0.0011, +0.0002, +0.0017 |
+| C1 v0 | S4 | 174 | 229 | 205 | +5 | +0.0008, −0.0003, −0.0034 |
+| C1 v0 | S5 | 177 | 230 | 200 | +4 | +0.0016, −0.0009, −0.0043 |
+| C1 v0 | S2 (not eligible) | 176 | 232 | 199 | +4 | +0.0020, −0.0004, −0.0042 |
+| C1 depth | S4 | 176 | 228 | 205 | +6 | +0.0012, −0.0006, **−0.0097** |
+| C4 | S4 | 176 | 225 | 206 | +4 | −0.0011, −0.0040, **−0.0051** |
+
+(NC on all contigs; every pool × selector on every site is in
+`variants-sam-<site>.json`, 35 per site.)
+
+- **S4 is the only selector that gains on every site** (+1, +1, +3), and
+  it raises purity on all three. With C1's split in TNF, it reaches +7
+  (0, +2, +5; NC pairs +9, NC at ≥ 2 kb +8, MQ +5).
+- **The misfit tie-break works where the foreign contigs are another
+  species.** On Skin, all four genomes S4 gains are exact marker ties
+  where the lower-misfit version is the cleaner one in truth (truth
+  contamination 10% → 0.8%, 6.5% → 3.1%, 1.3% → 0.8%, 6.0% → 4.4%;
+  `compare.py`). On GI, where the foreign contigs are mostly strains, it
+  caught 1 of the 4 such ties. There the graph agrees with the version
+  Leiden built, so its judgement is circular.
+- **Ranking marker-estimated NC candidates first loses on Skin.** S1,
+  S2b, S3 and S5 lose 3–5 there. All three of S1's losses are the same
+  error. A version at 97.2% completeness and 5.6% contamination (truth:
+  clean) falls just outside the estimated-NC box, and a worse version
+  just inside it wins (92.5 / 4.7; truth: 84% complete). Marker estimates
+  are too noisy near the box edges to threshold, and DAS Tool's continuous
+  score ranks these better.
+- **S2's first-run gain was luck.** On Oral, its arbitrary tie choices
+  favoured smaller versions, which happen to be cleaner there (+4). S2b
+  makes the same choices by rule and gains 1. On Skin, S2 loses 5.
+- **C1 helps only in TNF.** In v0's features and in depth it costs Skin
+  purity (−0.003 to −0.010) and loses GI genomes.
+
 ### Can v0's features separate the contaminated candidates at all?
 
 `separability.py` runs three oracles on the "contaminated" pairs (Oral 30, Skin 64). Each
@@ -363,4 +414,94 @@ Gastrointestinal's ten samples (`links-cami2-gastrointestinal.json`):
 
 ## Verdict and next
 
+**Change.** The best variant, C1 in TNF plus S4, gains +7 NC over the
+three dev sites against the `sam` baseline's 603 (GI 0, Oral +2, Skin
++5). That is below the +12 needed for keep. No site loses, and purity
+rises on every site. S4 alone gives +5, gaining on all three sites.
+Nothing enters `src/binner` now.
+
+What E061 settles:
+- **Selection is nearly at its truth-free limit.** Perfect selection of
+  the current pools would add +29 (GI +10, Oral +12, Skin +7). What
+  selection still loses are exact ties between versions of one genome,
+  which markers cannot rank. The kNN graph ranks them only where the
+  foreign contigs are another species (S4), because the graph built those
+  versions. Ranking marker-estimated NC candidates first, by a greedy order
+  or a global integer program, loses on Skin: marker estimates are too
+  noisy at the NC thresholds. D022 stands, refined: the score is not the
+  lever, and the pool is limited by the features.
+- **Cleaning has a large headroom that the features cannot reach.**
+  Truth-cleaned candidates would add +91 with DAS Tool as it is (GI +11,
+  Oral +39, Skin +41). But even with true labels, local structure in v0's
+  features separates only 8 of Oral's 30 and 6 of Skin's 64 contaminated
+  mixtures. No split algorithm can do better than that.
+  - SemiBin2's split adds at most 2 genomes per site.
+  - Recursive Leiden adds nothing beyond the global grid.
+  - Marker-only purification removes the markers that reveal a mixture
+    and keeps the marker-free contigs, so purity collapses.
+- **Skin's mixtures are species blobs.** They sit in its richest sample
+  (S19, 241 genomes): 36–51 Mb, up to 20 genomes, with 2.7 kb median
+  contigs. TNF and depth cannot tell them apart at that length. A
+  reference can: the taxonomy mode already gives Skin 232 NC against 198
+  (E055).
+- **Read-pair links carry no signal on CAMI's gold-standard assemblies**
+  (0.01–0.04% of pairs, mostly across genomes). They are no lever on these
+  benchmarks.
+
+**What changes now.**
+- Nothing in `src` or the default config.
+- S4 is kept as a measured candidate, not a promotion. It is small, it
+  gains on every site, it raises purity, and it held on the holdout site.
+  It costs one kNN-graph pass over the tied candidates. If a later change
+  to selection or bins enters `src`, S4 (with C1 in TNF) can join it, and
+  the combination is measured end to end. No end-to-end runs were made,
+  so the planned $1.40 was not spent.
+
+**Next (recommended): E062, completing bins with short contigs
+(recruitment) under the `sam` depth.**
+- **The headroom is the largest measured.** Under the `sam` depth, v0
+  misses 352 reachable genomes on the three sites. "Short-contig" is the
+  largest class (137 genomes), then contaminated (93), twin (62) and "in
+  pool, not selected" (34). E059 measured perfect recruitment of v0's
+  unbinned contigs at +69 NC (≥ 1 kb) and +100 (≥ 500 bp).
+- **Why it failed before, and why to retry now.** E059's nearest-centre
+  recruiter failed: 9–42% of recruited bp were right, mostly because the
+  nearest bin was a strain. The `sam` depth has since lowered strain
+  neighbours on Oral (E060), which was D038's first condition for
+  returning to this.
+- **The design should be a likelihood test, not a distance.** Each bin is
+  a genome model:
+  - expected reads per sample, proportional to the contig's length and
+    the bin's abundance (Poisson or negative binomial);
+  - the bin's 4-mer composition, a multinomial estimated from megabases of
+    sequence.
+
+  A short contig joins a bin only if that bin explains it much better than
+  every other bin and better than an "unbinned genome" background, with
+  calibrated rejection. Short contigs carry few reads and few k-mers. A
+  likelihood weighs that evidence by its amount, where a z-scored
+  distance treats a 1 kb contig like a 100 kb one.
+- **First, offline:** re-measure the recruitment ceiling and the old
+  recruiter's precision under `sam`. Then test the likelihood recruiter on
+  the logged bins. It needs no cloud time until a winner is checked end
+  to end.
+
 ## Errors and costs
+
+- **Cost:** no cloud time. Everything ran offline on the Mac, and the
+  planned end-to-end check (about $1.40) was not needed. Skin's `sam`
+  table (44 MB) was downloaded from the bucket.
+- **S2's tie-break was never enforced.** Its objective added 1e-3 ×
+  score to each candidate's count, below HiGHS's default relative gap
+  (1e-4) on objectives of about 30. `compare.py` found it, and S2b solves
+  in exact stages. S2's first run stays reported. Its Oral gain is not
+  counted toward keep, as the note recorded before Skin ran.
+- **`--only` needed full variant names at first.** GI's first C2 run
+  matched nothing and only printed the baseline. `--only` now also takes
+  pool names, and C2 was run again.
+- **A running process keeps the module version it imported.** An early GI
+  variants run lacked C2 because C2 was added while it ran; C2 ran
+  separately.
+- **Truth stays in this folder.** The variants see no truth; `diagnose.py`,
+  `separability.py`, `compare.py` and `links.py` use it to explain, on dev
+  sites only.
