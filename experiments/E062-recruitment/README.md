@@ -1,7 +1,7 @@
 # E062 — Complete v0's bins with unbinned and short contigs (recruitment)
 
-Status: running · Verdict: —
-Branch: `exp/E062-recruitment` · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
+Status: done (2026-12-10) · Verdict: keep (D041): S4, then fusion, then the likelihood recruiter; +29 NC (603 → 632), confirmed end to end; the default
+Branch: `exp/E062-recruitment`, merged · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
 
 ## Question
 
@@ -339,7 +339,7 @@ and combined. NC, with purity in brackets; base 175 (0.9825) and 225
 | F + R1, α = 0.05 | 181 (0.9798) | 236 (0.9516) |
 | F (`d1das`) + R1, α = 0.02 | 182 (0.9797) | 236 (0.9528) |
 
-- *R1's errors are still strains without a bin,* but ten times fewer. At
+- *R1's errors are still strains without a bin,* but about seven times fewer. At
   α = 0.02 on Oral it recruits 34 Mb with 87% of the bp correct; 2.8 Mb of
   the rest are strains of genomes without a bin.
 - *R2 equals R1 on GI and beats it on Oral.* At similar bp, R2's precision
@@ -352,3 +352,177 @@ and combined. NC, with purity in brackets; base 175 (0.9825) and 225
   ceiling makes NC and F + R1 does not, 34 are incomplete, not
   contaminated. Their missing bp is almost all unbinned contigs ≥ 5 kb
   (22 Mb) that fusion did not merge.
+
+### The frozen recruiter on all three sites (the `src` module; Skin is the holdout)
+
+`final.py` calls `binner.recruit.recruit` on the logged runs exactly as the
+pipeline does. On GI and Oral it reproduces the experiment code's frozen
+numbers (180 and 235, with the same purity). NC, with bp-weighted purity in
+brackets:
+
+| | GI | Oral | Skin (holdout) | Three sites |
+| --- | --- | --- | --- | ---: |
+| `sam` runs (base) | 175 (0.9825) | 225 (0.9588) | 203 (0.9617) | 603 |
+| F + R1, frozen | 180 (0.9802) | 235 (0.9557) | 210 (**0.9555**) | 625 (+22) |
+| S4 alone (E061) | 176 (0.9828) | 226 (0.9599) | 206 (0.9631) | 608 (+5) |
+| **S4, then F + R1** | **182 (0.9805)** | **237 (0.9567)** | **213 (0.9568)** | **632 (+29)** |
+
+Secondary numbers for S4, then F + R1, against the base:
+- NC at ≥ 2 kb: 191, 265, 234 = 690 (+21, from 669);
+- MQ: 206, 296, 267 = 769 (+3);
+- assigned fraction: 0.845, 0.530, 0.619 (base 0.833, 0.517, 0.609).
+
+What was added, per site (GI, Oral, Skin):
+- fusion merged 86, 105 and 124 components (16.7, 14.4 and 22.5 Mb);
+- recruitment added 8,492, 41,514 and 5,815 contigs (8.0, 33.1 and 5.1 Mb),
+  98–99% of them below v0's 1 kb floor;
+- the recruiter took 4–11 minutes per site on the Mac, with other jobs
+  running.
+
+**Skin, the holdout.**
+- *F + R1 alone fails Skin's purity guard by 0.0012* (−0.0062).
+- *Recruitment of short contigs is clean there.* 93–97% of the 500–999 bp
+  bp are correct.
+- *Fusion is not.* The ≥ 5 kb band, mostly fused components, is only 60–63%
+  correct. Of its wrong bp, 7.1–7.3 Mb are strains whose genome has no bin
+  in the sample. The no-shared-family rule cannot see a strain component
+  that carries no markers.
+
+**S4 joins (the bundle rule).** S4 then F + R1 beats F + R1 alone on every
+site (+2, +2, +3). S4's cleaner bins also keep Skin's purity inside the
+guard: −0.0049 against the run's 0.9617, a margin of 0.0001.
+
+### The learned arm against the likelihood recruiter (frozen, all three sites)
+
+F + R2 at its frozen α = 0.05 against F + R1 frozen, both without S4. NC,
+with purity in brackets:
+
+| | GI | Oral | Skin (holdout) | Three sites |
+| --- | --- | --- | --- | ---: |
+| F + R1 (likelihood) | 180 (0.9802) | 235 (0.9557) | 210 (0.9555) | 625 |
+| **F + R2 (learned)** | **181 (0.9801)** | **238 (0.9544)** | **215 (0.9543)** | **634** |
+| difference | +1 | +3 | +5 | **+9** |
+
+- **It gains on every site, the holdout included.** It recruits more bp
+  (27, 59 and 34 Mb against 25, 47 and 26) at about the same precision.
+  - The NC difference passes the pre-registered margin for the learned arm
+    (+5 over three sites, no site worse by more than 2).
+- **It costs purity.** Skin's purity falls 0.0074 against the run, outside
+  the 0.005 guard, as F + R1's does without S4 (−0.0062). S4 + F + R2 was
+  not measured.
+- **What it learns.** Inputs and labels are the same as R1's (v0's own bins
+  and background components, 4-mers, depth, length), plus dynamic
+  fragment views. So the gain is a better decision on the same evidence,
+  not new evidence: a learned non-linear boundary, where R1 assumes one
+  negative-binomial profile and one 4-mer multinomial per bin.
+- **What it costs.** Training takes 10, 66 and 27 minutes per site on the
+  Mac's CPU, four of five trainings being for calibration. It needs PyTorch,
+  which `src` does not have (D038).
+- **Its weak point is rejection.** The softmax is overconfident on genomes
+  it never saw, so it accepts nothing at α ≤ 0.02 on Oral.
+
+**Precision of the added bp by length** (S4, then F + R1; share of the
+band's added bp in the bin of its own genome copy, and Mb added):
+
+| Band | GI | Oral | Skin |
+| --- | --- | --- | --- |
+| 500–999 bp (recruited) | 0.98–0.98 (6.5 Mb) | 0.86–0.90 (30.6 Mb) | 0.93–0.96 (4.2 Mb) |
+| 1–5 kb (recruited, eligible) | 0.02–0.09 (1.2 Mb) | 0.30–0.34 (2.2 Mb) | 0.07–0.24 (2.7 Mb) |
+| ≥ 5 kb (mostly fused) | 0.81 (17.1 Mb) | 0.83 (14.7 Mb) | 0.63 (20.8 Mb) |
+
+Unbinned eligible contigs of 1–5 kb are mostly wrong. They are what v0's
+clustering and selection already left out, often sequence shared with a
+strain. They are under 3 Mb per site, so they cost little purity.
+
+### End to end (logged runs, the Mac, from commit `b5e33dc`)
+
+`configs/e062.yaml`: D032's default, then `dastool_tie_break: misfit`, then
+recruitment with the frozen settings. `binbench run --depth
+data/<site>/depth-sam.tsv.gz --label E062-recruit --threads 8`:
+
+| Site | Run | NC | NC ≥ 2 kb | MQ | Purity | Offline (S4, then F + R1) | Recruit stage | Whole run |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| GI | `20261210T003819Z-c6103f` | 182 | 191 | 206 | 0.9805 | 182, 191, 206, 0.9805 | 6 min | 32 min |
+| Oral | `20261210T012423Z-985434` | 237 | 265 | 296 | 0.9567 | 237, 265, 296, 0.9567 | 9 min | 1 h 43 min |
+| Skin | `20261210T030855Z-9a160e` | 213 | 234 | 267 | 0.9568 | 213, 234, 267, 0.9568 | 5 min | 1 h 9 min |
+| **Three sites** | | **632** | **690** | **769** | | | | |
+
+- Every number equals the offline one.
+- Oral's and Skin's records say `dirty: true`. They started while this note
+  and the docs had uncommitted edits. `git diff b5e33dc -- src configs
+  pixi.toml pixi.lock` was empty, so the code and config were those of
+  `b5e33dc`.
+- The Mac swapped heavily during Oral's Leiden stage (8 workers, 16 GB of
+  RAM), which explains its 78 minutes of Leiden against 14 on the VM's 32
+  vCPUs. Recruitment adds 5–9 minutes per site, 11–19% of the run.
+
+## Verdict and next
+
+**Keep (D041).** S4, then fusion, then the likelihood recruiter gains +29 NC
+over the three dev sites (603 → 632; GI +7, Oral +12, Skin +10). Every site
+gains, and every site's purity falls by at most 0.005. The end-to-end runs
+reproduce the offline numbers. It becomes the default configuration.
+
+What it settles:
+- **Recruitment works when it can say "none".** Explicit background
+  components, a count model of depth and leave-one-bin-out calibration
+  recruit sub-kilobase contigs at 86–98% precision.
+- **Split genomes were the larger lever for long contigs** (fusion).
+- **The keep is narrow on Skin.** Fusion, tuned on GI and Oral, merges
+  markerless strain components there (7 Mb wrong). Skin's purity guard
+  holds by 0.0001, and only with S4.
+- **Deep learning gains here, as a classifier of the run's own bins.** The
+  learned recruiter beats the generative one by 9 NC, holdout included.
+  E059 trained representations of the same inputs and gained nothing.
+
+**Next (recommended): E063, the learned recruiter in the product, with
+strain-aware fusion.**
+- Measure S4 + fusion + R2 against the new default, with the purity guard.
+- Make fusion strain-aware. Per-assembly EM depth separates strains (E060),
+  and fusion now reads only the plain columns.
+- Calibrate per bin rather than per site.
+- Decide whether PyTorch enters `src/binner` (an optional dependency, or
+  inference ported to numpy).
+
+The owner's point about dataset diversity stands. All of M3 was tuned on
+three human CAMI II sites. CompleteBin's gains are on marine, plant and
+real environmental data, and Arangasamy et al. found deep learning's gains
+larger on real data. A more diverse dev site (CAMI II marine or plant
+gold-standard assemblies, or a real multi-sample dataset scored with
+CheckM2) belongs before M3's milestone run. It needs downloads, which is
+the owner's call.
+
+**Not tested:** v0's graph from 500 bp (the owner's suggestion to separate
+the length floor from the representation). Recruitment already takes the
+500–999 bp contigs at high precision without touching the graph. Putting
+them in the graph would need full runs, and E049 found floors matter on
+Skin.
+
+## Errors and costs
+
+- **Cost:** no cloud money. Everything ran on the Mac: about 12 hours of
+  compute, of which the learned arm took about 3 and the end-to-end runs
+  about 3.
+- **Revisions during the design phase** (all before Skin's first score of
+  the arm concerned; the plan section lists them):
+  - the depth model became negative binomial;
+  - fusion was added as an arm when the diagnosis found split genomes;
+  - fragment calibration replaced the borrowed margins below 1 kb;
+  - α = 0.1 was added to the grid;
+  - step 2.4's ranking by depth and composition alone was not run. It was
+    replaced by `diag_r1.py`'s breakdown of where recruitable contigs fail:
+    the best component, the margin, the depth deviance or a marker
+    conflict. That answers the same question for the recruiter actually
+    used.
+- **E059's recruiter had a division by zero:** a depth column constant over
+  a sample's bins gave a zero spread. A floor of 1e-3 was added. Both R0
+  numbers here use it.
+- **A first end-to-end GI run started from uncommitted code** was stopped
+  and deleted before it was logged. The logged runs all come from commit
+  `b5e33dc`.
+- **The learned arm's calibration accepts nothing at α ≤ 0.02 on Oral.**
+  Its softmax is overconfident on bins it never saw. Only α = 0.05 was
+  frozen.
+- **CompleteBin's paper** was read from the local copy of the v4 preprint
+  (bioRxiv refuses automated reading). A 2026 Nature Communications
+  benchmark could not be read (login redirect).

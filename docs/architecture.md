@@ -37,8 +37,19 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     `binner.taxonomy`) one candidate per species and sample from a taxa
     file: the reference-assisted taxonomy mode, off by default;
   - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults,
-    or with exact score ties ranked by size before N50
-    (`dastool_tie_break`);
+    or with exact score ties ranked by size before N50, or by misfit in the
+    kNN graph, then size (`dastool_tie_break`: `size`, or `misfit`, E061's S4,
+    joined in E062);
+  - recruitment after selection (`binner.recruit`, E062; `recruit`, off by
+    default):
+    - *fusion:* non-selected pool candidates that are split-off pieces of a
+      selected bin's genome join it;
+    - *recruitment:* unbinned contigs, from `recruit_min_contig_length`
+      (below `min_contig_length` too, read only for this step), join a bin
+      when a likelihood test prefers it to every other bin and to background
+      components. The test combines negative-binomial reads per depth column
+      and 4-mer composition. Rejection is calibrated leave-one-bin-out on
+      members and simulated fragments;
   - multi-split inputs (`binner.multisplit`, E051): with a sample separator
     and `multisplit` on, no candidate mixes samples and DAS Tool runs once
     per sample. `split-and-cluster` builds the graph, Leiden grid, seeds and
@@ -48,7 +59,10 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     every cluster split by sample); E053 deleted it, because its extra
     genomes did not pay for its runtime.
 
-  It has no learned representation yet.
+  It has no learned representation yet. E062's learned recruiter (a
+  classifier trained on v0's own bins) gained 9 NC over the likelihood
+  recruiter offline, but needs PyTorch and stays in the experiment folder for
+  now.
 
 **Contracts:**
 - **Contigs:** FASTA, ids unique and without whitespace. Multi-sample datasets
@@ -117,6 +131,11 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   - `selection.tsv`: one row per bin, giving its source candidate, whether it
     was trimmed, contig count, size, N50, marker completeness and
     contamination, and its DAS Tool score.
+  - `recruits.tsv` (with recruitment on): `contig_id`, `bin_id` and `how`
+    (`fused` or `recruited`) for every contig recruitment added. `bins.tsv`
+    already holds them; this file says which bins' contigs came from
+    recruitment. `run.json`'s `stats.recruit` holds the fitted noise model,
+    the calibrated margins per length band and the counts.
 
 **Conventions:**
 - One `--threads` setting covers every stage: gene calls, kNN and Leiden

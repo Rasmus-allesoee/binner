@@ -279,9 +279,20 @@ def test_long_group_tolerances_are_a_config_key():
     assert v0.as_dict()["long_groups_tolerances"] == [0] and v0.digest() == "d45935f0fe6d"
     on = Config(**{**v0.__dict__, "long_groups_tolerances": [0, 4]})
     assert on.long_groups_tolerances == (0, 4) and on.digest() != v0.digest()
-    assert on.digest() == Config.from_yaml("configs/default.yaml").digest()
+    assert on.digest() == Config.from_yaml("configs/e053.yaml").digest()  # D032's default
     for bad in ([], [-1], [0, 0], [1.5], [True]):
         with pytest.raises(ValueError, match="long_groups_tolerances"):
             small(long_groups_tolerances=bad)
     with pytest.raises(ValueError, match="do not apply"):
         Config(long_groups_tolerances=[0, 4])
+
+
+def test_v0_misfit_tie_break(marker_community, test_panel, tmp_path):
+    config = small(dastool_tie_break="misfit")
+    result = run(
+        marker_community["contigs"], marker_community["depth"], config, tmp_path / "out",
+        refs_dir=marker_community["root"],
+    )  # fmt: skip
+    report = evaluate(result.binning, load_truth(marker_community["truth"]))
+    assert report["nc"] == 3
+    assert config.digest() != small().digest()

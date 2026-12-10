@@ -551,6 +551,56 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   Oral and confirmed on Skin. The NC-first selectors looked neutral or
   good on GI and Oral and failed on Skin.
 
+## Recruitment after selection (E062, 2026-12-10)
+
+- **A recruiter needs a "none of these bins" answer.** Most unbinned
+  contigs near a bin belong to genomes without a bin: 2 (GI) to 7 (Oral)
+  times the recruitable bp, mostly strains. E059's nearest-centre recruiter
+  had no such answer and put 68–82% wrong bp into bins on Oral and Skin.
+  Two things gave it one:
+  - explicit background components (the pool's non-selected candidates);
+  - leave-one-bin-out calibration, in which v0's own bins stand in for
+    genomes and every margin becomes a false-accept rate.
+
+  Contigs of 500–999 bp were then recruited at 86–98% precision (by bp).
+  Unbinned eligible contigs of 1–5 kb were not: only 2–34% correct, but
+  under 2 Mb per site.
+- **Find where the ceiling's bp sit before designing the mechanism.** Most
+  recruitable bp ≥ 5 kb sat inside non-selected candidates of the same
+  genome, a genome split in two by the Leiden grid. Merging whole
+  components (fusion) was a larger lever than recruiting contigs one by
+  one on GI.
+- **Model counts at low coverage, not log depth.** A log-normal depth model
+  collapsed at expected read counts below 1, where most columns sit. A
+  negative-binomial count model with a profiled contig scale works from
+  500 bp.
+- **Sub-kilobase contigs carry their genome's depth.** Contigs of 500–999 bp
+  deviate from their genome's bin about as much as its members do. They
+  belong in recruitment into finished bins, which takes them without
+  touching the graph.
+- **Shared sequence cannot separate strains.** Anchors from 31-mers shared
+  with other samples' assemblies point recruitable short contigs to their
+  bin (41 of 50 Mb on Oral). But they also point four times as many bp
+  from genomes without a bin to some bin, because strains share sequence.
+  Depth stays the only strain signal.
+- **The holdout caught what the design sites could not.** Fusion's
+  thresholds, chosen on GI and Oral, merged markerless strain components on
+  Skin (7 Mb wrong; purity −0.0062 against a 0.005 guard). A per-site
+  purity guard and a third site, kept back until the operating point was
+  frozen, made that visible.
+- **A learned decision beat the generative one on the same evidence.** A
+  small classifier trained on v0's own bins with dynamic fragment views
+  (CompleteBin's idea, used as augmentation) gained on every site over the
+  negative-binomial likelihood (+9 NC, the holdout +5). It cost some
+  purity, and its softmax is overconfident on unseen genomes, so its
+  calibration is its weak point. This is the first deep-learning gain in
+  this repo: a classifier of the run's own bins, where E059's learned
+  representations of the same inputs gained nothing.
+- **Calibration set by the worst case is conservative.** Site-wide margins
+  are set by strain pairs, whose held-out members a sibling bin explains
+  with large margins. Per-bin calibration should recruit more for bins
+  without a sibling.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
