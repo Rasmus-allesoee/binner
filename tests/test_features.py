@@ -42,3 +42,17 @@ def test_abundance_transforms():
     assert np.allclose(abundance_features(depth, "relative").sum(axis=0), 1.0)
     with pytest.raises(ValueError):
         abundance_features(depth, "bogus")
+
+
+def test_kmer_count_matrix_equals_row_by_row_counts():
+    import numpy as np
+
+    from binner.features import kmer_count_matrix, kmer_counts
+
+    rng = np.random.default_rng(1)
+    seqs = ["".join(rng.choice(list("ACGTN"), size=int(n), p=[0.24, 0.24, 0.24, 0.24, 0.04]))
+            for n in rng.integers(0, 700, size=60)] + ["ACG", "", "ACGTACGT"]  # fmt: skip
+    for k in (3, 4, 5):
+        expected = np.array([kmer_counts(s, k) for s in seqs])
+        assert np.array_equal(kmer_count_matrix(seqs, k, chunk_bp=2000), expected)
+        assert np.array_equal(kmer_count_matrix(seqs, k), expected)

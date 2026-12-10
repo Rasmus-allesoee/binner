@@ -1,0 +1,85 @@
+{
+ "run": "20261208T220303Z-915f6f",
+ "base": {
+  "nc": 225,
+  "nc_2kb": 257,
+  "pairs": 521,
+  "frag": 181,
+  "multi": 182,
+  "mq": 294,
+  "purity": 0.9588,
+  "assigned": 0.5167,
+  "bins": 788
+ },
+ "copies_with_bin": 787,
+ "unbinned >= 1 kb": {
+  "nc": 252,
+  "nc_2kb": 286,
+  "pairs": 567,
+  "frag": 211,
+  "multi": 214,
+  "mq": 307,
+  "purity": 0.9605,
+  "assigned": 0.5385,
+  "bins": 788,
+  "recruited_contigs": 15383,
+  "recruited_bp": 74040690,
+  "gained": 46,
+  "lost": 0,
+  "gained_need_bp_median": 132736.30000000005,
+  "gained_got_bp_median": 315801.0
+ },
+ "500-999 bp": {
+  "nc": 243,
+  "nc_2kb": 257,
+  "pairs": 573,
+  "frag": 202,
+  "multi": 203,
+  "mq": 296,
+  "purity": 0.9602,
+  "assigned": 0.5347,
+  "bins": 788,
+  "recruited_contigs": 83425,
+  "recruited_bp": 60885017,
+  "gained": 52,
+  "lost": 0,
+  "gained_need_bp_median": 235671.1000000001,
+  "gained_got_bp_median": 315015.5
+ },
+ "unbinned >= 500 bp": {
+  "nc": 271,
+  "nc_2kb": 286,
+  "pairs": 624,
+  "frag": 235,
+  "multi": 238,
+  "mq": 308,
+  "purity": 0.9618,
+  "assigned": 0.5565,
+  "bins": 788,
+  "recruited_contigs": 98808,
+  "recruited_bp": 134925707,
+  "gained": 103,
+  "lost": 0,
+  "gained_need_bp_median": 234557.1000000001,
+  "gained_got_bp_median": 361674.0
+ },
+ "unbinned_mb": {
+  "copy has a bin": [
+   28.9,
+   32.0,
+   7.2,
+   8.3,
+   9.6,
+   49.0
+  ],
+  "copy has no bin": [
+   245.6,
+   174.8,
+   207.1,
+   181.0,
+   109.4,
+   81.5
+  ],
+  "no genome": 0.0
+ }
+}

@@ -107,3 +107,34 @@ def test_params_validate():
         DasToolParams(score_threshold=1.5)
     with pytest.raises(ValueError, match="tie_break"):
         DasToolParams(tie_break="length")
+
+
+def test_misfit_breaks_exact_score_ties():
+    import numpy as np
+    from scipy import sparse
+
+    from binner.select import DasToolParams, Misfit, dastool
+
+    # Genome A: contigs 0-3 (marker on 0), well connected; contig 4 belongs with 5 (B).
+    # X = A complete; Y = A without contig 3 but with foreign contig 4 (larger). Both
+    # carry the same single marker: an exact score tie.
+    lengths = np.array([1000, 1000, 1000, 500, 900, 1000])
+    counts = sparse.csr_matrix((np.ones(1, dtype=np.int32), ([0], [0])), shape=(6, 1))
+    u = np.array([0, 0, 0, 1, 1, 2, 4])
+    v = np.array([1, 2, 3, 2, 3, 3, 5])
+    d = np.full(len(u), 1.0)
+    misfit = Misfit(u, v, d, np.ones(6), lengths)
+    x, y = np.array([0, 1, 2, 3]), np.array([0, 1, 2, 4])
+    assert misfit(x) == 0.0 and misfit(y) > 0.0
+    pool = [("Y", y), ("X", x)]
+    by_size, _ = dastool(
+        pool, counts, lengths, DasToolParams(score_threshold=0.5, tie_break="size")
+    )
+    assert by_size[0].name == "Y"  # larger wins on size
+    params = DasToolParams(score_threshold=0.5, tie_break="misfit")
+    by_misfit, _ = dastool(pool, counts, lengths, params, tie=misfit)
+    assert by_misfit[0].name == "X"
+    import pytest
+
+    with pytest.raises(ValueError):
+        dastool(pool, counts, lengths, DasToolParams(tie_break="misfit"))

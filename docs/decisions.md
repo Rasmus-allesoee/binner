@@ -4,6 +4,61 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D041 — 2026-12-10: v0 recruits after selection (fusion and a likelihood recruiter) with E061's S4 tie-break; promoted to the default
+
+**Decision.**
+- E062 keeps under its pre-registered rule: S4, then fusion, then the
+  likelihood recruiter.
+  - *Offline:* +29 NC over the three dev sites (603 → 632: GI 175 → 182,
+    Oral 225 → 237, Skin 203 → 213; 669 → 690 at ≥ 2 kb), with bp-weighted
+    purity down 0.002, 0.002 and 0.0049.
+  - *End to end:* logged runs on the Mac reproduce it (E062's note).
+- `configs/default.yaml` becomes E062's configuration (`configs/e062.yaml`):
+  - `dastool_tie_break: misfit`;
+  - `recruit: likelihood` from 500 bp, α = 0.02, τ = 0.25, all depth
+    columns;
+  - fusion `d0`, with plain-depth shape ≤ 0.5 and 4-mer JSD ≤ 0.002.
+
+  AGENTS.md's promotion rule holds: it wins NC overall, and every site
+  gains.
+- S4 joins (D040's condition): with recruitment it beats recruitment alone
+  on every site (+2, +2, +3).
+- The learned recruiter (R2) does not join yet. It passes its own NC
+  margin over the likelihood recruiter (+9 over three sites: +1, +3, +5,
+  the holdout Skin included). But it costs purity (Skin −0.0074 without S4)
+  and needs PyTorch, which D038 kept out of `src`. It is E063's subject.
+
+**Why.**
+- *The headroom was real and reachable.* Perfect recruitment would add
+  +108 NC under `sam`. The default now takes 29 of it.
+- *A recruiter must be able to say "none".* Unbinned contigs whose genome
+  has no bin outnumber the recruitable ones 2–7 to 1, mostly strains. E059's
+  distance recruiter has no "none" and fails the purity guard on Oral and
+  Skin under `sam` too. Background components and leave-one-bin-out
+  calibration turn the margin into a false-accept rate. Contigs of
+  500–999 bp are then recruited at 86–98% precision.
+- *Fusion is the larger lever for long contigs.* Most recruitable bp
+  ≥ 5 kb sat inside non-selected candidates of the same genome, and
+  merging them gives GI +5 of its +7.
+
+**Alternatives considered.**
+- *R1 without S4:* +22, but Skin's purity falls 0.0062, outside the guard.
+- *Looser settings* (α = 0.05, or the `d1das` marker rule for fusion): at
+  most one more NC per design site, for Oral purity −0.006 to −0.007.
+- *Cross-assembly anchors:* they cannot separate strains (Oral: four times
+  more anchored bp from genomes without a bin than recruitable bp).
+- *v0's graph from 500 bp:* not tested. Recruitment already takes the short
+  contigs at high precision without touching the graph.
+
+**Caveats.**
+- Skin's purity margin is 0.0001.
+- On Skin, fusion merges markerless strain components (7 Mb wrong).
+- Calibration is site-wide, so strain pairs set every bin's margin.
+
+**Revisit** in E063 (the learned recruiter with S4, strain-aware fusion,
+per-bin calibration); on real data, whose depth is noisier; and at M3's
+milestone run, where the test sites are scored.
+
 ## D040 — 2026-12-09: selection and candidate surgery stay as they are; the pool is limited by the features, and recruitment of short contigs comes next
 
 **Decision.**

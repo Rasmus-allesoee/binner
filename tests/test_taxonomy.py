@@ -70,7 +70,8 @@ def test_taxon_candidates_are_per_sample_and_need_a_marker():
 
 
 def test_taxonomy_candidates_key_is_off_by_default_and_checked():
-    default = Config.from_yaml("configs/default.yaml")
+    assert Config.from_yaml("configs/default.yaml").taxonomy_candidates is False
+    default = Config.from_yaml("configs/e053.yaml")  # D032's default, the taxonomy mode's base
     assert default.taxonomy_candidates is False and default.digest() == "60372490793e"
     on = Config(**{**default.__dict__, "taxonomy_candidates": True})
     assert on.digest() != default.digest()

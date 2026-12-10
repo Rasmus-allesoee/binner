@@ -7,7 +7,7 @@ a contig can come from either DNA strand. For k=4 (tetranucleotides) this gives
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from functools import lru_cache
 
 import numpy as np
@@ -44,6 +44,43 @@ def kmer_counts(sequence: str, k: int = 4) -> np.ndarray:
     weights = 4 ** np.arange(k - 1, -1, -1)
     kmer_codes = windows[valid] @ weights
     return np.bincount(lookup[kmer_codes], minlength=n_canonical).astype(np.int64)
+
+
+def kmer_count_matrix(
+    sequences: Sequence[str], k: int = 4, chunk_bp: int = 20_000_000
+) -> np.ndarray:
+    """Canonical k-mer counts of many sequences at once, (n, n_canonical) int32.
+
+    Equal to stacking `kmer_counts` row by row, but vectorized: sequences are joined (a
+    separator byte that is not a base splits them) in chunks of about `chunk_bp`, and each
+    window is attributed to the sequence it starts in.
+    """
+    lookup, n_canonical = canonical_index(k)
+    n = len(sequences)
+    out = np.zeros((n, n_canonical), dtype=np.int32)
+    start = 0
+    while start < n:
+        end, bp = start, 0
+        while end < n and (end == start or bp + len(sequences[end]) <= chunk_bp):
+            bp += len(sequences[end]) + 1
+            end += 1
+        joined = "\n".join(sequences[start:end]).encode("ascii")
+        codes = _BASE_CODE[np.frombuffer(joined, dtype=np.uint8)]
+        if len(codes) >= k:
+            m = len(codes) - k + 1
+            code = np.zeros(m, dtype=np.int32)
+            valid = np.ones(m, dtype=bool)
+            for j in range(k):
+                part = codes[j : j + m]
+                valid &= part >= 0
+                code = (code << 2) | np.maximum(part, 0).astype(np.int32)
+            sizes = np.array([len(x) + 1 for x in sequences[start:end]], dtype=np.int64)
+            owner = np.repeat(np.arange(end - start, dtype=np.int64), sizes)[:m]
+            flat = owner[valid] * n_canonical + lookup[code[valid]]
+            counts = np.bincount(flat, minlength=(end - start) * n_canonical)
+            out[start:end] = counts.reshape(end - start, n_canonical)
+        start = end
+    return out
 
 
 def kmer_frequencies(sequences: Iterable[str], k: int = 4, pseudocount: float = 1.0) -> np.ndarray:

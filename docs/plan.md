@@ -303,7 +303,7 @@ first:**
    Candidates, cheapest first:
    - recruitment of short contigs into finished bins (QuickBin's residue,
      CompleteBin's 900 bp floor), which the all-contigs universe rewards
-     (*next, E062; target 6*);
+     (*E062, D041: keep, target 6*);
    - read-pair links between contigs, from the mirrored reads (QuickBin,
      METAMVGL, Binnacle). *Measured on CAMI (E061): absent.* Only
      0.01–0.04% of pairs link two contigs, mostly across genomes, because
@@ -374,21 +374,36 @@ first:**
      truth-cleaned candidates +91. But true-label oracles show v0's
      features separate only a quarter (Oral) to a tenth (Skin) of the
      contaminated mixtures, so the pool is limited by the features.
-6. **Complete bins with short contigs: recruitment (next, E062).** Under
-   the `sam` depth, v0 misses 352 reachable genomes: short-contig 137,
+6. **Complete bins with short contigs: recruitment (E062, D041: keep).**
+   Under the `sam` depth, v0 misses 352 reachable genomes: short-contig 137,
    contaminated 93, twin 62, "in pool, not selected" 34, mid-contig 18,
-   long-contig 8. Perfect recruitment of unbinned contigs would add +69 NC
-   (≥ 1 kb) or +100 (≥ 500 bp) (E059). E059's nearest-centre recruiter
-   failed on strains (9–42% precision), and the `sam` depth has since lowered
-   strain neighbours (E060). The plan:
-   - re-measure the ceiling and the old recruiter under `sam`;
-   - then a likelihood recruiter. Each bin is a genome model: reads per
-     sample proportional to the contig's length and the bin's abundance
-     (Poisson or negative binomial), and the bin's 4-mer composition as a
-     multinomial. A contig joins a bin only when that bin explains it far
-     better than every other bin and an "unbinned genome" background, with
-     calibrated rejection;
-   - offline on the logged bins first.
+   long-contig 8. E059's nearest-centre recruiter failed on strains (9–42%
+   precision).
+   - *Measured (E062, D041): keep.* Perfect recruitment would add +108 NC
+     under `sam` (603 → 711): +37 from 500–999 bp contigs, +74 from
+     unbinned eligible ones.
+   - Three things gain together: E061's S4 tie-break; fusion, where a
+     non-selected candidate that is a split-off piece of a bin's genome joins
+     it; and a likelihood recruiter from 500 bp. Each selected bin is a
+     genome model (negative-binomial reads per depth column and 4-mer
+     composition) with background components as "none of these".
+     Leave-one-bin-out calibration sets the rejection.
+   - Together they give +29 (632; 690 at ≥ 2 kb), with purity down at most
+     0.005 on every site, confirmed end to end. It is the default.
+   - The learned recruiter (a classifier of v0's own bins with fragment
+     views) beats the likelihood recruiter by 9 NC offline (+1, +3, +5) but
+     costs purity, and it needs PyTorch.
+   - Fusion merges markerless strain components on Skin.
+7. **The learned recruiter in the product, strain-aware fusion (next,
+   E063).**
+   - *Measure S4 + fusion + R2* end to end against D041's default, with the
+     purity guard.
+   - *Fix fusion's strain merges* on Skin: 7 Mb wrong; per-assembly EM
+     depth separates strains, as E060 showed.
+   - *Calibrate per bin,* so that bins without a sibling strain recruit
+     more.
+   - *Decide whether PyTorch enters `src/binner`* (D038), or whether the
+     trained network's inference is ported.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

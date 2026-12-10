@@ -22,10 +22,17 @@ in E045, with its defaults:
   and rescore those; stop when the best score is <= 0 or after 11 picks below
   the threshold. Bins without markers are never scored.
 
-One option departs from DAS Tool: `tie_break="size"` ranks exact score ties by
-size before N50. Marker scores cannot see marker-free contigs, so under DAS
-Tool's rule a part of a genome that drops its short marker-free contigs ties the
-whole genome and wins on N50 (E049 lost 6 genomes this way).
+Two options depart from DAS Tool:
+- `tie_break="size"` ranks exact score ties by size before N50. Marker scores
+  cannot see marker-free contigs, so under DAS Tool's rule a part of a genome that
+  drops its short marker-free contigs ties the whole genome and wins on N50 (E049
+  lost 6 genomes this way).
+- `tie_break="misfit"` (E061's S4, joined in E062) ranks exact score ties by their
+  misfit in v0's kNN graph (`Misfit`), then size, then N50. Misfit is the bp of
+  members that keep less than half their edge weight inside the bin plus outsiders
+  that send more than half of theirs into it, over the bin's bp. A version missing
+  its genome's own contigs has misfit outsiders; a version carrying another genome's
+  contigs has misfit members. It needs the graph, passed as `tie`.
 
 Output: the selected bins in pick order, each with its marker quality, and pool
 statistics. Identical candidate contig sets are merged first (the first name is
@@ -35,13 +42,13 @@ kept), which changes nothing in the result but saves work.
 from __future__ import annotations
 
 import heapq
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 from scipy import sparse
 
-TIE_BREAKS = ("n50", "size")
+TIE_BREAKS = ("n50", "size", "misfit")
 
 
 @dataclass(frozen=True)
@@ -50,7 +57,7 @@ class DasToolParams:
     duplicate_penalty: float = 0.6
     megabin_penalty: float = 0.5
     max_iter_post_threshold: int = 10
-    tie_break: str = "n50"  # rank of exact score ties: "n50" (DAS Tool) or "size" first
+    tie_break: str = "n50"  # exact score ties: "n50" (DAS Tool), "size" or "misfit" first
 
     def __post_init__(self) -> None:
         if not 0 <= self.score_threshold <= 1 or self.max_iter_post_threshold < 0:
@@ -113,14 +120,56 @@ class Selected:
     trimmed: bool
 
 
+class Misfit:
+    """A candidate's misfit in a kNN graph (the module docstring; E061's S4).
+
+    `u`, `v`, `d`: the graph's edges and distances (each pair once); `scale`: each
+    contig's sample median distance (edge weight exp(-d / scale), as the Leiden grid at
+    bandwidth 1); `lengths`: contig lengths.
+    """
+
+    def __init__(self, u, v, d, scale: np.ndarray, lengths: np.ndarray):
+        n = len(lengths)
+        rows, cols = np.concatenate([u, v]), np.concatenate([v, u])
+        dist = np.concatenate([d, d]).astype(np.float64)
+        w = np.exp(-dist / np.maximum(scale[rows], 1e-12))
+        self.weights = sparse.csr_matrix((w, (rows, cols)), shape=(n, n))
+        self.total = np.asarray(self.weights.sum(axis=1)).ravel()
+        self.lengths = np.asarray(lengths, dtype=np.float64)
+
+    def __call__(self, members: np.ndarray) -> float:
+        members = np.unique(np.asarray(members, dtype=np.int64))
+        rows = self.weights[members].tocoo()
+        if rows.nnz == 0:
+            return 0.0
+        cols, inverse = np.unique(rows.col, return_inverse=True)
+        into = np.bincount(inverse, weights=rows.data)
+        pos = np.searchsorted(members, cols)
+        inside = (pos < len(members)) & (members[np.minimum(pos, len(members) - 1)] == cols)
+        member_into = np.zeros(len(members))
+        member_into[pos[inside]] = into[inside]
+        bad_members = member_into < 0.5 * self.total[members]
+        out = cols[~inside]
+        bad_out = into[~inside] > 0.5 * self.total[out]
+        bp = self.lengths[members].sum()
+        return float((self.lengths[members][bad_members].sum()
+                      + self.lengths[out][bad_out].sum()) / bp)  # fmt: skip
+
+
 def dastool(
     candidates: Sequence[tuple[str, np.ndarray]],
     counts: sparse.csr_matrix,
     lengths: np.ndarray,
     params: DasToolParams | None = None,
+    tie: Callable[[np.ndarray], float] | None = None,
 ) -> tuple[list[Selected], dict]:
-    """Select non-overlapping bins from `candidates` (DAS Tool cherry_pick)."""
+    """Select non-overlapping bins from `candidates` (DAS Tool cherry_pick).
+
+    With `tie_break="misfit"`, `tie` (a `Misfit`) ranks exact score ties.
+    """
     p = params or DasToolParams()
+    if p.tie_break == "misfit" and tie is None:
+        raise ValueError('tie_break "misfit" needs the graph\'s Misfit as `tie`')
     n_families = counts.shape[1]
     has_marker = np.asarray(counts.sum(axis=1)).ravel() > 0
 
@@ -181,10 +230,36 @@ def dastool(
 
     selected: list[Selected] = []
     post = 0
+    tie_cost: dict[tuple[str, int], float] = {}
+
+    def valid(entry) -> bool:
+        return entry[-1] == version[entry[-2]] and entry[-2] in evals
+
+    def cost(entry) -> float:
+        key = (entry[-2], entry[-1])
+        if key not in tie_cost:
+            members = live[entry[-2]]
+            tie_cost[key] = tie(np.fromiter(members, dtype=np.int64, count=len(members)))
+        return tie_cost[key]
+
+    misfit_ties = p.tie_break == "misfit"
     while heap:
-        _, _, _, name, v = heapq.heappop(heap)
-        if v != version[name] or name not in evals:
+        item = heapq.heappop(heap)
+        if not valid(item):
             continue
+        if misfit_ties:  # every live entry with the same score competes on misfit
+            group = [item]
+            while heap and heap[0][0] == item[0]:
+                other = heapq.heappop(heap)
+                if valid(other):
+                    group.append(other)
+            if len(group) > 1:
+                best = min(group, key=lambda e: (cost(e), e))
+                for e in group:
+                    if e is not best:
+                        heapq.heappush(heap, e)
+                item = best
+        name = item[-2]
         q, score, bin_n50, size = evals[name]
         if not (score > min(0.0, p.score_threshold) and post <= p.max_iter_post_threshold):
             break
