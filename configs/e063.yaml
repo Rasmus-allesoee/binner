@@ -1,0 +1,42 @@
+# E063 (2026-12-10): E062's configuration (D041) with strain-aware fusion and the learned
+# recruiter. Fusion by recruitment: a non-selected candidate joins the bin that the genome
+# models (all depth columns) prefer for most of its bp with the candidate removed (at most
+# two shared marker families); E062's fusion pairs join too if their per-assembly EM depth
+# agrees. Then a softmax regression of each sample's own bins (numpy, D042) recruits
+# unbinned contigs from 500 bp, gated by the likelihood test (agreement, depth typicality).
+# Settings frozen on Gastrointestinal and Oral before Skin was scored (E063's note).
+method: v0
+min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
+kmer_k: 4
+kmer_pseudocount: 1.0
+depth_weight: 4.0              # log depth block weight relative to log TNF (E049 kNN purity)
+markers: semibin2-107          # declared reference: SemiBin2 2.6.1 marker.hmm
+marker_min_hmm_coverage: 0.5   # E045's evidence rule
+knn_k: 100                     # COMEBin's max_edges
+leiden_percentiles: [50, 80, 100]           # edges kept up to this distance percentile
+leiden_bandwidths: [0.25, 0.5, 1.0, 2.0]    # times the median neighbour distance
+leiden_resolutions: [1, 5, 10, 30, 50, 70, 90, 110]   # COMEBin's grid
+leiden_fix_seeds: true         # median-family marker contigs never share a community
+seed: 0
+singleton_min_bp: 200000       # every contig this long is also a candidate on its own
+long_groups_min_bp: 100000     # E050: kNN groups of contigs this long, marker cannot-links
+dastool_score_threshold: 0.5   # DAS Tool 1.1 defaults
+dastool_duplicate_penalty: 0.6
+dastool_megabin_penalty: 0.5
+dastool_max_iter_post_threshold: 10
+dastool_tie_break: misfit        # E061 S4, joined in E062: exact score ties to the lower kNN misfit, then size, then N50
+min_bin_bp: 200000
+multisplit: split-and-cluster    # E051: graph, Leiden grid and selection per sample
+long_groups_tolerances: [0, 4]   # E053: strict groups and groups tolerating 4 duplicated families
+recruit: learned                 # E063: fusion, then the learned recruiter (binner.learned)
+recruit_min_contig_length: 500   # contigs read below min_contig_length only to recruit them
+recruit_alpha: 0.02              # the likelihood recruiter's (unused with the learned one)
+recruit_tau: 0.25                # weight of 4-mer composition against depth (the gates' test)
+recruit_depth_columns: both      # all depth columns (plain and per-assembly EM)
+recruit_fusion: union            # E063: fusion by recruitment, plus E062's d0 pairs whose EM depth agrees
+recruit_fusion_max_shape: 0.5    # d0 pairs: plain-depth shape mismatch (RMS log ratio)
+recruit_fusion_max_jsd: 0.002    # d0 pairs: 4-mer Jensen-Shannon divergence
+recruit_fusion_min_share: 0.7    # share of a candidate's bp the bin's genome model explains best
+recruit_fusion_max_shared_families: 2   # marker families the candidate may share with the bin
+recruit_fusion_max_shape_asm: 0.3       # d0 pairs: per-assembly EM depth shape mismatch
+recruit_learned_alpha: 0.02      # E063: held-out bins' false-accept rate per length band

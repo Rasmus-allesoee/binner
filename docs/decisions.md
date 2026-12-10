@@ -4,6 +4,47 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D042 — 2026-12-10: the learned recruiter enters v0 as a numpy softmax regression; PyTorch stays out of `src`
+
+**Decision.**
+- E063's learned recruiter, if it keeps, goes into `src/binner` as
+  `recruit: learned` (`binner/learned.py`): one softmax regression per
+  sample, trained in numpy by minibatch AdamW on v0's own components with
+  dynamic fragment views. The likelihood recruiter's agreement and depth
+  typicality tests gate it, and held-out bins calibrate it.
+- No PyTorch dependency, optional or not. D038's rule holds: the `ml`
+  environment stays for experiment scripts.
+- This decides the form only. Whether the learned recruiter joins the
+  default is E063's verdict, by its pre-registered rule (≥ 5 NC over the
+  likelihood recruiter on the three dev sites, Skin scored once).
+
+**Why.**
+- *The gain does not need depth.* E063's ablation trained one linear layer
+  on the same inputs, fragment views, folds and gates. It matched E062's
+  two-hidden-layer network at the frozen rule on both design sites (GI 188
+  and Oral 244 for both), and was better calibrated. Without gates the
+  network accepted nothing on Oral at α ≤ 0.05, while the linear model
+  recruited.
+- *A linear softmax over one sample's components decomposes by sample.*
+  Each sample's model has about 170 classes, so it trains in minutes on a
+  CPU: 3.4 min on GI for five models, against the network's 14.
+- *One code path, no framework.* `src` keeps numpy, scipy and numba. A
+  framework would add hundreds of MB, an extra solve on Intel Macs (conda-forge
+  only) and a second way to compute the same thing.
+
+**Alternatives considered.**
+- *PyTorch as an optional dependency.* It would reproduce E062's network
+  exactly, but the network adds nothing over the linear model and costs
+  calibration and 4–5 times the training time.
+- *Train in PyTorch, port inference to numpy.* It does not fit: the model is
+  trained per run, on that run's own bins.
+- *A numpy port of the network* (manual back-propagation through LayerNorm
+  and GELU): more code to verify, for no measured gain.
+
+**Revisit** if a deeper model gains on a dev site where depth matters more:
+real data, whose depth is noisier, or a more diverse site. The ablation then
+needs repeating there.
+
 ## D041 — 2026-12-10: v0 recruits after selection (fusion and a likelihood recruiter) with E061's S4 tie-break; promoted to the default
 
 **Decision.**

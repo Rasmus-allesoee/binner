@@ -279,3 +279,54 @@ the default gives GI 182 (0.9805) and Oral 237 (0.9567)):
   with the 4-mer gate at α_c = 0.05: GI 187, Oral 239 (+7 on the design
   sites).
 - Energy and maximum-logit scores for R2: see below.
+
+**The learned recruiter on the design sites** (`r2x.py`, `r2rules.py`;
+trained on the frozen fusion's components; NC with purity in brackets;
+the frozen non-learned configuration gives GI 187 (0.9816) and Oral 239
+(0.9567)):
+
+| Rule (score / gates / α) | network GI | network Oral | linear GI | linear Oral |
+| --- | --- | --- | --- | --- |
+| MSP / none / 0.02 (E062's rule) | 186 (0.9813) | 233 (0.9598), accepts nothing | 187 (0.9816) | 238 (0.9576) |
+| MSP / none / 0.1 | 189 (0.9808) | 244 (0.9545) | 188 (0.9806) | 245 (0.9522) |
+| MSP / typ / 0.05 | 189 (0.9812) | 241 (0.9543) | 189 (0.9808) | 240 (0.9529) |
+| gap / typ / 0.02 | 188 (0.9815) | 243 (0.9580) | 188 (0.9815) | 244 (0.9574) |
+| **gap / agree + typ / 0.02** | **188 (0.9816)** | **244 (0.9580)** | **188 (0.9816)** | **244 (0.9572)** |
+| gap / agree + typ / 0.05 | 189 (0.9814) | 241 (0.9542) | 189 (0.9814) | 242 (0.9545) |
+
+- *Gates:* `typ` is R1's depth deviance under the network's choice within
+  R1's χ² limit; `agree` is R1's best component equal to the choice; `comp`
+  is the 4-mer gate.
+- **The generative gate fixes the open-set problem.** Without it, the
+  network accepts nothing on Oral at α ≤ 0.05: its softmax is as confident
+  on held-out bins as on its own. With R1's typicality and agreement gates
+  it works at α = 0.02, and beats R1 on NC and purity on both design sites
+  (188 vs 187, 244 vs 239).
+- **The logit gap ranks better than MSP at low α.** The maximum logit and
+  energy rank worst: at α = 0.1 with `typ` they recruit 2,123 contigs on
+  GI, for 187 NC. The open-set literature's preference for magnitude-aware
+  scores did not transfer: here the unseen genomes are close relatives,
+  not far-off inputs.
+- **Designed strain outliers (R2-OE) add nothing.** On GI they give equal
+  or 1 fewer NC on every rule (e.g. 187 against 188 at the frozen rule).
+  Oral was not run (an hour of training for a variant that loses on GI).
+- **A linear softmax matches the network (`--linear`, an ablation added
+  during the design phase).** It is one linear layer on the same inputs,
+  views, folds and gates. At the frozen rule it gives the same NC on both
+  design sites, and it is better calibrated: without gates it recruits at
+  α = 0.01–0.05, where the network accepts nothing. **So the gain comes
+  from discriminative training on the run's own bins with fragment views,
+  not from depth.** The hidden layers add at most 1 NC at α = 0.1 and cost
+  overconfidence.
+- *Training time on the Mac* (five models: four folds and the final one):
+  the network 14 min on GI and 68 on Oral, the linear model 5 and 33.
+
+**Frozen (2026-12-10, before Skin): the learned recruiter is the linear
+softmax, as `recruit: learned` in numpy (`src/binner/learned.py`).** The
+rule is the logit gap with the agreement and typicality gates at α = 0.02,
+after FU fusion. Its product form is a decision of its own (D042). A
+linear softmax over one sample's components decomposes into one model per
+sample, so it needs no deep-learning framework. Training per sample, with
+a batch of 128, gives about the optimizer steps the shared network had.
+The port is checked against the PyTorch runs on the design sites before
+Skin: GI gives 188 (0.9815), against 188 (0.9816).

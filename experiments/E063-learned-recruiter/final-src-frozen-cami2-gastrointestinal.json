@@ -1,0 +1,104 @@
+{
+ "run": "20261208T160347Z-6e755e",
+ "base": {
+  "nc": 176,
+  "nc_2kb": 186,
+  "pairs": 343,
+  "frag": 124,
+  "multi": 132,
+  "mq": 206,
+  "purity": 0.9828,
+  "assigned": 0.8321,
+  "bins": 442
+ },
+ "params": {
+  "site": "cami2-gastrointestinal",
+  "name": "src-frozen",
+  "fusion": "union",
+  "alpha_composition": 0.05
+ },
+ "numbers": {
+  "nc": 187,
+  "nc_2kb": 196,
+  "pairs": 382,
+  "frag": 139,
+  "multi": 146,
+  "mq": 207,
+  "purity": 0.9816,
+  "assigned": 0.8544,
+  "bins": 442,
+  "recruited": 11401,
+  "recruited_bp": 44142112,
+  "precision_bp": 0.9357,
+  "mb_by_category": {
+   "correct": 41.3,
+   "distant, has a bin": 0.07,
+   "distant, no bin": 0.04,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.58,
+   "strain, no bin": 1.04
+  },
+  "precision_by_band": {
+   "0": [
+    0.971,
+    2.87
+   ],
+   "1": [
+    0.984,
+    5.22
+   ],
+   "2": [
+    0.204,
+    0.21
+   ],
+   "3": [
+    0.489,
+    0.2
+   ],
+   "4": [
+    0.788,
+    0.37
+   ],
+   "5": [
+    0.934,
+    35.28
+   ]
+  }
+ },
+ "recruit_stats": {
+  "universe_contigs": 270423,
+  "below_floor": 115707,
+  "background_components": 277,
+  "fused_components": 97,
+  "noise": {
+   "nb_size_plain": 1000.0,
+   "nb_size_asm": 159.7,
+   "v_o": 0.00423,
+   "bias": 153.9
+  },
+  "margins": {
+   "0": 58.112,
+   "1": 40.299,
+   "2": 26.288,
+   "3": 26.458,
+   "4": 23.835,
+   "5": 19.878
+  },
+  "composition_limits": {
+   "0": 280.6,
+   "1": 311.5,
+   "2": 352.5,
+   "3": 410.3,
+   "4": 541.0,
+   "5": 1140.3
+  },
+  "fused_contigs": 742,
+  "fused_bp": 34751096,
+  "recruited_contigs": 10659,
+  "recruited_bp": 9391016,
+  "recruited_below_floor": 10538,
+  "seconds": 442.2
+ },
+ "seconds": 542.3
+}

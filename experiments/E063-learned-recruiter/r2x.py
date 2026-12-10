@@ -22,9 +22,14 @@ top-two logit gap, maximum logit and logsumexp (energy = -logsumexp); R1's depth
 and the 4-mer G statistic under the network's choice; R1's best component. `r2rules.py`
 turns them into decisions.
 
+`--linear` (an ablation): the network is one linear layer (a multinomial logistic
+regression on the same inputs, views and calibration), to ask whether the gain needs the
+hidden layers.
+
 Usage: .pixi/envs/ml/bin/python experiments/E063-learned-recruiter/r2x.py SITE FUSION [--oe]
+         [--linear]
   FUSION: an `arms63.py` fusion arm (`default`, `fu:<f>:<marker>:<s>`, ...)
-Output: scratch/E063/<site>/r2-<fusion>[-oe].npz
+Output: scratch/E063/<site>/r2-<fusion>[-oe][-linear].npz
 """
 
 from __future__ import annotations
@@ -45,12 +50,16 @@ HIDDEN = 384
 FOLDS = 4
 BATCH = 1024
 SIGMAS = (0.3, 0.6, 1.0)
+LINEAR = "--linear" in sys.argv
 torch.set_num_threads(6)
 
 
 class Net(nn.Module):
     def __init__(self, d_in: int, k: int):
         super().__init__()
+        if LINEAR:  # the ablation: a linear softmax on the same inputs and views
+            self.body = nn.Linear(d_in, k)
+            return
         self.body = nn.Sequential(
             nn.Linear(d_in, HIDDEN), nn.LayerNorm(HIDDEN), nn.GELU(), nn.Dropout(0.1),
             nn.Linear(HIDDEN, HIDDEN), nn.LayerNorm(HIDDEN), nn.GELU(), nn.Dropout(0.1),
@@ -315,7 +324,7 @@ def main(site: str, fusion: str, oe: bool) -> None:
     o = outputs(net, feat(U.kmer4[rows], U.depth[rows], U.lengths[rows]), U.samples[rows], mask)
     choice = np.where(o["choice"] < len(comp.members), o["choice"], -1)
     dev, g = r1_under(U, rows, choice, comp, noise, p.tau, limits)
-    tag = fusion.replace(":", "_") + ("-oe" if oe else "")
+    tag = fusion.replace(":", "_") + ("-oe" if oe else "") + ("-linear" if LINEAR else "")
     np.savez(B.SCRATCH / site / f"r2-{tag}.npz",
              **{f"cal_{kk}": v for kk, v in cal.items()},
              q_row=rows, q_choice=choice, q_dev=dev, q_g=g, q_r1best=q["best"],
