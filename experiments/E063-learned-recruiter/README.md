@@ -1,0 +1,207 @@
+# E063 — The learned recruiter with open-set rejection, strain-aware fusion and per-bin calibration
+
+Status: running (2026-12-10) · Verdict: pending
+Branch: `exp/E063-learned-recruiter` (only if an arm keeps) · Datasets: `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` (multi-split, dev)
+
+## Question
+
+Can recruitment after selection gain more NC genomes than D041's default
+(S4, then fusion, then the likelihood recruiter: 632 NC) by:
+- a learned recruiter with better open-set rejection;
+- fusion that does not merge strains;
+- calibration per bin instead of per site?
+
+If the learned recruiter wins, how should it enter `src/binner`?
+
+Why now (D041, D038; plan.md target 7):
+- **The learned recruiter (R2) beat the likelihood recruiter (R1) offline**
+  by 9 NC (+1, +3, +5; Skin was the holdout). It was measured without S4.
+  It lowered purity, and its softmax is overconfident on genomes it never
+  saw: at α ≤ 0.02 it accepted nothing on Oral.
+- **Fusion merges strains on Skin.** About 7 Mb of fused bp there are
+  markerless components of another strain whose genome has no bin. Skin's
+  purity guard held by 0.0001. Fusion reads only the plain depth columns,
+  while the per-assembly EM columns separate strains (E058, E060).
+- **Calibration is site-wide.** Skin's margins (33–156) are 2–5 times
+  Oral's (19–82). Held-out members of a strain pair set every bin's margin
+  (E062's last lesson).
+- **The ceiling is not used up.** Perfect recruitment gives 711 NC, so 79
+  remain. On GI, the copies that F + R1 misses lack mostly unbinned
+  contigs ≥ 5 kb that fusion did not merge (E062's `gap.py`).
+
+## Research (2026-12-10)
+
+- **No new recruiter has been released since E062's search.** 2026's new
+  binners are QuickBin (residue recruitment, already read),
+  SCGBinner (long reads, marker-guided contrastive learning), DCVBin (DNA
+  language-model features, single sample) and MetaCoAG 1.3 (assembly
+  graph). No SemiBin3 release was found.
+- **Open-set rejection.**
+  - The maximum softmax probability (MSP) is overconfident far from the
+    training data. The energy score, −logsumexp of the logits (Liu et al.,
+    NeurIPS 2020), separates unseen inputs better.
+  - An IJCV 2025 analysis of open-set and out-of-distribution benchmarks
+    (Vaze et al. line) found that scores sensitive to the logits'
+    magnitude, such as the maximum logit, hold up at scale. Outlier
+    exposure, training on known outliers, struggled at scale.
+  - Temperature scaling is one score family. With temperature T, MSP
+    ranks rows by the top-two logit gap as T → 0. Energy ranks rows by the
+    maximum logit as T → 0 and is logsumexp at T = 1. Since E062 sets one
+    threshold per length band from held-out false accepts, a monotone
+    rescaling changes nothing. So the family is tested at its ends (MSP,
+    logit gap, maximum logit, energy), not tuned.
+- **Calibration per class.** Class-conditional ("Mondrian") conformal
+  prediction calibrates each class apart. It needs many calibration rows
+  per class, so clustered conformal prediction (Ding et al., NeurIPS 2023)
+  pools classes with similar score distributions. Open-set conformal
+  prediction (Xie et al., arXiv 2510.13037) first tests whether a point
+  comes from any seen class. E062's leave-one-bin-out calibration already
+  plays that role: held-out bins stand in for unseen genomes.
+
+What this means here:
+- **Combine a generative gate with a discriminative choice.** A
+  discriminative network chooses well among known bins but cannot say
+  "none". R1's negative-binomial depth model can: a contig whose depth
+  does not fit the bin is atypical whatever the network says.
+- **Mimic the open-set error the data actually make.** R2's wrong recruits
+  should be strains of genomes without a bin: a bin's composition at
+  another abundance. Synthetic outliers of exactly that form (a member's
+  4-mers with its depth shifted per sample) target it. This is outlier
+  exposure where the outliers are designed, not sampled from another
+  dataset.
+- **Calibrate in groups, not per bin.** Bins have too few held-out false
+  accepts landing on them to calibrate one by one. Grouping bins by
+  whether they have a close competitor, and splitting the false-accept
+  budget α between the groups, keeps the site-wide rate ≤ α.
+
+## Plan
+
+Written before any E063 run (2026-12-10). Offline, on the Mac, on the
+logged `sam` runs, with S4's bins (`scratch/E062/<site>/bins-S4-*.tsv`),
+as in E062's `final.py --s4`. Truth is used only in this folder, to
+diagnose and to score. The baseline is D041's default, reproduced offline
+(182, 237, 213; equal to the logged runs `20261210T003819Z-c6103f`,
+`20261210T012423Z-985434` and `20261210T030855Z-9a160e`).
+
+### Step 1: diagnosis (truth; GI and Oral only)
+
+1. **Where the remaining ceiling sits.** For each genome copy that perfect
+   recruitment makes NC but the default does not: its missing bp by
+   length band and by place:
+   - a background component that fusion did not merge, and which test
+     refused it;
+   - unbinned and in no component;
+   - below the floor and not recruited, and why (margin, deviance, best
+     component);
+   - in another bin.
+2. **Fusion's errors.** For each fused pair and each unmerged pair whose
+   component is a piece of the bin's genome, the tests that could separate
+   them:
+   - plain and per-assembly EM depth shape;
+   - 4-mer JSD and marker overlap;
+   - the share of the component's bp that R1 would accept into the bin if
+     the component were not a competitor.
+3. **Calibration exposure.** In the leave-one-bin-out rows, how
+   concentrated the false accepts are by target bin, and what share land on
+   bins with a close competitor.
+
+### Step 2: arms (truth-free; operating points chosen on GI and Oral)
+
+**Fusion** (each replaces or filters the default's rule; scored with R1
+after it):
+- *F-asm:* the default's shape test also on the per-assembly EM columns.
+- *F-LR (fusion by recruitment):* a background component q joins bin B
+  when R1, scoring q's members with q removed from the competitors, would
+  accept at least a fraction f of q's bp into B. Margins, deviance limit
+  and the marker rule are R1's. It uses all 20 depth columns, so a strain
+  whose EM depth differs is refused. It is tested both as the fusion rule
+  and as a filter on the default's rule.
+
+**Calibration:**
+- *R1-M (grouped calibration):* bins are grouped by whether another
+  component of their sample is close to them, in 4-mer JSD and plain-depth
+  shape. The thresholds are set on GI and Oral's step 1.3 data, before any
+  arm is scored. Per length band, the false-accept budget α is split
+  between the groups in proportion to their bins' bp. Each group's margin
+  is the smallest whose false accepts landing on that group stay within
+  its share. Bins without a close competitor should then recruit more,
+  and the site-wide rate stays ≤ α.
+
+**The learned recruiter**, trained on the frozen fusion's components (as
+E062's `r2.py`: one network per site, masked per sample, 4-mer and depth
+inputs, two dynamic fragment views per member):
+- *Scores:* MSP (E062), the logit gap, the maximum logit and energy.
+- *Gates:*
+  - *typicality:* R1's depth deviance under the network's chosen bin must
+    be within R1's χ² limit;
+  - *agreement:* R1's best component must equal the network's choice.
+- *R2-OE, designed outliers:* each epoch adds synthetic strains, labelled
+  as an extra "none of these" class. They are members and fragments whose
+  depth is multiplied per sample by log-normal factors (σ 0.3, 0.6 or 1.0,
+  one per row).
+- *Calibration:* as E062. Four models, each trained without a quarter of
+  the selected bins, score those bins' members and fragments (with fresh
+  depth). R1 scores the same rows with that quarter removed, so every rule
+  gets one threshold per length band at false-accept rate α.
+- *Not run:* deep ensembles of the final network. If time allows and R2
+  keeps, they are a later arm.
+
+**Order.** Fusion and calibration arms first, with R1 (minutes per site).
+Freeze them on GI and Oral. Then R2's variants on the frozen fusion's
+components (about an hour per variant on Oral). Freeze them on GI and
+Oral. Then Skin, the holdout, scored once for each frozen configuration:
+the non-learned one, and the same with R2.
+
+### Step 3: `src` and end to end (only if a configuration keeps)
+
+- The winners go into `src/binner` on `exp/E063-learned-recruiter`,
+  behind config keys whose defaults keep D041's behaviour.
+- **If R2 keeps, a decision comes first** (D038 kept PyTorch out). The
+  options are PyTorch as an optional dependency, or a numpy port of
+  training and inference. R2 trains per run on the run's own bins, so
+  inference alone cannot be ported.
+- Logged runs on all three dev sites, on the Mac, from a clean commit.
+  They must reproduce the offline numbers.
+
+### Decision rule (pre-registered)
+
+Against D041's runs: 632 NC (GI 182, Oral 237, Skin 213), with purity
+0.9805, 0.9567 and 0.9568. The measure is the harness's NC on all contigs,
+with each frozen configuration scored once on all three sites.
+- **Keep:** the chosen configuration gains **≥ 6 NC** over the three sites
+  (1% of 632). It must gain on at least two sites, lose at most 2 on any
+  site, and lower no site's bp-weighted purity by more than **0.01**
+  against the default.
+- **Change:** a gain of 1–5, or ≥ 6 that fails another condition.
+- **Drop:** no gain.
+- **The learned recruiter** joins the chosen configuration only if, frozen,
+  it beats the same configuration with R1 by **≥ 5 NC** over the three
+  sites. No site may be worse by more than 2, and the purity guard must
+  hold. It brings PyTorch (or a port) and per-run training time.
+
+**Why the purity guard changed (0.005 against the `sam` runs in E062;
+0.01 against the default here).** The owner asked whether the guard
+weighs purity too much against NC.
+- *NC already bounds contamination.* Every counted genome has under 5%.
+- *Volume, not quality.* A recruiter adds bp at a precision below the
+  bins' own purity, so bp-weighted purity falls in proportion to the
+  volume added. A fixed 0.005 guard caps volume even when what is added is
+  mostly right.
+- *Still far above the field.* At 0.01, every site stays above 0.946.
+  SemiBin2's purity on the same sites is 0.896 (GI,
+  `20261130T120351Z-ddeff6`), 0.840 (Oral, `20261129T165018Z-089711`) and
+  0.809 (Skin, `20261130T120413Z-0656dd`).
+- *Disclosure.* This revision is made knowing E062's learned-arm numbers
+  (Skin −0.0074 against the `sam` run, without S4). To keep it honest, the
+  verdict also reports every frozen arm under a 0.005 guard against the
+  default.
+- *A quality number beside it.* The verdict reports the implied precision
+  of each configuration's added bp against the `sam` runs, from the
+  harness alone: Δ(purity × assigned bp) / Δ(assigned bp). For D041's
+  default it is 0.84 (GI), 0.87 (Oral) and 0.66 (Skin).
+
+Secondary metrics (reported, not decisive): NC at ≥ 2 kb, MQ, assigned
+fraction, recruited and fused bp with their precision by length band, and
+runtime.
+
+**Cost:** no cloud. Offline work and the end-to-end runs run on the Mac.
