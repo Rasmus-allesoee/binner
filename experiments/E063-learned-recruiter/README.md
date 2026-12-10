@@ -205,3 +205,77 @@ fraction, recruited and fused bp with their precision by length band, and
 runtime.
 
 **Cost:** no cloud. Offline work and the end-to-end runs run on the Mac.
+
+### Design-phase record (GI and Oral only; written before any Skin score)
+
+**Step 1 found two things the plan did not expect** (`diag63.py`,
+`diag_fa.py`; S4 bins; the default reproduced exactly on all three sites by
+`default63.py`):
+- *Fusion refuses most genuine pieces over one shared marker family.* Of the
+  bp that the remaining ceiling copies lack, the largest place is
+  background components of the copy's own genome that fusion's `d0` rule
+  refused: 24.6 Mb on GI, 13.6 Mb on Oral, almost all ≥ 5 kb. On GI, 86
+  such pairs (43.7 Mb) stay unmerged, 46 of them over exactly one shared
+  family. The wrongly fused pairs (33 on GI, all strains) have a tiny
+  plain-depth shape (median 0.03) but a large per-assembly EM shape
+  (median 0.87, against 0.17 for correct fusions).
+- *The leave-one-bin-out false accepts are mostly distant genomes, not
+  strains:* 53% (GI) and 51% (Oral) distant, 34% and 43% strains. They land
+  on few bins: 5% of bins take 94–95% of the false-accept bp. Those are
+  bins covered (plain depth ≥ 1) in at most one (GI) to three (Oral)
+  samples. Their depth profile is uninformative, so two genomes at the same
+  low depth in one sample collide. A bin's closest 4-mer competitor being a
+  strain did not predict false accepts (28% and 35% of their bp).
+
+**Arms added because of it** (each before any score of it):
+- *F2, fusion by recruitment* (`arms63.py`). R1 scores q's members with q
+  removed. j* is the bin that is the best component for most of q's bp; q
+  joins j* if that share is ≥ f and a marker rule passes. With R1's
+  deviance test counted (`F2`), true pieces ≥ 5 kb fail it: 61 of 86 on GI
+  get no j*. Counting the best component alone (`F2nd`) works. Fusion only
+  (no recruitment after it):
+  - on GI, `F2nd` at f = 0.5 with `d1` fuses 22.9 Mb at 97% precision, for
+    183 NC; the default rule fuses 16.7 Mb at 75%, for 181;
+  - on Oral, the same `F2nd` setting fuses 13.6 Mb at 96% precision, for
+    231 NC; the default rule gives 232.
+- *FU, the union.* `F2nd`, plus the default rule's pairs whose per-assembly
+  EM shape is ≤ s, for the components `F2nd` leaves alone. This is the
+  strain-aware fusion.
+- *R1-T, a 4-mer typicality gate* (`base63.comp_g`): a contig may join a bin
+  only if its 4-mer G statistic against the bin is within the bin's own
+  members' and fragments' 1 − α_c quantile at its length band. The gate
+  also applies in the calibration.
+- *R1-M grouped by depth support,* replacing the planned grouping by 4-mer
+  closeness, which step 1.3 showed does not predict false accepts. Bins
+  are grouped by how many samples cover them (`g4`: 0–3 and ≥ 4;
+  `g2-4`: 0–1, 2–3 and ≥ 4). The budget α is split by the bins' bp.
+
+**Design results** (S4, then the arm, then R1; NC with purity in brackets;
+the default gives GI 182 (0.9805) and Oral 237 (0.9567)):
+
+| Arm | GI | Oral |
+| --- | --- | --- |
+| FU, f 0.7, `d2`, EM shape ≤ 0.3 | **187 (0.9816)** | **237 (0.9585)** |
+| FU, f 0.5, `d1`, EM shape ≤ 0.3 | 185 (0.9822) | 237 (0.9583) |
+| FU, f 0.7, `d2`, no EM filter | 187 (0.9799) | 238 (0.9569) |
+| F2nd, f 0.5, `d1` | 184 (0.9826) | not run |
+| default fusion, R1-T α_c 0.01 / 0.02 / 0.05 | 182 / 182 / 182 (0.9805–0.9806) | not run |
+| FU (0.7, `d2`, 0.3) + R1-T α_c 0.05 | **187 (0.9816)** | **239 (0.9567)** |
+| FU (0.7, `d2`, 0.3) + R1-T α_c 0.02 | 187 (0.9816) | not run |
+| FU (0.7, `d2`, 0.3) + R1-M `g4` / `g2-4` | 186 / 186 | 235 / 236 |
+| default fusion + R1-M `g4` / `g2-4` | 181 / 181 | not run |
+
+- **Fusion is frozen at FU (f 0.7, `d2`, EM shape ≤ 0.3).** It gains 5 on
+  the design sites with purity up on both. Without the EM filter it gains
+  one more NC on Oral but fuses at lower precision (0.87 and 0.86 against
+  0.93 and 0.91 of all added bp). The filter is the strain-aware part, aimed
+  at Skin's strain merges.
+- **R1-M (grouped calibration) is dropped.** It frees the well-covered bins
+  (their margins fall to 0), but the copies still short of NC sit in the
+  poorly covered ones. It loses 1–2 NC on both sites.
+- **R1-T joins at α_c = 0.05.** It is neutral on GI and +2 on Oral, where
+  purity returns to the default's (0.9567).
+- **The frozen non-learned configuration** is FU (0.7, `d2`, 0.3), then R1
+  with the 4-mer gate at α_c = 0.05: GI 187, Oral 239 (+7 on the design
+  sites).
+- Energy and maximum-logit scores for R2: see below.
