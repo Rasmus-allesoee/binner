@@ -1,0 +1,282 @@
+{
+ "run": "20261208T160347Z-6e755e",
+ "base": {
+  "nc": 175,
+  "nc_2kb": 184,
+  "pairs": 342,
+  "frag": 123,
+  "multi": 131,
+  "mq": 206,
+  "purity": 0.9825,
+  "assigned": 0.8329,
+  "bins": 442
+ },
+ "R0-t1.0-from500": {
+  "nc": 175,
+  "nc_2kb": 183,
+  "pairs": 343,
+  "frag": 123,
+  "multi": 131,
+  "mq": 205,
+  "purity": 0.9816,
+  "assigned": 0.8367,
+  "bins": 442,
+  "recruited": 783,
+  "recruited_bp": 7551119,
+  "precision_bp": 0.7773,
+  "mb_by_category": {
+   "correct": 5.87,
+   "distant, has a bin": 0.09,
+   "distant, no bin": 0.15,
+   "same genus, has a bin": 0.71,
+   "strain, has a bin": 0.48,
+   "strain, no bin": 0.26
+  },
+  "precision_by_band": {
+   "0": [
+    0.841,
+    0.13
+   ],
+   "1": [
+    0.931,
+    0.3
+   ],
+   "2": [
+    0.0,
+    0.0
+   ],
+   "3": [
+    0.149,
+    0.03
+   ],
+   "4": [
+    0.142,
+    0.16
+   ],
+   "5": [
+    0.787,
+    6.92
+   ]
+  }
+ },
+ "R0-t1.5-from500": {
+  "nc": 180,
+  "nc_2kb": 187,
+  "pairs": 359,
+  "frag": 130,
+  "multi": 138,
+  "mq": 205,
+  "purity": 0.9772,
+  "assigned": 0.8462,
+  "bins": 442,
+  "recruited": 12858,
+  "recruited_bp": 26351640,
+  "precision_bp": 0.6432,
+  "mb_by_category": {
+   "correct": 16.95,
+   "distant, has a bin": 0.38,
+   "distant, no bin": 0.98,
+   "same genus, has a bin": 1.54,
+   "same genus, no bin": 0.76,
+   "strain, has a bin": 1.61,
+   "strain, no bin": 4.12
+  },
+  "precision_by_band": {
+   "0": [
+    0.792,
+    2.83
+   ],
+   "1": [
+    0.842,
+    4.98
+   ],
+   "2": [
+    0.072,
+    1.09
+   ],
+   "3": [
+    0.094,
+    1.73
+   ],
+   "4": [
+    0.19,
+    1.81
+   ],
+   "5": [
+    0.714,
+    13.92
+   ]
+  }
+ },
+ "R0-t2.0-from500": {
+  "nc": 182,
+  "nc_2kb": 188,
+  "pairs": 364,
+  "frag": 132,
+  "multi": 140,
+  "mq": 205,
+  "purity": 0.9684,
+  "assigned": 0.8564,
+  "bins": 442,
+  "recruited": 32063,
+  "recruited_bp": 46494209,
+  "precision_bp": 0.4685,
+  "mb_by_category": {
+   "correct": 21.78,
+   "distant, has a bin": 0.75,
+   "distant, no bin": 4.28,
+   "same genus, has a bin": 1.71,
+   "same genus, no bin": 6.93,
+   "strain, has a bin": 3.5,
+   "strain, no bin": 7.54
+  },
+  "precision_by_band": {
+   "0": [
+    0.464,
+    8.64
+   ],
+   "1": [
+    0.569,
+    9.63
+   ],
+   "2": [
+    0.033,
+    4.74
+   ],
+   "3": [
+    0.057,
+    3.67
+   ],
+   "4": [
+    0.199,
+    2.22
+   ],
+   "5": [
+    0.653,
+    17.58
+   ]
+  }
+ },
+ "R0-t1.0-from1000": {
+  "nc": 175,
+  "nc_2kb": 183,
+  "pairs": 343,
+  "frag": 123,
+  "multi": 131,
+  "mq": 205,
+  "purity": 0.9816,
+  "assigned": 0.8365,
+  "bins": 442,
+  "recruited": 239,
+  "recruited_bp": 7119147,
+  "precision_bp": 0.7696,
+  "mb_by_category": {
+   "correct": 5.48,
+   "distant, has a bin": 0.09,
+   "distant, no bin": 0.12,
+   "same genus, has a bin": 0.7,
+   "strain, has a bin": 0.48,
+   "strain, no bin": 0.26
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.0
+   ],
+   "3": [
+    0.149,
+    0.03
+   ],
+   "4": [
+    0.142,
+    0.16
+   ],
+   "5": [
+    0.787,
+    6.92
+   ]
+  }
+ },
+ "R0-t1.5-from1000": {
+  "nc": 179,
+  "nc_2kb": 187,
+  "pairs": 353,
+  "frag": 129,
+  "multi": 137,
+  "mq": 205,
+  "purity": 0.9779,
+  "assigned": 0.8423,
+  "bins": 442,
+  "recruited": 2724,
+  "recruited_bp": 18550096,
+  "precision_bp": 0.5675,
+  "mb_by_category": {
+   "correct": 10.53,
+   "distant, has a bin": 0.32,
+   "distant, no bin": 0.39,
+   "same genus, has a bin": 1.51,
+   "same genus, no bin": 0.72,
+   "strain, has a bin": 1.6,
+   "strain, no bin": 3.49
+  },
+  "precision_by_band": {
+   "2": [
+    0.072,
+    1.09
+   ],
+   "3": [
+    0.094,
+    1.73
+   ],
+   "4": [
+    0.19,
+    1.81
+   ],
+   "5": [
+    0.714,
+    13.92
+   ]
+  }
+ },
+ "R0-t2.0-from1000": {
+  "nc": 180,
+  "nc_2kb": 188,
+  "pairs": 353,
+  "frag": 130,
+  "multi": 138,
+  "mq": 205,
+  "purity": 0.9733,
+  "assigned": 0.8472,
+  "bins": 442,
+  "recruited": 7049,
+  "recruited_bp": 28221778,
+  "precision_bp": 0.4354,
+  "mb_by_category": {
+   "correct": 12.29,
+   "distant, has a bin": 0.52,
+   "distant, no bin": 1.58,
+   "same genus, has a bin": 1.63,
+   "same genus, no bin": 3.72,
+   "strain, has a bin": 3.46,
+   "strain, no bin": 5.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.033,
+    4.74
+   ],
+   "3": [
+    0.057,
+    3.67
+   ],
+   "4": [
+    0.199,
+    2.22
+   ],
+   "5": [
+    0.653,
+    17.58
+   ]
+  }
+ }
+}

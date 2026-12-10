@@ -17,7 +17,14 @@ Two methods:
      `long_groups_tolerances` (E053: families allowed on two contigs of a
      group; 0 is E050's strict rule);
   6. DAS Tool selection over that pool (`binner.select`), with its N50
-     tie-break or optionally size first (`dastool_tie_break`).
+     tie-break, or optionally size first or misfit in the kNN graph first
+     (`dastool_tie_break`; E061's S4).
+
+  7. optionally (`recruit`, E062), recruitment after selection (`binner.recruit`):
+     non-selected candidates that are split-off pieces of a selected bin's genome join
+     it (fusion), and unbinned contigs from `recruit_min_contig_length` (below
+     `min_contig_length` too) join a bin when a likelihood test with calibrated
+     rejection prefers it to every other bin and to the background.
 
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
@@ -40,8 +47,9 @@ a taxa file. Outputs in the run folder: `bins.tsv` and `run.json` (config,
 version, input checksums, counts, stage timings and peak memory, and whether the
 run was reference-assisted); `v0` also writes `candidates.npz` (every
 Leiden labelling, each contig's sample and the extra candidates, from which
-`load_pool` rebuilds the pool for diagnostics) and `selection.tsv` (each
-selected bin's source and marker quality).
+`load_pool` rebuilds the pool for diagnostics), `selection.tsv` (each
+selected bin's source and marker quality) and, with recruitment on, `recruits.tsv`
+(each added contig, its bin and whether it was fused or recruited).
 """
 
 from __future__ import annotations
@@ -63,6 +71,17 @@ from binner.features import abundance_features, kmer_frequencies
 from binner.io import read_depth, read_fasta, write_bins
 
 COMMON_KEYS = ("method", "min_contig_length", "kmer_k", "kmer_pseudocount", "min_bin_bp")
+RECRUIT_KEYS = (
+    "recruit",
+    "recruit_min_contig_length",
+    "recruit_alpha",
+    "recruit_tau",
+    "recruit_depth_columns",
+    "recruit_fusion",
+    "recruit_fusion_max_shape",
+    "recruit_fusion_max_jsd",
+)
+RECRUIT_MODES = ("off", "likelihood")
 METHOD_KEYS = {
     "baseline-hdbscan": (
         *COMMON_KEYS,
@@ -91,6 +110,7 @@ METHOD_KEYS = {
         "long_groups_tolerances",
         "multisplit",
         "taxonomy_candidates",
+        *RECRUIT_KEYS,
     ),
 }
 METHODS = tuple(METHOD_KEYS)
@@ -105,6 +125,7 @@ ADDED_KEYS = {
         "multisplit",
         "long_groups_tolerances",
         "taxonomy_candidates",
+        *RECRUIT_KEYS,
     ),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
@@ -148,6 +169,14 @@ class Config:
     dastool_tie_break: str = "n50"
     multisplit: str = "off"  # off: the input is one sample, even with a separator
     taxonomy_candidates: bool = False  # E055: species candidates from a taxa file; off: no refs
+    recruit: str = "off"  # E062: off | likelihood (fusion and recruitment after selection)
+    recruit_min_contig_length: int = 500
+    recruit_alpha: float = 0.02  # leave-one-bin-out false-accept rate per length band
+    recruit_tau: float = 0.25  # weight of 4-mer composition against depth
+    recruit_depth_columns: str = "both"  # both | plain | asm (the `sam` layout's halves)
+    recruit_fusion: str = "d0"  # off | d0 | d1 | das | d1das: the marker test for fusion
+    recruit_fusion_max_shape: float = 0.5
+    recruit_fusion_max_jsd: float = 0.002
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -189,8 +218,13 @@ class Config:
 
         if self.multisplit not in MODES:
             raise ValueError(f"multisplit must be one of {MODES}, not {self.multisplit!r}")
-        self.leiden_runs()  # LeidenRun and DasToolParams validate their own values
+        if self.recruit not in RECRUIT_MODES:
+            raise ValueError(f"recruit must be one of {RECRUIT_MODES}, not {self.recruit!r}")
+        if self.recruit_min_contig_length > self.min_contig_length:
+            raise ValueError("recruit_min_contig_length must be at most min_contig_length")
+        self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
+        self.recruit_params()
 
     def leiden_runs(self):
         from binner.graph import LeidenRun
@@ -212,6 +246,26 @@ class Config:
             max_iter_post_threshold=self.dastool_max_iter_post_threshold,
             tie_break=self.dastool_tie_break,
         )
+
+    def recruit_params(self):
+        from binner.recruit import RecruitParams
+
+        return RecruitParams(
+            min_length=self.recruit_min_contig_length,
+            alpha=self.recruit_alpha,
+            tau=self.recruit_tau,
+            depth_columns=self.recruit_depth_columns,
+            fusion=self.recruit_fusion,
+            fusion_max_shape=self.recruit_fusion_max_shape,
+            fusion_max_jsd=self.recruit_fusion_max_jsd,
+            seed=self.seed,
+        )
+
+    def read_floor(self) -> int:
+        """The shortest contig the method reads (below `min_contig_length` only to recruit)."""
+        if self.method == "v0" and self.recruit != "off":
+            return min(self.min_contig_length, self.recruit_min_contig_length)
+        return self.min_contig_length
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> Config:
@@ -369,6 +423,8 @@ def _v0(
     threads,
     separator,
     taxonomy_path=None,
+    short_ids=(),
+    short_seqs=(),
 ):
     from binner.graph import knn, knn_edges, leiden_grid, leiden_workers
     from binner.groups import long_contig_groups
@@ -379,7 +435,7 @@ def _v0(
         sample_index,
         stack_labels,
     )
-    from binner.select import dastool
+    from binner.select import Misfit, dastool
 
     if depth_path is None:
         raise ValueError("method v0 needs a depth table")
@@ -428,6 +484,7 @@ def _v0(
     graph_sets = [np.flatnonzero(samples == s) for s in range(len(sample_names))]
     timings["knn"] = timings["leiden"] = 0.0
     parts, edges, seed_sets, graphs = [], [], [], []
+    scale = np.zeros(n)  # each contig's sample median kNN distance (the misfit tie-break)
     for idx in graph_sets:
         m = len(idx)
         seeds = table.seed_contigs(within=idx)
@@ -453,6 +510,8 @@ def _v0(
             timings["leiden"] += time.perf_counter() - t0
             entry["edges"] = int(len(lu))
             edges.append((lu, lv, ld) if m == n else (idx[lu], idx[lv], ld))
+            if len(ld):
+                scale[idx] = np.median(ld)
         else:
             labels = np.zeros((len(runs), m), dtype=np.int32)
         parts.append((idx, labels))
@@ -489,6 +548,7 @@ def _v0(
             "candidates": len(taxon),
         }
     pool += extra
+    misfit = Misfit(u, v, d, scale, lengths) if config.dastool_tie_break == "misfit" else None
     del u, v, d
 
     # Selection, one sample at a time: candidates of different samples share no
@@ -498,7 +558,7 @@ def _v0(
     stats["selection"] = {}
     per_sample = []
     for s, part in enumerate(pool_by_sample(pool, samples, len(sample_names))):
-        chosen, part_stats = dastool(part, counts, lengths, config.dastool_params())
+        chosen, part_stats = dastool(part, counts, lengths, config.dastool_params(), tie=misfit)
         selected += chosen
         for key, value in part_stats.items():
             stats["selection"][key] = stats["selection"].get(key, 0) + value
@@ -523,6 +583,31 @@ def _v0(
         for i in s.contigs:
             binning[ids[i]] = bin_id
         rows.append((bin_id, s))
+    recruits = []
+    if config.recruit != "off":
+        from scipy import sparse
+
+        from binner.recruit import recruit
+
+        t0 = time.perf_counter()
+        all_ids = list(ids) + list(short_ids)
+        table = read_depth(depth_path)
+        depth_all = table.rows(all_ids)
+        del table
+        samples_all, _ = sample_index(all_ids, None if config.multisplit == "off" else separator)
+        lengths_all = np.concatenate(
+            [lengths, np.array([len(x) for x in short_seqs], dtype=np.int64)]
+        )
+        result = recruit(
+            list(seqs) + list(short_seqs), lengths_all, samples_all, depth_all, n,
+            [s.contigs for s in kept], pool, sparse.csr_matrix(counts), config.recruit_params(),
+        )  # fmt: skip
+        for row, b in sorted(result.bin_of.items()):
+            binning[all_ids[row]] = rows[b][0]
+            recruits.append((all_ids[row], rows[b][0], result.kind[row]))
+        stats["recruit"] = result.stats
+        timings["recruit"] = time.perf_counter() - t0
+        memory["recruit"] = _peak_mb()
     seeds = np.sort(np.concatenate(seed_sets)) if seed_sets else np.zeros(0, dtype=np.int64)
     stats.update(
         seeds=int(len(seeds)),
@@ -546,6 +631,7 @@ def _v0(
         "selection": rows,
         "samples": samples,
         "sample_names": sample_names,
+        "recruits": recruits,
     }
     return binning, stats, artifacts
 
@@ -569,7 +655,14 @@ def bin_contigs(
     """
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
-    ids, seqs, total, total_bp = _read_contigs(contigs_path, config.min_contig_length)
+    ids, seqs, total, total_bp = _read_contigs(contigs_path, config.read_floor())
+    short_ids, short_seqs = [], []
+    if config.read_floor() < config.min_contig_length:  # contigs read only to recruit them
+        keep = [len(x) >= config.min_contig_length for x in seqs]
+        short_ids = [c for c, k in zip(ids, keep, strict=True) if not k]
+        short_seqs = [x for x, k in zip(seqs, keep, strict=True) if not k]
+        ids = [c for c, k in zip(ids, keep, strict=True) if k]
+        seqs = [x for x, k in zip(seqs, keep, strict=True) if k]
     lengths = np.array([len(s) for s in seqs], dtype=np.int64)
     timings["read"] = time.perf_counter() - t0
     if config.method == "baseline-hdbscan":
@@ -589,8 +682,11 @@ def bin_contigs(
             threads=threads,
             separator=separator,
             taxonomy_path=taxonomy_path,
+            short_ids=short_ids,
+            short_seqs=short_seqs,
         )
-    index = {c: i for i, c in enumerate(ids)}
+    length_of = dict(zip(ids, lengths.tolist(), strict=True))
+    length_of.update((c, len(x)) for c, x in zip(short_ids, short_seqs, strict=True))
     artifacts.update(ids=ids, lengths=lengths)
     stats = {
         "contigs_total": total,
@@ -599,7 +695,7 @@ def bin_contigs(
         "bp_eligible": int(lengths.sum()),
         **method_stats,
         "contigs_binned": len(binning),
-        "bp_binned": int(sum(lengths[index[c]] for c in binning)),
+        "bp_binned": int(sum(length_of[c] for c in binning)),
         "threads": threads,
         "seconds": {k: round(v, 3) for k, v in timings.items()},
     }
@@ -607,6 +703,11 @@ def bin_contigs(
 
 
 def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
+    if artifacts.get("recruits"):
+        with open(out / "recruits.tsv", "w") as fh:
+            fh.write("contig_id\tbin_id\thow\n")
+            for contig, bin_id, how in artifacts["recruits"]:
+                fh.write(f"{contig}\t{bin_id}\t{how}\n")
     runs = artifacts["runs"]
     extra = artifacts["extra"]
     sizes = [len(m) for _, m in extra]

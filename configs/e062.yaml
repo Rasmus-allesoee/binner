@@ -1,0 +1,37 @@
+# E062 (2026-12-10): v0 (configs/default.yaml, D032) with E061's S4 tie-break, plus recruitment after selection.
+# Non-selected candidates that are split-off pieces of a selected bin's genome join it
+# (fusion, no shared marker family), then unbinned contigs from 500 bp join a bin when a
+# likelihood test (negative-binomial depth and 4-mer composition) with leave-one-bin-out
+# calibrated rejection prefers it to every other bin and to background components.
+# Settings frozen on Gastrointestinal and Oral before Skin was scored (E062's note).
+method: v0
+min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
+kmer_k: 4
+kmer_pseudocount: 1.0
+depth_weight: 4.0              # log depth block weight relative to log TNF (E049 kNN purity)
+markers: semibin2-107          # declared reference: SemiBin2 2.6.1 marker.hmm
+marker_min_hmm_coverage: 0.5   # E045's evidence rule
+knn_k: 100                     # COMEBin's max_edges
+leiden_percentiles: [50, 80, 100]           # edges kept up to this distance percentile
+leiden_bandwidths: [0.25, 0.5, 1.0, 2.0]    # times the median neighbour distance
+leiden_resolutions: [1, 5, 10, 30, 50, 70, 90, 110]   # COMEBin's grid
+leiden_fix_seeds: true         # median-family marker contigs never share a community
+seed: 0
+singleton_min_bp: 200000       # every contig this long is also a candidate on its own
+long_groups_min_bp: 100000     # E050: kNN groups of contigs this long, marker cannot-links
+dastool_score_threshold: 0.5   # DAS Tool 1.1 defaults
+dastool_duplicate_penalty: 0.6
+dastool_megabin_penalty: 0.5
+dastool_max_iter_post_threshold: 10
+dastool_tie_break: misfit        # E061 S4, joined in E062: exact score ties to the lower kNN misfit, then size, then N50
+min_bin_bp: 200000
+multisplit: split-and-cluster    # E051: graph, Leiden grid and selection per sample
+long_groups_tolerances: [0, 4]   # E053: strict groups and groups tolerating 4 duplicated families
+recruit: likelihood              # E062: fusion, then likelihood recruitment
+recruit_min_contig_length: 500   # contigs read below min_contig_length only to recruit them
+recruit_alpha: 0.02              # leave-one-bin-out false-accept rate per length band
+recruit_tau: 0.25                # weight of 4-mer composition against depth
+recruit_depth_columns: both      # all depth columns (plain and per-assembly EM)
+recruit_fusion: d0               # fuse only components sharing no marker family with the bin
+recruit_fusion_max_shape: 0.5    # plain-depth shape mismatch (RMS log ratio)
+recruit_fusion_max_jsd: 0.002    # 4-mer Jensen-Shannon divergence

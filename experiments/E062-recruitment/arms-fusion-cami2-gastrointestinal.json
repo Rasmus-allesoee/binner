@@ -1,0 +1,1902 @@
+{
+ "run": "20261208T160347Z-6e755e",
+ "base": {
+  "nc": 175,
+  "nc_2kb": 184,
+  "pairs": 342,
+  "frag": 123,
+  "multi": 131,
+  "mq": 206,
+  "purity": 0.9825,
+  "assigned": 0.8329,
+  "bins": 442
+ },
+ "F-shape0.1-jsd0.0005-d0-u0.0": {
+  "nc": 177,
+  "nc_2kb": 186,
+  "pairs": 345,
+  "frag": 125,
+  "multi": 133,
+  "mq": 206,
+  "purity": 0.9807,
+  "assigned": 0.8382,
+  "bins": 442,
+  "recruited": 540,
+  "recruited_bp": 10591275,
+  "precision_bp": 0.6877,
+  "mb_by_category": {
+   "correct": 7.28,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.0,
+   "strain, has a bin": 0.98,
+   "strain, no bin": 2.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.12
+   ],
+   "3": [
+    0.036,
+    0.27
+   ],
+   "4": [
+    0.04,
+    0.47
+   ],
+   "5": [
+    0.746,
+    9.73
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.0005-d1-u0.0": {
+  "nc": 177,
+  "nc_2kb": 186,
+  "pairs": 358,
+  "frag": 129,
+  "multi": 137,
+  "mq": 206,
+  "purity": 0.9801,
+  "assigned": 0.8448,
+  "bins": 442,
+  "recruited": 1017,
+  "recruited_bp": 23542063,
+  "precision_bp": 0.8065,
+  "mb_by_category": {
+   "correct": 18.99,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.22,
+   "strain, no bin": 3.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.08,
+    0.25
+   ],
+   "3": [
+    0.092,
+    0.42
+   ],
+   "4": [
+    0.231,
+    0.85
+   ],
+   "5": [
+    0.851,
+    22.03
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.0005-das-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 349,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9778,
+  "assigned": 0.8435,
+  "bins": 442,
+  "recruited": 1242,
+  "recruited_bp": 20929856,
+  "precision_bp": 0.5162,
+  "mb_by_category": {
+   "correct": 10.8,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 5.1,
+   "strain, no bin": 5.0
+  },
+  "precision_by_band": {
+   "2": [
+    0.163,
+    0.21
+   ],
+   "3": [
+    0.175,
+    0.45
+   ],
+   "4": [
+    0.305,
+    1.14
+   ],
+   "5": [
+    0.541,
+    19.13
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.0005-d1das-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 348,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9806,
+  "assigned": 0.8399,
+  "bins": 442,
+  "recruited": 811,
+  "recruited_bp": 13830837,
+  "precision_bp": 0.7305,
+  "mb_by_category": {
+   "correct": 10.1,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.13,
+   "strain, no bin": 2.59
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.16
+   ],
+   "3": [
+    0.128,
+    0.32
+   ],
+   "4": [
+    0.282,
+    0.72
+   ],
+   "5": [
+    0.779,
+    12.63
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.002-d0-u0.0": {
+  "nc": 177,
+  "nc_2kb": 186,
+  "pairs": 345,
+  "frag": 125,
+  "multi": 133,
+  "mq": 206,
+  "purity": 0.9802,
+  "assigned": 0.839,
+  "bins": 442,
+  "recruited": 672,
+  "recruited_bp": 12172339,
+  "precision_bp": 0.6552,
+  "mb_by_category": {
+   "correct": 7.98,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.09,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.15
+   ],
+   "3": [
+    0.029,
+    0.33
+   ],
+   "4": [
+    0.031,
+    0.6
+   ],
+   "5": [
+    0.717,
+    11.09
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.002-d1-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 358,
+  "frag": 129,
+  "multi": 137,
+  "mq": 205,
+  "purity": 0.9791,
+  "assigned": 0.8463,
+  "bins": 442,
+  "recruited": 1342,
+  "recruited_bp": 26440743,
+  "precision_bp": 0.7658,
+  "mb_by_category": {
+   "correct": 20.25,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.53,
+   "strain, no bin": 4.49
+  },
+  "precision_by_band": {
+   "2": [
+    0.058,
+    0.34
+   ],
+   "3": [
+    0.068,
+    0.57
+   ],
+   "4": [
+    0.184,
+    1.16
+   ],
+   "5": [
+    0.82,
+    24.36
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.002-das-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 349,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9769,
+  "assigned": 0.8447,
+  "bins": 442,
+  "recruited": 1583,
+  "recruited_bp": 23317663,
+  "precision_bp": 0.4972,
+  "mb_by_category": {
+   "correct": 11.59,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 5.31,
+   "strain, no bin": 6.23
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.32
+   ],
+   "3": [
+    0.122,
+    0.64
+   ],
+   "4": [
+    0.244,
+    1.43
+   ],
+   "5": [
+    0.532,
+    20.93
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.002-d1das-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 348,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9797,
+  "assigned": 0.841,
+  "bins": 442,
+  "recruited": 1133,
+  "recruited_bp": 16062653,
+  "precision_bp": 0.6721,
+  "mb_by_category": {
+   "correct": 10.8,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.33,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.065,
+    0.27
+   ],
+   "3": [
+    0.081,
+    0.51
+   ],
+   "4": [
+    0.206,
+    0.98
+   ],
+   "5": [
+    0.736,
+    14.31
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.01-d0-u0.0": {
+  "nc": 177,
+  "nc_2kb": 187,
+  "pairs": 345,
+  "frag": 125,
+  "multi": 133,
+  "mq": 206,
+  "purity": 0.9802,
+  "assigned": 0.8395,
+  "bins": 442,
+  "recruited": 908,
+  "recruited_bp": 13153422,
+  "precision_bp": 0.6802,
+  "mb_by_category": {
+   "correct": 8.95,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.1,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.345,
+    0.23
+   ],
+   "3": [
+    0.355,
+    0.5
+   ],
+   "4": [
+    0.278,
+    0.81
+   ],
+   "5": [
+    0.729,
+    11.61
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.01-d1-u0.0": {
+  "nc": 177,
+  "nc_2kb": 187,
+  "pairs": 357,
+  "frag": 128,
+  "multi": 136,
+  "mq": 205,
+  "purity": 0.9788,
+  "assigned": 0.8472,
+  "bins": 442,
+  "recruited": 1619,
+  "recruited_bp": 28367433,
+  "precision_bp": 0.7619,
+  "mb_by_category": {
+   "correct": 21.61,
+   "distant, has a bin": 0.46,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.58,
+   "strain, no bin": 4.55
+  },
+  "precision_by_band": {
+   "2": [
+    0.246,
+    0.43
+   ],
+   "3": [
+    0.305,
+    0.75
+   ],
+   "4": [
+    0.316,
+    1.38
+   ],
+   "5": [
+    0.808,
+    25.81
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.01-das-u0.0": {
+  "nc": 177,
+  "nc_2kb": 187,
+  "pairs": 348,
+  "frag": 126,
+  "multi": 134,
+  "mq": 206,
+  "purity": 0.9763,
+  "assigned": 0.8459,
+  "bins": 442,
+  "recruited": 2132,
+  "recruited_bp": 25676998,
+  "precision_bp": 0.5073,
+  "mb_by_category": {
+   "correct": 13.03,
+   "distant, has a bin": 0.4,
+   "same genus, has a bin": 0.02,
+   "same genus, no bin": 0.18,
+   "strain, has a bin": 5.25,
+   "strain, no bin": 6.8
+  },
+  "precision_by_band": {
+   "2": [
+    0.245,
+    0.49
+   ],
+   "3": [
+    0.241,
+    1.11
+   ],
+   "4": [
+    0.311,
+    1.84
+   ],
+   "5": [
+    0.543,
+    22.24
+   ]
+  }
+ },
+ "F-shape0.1-jsd0.01-d1das-u0.0": {
+  "nc": 177,
+  "nc_2kb": 187,
+  "pairs": 347,
+  "frag": 126,
+  "multi": 134,
+  "mq": 206,
+  "purity": 0.9795,
+  "assigned": 0.8418,
+  "bins": 442,
+  "recruited": 1389,
+  "recruited_bp": 17726228,
+  "precision_bp": 0.6841,
+  "mb_by_category": {
+   "correct": 12.13,
+   "distant, has a bin": 0.4,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.27,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.296,
+    0.35
+   ],
+   "3": [
+    0.34,
+    0.68
+   ],
+   "4": [
+    0.354,
+    1.19
+   ],
+   "5": [
+    0.733,
+    15.51
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.0005-d0-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 346,
+  "frag": 126,
+  "multi": 134,
+  "mq": 206,
+  "purity": 0.9808,
+  "assigned": 0.8387,
+  "bins": 442,
+  "recruited": 549,
+  "recruited_bp": 11525515,
+  "precision_bp": 0.7131,
+  "mb_by_category": {
+   "correct": 8.22,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.0,
+   "strain, has a bin": 0.98,
+   "strain, no bin": 2.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.12
+   ],
+   "3": [
+    0.036,
+    0.27
+   ],
+   "4": [
+    0.047,
+    0.47
+   ],
+   "5": [
+    0.768,
+    10.66
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.0005-d1-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 359,
+  "frag": 130,
+  "multi": 138,
+  "mq": 206,
+  "purity": 0.9801,
+  "assigned": 0.8453,
+  "bins": 442,
+  "recruited": 1026,
+  "recruited_bp": 24476303,
+  "precision_bp": 0.8139,
+  "mb_by_category": {
+   "correct": 19.92,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.22,
+   "strain, no bin": 3.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.08,
+    0.25
+   ],
+   "3": [
+    0.092,
+    0.42
+   ],
+   "4": [
+    0.234,
+    0.85
+   ],
+   "5": [
+    0.857,
+    22.96
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.0005-das-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 350,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9778,
+  "assigned": 0.8439,
+  "bins": 442,
+  "recruited": 1251,
+  "recruited_bp": 21864096,
+  "precision_bp": 0.5369,
+  "mb_by_category": {
+   "correct": 11.74,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 5.1,
+   "strain, no bin": 5.0
+  },
+  "precision_by_band": {
+   "2": [
+    0.163,
+    0.21
+   ],
+   "3": [
+    0.175,
+    0.45
+   ],
+   "4": [
+    0.308,
+    1.14
+   ],
+   "5": [
+    0.562,
+    20.06
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.0005-d1das-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 349,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9806,
+  "assigned": 0.8403,
+  "bins": 442,
+  "recruited": 820,
+  "recruited_bp": 14765077,
+  "precision_bp": 0.7476,
+  "mb_by_category": {
+   "correct": 11.04,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.13,
+   "strain, no bin": 2.59
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.16
+   ],
+   "3": [
+    0.128,
+    0.32
+   ],
+   "4": [
+    0.285,
+    0.72
+   ],
+   "5": [
+    0.795,
+    13.56
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.002-d0-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 347,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9803,
+  "assigned": 0.84,
+  "bins": 442,
+  "recruited": 701,
+  "recruited_bp": 14114208,
+  "precision_bp": 0.7027,
+  "mb_by_category": {
+   "correct": 9.92,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.09,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.15
+   ],
+   "3": [
+    0.029,
+    0.33
+   ],
+   "4": [
+    0.037,
+    0.61
+   ],
+   "5": [
+    0.759,
+    13.03
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.002-d1-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 360,
+  "frag": 131,
+  "multi": 139,
+  "mq": 205,
+  "purity": 0.9786,
+  "assigned": 0.8481,
+  "bins": 442,
+  "recruited": 1376,
+  "recruited_bp": 30063780,
+  "precision_bp": 0.7607,
+  "mb_by_category": {
+   "correct": 22.87,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 2.53,
+   "strain, no bin": 4.49
+  },
+  "precision_by_band": {
+   "2": [
+    0.058,
+    0.34
+   ],
+   "3": [
+    0.068,
+    0.57
+   ],
+   "4": [
+    0.186,
+    1.17
+   ],
+   "5": [
+    0.808,
+    27.98
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.002-das-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 351,
+  "frag": 129,
+  "multi": 137,
+  "mq": 206,
+  "purity": 0.9769,
+  "assigned": 0.8459,
+  "bins": 442,
+  "recruited": 1613,
+  "recruited_bp": 25689049,
+  "precision_bp": 0.5436,
+  "mb_by_category": {
+   "correct": 13.96,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 5.31,
+   "strain, no bin": 6.23
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.32
+   ],
+   "3": [
+    0.122,
+    0.64
+   ],
+   "4": [
+    0.245,
+    1.43
+   ],
+   "5": [
+    0.58,
+    23.29
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.002-d1das-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 350,
+  "frag": 129,
+  "multi": 137,
+  "mq": 206,
+  "purity": 0.9797,
+  "assigned": 0.8422,
+  "bins": 442,
+  "recruited": 1163,
+  "recruited_bp": 18434039,
+  "precision_bp": 0.7143,
+  "mb_by_category": {
+   "correct": 13.17,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.33,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.065,
+    0.27
+   ],
+   "3": [
+    0.081,
+    0.51
+   ],
+   "4": [
+    0.209,
+    0.99
+   ],
+   "5": [
+    0.774,
+    16.67
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.01-d0-u0.0": {
+  "nc": 179,
+  "nc_2kb": 189,
+  "pairs": 347,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9802,
+  "assigned": 0.8405,
+  "bins": 442,
+  "recruited": 938,
+  "recruited_bp": 15162406,
+  "precision_bp": 0.7181,
+  "mb_by_category": {
+   "correct": 10.89,
+   "distant, has a bin": 0.07,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.1,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.345,
+    0.23
+   ],
+   "3": [
+    0.355,
+    0.5
+   ],
+   "4": [
+    0.282,
+    0.82
+   ],
+   "5": [
+    0.764,
+    13.61
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.01-d1-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 359,
+  "frag": 130,
+  "multi": 138,
+  "mq": 205,
+  "purity": 0.9782,
+  "assigned": 0.8491,
+  "bins": 442,
+  "recruited": 1655,
+  "recruited_bp": 32154005,
+  "precision_bp": 0.7538,
+  "mb_by_category": {
+   "correct": 24.24,
+   "distant, has a bin": 0.62,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 2.58,
+   "strain, no bin": 4.55
+  },
+  "precision_by_band": {
+   "2": [
+    0.246,
+    0.43
+   ],
+   "3": [
+    0.305,
+    0.75
+   ],
+   "4": [
+    0.318,
+    1.38
+   ],
+   "5": [
+    0.793,
+    29.59
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.01-das-u0.0": {
+  "nc": 178,
+  "nc_2kb": 188,
+  "pairs": 349,
+  "frag": 127,
+  "multi": 135,
+  "mq": 205,
+  "purity": 0.9756,
+  "assigned": 0.8478,
+  "bins": 442,
+  "recruited": 2235,
+  "recruited_bp": 29557915,
+  "precision_bp": 0.5242,
+  "mb_by_category": {
+   "correct": 15.49,
+   "distant, has a bin": 1.81,
+   "same genus, has a bin": 0.02,
+   "same genus, no bin": 0.18,
+   "strain, has a bin": 5.25,
+   "strain, no bin": 6.8
+  },
+  "precision_by_band": {
+   "2": [
+    0.244,
+    0.49
+   ],
+   "3": [
+    0.239,
+    1.12
+   ],
+   "4": [
+    0.304,
+    1.89
+   ],
+   "5": [
+    0.558,
+    26.06
+   ]
+  }
+ },
+ "F-shape0.2-jsd0.01-d1das-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 349,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9794,
+  "assigned": 0.8431,
+  "bins": 442,
+  "recruited": 1421,
+  "recruited_bp": 20261149,
+  "precision_bp": 0.7156,
+  "mb_by_category": {
+   "correct": 14.5,
+   "distant, has a bin": 0.56,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.27,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.296,
+    0.35
+   ],
+   "3": [
+    0.34,
+    0.68
+   ],
+   "4": [
+    0.356,
+    1.2
+   ],
+   "5": [
+    0.762,
+    18.04
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.0005-d0-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 347,
+  "frag": 126,
+  "multi": 134,
+  "mq": 206,
+  "purity": 0.9808,
+  "assigned": 0.839,
+  "bins": 442,
+  "recruited": 551,
+  "recruited_bp": 12054140,
+  "precision_bp": 0.7256,
+  "mb_by_category": {
+   "correct": 8.75,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.0,
+   "strain, has a bin": 0.98,
+   "strain, no bin": 2.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.12
+   ],
+   "3": [
+    0.036,
+    0.27
+   ],
+   "4": [
+    0.047,
+    0.47
+   ],
+   "5": [
+    0.779,
+    11.19
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.0005-d1-u0.0": {
+  "nc": 178,
+  "nc_2kb": 187,
+  "pairs": 360,
+  "frag": 130,
+  "multi": 138,
+  "mq": 206,
+  "purity": 0.9801,
+  "assigned": 0.8464,
+  "bins": 442,
+  "recruited": 1034,
+  "recruited_bp": 26657638,
+  "precision_bp": 0.8292,
+  "mb_by_category": {
+   "correct": 22.1,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.22,
+   "strain, no bin": 3.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.08,
+    0.25
+   ],
+   "3": [
+    0.092,
+    0.42
+   ],
+   "4": [
+    0.234,
+    0.85
+   ],
+   "5": [
+    0.869,
+    25.14
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.0005-das-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 351,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9779,
+  "assigned": 0.845,
+  "bins": 442,
+  "recruited": 1259,
+  "recruited_bp": 24045431,
+  "precision_bp": 0.5789,
+  "mb_by_category": {
+   "correct": 13.92,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 5.1,
+   "strain, no bin": 5.0
+  },
+  "precision_by_band": {
+   "2": [
+    0.163,
+    0.21
+   ],
+   "3": [
+    0.175,
+    0.45
+   ],
+   "4": [
+    0.308,
+    1.14
+   ],
+   "5": [
+    0.605,
+    22.25
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.0005-d1das-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 350,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9806,
+  "assigned": 0.8414,
+  "bins": 442,
+  "recruited": 828,
+  "recruited_bp": 16946412,
+  "precision_bp": 0.78,
+  "mb_by_category": {
+   "correct": 13.22,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.13,
+   "strain, no bin": 2.59
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.16
+   ],
+   "3": [
+    0.128,
+    0.32
+   ],
+   "4": [
+    0.285,
+    0.72
+   ],
+   "5": [
+    0.823,
+    15.74
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.002-d0-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 349,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9803,
+  "assigned": 0.8407,
+  "bins": 442,
+  "recruited": 716,
+  "recruited_bp": 15476148,
+  "precision_bp": 0.7288,
+  "mb_by_category": {
+   "correct": 11.28,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.09,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.15
+   ],
+   "3": [
+    0.029,
+    0.33
+   ],
+   "4": [
+    0.037,
+    0.61
+   ],
+   "5": [
+    0.782,
+    14.39
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.002-d1-u0.0": {
+  "nc": 181,
+  "nc_2kb": 190,
+  "pairs": 363,
+  "frag": 132,
+  "multi": 140,
+  "mq": 205,
+  "purity": 0.9786,
+  "assigned": 0.8498,
+  "bins": 442,
+  "recruited": 1403,
+  "recruited_bp": 33424009,
+  "precision_bp": 0.7848,
+  "mb_by_category": {
+   "correct": 26.23,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 2.53,
+   "strain, no bin": 4.49
+  },
+  "precision_by_band": {
+   "2": [
+    0.058,
+    0.34
+   ],
+   "3": [
+    0.068,
+    0.57
+   ],
+   "4": [
+    0.189,
+    1.17
+   ],
+   "5": [
+    0.828,
+    31.34
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.002-das-u0.0": {
+  "nc": 181,
+  "nc_2kb": 190,
+  "pairs": 354,
+  "frag": 130,
+  "multi": 138,
+  "mq": 206,
+  "purity": 0.977,
+  "assigned": 0.8475,
+  "bins": 442,
+  "recruited": 1636,
+  "recruited_bp": 28959518,
+  "precision_bp": 0.5951,
+  "mb_by_category": {
+   "correct": 17.23,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 5.31,
+   "strain, no bin": 6.23
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.32
+   ],
+   "3": [
+    0.122,
+    0.64
+   ],
+   "4": [
+    0.245,
+    1.43
+   ],
+   "5": [
+    0.631,
+    26.56
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.002-d1das-u0.0": {
+  "nc": 181,
+  "nc_2kb": 190,
+  "pairs": 353,
+  "frag": 130,
+  "multi": 138,
+  "mq": 206,
+  "purity": 0.9798,
+  "assigned": 0.8439,
+  "bins": 442,
+  "recruited": 1186,
+  "recruited_bp": 21704508,
+  "precision_bp": 0.7573,
+  "mb_by_category": {
+   "correct": 16.44,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.33,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.065,
+    0.27
+   ],
+   "3": [
+    0.081,
+    0.51
+   ],
+   "4": [
+    0.209,
+    0.99
+   ],
+   "5": [
+    0.811,
+    19.94
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.01-d0-u0.0": {
+  "nc": 180,
+  "nc_2kb": 190,
+  "pairs": 349,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9802,
+  "assigned": 0.8413,
+  "bins": 442,
+  "recruited": 954,
+  "recruited_bp": 16637534,
+  "precision_bp": 0.7363,
+  "mb_by_category": {
+   "correct": 12.25,
+   "distant, has a bin": 0.07,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.21,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.345,
+    0.23
+   ],
+   "3": [
+    0.355,
+    0.5
+   ],
+   "4": [
+    0.282,
+    0.82
+   ],
+   "5": [
+    0.78,
+    15.09
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.01-d1-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 362,
+  "frag": 131,
+  "multi": 139,
+  "mq": 205,
+  "purity": 0.9781,
+  "assigned": 0.851,
+  "bins": 442,
+  "recruited": 1685,
+  "recruited_bp": 35754429,
+  "precision_bp": 0.7718,
+  "mb_by_category": {
+   "correct": 27.6,
+   "distant, has a bin": 0.62,
+   "same genus, has a bin": 0.13,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 2.69,
+   "strain, no bin": 4.55
+  },
+  "precision_by_band": {
+   "2": [
+    0.246,
+    0.43
+   ],
+   "3": [
+    0.305,
+    0.75
+   ],
+   "4": [
+    0.318,
+    1.39
+   ],
+   "5": [
+    0.808,
+    33.19
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.01-das-u0.0": {
+  "nc": 179,
+  "nc_2kb": 189,
+  "pairs": 352,
+  "frag": 128,
+  "multi": 136,
+  "mq": 205,
+  "purity": 0.9755,
+  "assigned": 0.8495,
+  "bins": 442,
+  "recruited": 2259,
+  "recruited_bp": 32941572,
+  "precision_bp": 0.5696,
+  "mb_by_category": {
+   "correct": 18.76,
+   "distant, has a bin": 1.81,
+   "same genus, has a bin": 0.02,
+   "same genus, no bin": 0.18,
+   "strain, has a bin": 5.37,
+   "strain, no bin": 6.8
+  },
+  "precision_by_band": {
+   "2": [
+    0.244,
+    0.49
+   ],
+   "3": [
+    0.239,
+    1.12
+   ],
+   "4": [
+    0.304,
+    1.89
+   ],
+   "5": [
+    0.605,
+    29.44
+   ]
+  }
+ },
+ "F-shape0.3-jsd0.01-d1das-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 352,
+  "frag": 129,
+  "multi": 137,
+  "mq": 206,
+  "purity": 0.9794,
+  "assigned": 0.8448,
+  "bins": 442,
+  "recruited": 1445,
+  "recruited_bp": 23644806,
+  "precision_bp": 0.7515,
+  "mb_by_category": {
+   "correct": 17.77,
+   "distant, has a bin": 0.56,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.38,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.296,
+    0.35
+   ],
+   "3": [
+    0.34,
+    0.68
+   ],
+   "4": [
+    0.356,
+    1.2
+   ],
+   "5": [
+    0.794,
+    21.42
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.0005-d0-u0.0": {
+  "nc": 179,
+  "nc_2kb": 188,
+  "pairs": 348,
+  "frag": 127,
+  "multi": 135,
+  "mq": 206,
+  "purity": 0.9808,
+  "assigned": 0.8391,
+  "bins": 442,
+  "recruited": 556,
+  "recruited_bp": 12372702,
+  "precision_bp": 0.7327,
+  "mb_by_category": {
+   "correct": 9.07,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.0,
+   "strain, has a bin": 0.98,
+   "strain, no bin": 2.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.12
+   ],
+   "3": [
+    0.036,
+    0.27
+   ],
+   "4": [
+    0.047,
+    0.47
+   ],
+   "5": [
+    0.785,
+    11.5
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.0005-d1-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 362,
+  "frag": 132,
+  "multi": 140,
+  "mq": 206,
+  "purity": 0.9801,
+  "assigned": 0.847,
+  "bins": 442,
+  "recruited": 1042,
+  "recruited_bp": 27851445,
+  "precision_bp": 0.8365,
+  "mb_by_category": {
+   "correct": 23.3,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.22,
+   "strain, no bin": 3.32
+  },
+  "precision_by_band": {
+   "2": [
+    0.08,
+    0.25
+   ],
+   "3": [
+    0.092,
+    0.42
+   ],
+   "4": [
+    0.234,
+    0.85
+   ],
+   "5": [
+    0.875,
+    26.33
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.0005-das-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 352,
+  "frag": 129,
+  "multi": 137,
+  "mq": 206,
+  "purity": 0.9779,
+  "assigned": 0.8452,
+  "bins": 442,
+  "recruited": 1264,
+  "recruited_bp": 24363993,
+  "precision_bp": 0.5844,
+  "mb_by_category": {
+   "correct": 14.24,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 5.1,
+   "strain, no bin": 5.0
+  },
+  "precision_by_band": {
+   "2": [
+    0.163,
+    0.21
+   ],
+   "3": [
+    0.175,
+    0.45
+   ],
+   "4": [
+    0.308,
+    1.14
+   ],
+   "5": [
+    0.61,
+    22.56
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.0005-d1das-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 351,
+  "frag": 129,
+  "multi": 137,
+  "mq": 206,
+  "purity": 0.9806,
+  "assigned": 0.8416,
+  "bins": 442,
+  "recruited": 833,
+  "recruited_bp": 17264974,
+  "precision_bp": 0.7841,
+  "mb_by_category": {
+   "correct": 13.54,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.01,
+   "strain, has a bin": 1.13,
+   "strain, no bin": 2.59
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.16
+   ],
+   "3": [
+    0.128,
+    0.32
+   ],
+   "4": [
+    0.285,
+    0.72
+   ],
+   "5": [
+    0.827,
+    16.06
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.002-d0-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 349,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9803,
+  "assigned": 0.8413,
+  "bins": 442,
+  "recruited": 732,
+  "recruited_bp": 16613270,
+  "precision_bp": 0.7474,
+  "mb_by_category": {
+   "correct": 12.42,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.09,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.0,
+    0.15
+   ],
+   "3": [
+    0.029,
+    0.33
+   ],
+   "4": [
+    0.037,
+    0.61
+   ],
+   "5": [
+    0.798,
+    15.52
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.002-d1-u0.0": {
+  "nc": 182,
+  "nc_2kb": 191,
+  "pairs": 364,
+  "frag": 133,
+  "multi": 141,
+  "mq": 205,
+  "purity": 0.9786,
+  "assigned": 0.8511,
+  "bins": 442,
+  "recruited": 1431,
+  "recruited_bp": 35981142,
+  "precision_bp": 0.7971,
+  "mb_by_category": {
+   "correct": 28.68,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 2.64,
+   "strain, no bin": 4.49
+  },
+  "precision_by_band": {
+   "2": [
+    0.058,
+    0.34
+   ],
+   "3": [
+    0.068,
+    0.57
+   ],
+   "4": [
+    0.192,
+    1.17
+   ],
+   "5": [
+    0.838,
+    33.89
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.002-das-u0.0": {
+  "nc": 182,
+  "nc_2kb": 190,
+  "pairs": 355,
+  "frag": 131,
+  "multi": 139,
+  "mq": 206,
+  "purity": 0.977,
+  "assigned": 0.8481,
+  "bins": 442,
+  "recruited": 1652,
+  "recruited_bp": 30096640,
+  "precision_bp": 0.6104,
+  "mb_by_category": {
+   "correct": 18.37,
+   "distant, has a bin": 0.01,
+   "same genus, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 5.31,
+   "strain, no bin": 6.23
+  },
+  "precision_by_band": {
+   "2": [
+    0.107,
+    0.32
+   ],
+   "3": [
+    0.122,
+    0.64
+   ],
+   "4": [
+    0.245,
+    1.43
+   ],
+   "5": [
+    0.646,
+    27.7
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.002-d1das-u0.0": {
+  "nc": 182,
+  "nc_2kb": 190,
+  "pairs": 354,
+  "frag": 131,
+  "multi": 139,
+  "mq": 206,
+  "purity": 0.9798,
+  "assigned": 0.8444,
+  "bins": 442,
+  "recruited": 1202,
+  "recruited_bp": 22841630,
+  "precision_bp": 0.7694,
+  "mb_by_category": {
+   "correct": 17.57,
+   "distant, has a bin": 0.01,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.33,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.065,
+    0.27
+   ],
+   "3": [
+    0.081,
+    0.51
+   ],
+   "4": [
+    0.209,
+    0.99
+   ],
+   "5": [
+    0.821,
+    21.08
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.01-d0-u0.0": {
+  "nc": 180,
+  "nc_2kb": 190,
+  "pairs": 349,
+  "frag": 128,
+  "multi": 136,
+  "mq": 206,
+  "purity": 0.9802,
+  "assigned": 0.842,
+  "bins": 442,
+  "recruited": 987,
+  "recruited_bp": 18004234,
+  "precision_bp": 0.7556,
+  "mb_by_category": {
+   "correct": 13.6,
+   "distant, has a bin": 0.07,
+   "same genus, has a bin": 0.13,
+   "same genus, no bin": 0.09,
+   "strain, has a bin": 1.1,
+   "strain, no bin": 3.01
+  },
+  "precision_by_band": {
+   "2": [
+    0.352,
+    0.23
+   ],
+   "3": [
+    0.358,
+    0.5
+   ],
+   "4": [
+    0.28,
+    0.82
+   ],
+   "5": [
+    0.797,
+    16.45
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.01-d1-u0.0": {
+  "nc": 181,
+  "nc_2kb": 189,
+  "pairs": 363,
+  "frag": 132,
+  "multi": 140,
+  "mq": 205,
+  "purity": 0.9778,
+  "assigned": 0.8527,
+  "bins": 442,
+  "recruited": 1736,
+  "recruited_bp": 39168477,
+  "precision_bp": 0.7776,
+  "mb_by_category": {
+   "correct": 30.46,
+   "distant, has a bin": 0.62,
+   "same genus, has a bin": 0.41,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 2.96,
+   "strain, no bin": 4.55
+  },
+  "precision_by_band": {
+   "2": [
+    0.25,
+    0.43
+   ],
+   "3": [
+    0.307,
+    0.75
+   ],
+   "4": [
+    0.322,
+    1.4
+   ],
+   "5": [
+    0.811,
+    36.59
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.01-das-u0.0": {
+  "nc": 180,
+  "nc_2kb": 189,
+  "pairs": 353,
+  "frag": 129,
+  "multi": 137,
+  "mq": 205,
+  "purity": 0.9755,
+  "assigned": 0.8502,
+  "bins": 442,
+  "recruited": 2292,
+  "recruited_bp": 34308272,
+  "precision_bp": 0.5863,
+  "mb_by_category": {
+   "correct": 20.12,
+   "distant, has a bin": 1.81,
+   "same genus, has a bin": 0.15,
+   "same genus, no bin": 0.18,
+   "strain, has a bin": 5.25,
+   "strain, no bin": 6.8
+  },
+  "precision_by_band": {
+   "2": [
+    0.247,
+    0.49
+   ],
+   "3": [
+    0.241,
+    1.12
+   ],
+   "4": [
+    0.304,
+    1.89
+   ],
+   "5": [
+    0.622,
+    30.8
+   ]
+  }
+ },
+ "F-shape0.5-jsd0.01-d1das-u0.0": {
+  "nc": 181,
+  "nc_2kb": 189,
+  "pairs": 353,
+  "frag": 130,
+  "multi": 138,
+  "mq": 206,
+  "purity": 0.9794,
+  "assigned": 0.8455,
+  "bins": 442,
+  "recruited": 1478,
+  "recruited_bp": 25011506,
+  "precision_bp": 0.7645,
+  "mb_by_category": {
+   "correct": 19.12,
+   "distant, has a bin": 0.56,
+   "same genus, has a bin": 0.13,
+   "same genus, no bin": 0.17,
+   "strain, has a bin": 1.27,
+   "strain, no bin": 3.77
+  },
+  "precision_by_band": {
+   "2": [
+    0.301,
+    0.35
+   ],
+   "3": [
+    0.343,
+    0.68
+   ],
+   "4": [
+    0.354,
+    1.2
+   ],
+   "5": [
+    0.806,
+    22.78
+   ]
+  }
+ }
+}
