@@ -1115,7 +1115,9 @@ def fetch_tar_members(
 
     `wanted` maps a member-name suffix to its destination; each suffix must match a
     regular member, and a later member of the same name supersedes an earlier one (its
-    record is kept under `superseded`). `keep` also writes the archive itself. Outputs
+    record is kept under `superseded`). Link members with a wanted name are skipped and
+    listed under `links_skipped` (CAMI's marine setup lists genome_to_id.tsv again as a
+    link). `keep` also writes the archive itself. Outputs
     appear only after the MD5 matched. Returns the URL, bytes, MD5 and each member's name,
     bytes and sha256.
     """
@@ -1125,6 +1127,7 @@ def fetch_tar_members(
         keep_part = keep.with_name(keep.name + ".part") if keep else None
         found: dict[str, dict] = {}
         names: list[str] = []
+        links: list[dict] = []
         with _open(url) as response, ExitStack() as stack:
             keep_fh = stack.enter_context(open(keep_part, "wb")) if keep_part else None
             reader = _HashingReader(response, keep_fh)
@@ -1135,8 +1138,12 @@ def fetch_tar_members(
                         hits = [s for s in wanted if member.name.endswith(s)]
                         if not hits:
                             continue
+                        if len(hits) == 1 and (member.islnk() or member.issym()):
+                            links.append({"member": member.name, "to": member.linkname})
+                            continue  # a link to a file: the regular member carries it
                         if len(hits) > 1 or not member.isfile():
-                            raise ValueError(f"{url}: member {member.name!r} is ambiguous")
+                            raise ValueError(f"{url}: member {member.name!r} (type "
+                                             f"{member.type!r}) is ambiguous")
                         # A later member of the same name supersedes an earlier one, as
                         # when tar extracts (CAMI's marine setup lists one file twice).
                         earlier = found.pop(hits[0], None)
@@ -1169,7 +1176,8 @@ def fetch_tar_members(
             part.replace(wanted[suffix])
         if keep_part:
             keep_part.replace(keep)
-        return {"url": url, "bytes": reader.bytes, "md5": md5, "members": found}
+        out = {"url": url, "bytes": reader.bytes, "md5": md5, "members": found}
+        return out | ({"links_skipped": links} if links else {})
 
     return _retry(f"GET {url}", attempt)
 

@@ -531,6 +531,9 @@ def make_archive_site(store: FakeArchive) -> prepare.ArchiveSite:
             info = tarfile.TarInfo(name)
             info.size = len(payload)
             tar.addfile(info, io.BytesIO(payload))
+        link = tarfile.TarInfo(f"{folder}/genome_to_id.tsv")  # and once more, as a link
+        link.type, link.linkname = tarfile.LNKTYPE, f"{folder}/metadata.tsv"
+        tar.addfile(link)
     data = buffer.getvalue()
     store.files[f"data/{site.key('setup')}"] = data
     md5.append(f"{hashlib.md5(data).hexdigest()}  {site.key('setup')}")
@@ -602,6 +605,7 @@ def test_prepare_archive_site_end_to_end_and_resume(archive, tmp_path, monkeypat
     member = record["setup"]["members"]["/genome_to_id.tsv"]
     first = hashlib.sha256(b"genome_to_id.tsv of the toy\n").hexdigest()
     assert member["superseded"][0]["sha256"] == first
+    assert record["setup"]["links_skipped"][0]["to"].endswith("/metadata.tsv")
     truth = load_truth(folder / "truth.tsv")
     report = evaluate(dict(truth.contig_genome), truth, split_separator="C")
     assert report["nc"] == 3 and report["nc_genome_sample_pairs"] == 6
