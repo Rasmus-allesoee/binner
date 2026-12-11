@@ -1,0 +1,59 @@
+{
+ "site": "cami2-oral",
+ "label": "E063-learned",
+ "run": "20261210T211926Z-53f5b3",
+ "base": {
+  "nc": 244,
+  "nc_2kb": 264,
+  "pairs": 565,
+  "frag": 203,
+  "multi": 204,
+  "mq": 294,
+  "purity": 0.957,
+  "assigned": 0.5333,
+  "bins": 788
+ },
+ "copies_with_bin": 787,
+ ">= 1000 bp": {
+  "nc": 261,
+  "nc_2kb": 285,
+  "pairs": 599,
+  "frag": 222,
+  "multi": 225,
+  "mq": 305,
+  "purity": 0.9584,
+  "assigned": 0.5508,
+  "bins": 788,
+  "recruited_contigs": 14768,
+  "recruited_bp": 59387631,
+  "genomes_gained": 17
+ },
+ ">= 500 bp": {
+  "nc": 270,
+  "nc_2kb": 285,
+  "pairs": 623,
+  "frag": 234,
+  "multi": 237,
+  "mq": 306,
+  "purity": 0.959,
+  "assigned": 0.5583,
+  "bins": 788,
+  "recruited_contigs": 50306,
+  "recruited_bp": 84795796,
+  "genomes_gained": 26
+ },
+ ">= 0 bp": {
+  "nc": 278,
+  "nc_2kb": 285,
+  "pairs": 652,
+  "frag": 244,
+  "multi": 246,
+  "mq": 306,
+  "purity": 0.9595,
+  "assigned": 0.5663,
+  "bins": 788,
+  "recruited_contigs": 137799,
+  "recruited_bp": 112091990,
+  "genomes_gained": 34
+ }
+}

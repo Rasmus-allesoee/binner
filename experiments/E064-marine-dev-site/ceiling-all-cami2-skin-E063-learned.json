@@ -1,0 +1,59 @@
+{
+ "site": "cami2-skin",
+ "label": "E063-learned",
+ "run": "20261210T194025Z-2c6339",
+ "base": {
+  "nc": 217,
+  "nc_2kb": 234,
+  "pairs": 395,
+  "frag": 158,
+  "multi": 163,
+  "mq": 268,
+  "purity": 0.9613,
+  "assigned": 0.6162,
+  "bins": 547
+ },
+ "copies_with_bin": 545,
+ ">= 1000 bp": {
+  "nc": 238,
+  "nc_2kb": 255,
+  "pairs": 433,
+  "frag": 182,
+  "multi": 198,
+  "mq": 282,
+  "purity": 0.9631,
+  "assigned": 0.6453,
+  "bins": 547,
+  "recruited_contigs": 14651,
+  "recruited_bp": 69264284,
+  "genomes_gained": 21
+ },
+ ">= 500 bp": {
+  "nc": 245,
+  "nc_2kb": 255,
+  "pairs": 442,
+  "frag": 190,
+  "multi": 205,
+  "mq": 285,
+  "purity": 0.9636,
+  "assigned": 0.6548,
+  "bins": 547,
+  "recruited_contigs": 45586,
+  "recruited_bp": 91894441,
+  "genomes_gained": 28
+ },
+ ">= 0 bp": {
+  "nc": 250,
+  "nc_2kb": 255,
+  "pairs": 448,
+  "frag": 195,
+  "multi": 210,
+  "mq": 285,
+  "purity": 0.9638,
+  "assigned": 0.6596,
+  "bins": 547,
+  "recruited_contigs": 81436,
+  "recruited_bp": 103121640,
+  "genomes_gained": 33
+ }
+}

@@ -38,7 +38,8 @@
 # offline (job B3, or the end of B2): truth-scored analyses on the logged runs, each step
 #   logged and uploaded on its own; a failing step does not stop the others. Steps (all by
 #   default): tools (E059's kmers and E062's seqtools, built with conda-forge's Rust),
-#   kmers, taxonomy, oracle, s4, arms, ceiling, r2, losses (marine), human (the loss
+#   kmers, taxonomy, oracle, s4, arms, ceiling, ceilall (perfect recruitment of any length),
+#   r2, losses (marine), human (the loss
 #   classes of the human sites' E063 runs, from binner/runs/E064/human/).
 set -uo pipefail
 MODE="${1:?usage: vm-e064.sh prep | depth BUDGET_MIN [MAP_BUDGET_MIN] | runs BUDGET_MIN | offline BUDGET_MIN [STEP ...]}"
@@ -189,7 +190,7 @@ for row in r["timings"]:
     ;;
   runs|offline)
     BUDGET_MIN="${2:?budget minutes}"; shift 2
-    STEPS="${*:-tools kmers taxonomy oracle s4 arms ceiling r2 losses human}"
+    STEPS="${*:-tools kmers taxonomy oracle s4 arms ceiling ceilall r2 losses human}"
     left() { echo $(( BUDGET_MIN - ($(date +%s) - START) / 60 )); }
     DS=cami2-marine; DSB="$B/binner/datasets/$DS"; R="$OUT/$DS"
     export BINNER_RESULTS="$D/results" BINNER_RUNS="$D/runs"
@@ -208,7 +209,7 @@ for row in r["timings"]:
     PY="$PWD/.pixi/envs/default/bin/python"
     MARINE=0  # the marine runs and depth are needed by the runs and by these steps only
     [ "$MODE" = runs ] && MARINE=1
-    for st in oracle s4 arms ceiling r2 losses; do case " $STEPS " in *" $st "*) MARINE=1 ;; esac; done
+    for st in oracle s4 arms ceiling ceilall r2 losses; do case " $STEPS " in *" $st "*) MARINE=1 ;; esac; done
     echo "[$(stamp)] inputs"
     mkdir -p "$D/$DS"
     files="contigs.fna.gz"; dirs="setup"
@@ -367,6 +368,10 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       lim "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3 --only gap/agree+typ/0.02 msp/none/0.1 || return 1
       lim "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3-linear --only gap/agree+typ/0.02 msp/none/0.1
     }
+    ceilall() {
+      lim "$PY" $E64/ceiling_all.py $DS E064-default || return 1
+      lim "$PY" $E64/ceiling_all.py $DS E064-sam
+    }
     losses() {
       lim "$PY" $E64/losses.py $DS E064-default --genomes $E64/marine-genomes.tsv || return 1
       lim "$PY" $E64/losses.py $DS E064-sam --genomes $E64/marine-genomes.tsv
@@ -391,6 +396,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
     step s4 "$PY" $E62/s4_bins.py $DS
     step arms arms
     step ceiling "$PY" $E62/ceiling.py $DS
+    step ceilall ceilall
     step r2 r2
     step losses losses
     step human human

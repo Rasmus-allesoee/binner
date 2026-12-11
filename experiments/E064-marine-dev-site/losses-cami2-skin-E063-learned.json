@@ -1,0 +1,43 @@
+{
+ "site": "cami2-skin",
+ "label": "E063-learned",
+ "run": "20261210T194025Z-2c6339",
+ "sam_run": "20261209T031447Z-1bf778",
+ "numbers": {
+  "nc": 217,
+  "nc_2kb": 234,
+  "pairs": 395,
+  "frag": 158,
+  "multi": 163,
+  "mq": 268,
+  "purity": 0.9613,
+  "assigned": 0.6162,
+  "bins": 547
+ },
+ "genomes": 610,
+ "nc_genomes": 217,
+ "missed_genomes": 393,
+ "missed_by_class": {
+  "in pool, not selected": 5,
+  "twin": 24,
+  "contaminated": 61,
+  "short-contig": 92,
+  "mid-contig": 4,
+  "long-contig": 2,
+  "reachable from 500 bp": 20,
+  "sub-500 bp contigs": 170,
+  "under 200 kb": 15
+ },
+ "copies_by_class": {
+  "NC": 395,
+  "in pool, not selected": 10,
+  "twin": 30,
+  "contaminated": 62,
+  "short-contig": 128,
+  "mid-contig": 15,
+  "long-contig": 9,
+  "reachable from 500 bp": 33,
+  "sub-500 bp contigs": 266,
+  "under 200 kb": 22
+ }
+}

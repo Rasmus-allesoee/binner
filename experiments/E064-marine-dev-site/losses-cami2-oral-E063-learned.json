@@ -1,0 +1,43 @@
+{
+ "site": "cami2-oral",
+ "label": "E063-learned",
+ "run": "20261210T211926Z-53f5b3",
+ "sam_run": "20261208T220303Z-915f6f",
+ "numbers": {
+  "nc": 244,
+  "nc_2kb": 264,
+  "pairs": 565,
+  "frag": 203,
+  "multi": 204,
+  "mq": 294,
+  "purity": 0.957,
+  "assigned": 0.5333,
+  "bins": 788
+ },
+ "genomes": 799,
+ "nc_genomes": 244,
+ "missed_genomes": 555,
+ "missed_by_class": {
+  "in pool, not selected": 7,
+  "twin": 34,
+  "contaminated": 21,
+  "short-contig": 34,
+  "mid-contig": 5,
+  "long-contig": 1,
+  "reachable from 500 bp": 66,
+  "sub-500 bp contigs": 346,
+  "under 200 kb": 41
+ },
+ "copies_by_class": {
+  "NC": 565,
+  "in pool, not selected": 11,
+  "twin": 47,
+  "contaminated": 29,
+  "short-contig": 68,
+  "mid-contig": 19,
+  "long-contig": 3,
+  "reachable from 500 bp": 148,
+  "sub-500 bp contigs": 800,
+  "under 200 kb": 98
+ }
+}

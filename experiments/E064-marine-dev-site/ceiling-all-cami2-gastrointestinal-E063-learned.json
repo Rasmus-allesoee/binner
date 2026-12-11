@@ -1,0 +1,59 @@
+{
+ "site": "cami2-gastrointestinal",
+ "label": "E063-learned",
+ "run": "20261210T191952Z-a74ca6",
+ "base": {
+  "nc": 188,
+  "nc_2kb": 196,
+  "pairs": 383,
+  "frag": 141,
+  "multi": 148,
+  "mq": 207,
+  "purity": 0.9815,
+  "assigned": 0.856,
+  "bins": 442
+ },
+ "copies_with_bin": 441,
+ ">= 1000 bp": {
+  "nc": 196,
+  "nc_2kb": 202,
+  "pairs": 399,
+  "frag": 149,
+  "multi": 158,
+  "mq": 207,
+  "purity": 0.9819,
+  "assigned": 0.8739,
+  "bins": 442,
+  "recruited_contigs": 3648,
+  "recruited_bp": 35390884,
+  "genomes_gained": 8
+ },
+ ">= 500 bp": {
+  "nc": 200,
+  "nc_2kb": 202,
+  "pairs": 408,
+  "frag": 153,
+  "multi": 162,
+  "mq": 207,
+  "purity": 0.982,
+  "assigned": 0.8784,
+  "bins": 442,
+  "recruited_contigs": 15809,
+  "recruited_bp": 44235956,
+  "genomes_gained": 12
+ },
+ ">= 0 bp": {
+  "nc": 201,
+  "nc_2kb": 202,
+  "pairs": 410,
+  "frag": 154,
+  "multi": 163,
+  "mq": 207,
+  "purity": 0.9821,
+  "assigned": 0.8825,
+  "bins": 442,
+  "recruited_contigs": 41729,
+  "recruited_bp": 52311461,
+  "genomes_gained": 13
+ }
+}
