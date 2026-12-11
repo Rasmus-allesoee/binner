@@ -26,12 +26,13 @@
 #   to binner/datasets/cami2-marine/. Then SemiBin2's split-contig depth (`binbench prepare
 #   --site marine --split-depth --upload`, reads from the mirror). Resumable after a Spot
 #   preemption: samples and tables already in the bucket are skipped.
-# runs (job B2; c3d-highmem-16, 300 GB pd-balanced): two lanes. SemiBin2 (`binbench baseline
-#   --tool semibin2` with 3/4 of the vCPUs: its multi-sample steps, two samples training at
-#   once on 16) then `binbench eval` (E064-semibin2, and its pre-reclustering bins); beside it
-#   v0 (`binbench run --depth depth-sam.tsv.gz`, all vCPUs): `configs/e053.yaml` as E064-sam
+# runs (job B2; c3d-highmem-16, 300 GB pd-balanced): first v0 (`binbench run --depth
+#   depth-sam.tsv.gz`, all vCPUs): `configs/e053.yaml` as E064-sam
 #   (D032; the pool of every offline arm), then `configs/default.yaml` as E064-default
-#   (D043). Then the offline steps below. Each run's folder and run-log line go to
+#   (D043). Then SemiBin2 (`binbench baseline --tool semibin2` with 3/4 of the vCPUs: its
+#   multi-sample steps, two samples training at once on 16), then `binbench eval`
+#   (E064-semibin2, and its pre-reclustering bins), beside the offline steps below. Each
+#   run's folder and run-log line go to
 #   binner/runs/E064/cami2-marine/<label>/ (the line last: the done mark); finished runs
 #   are fetched, not run again.
 # offline (job B3, or the end of B2): truth-scored analyses on the logged runs, each step
@@ -272,9 +273,12 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
     }
 
     if [ "$MODE" = runs ]; then
-      semibin2_lane > "$D/logs/lane-semibin2.log" 2>&1 & SBPID=$!
+      # v0 first, alone: a marine run may peak near 75 GB (Oral's 30 GB, scaled by its
+      # eligible contigs), too much beside SemiBin2 on 128 GB. SemiBin2 then runs beside
+      # the lighter offline steps.
       v0_run E064-sam configs/e053.yaml "$(nproc)" || echo "FAIL: E064-sam"
       v0_run E064-default configs/default.yaml "$(nproc)" || echo "FAIL: E064-default"
+      semibin2_lane > "$D/logs/lane-semibin2.log" 2>&1 & SBPID=$!
     else
       fetch_run E064-sam || fail "no E064-sam run" 4
       fetch_run E064-default || fail "no E064-default run" 4
