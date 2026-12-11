@@ -11,6 +11,8 @@ before anything that could cost real money.
 | Project | `project-d17bd588-df31-488f-b16`, zone `us-central1-a` | — |
 | VM `dl-binner-cpu` | Ubuntu 24.04; e2-highmem-8 (8 vCPU, 64 GB) by default, resized per job by `run --machine-type` (for example n2-standard-32, 32 vCPU, 128 GB); usually stopped | about $0.36/hour (e2-highmem-8) or $1.55/hour (n2-standard-32) while running |
 | Boot disk | 30 GB pd-standard; OS only, no project data | about $1.20/month |
+| VM `dl-binner-c3d` (added 2026-12-11, E064) | Ubuntu 24.04; C3D machine types only (AMD Genoa), chosen per job with `BINNER_VM=c3d scripts/gcp.sh run --machine-type c3d-...`; gVNIC; usually stopped | Spot about $0.33/hour (c3d-standard-30) or $0.44/hour (c3d-highmem-30) while running |
+| Its boot disk | 30 GB pd-balanced (C3D cannot boot from pd-standard) | about $3.00/month |
 | Bucket `gs://dl-binner-archive-167650584170` | about 397 GB (2026-11-30): dl_binner evidence archives and `keep-20261126/` (about 90 GB), the eight prepared CAMI II datasets under `binner/datasets/` (about 53 GB, 45 of it Oral's BAMs) and the read mirror of all five sites under `binner/reads/` (254 GB) | about $8/month |
 
 There are no standing data disks. `scripts/gcp.sh run --disk-gb N` creates a
@@ -21,6 +23,43 @@ the fastest ($0.17/GB-month, about $0.19/hour for 800 GB; E055 streams a 378 GB
 reference database through it several times). pd-balanced and pd-ssd share the
 region's SSD quota of 812 GB, and a disk's throughput grows with its size. Free Trial credits expire **2027-01-12**. The balance is only visible in the Cloud console
 (Billing → Credits).
+
+## The C3D VM (added 2026-12-11, E064)
+
+C3D Spot capacity is about 2.7 times cheaper per vCPU than N2 Spot, and its AMD Genoa
+cores are faster.
+
+| Spot family (us-central1, billing catalog, 2026-12-11) | Per vCPU-hour | Per GB-hour |
+| --- | ---: | ---: |
+| N2 | $0.0190 | $0.00254 |
+| C2D | $0.0142 | $0.00190 |
+| C3D | $0.0071 | $0.00095 |
+
+So a c3d-highmem-30 (30 vCPUs, 240 GB) costs about $0.44/hour, where an n2-highmem-32
+costs $1.26/hour.
+
+- **Why a second VM.** C3D needs gVNIC networking and cannot boot from or attach
+  pd-standard disks, and an existing VM's network card cannot be changed.
+- **How it was made.** `dl-binner-c3d` copies `dl-binner-cpu`'s setup:
+  - the same network, subnet and IAP tag;
+  - the same service account;
+  - OS Login, blocked project keys and guest attributes;
+  - shielded boot.
+
+  It adds gVNIC and a 30 GB pd-balanced boot disk.
+- **SSH.** Its alias is `ssh dl-binner-c3d`, whose host key is pinned in
+  `~/.ssh/dl_binner_c3d_known_hosts`, read from the VM's guest attributes.
+- **Using it.**
+  - Every `scripts/gcp.sh` command acts on it when `BINNER_VM=c3d` is set.
+  - `run` then takes C3D machine types only (shapes 4, 8, 16, 30; 30 vCPUs is the
+    largest under the 32-vCPU quota).
+  - Job disks default to pd-balanced.
+  - It takes no GPUs.
+- **First job.** It installs pixi and the job's environments on the new boot disk,
+  a few minutes once.
+- **The quota counts both VMs.** The 32-vCPU quota covers both, so run one at a time.
+- **CAMI's PUBLISSO archive from this VM:** about 25 MB/s per stream and about
+  77 MB/s with four streams at once (measured 2026-12-11).
 
 ## Billing and quotas (checked 2026-11-28)
 

@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import shutil
+import tarfile
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -454,3 +455,200 @@ def test_add_split_depth_end_to_end(swift, tmp_path, monkeypatch):
         data = (mirror / f"S{s}.fq.gz").read_bytes()
         assert hashlib.sha256(data).hexdigest() == meta["sha256"] and len(data) == meta["bytes"]
         assert meta["mirror"] == f"gs://fake/binner/reads/toy/S{s}.fq.gz"
+
+
+# --- CAMI II challenge data sets from CAMI's PUBLISSO archive (E064) -------------------
+
+
+class FakeArchive:
+    """Files served by path, with byte-flip damage on the first GET of chosen paths."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+        self.corrupt_once: set[str] = set()
+
+
+@pytest.fixture
+def archive(monkeypatch):
+    store = FakeArchive()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).lstrip("/")
+            if path not in store.files:
+                self.send_error(404)
+                return
+            data = store.files[path]
+            if path in store.corrupt_once:
+                store.corrupt_once.discard(path)
+                data = data[:100] + bytes([data[100] ^ 1]) + data[101:]
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setattr(prepare, "RETRY_WAIT", 0.0)
+    store.base = f"http://127.0.0.1:{server.server_address[1]}/data"
+    yield store
+    server.shutdown()
+
+
+def _tar_gz(members: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        for name, data in members.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+def make_archive_site(store: FakeArchive) -> prepare.ArchiveSite:
+    """A marine-shaped archive: the toy site's three samples as per-sample tarballs."""
+    swift = FakeSwift()
+    make_site(swift)
+    site = prepare.ArchiveSite("sea", "sea", "seaCAMI2", (1, 2, 3))
+    folder = "simulation_short_read"
+    md5 = []
+
+    def put(kind: str, members: dict[str, bytes]) -> None:
+        data = _tar_gz(members)
+        store.files[f"data/{site.key(kind)}"] = data
+        md5.append(f"{hashlib.md5(data).hexdigest()}  {site.key(kind)}")
+
+    setup = {f"{folder}/{n}": f"{n} of the toy\n".encode() for n in prepare.SETUP_MEMBERS}
+    setup |= {f"{folder}/taxonomic_profile_{s}.txt": b"@SampleID:\n" for s in site.samples}
+    setup[f"{folder}/anonymous_gsa_pooled.fasta.gz"] = _gz(">P0\nACGT\n")
+    put("setup", setup)
+    for s in site.samples:
+        src = f"CAMI_Toy/short_read/{STAMP}_sample_{s}"
+        stamp = f"{folder}/2018.08.15_09.49.32_sample_{s}"
+        put(f"sample_{s}_contigs", {
+            f"{stamp}/contigs/anonymous_gsa.fasta.gz":
+                swift.objects[f"{src}/contigs/anonymous_gsa.fasta.gz"],
+            f"{stamp}/contigs/gsa_mapping.tsv.gz":
+                swift.objects[f"{src}/contigs/gsa_mapping.tsv.gz"],
+        })  # fmt: skip
+        manifest = swift.manifests[f"{src}/reads/anonymous_reads.fq.gz"]
+        parts = sorted(p for p in swift.objects if p.startswith(manifest))
+        put(f"sample_{s}_reads", {f"{stamp}/reads/anonymous_reads.fq.gz":
+                                  b"".join(swift.objects[p] for p in parts)})  # fmt: skip
+    store.files["data/md5sums.txt"] = ("\n".join(md5) + "\n").encode()
+    return site
+
+
+def archive_bucket(monkeypatch, root: Path) -> str:
+    bucket = fake_bucket(monkeypatch, root)
+    monkeypatch.setattr(prepare, "gcs_exists",
+                        lambda path: (root / path.removeprefix("gs://fake/")).exists())  # fmt: skip
+    return bucket
+
+
+def test_fetch_tar_members_checks_md5_and_extracts(archive, tmp_path):
+    site = make_archive_site(archive)
+    md5s = prepare.read_md5sums(archive.base)
+    assert set(md5s) == {site.key(k) for k in ("setup", "sample_1_contigs", "sample_1_reads",
+                                               "sample_2_contigs", "sample_2_reads",
+                                               "sample_3_contigs", "sample_3_reads")}  # fmt: skip
+    url, md5 = site.url(archive.base, "sample_2_contigs"), md5s[site.key("sample_2_contigs")]
+    archive.corrupt_once.add(f"data/{site.key('sample_2_contigs')}")
+    dest = tmp_path / "gsa.fasta.gz"
+    meta = prepare.fetch_tar_members(url, md5, {"/contigs/anonymous_gsa.fasta.gz": dest},
+                                     keep=tmp_path / "kept.tar.gz")  # fmt: skip
+    member = meta["members"]["/contigs/anonymous_gsa.fasta.gz"]
+    assert member["sha256"] == hashlib.sha256(dest.read_bytes()).hexdigest()
+    assert gzip.decompress(dest.read_bytes()).startswith(b">S2C0")
+    assert hashlib.md5((tmp_path / "kept.tar.gz").read_bytes()).hexdigest() == md5
+    with pytest.raises(ChecksumError, match="does not match"):
+        prepare.fetch_tar_members(url, "0" * 32,
+                                  {"/contigs/anonymous_gsa.fasta.gz": tmp_path / "x"})  # fmt: skip
+    assert not (tmp_path / "x").exists()
+    with pytest.raises(ValueError, match="no member ends with"):
+        prepare.fetch_tar_members(url, md5, {"/contigs/missing.tsv": tmp_path / "y"})
+
+
+@pytest.mark.skipif(not shutil.which("pigz"), reason="needs pigz (prep environment)")
+def test_prepare_archive_site_end_to_end_and_resume(archive, tmp_path, monkeypatch):
+    site = make_archive_site(archive)
+    bucket = archive_bucket(monkeypatch, tmp_path / "bucket")
+    out = tmp_path / "data"
+    folder = prepare.prepare_archive_site(
+        site, out_root=out, work_root=tmp_path / "work", threads=2, parallel_samples=2,
+        bucket=bucket, upload=True, mirror_reads=True, base=archive.base, commit="e64",
+    )  # fmt: skip
+    assert folder == out / "cami2-sea" and not (tmp_path / "work" / "sea").exists()
+    record = json.loads((folder / "prepare.json").read_text())
+    assert record["contigs"] == 18 and record["genomes"] == 3 and record["bp"] == 54_000
+    assert record["depth_samples"] == ["S1", "S2", "S3"] and record["split_separator"] == "C"
+    for name, meta in record["outputs"].items():
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == meta["sha256"]
+    assert {"setup/metadata.tsv", "setup/taxonomic_profile_3.txt",
+            "mappings/S2.gsa_mapping.tsv.gz"} <= set(record["outputs"])  # fmt: skip
+    truth = load_truth(folder / "truth.tsv")
+    report = evaluate(dict(truth.contig_genome), truth, split_separator="C")
+    assert report["nc"] == 3 and report["nc_genome_sample_pairs"] == 6
+
+    stored = tmp_path / "bucket" / "binner"
+    assert (stored / "datasets" / "cami2-sea" / "prepare.json").exists()
+    assert (stored / "datasets" / "cami2-sea" / "setup" / "metadata.tsv").exists()
+    assert (stored / "datasets" / "cami2-sea" / "sources" / "seaCAMI2_setup.tar.gz").exists()
+    for s in site.samples:
+        reads = stored / "reads" / "sea" / f"S{s}.fq.gz"
+        rec = json.loads((stored / "reads" / "sea" / f"S{s}.json").read_text())
+        assert rec["sha256"] == hashlib.sha256(reads.read_bytes()).hexdigest()
+        assert gzip.decompress(reads.read_bytes()).startswith(f"@S{s}R0/1".encode())
+
+    # A second run (a preempted job resumed) downloads nothing that is done.
+    (stored / "reads" / "sea" / "S2.json").unlink()
+    archive.files[f"data/{site.key('setup')}"] = b"gone"  # would fail if fetched again
+    prepare.prepare_archive_site(
+        site, out_root=tmp_path / "again", work_root=tmp_path / "work", threads=2,
+        bucket=bucket, upload=True, mirror_reads=True, base=archive.base,
+    )  # fmt: skip
+    assert not (tmp_path / "again" / "cami2-sea").exists()
+    assert (stored / "reads" / "sea" / "S2.json").exists()
+
+
+@pytest.mark.skipif(not TOOLS, reason="needs strobealign, samtools and pigz (prep environment)")
+def test_archive_split_depth_reads_the_mirror(archive, tmp_path, monkeypatch):
+    site = make_archive_site(archive)
+    bucket = archive_bucket(monkeypatch, tmp_path / "bucket")
+    out = tmp_path / "data"
+    prepare.prepare_archive_site(
+        site, out_root=out, work_root=tmp_path / "work", threads=2, bucket=bucket,
+        upload=True, mirror_reads=True, base=archive.base,
+    )  # fmt: skip
+    shutil.rmtree(out)  # the split step fetches the dataset from the bucket
+    with pytest.raises(ValueError, match="reads the mirror"):
+        prepare.add_split_depth(site, out_root=out, work_root=tmp_path / "work", threads=2,
+                                bucket=bucket, mirror_reads=True)  # fmt: skip
+    done = prepare.add_split_depth(site, out_root=out, work_root=tmp_path / "work", threads=2,
+                                   bucket=bucket, upload=True)  # fmt: skip
+    assert [d.name for d in done] == ["cami2-sea"]
+    record = json.loads((out / "cami2-sea" / "split_depth.json").read_text())
+    assert record["halves"] == 36 and set(record["mapped_bp_estimate"]) == {"S1", "S2", "S3"}
+    assert record["inputs"]["S1"]["mirror"] == f"{bucket}/binner/reads/sea/S1.fq.gz"
+    reads = tmp_path / "bucket" / "binner" / "reads" / "sea" / "S3.fq.gz"
+    reads.write_bytes(_gz("@x/1\nA\n+\nI\n"))  # a damaged mirror copy is refused
+    with pytest.raises(ChecksumError, match="differs from its record"):
+        prepare.mirrored_reads(bucket, "sea", 3, tmp_path / "S3.fq.gz")
+
+
+def test_archive_cli_guards(monkeypatch):
+    assert prepare.ARCHIVE_SITES["marine"].key("sample_0_reads") == (
+        "marine/short_read/marmgCAMI2_sample_0_reads.tar.gz"
+    )
+    monkeypatch.delenv("BINNER_BUCKET", raising=False)
+    with pytest.raises(SystemExit, match="apart from the toy human sites"):
+        binbench_main(["prepare", "--site", "marine", "--site", "oral"])
+    with pytest.raises(SystemExit, match="mirror it first"):
+        binbench_main(["prepare", "--site", "marine", "--split-depth", "--mirror-reads",
+                       "--bucket", "gs://x"])  # fmt: skip
+    with pytest.raises(SystemExit, match="split depth needs"):
+        binbench_main(["prepare", "--site", "marine", "--split-depth"])

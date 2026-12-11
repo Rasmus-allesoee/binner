@@ -21,8 +21,9 @@
 #   --machine-type T   VM size for this job (default e2-highmem-8; at most 32 vCPUs in total)
 #   --max-hours H      hard maximum runtime (default 4); the VM powers off after it
 #   --disk-gb N        new data disk of N GB for this job, mounted at /mnt/data ($BINNER_DATA)
-#   --disk-type T      pd-standard (default, $0.04/GB-month), pd-balanced (faster, $0.10) or
-#                      pd-ssd (fastest, $0.17; the region's SSD quota of 812 GB covers both)
+#   --disk-type T      pd-standard (default on the cpu VM, $0.04/GB-month), pd-balanced (faster,
+#                      $0.10; default and minimum on the c3d VM) or pd-ssd (fastest, $0.17; the
+#                      region's SSD quota of 812 GB covers both)
 #   --gpu TYPE         attach one GPU for this job (nvidia-tesla-t4; needs an n1-* machine type;
 #                      the next job without --gpu removes it again)
 #   --spot             run as a Spot VM: about 40% cheaper, but Google may stop it at any time;
@@ -32,6 +33,11 @@
 #   --commit SHA       repo commit to run (default: HEAD; it must be pushed to origin)
 #   --wait             block until the job ends, then clean up and print the result
 #
+# Two VMs (docs/cloud.md): BINNER_VM=cpu (default) is dl-binner-cpu (N1/N2/E2/C2D machine
+# types, GPUs, pd-standard boot disk); BINNER_VM=c3d is dl-binner-c3d (C3D machine types,
+# about 2.7 times cheaper per vCPU as Spot; gVNIC and a pd-balanced boot disk; no
+# pd-standard job disks, no GPUs). Every command acts on the chosen VM.
+#
 # The gcloud SDK and the owner's private login live outside the repository in
 # $BINNER_GCP_HOME (default ~/.config/binner-gcp). Nothing secret is stored here.
 set -euo pipefail
@@ -39,10 +45,14 @@ set -euo pipefail
 GCP_HOME="${BINNER_GCP_HOME:-$HOME/.config/binner-gcp}"
 PROJECT="project-d17bd588-df31-488f-b16"
 ZONE="us-central1-a"
-VM="dl-binner-cpu"
 BUCKET="gs://dl-binner-archive-167650584170"
-SSH_ALIAS="dl-binner-gcp"
-DEFAULT_MACHINE="e2-highmem-8"
+case "${BINNER_VM:-cpu}" in
+  cpu) VM="dl-binner-cpu"; SSH_ALIAS="dl-binner-gcp"; DEFAULT_MACHINE="e2-highmem-8"
+       DEFAULT_DISK="pd-standard"; MACHINES="n1-* n2-* n2d-* e2-* c2d-* t2d-*" ;;
+  c3d) VM="dl-binner-c3d"; SSH_ALIAS="dl-binner-c3d"; DEFAULT_MACHINE="c3d-standard-4"
+       DEFAULT_DISK="pd-balanced"; MACHINES="c3d-*" ;;
+  *) echo "error: BINNER_VM must be cpu or c3d" >&2; exit 1 ;;
+esac
 DATA_DEVICE="binner-data"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -82,6 +92,10 @@ reap() {
     [ -n "$name" ] || continue
     if [ "$keep" = "true" ]; then
       echo "keeping job disk $name ($size GB, --keep-disk); delete it yourself when done"
+      continue
+    fi
+    if [ -n "$users" ] && [ "$users" != "$VM" ]; then
+      echo "job disk $name is attached to $users, not $VM; not deleting it now"
       continue
     fi
     if [ -n "$users" ] && [ "$status" != "TERMINATED" ]; then
@@ -133,6 +147,9 @@ remove_gpu() {
 prepare_vm() {
   local machine="$1" minutes="$2" gpu="${3:-}" spot="${4:-0}" current policy=MIGRATE model=STANDARD
   [ -z "$gpu" ] || [[ "$machine" == n1-* ]] || die "--gpu needs an n1-* machine type, not $machine"
+  local pattern ok=0
+  for pattern in $MACHINES; do [[ "$machine" == $pattern ]] && ok=1; done
+  [ "$ok" = 1 ] || die "$VM takes machine types $MACHINES, not $machine (BINNER_VM chooses the VM)"
   current="$(vm_gpu)"
   if [ -n "$current" ] && [ "$current" != "$gpu" ]; then
     echo "removing GPU $current"
@@ -174,7 +191,7 @@ start() {
 }
 
 run() {
-  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type=pd-standard keep=false label=job commit="" wait=0 gpu="" spot=0
+  local machine="$DEFAULT_MACHINE" hours=4 disk_gb=0 disk_type="$DEFAULT_DISK" keep=false label=job commit="" wait=0 gpu="" spot=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --machine-type) machine="$2"; shift 2 ;;
@@ -196,6 +213,8 @@ run() {
   [[ "$hours" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "--max-hours must be a number"
   [[ "$disk_gb" =~ ^[0-9]+$ ]] || die "--disk-gb must be a whole number"
   case "$disk_type" in pd-standard|pd-balanced|pd-ssd) ;; *) die "--disk-type must be pd-standard, pd-balanced or pd-ssd" ;; esac
+  [ "$disk_type" != pd-standard ] || [ "$DEFAULT_DISK" = pd-standard ] ||
+    die "$VM cannot use pd-standard disks; use pd-balanced or pd-ssd"
   local minutes
   minutes="$(awk -v h="$hours" 'BEGIN{m=int(h*60+0.5); print (m<5?5:m)}')"
 
@@ -312,5 +331,5 @@ case "${1:-}" in
   jobs) list_jobs ;;
   reap) reap ;;
   gcloud) shift; g "$@" ;;
-  *) sed -n '2,33p' "$0"; exit 2 ;;
+  *) sed -n '2,39p' "$0"; exit 2 ;;
 esac

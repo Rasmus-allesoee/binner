@@ -1,0 +1,34 @@
+id: cami2-marine
+title: CAMI II marine (10 per-sample gold-standard assemblies, multi-split)
+role: dev
+status: planned
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/
+  archive: https://frl.publisso.de/data/frl:6425521/marine/short_read/
+  md5sums: https://frl.publisso.de/data/frl:6425521/md5sums.txt
+  prepared_by: binbench prepare --site marine --upload --mirror-reads (src/binbench/prepare.py, E064 job A)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-marine/
+  reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/marine/
+history: >
+  New in E064 (2026-12-11), the first non-human dev site, chosen to stress v0 where the
+  human toy sites do not: a marine community of 777 genomes and 200 circular elements
+  (108 plasmids, 4 viruses, 88 unknown), 60 species with several genomes (557 genomes),
+  47 new species and 13 genomes of a new genus, family or order, abundances drawn per
+  sample (log-normal, sigma 2). Never downloaded or scored by dl_binner or this repo
+  before E064. Every M3 mechanism was frozen before its first run here.
+files:
+  contigs: contigs.fna.gz
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+  truth: truth.tsv
+  split_depth: split_depth
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
+notes: >
+  Concatenation of samples 0-9's gold-standard assemblies (contig ids S<sample>C<n>
+  as CAMI ships them). The card's depth is the `sam` working depth (D039): no
+  strobealign --aemb table is made for this site. Filled in by E064 once prepared.

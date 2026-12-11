@@ -47,6 +47,23 @@ against `prepare.json`. It writes `split_depth/S<n>.tsv.gz` (one
 (inputs, commands, tools, checksums, timings). With `mirror_reads`, every
 MD5-checked read file is also copied to `<bucket>/binner/reads/<site>/S<n>.fq.gz`
 with a `S<n>.json` record, so later inputs need not wait for CAMI's server.
+For archive sites (below) the reads come from that mirror, checked against the
+record's sha256.
+
+**CAMI II challenge data sets** (`ARCHIVE_SITES`, E064: `binbench prepare --site
+marine --upload --mirror-reads`) come from CAMI's PUBLISSO archive (`frl:6425521`),
+which ships one gzipped tarball per sample and kind
+(`<prefix>_sample_<n>_contigs.tar.gz` with `contigs/anonymous_gsa.fasta.gz` and
+`contigs/gsa_mapping.tsv.gz`; `..._reads.tar.gz` with `reads/anonymous_reads.fq.gz`)
+plus a setup tarball, and lists every tarball's MD5 in `md5sums.txt`.
+`prepare_archive_site` streams each tarball once, checking its MD5 while it extracts
+the members it needs, and writes the multi-split dataset (`contigs.fna.gz`,
+`truth.tsv`, `prepare.json`, the setup's metadata and profiles under `setup/`, each
+sample's mapping under `mappings/`) with the same truth checks as above. It maps no
+reads: the depth comes from `binner depth` (D039). With `mirror_reads`, each sample's
+read file is extracted, recorded (the tarball's MD5, the file's sha256) and copied to
+`<bucket>/binner/reads/<site>/`; samples already mirrored are skipped, so a
+preempted job can resume.
 """
 
 from __future__ import annotations
@@ -58,10 +75,12 @@ import json
 import os
 import shutil
 import subprocess
+import tarfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
@@ -399,15 +418,16 @@ def _run(cmd: list[str], stdout: IO | None = None) -> None:
     subprocess.run(cmd, check=True, stdout=stdout)
 
 
-def tool_versions() -> dict[str, str]:
-    def first_line(cmd: list[str]) -> str:
-        out = subprocess.run(cmd, check=True, capture_output=True, text=True)
-        return (out.stdout or out.stderr).splitlines()[0].strip()
+def _first_line(cmd: list[str]) -> str:
+    out = subprocess.run(cmd, check=True, capture_output=True, text=True)
+    return (out.stdout or out.stderr).splitlines()[0].strip()
 
+
+def tool_versions() -> dict[str, str]:
     return {
-        "strobealign": first_line(["strobealign", "--version"]),
-        "samtools": first_line(["samtools", "--version"]),
-        "pigz": first_line(["pigz", "--version"]),
+        "strobealign": _first_line(["strobealign", "--version"]),
+        "samtools": _first_line(["samtools", "--version"]),
+        "pigz": _first_line(["pigz", "--version"]),
     }
 
 
@@ -916,14 +936,23 @@ def add_split_depth(
     inputs: dict[str, dict] = {}
     mirror = f"{bucket.rstrip('/')}/binner/reads/{site.name}" if mirror_reads and bucket else None
 
+    archive = isinstance(site, ArchiveSite)
+    if archive and (mirror or not bucket):
+        raise ValueError(
+            "an archive site's split depth reads the mirror: a bucket, no mirror_reads"
+        )
+
     def download_reads(s: int) -> tuple[int, dict, float]:
         t0 = time.monotonic()
-        meta = fetch_segmented(
-            site.url(base, s, "reads/anonymous_reads.fq.gz"),
-            work / "reads" / f"S{s}.fq.gz",
-            base,
-            segment_streams,
-        )
+        if archive:
+            meta = mirrored_reads(bucket, site.name, s, work / "reads" / f"S{s}.fq.gz")
+        else:
+            meta = fetch_segmented(
+                site.url(base, s, "reads/anonymous_reads.fq.gz"),
+                work / "reads" / f"S{s}.fq.gz",
+                base,
+                segment_streams,
+            )
         return s, meta, t0
 
     t_reads, read_bytes = time.monotonic(), 0
@@ -931,7 +960,7 @@ def add_split_depth(
         for job in as_completed([pool.submit(download_reads, s) for s in site.samples]):
             s, meta, t0 = job.result()
             meta["seconds"] = timings.add(
-                "download-reads", s, t0, bytes=meta["bytes"], segments=len(meta["segments"])
+                "download-reads", s, t0, bytes=meta["bytes"], segments=len(meta.get("segments", []))
             )
             read_bytes += meta["bytes"]
             reads = work / "reads" / f"S{s}.fq.gz"
@@ -998,3 +1027,323 @@ def add_split_depth(
     shutil.rmtree(work)
     log(f"site {site.name} split depth done in {(time.monotonic() - started) / 60:.1f} min")
     return done
+
+
+# --- CAMI II challenge data sets from CAMI's PUBLISSO archive (E064) -------------------
+
+FRL = "https://frl.publisso.de/data/frl:6425521"
+TAR_BUFFER = 1 << 20
+SETUP_MEMBERS = ("config.ini", "metadata.tsv", "genome_to_id.tsv")
+ARCHIVE_COMMANDS = {
+    "fetch": "each tarball streamed once over HTTPS, its MD5 checked against CAMI's "
+    "md5sums.txt while the members below are extracted (Python tarfile)",
+    "contigs": "the samples' contigs/anonymous_gsa.fasta.gz concatenated in sample order, "
+    "then pigz",
+    "truth": "contigs/gsa_mapping.tsv.gz: #anonymous_contig_id -> genome_id, length "
+    "end_position - start_position + 1",
+    "reads": "reads/anonymous_reads.fq.gz extracted as shipped (interleaved 2 x 150 bp)",
+}
+
+
+@dataclass(frozen=True)
+class ArchiveSite:
+    """A CAMI II challenge data set in CAMI's PUBLISSO archive: one tarball per sample and kind."""
+
+    name: str  # short name: dataset id cami2-<name>, read mirror binner/reads/<name>/
+    folder: str  # the data set's folder in the archive
+    prefix: str  # tarball name prefix
+    samples: tuple[int, ...]
+    mam: bool = False  # no MAM dataset: the archive sites are multi-split only
+    bams: bool = False
+
+    @property
+    def dataset_id(self) -> str:
+        return f"cami2-{self.name}"
+
+    def key(self, kind: str) -> str:
+        """A tarball's path in md5sums.txt (kind: `setup`, `sample_<n>_contigs`, ...)."""
+        return f"{self.folder}/short_read/{self.prefix}_{kind}.tar.gz"
+
+    def url(self, base: str, kind: str) -> str:
+        return f"{base}/{self.key(kind)}"
+
+
+ARCHIVE_SITES: dict[str, ArchiveSite] = {
+    s.name: s for s in (ArchiveSite("marine", "marine", "marmgCAMI2", tuple(range(10))),)
+}
+
+
+def read_md5sums(base: str) -> dict[str, str]:
+    """CAMI's `md5sums.txt` at the archive root: tarball path -> MD5."""
+
+    def attempt():
+        with _open(f"{base}/md5sums.txt") as response:
+            return response.read().decode()
+
+    out: dict[str, str] = {}
+    for line in _retry(f"GET {base}/md5sums.txt", attempt).splitlines():
+        if line.strip():
+            md5, path = line.split(None, 1)
+            out[path.strip().lstrip("*").removeprefix("./")] = md5.lower()
+    return out
+
+
+class _HashingReader:
+    """A response read through MD5 (and optionally copied to a file), for tarfile's stream mode."""
+
+    def __init__(self, raw, keep: IO[bytes] | None = None) -> None:
+        self.raw, self.keep, self.md5, self.bytes = raw, keep, hashlib.md5(), 0
+
+    def read(self, size: int = -1) -> bytes:
+        data = self.raw.read(size if size and size > 0 else CHUNK)
+        self.md5.update(data)
+        self.bytes += len(data)
+        if self.keep is not None:
+            self.keep.write(data)
+        return data
+
+    def drain(self) -> None:
+        """Read what tarfile left (end-of-archive padding, the gzip trailer)."""
+        while self.read(CHUNK):
+            pass
+
+
+def fetch_tar_members(
+    url: str, md5: str, wanted: dict[str, Path], keep: Path | None = None
+) -> dict:
+    """Stream a .tar.gz once: check the whole download's MD5 and extract the wanted members.
+
+    `wanted` maps a member-name suffix to its destination; each suffix must match exactly
+    one regular member. `keep` also writes the archive itself. Outputs appear only after
+    the MD5 matched. Returns the URL, bytes, MD5 and each member's name, bytes and sha256.
+    """
+
+    def attempt():
+        parts = {suffix: dest.with_name(dest.name + ".part") for suffix, dest in wanted.items()}
+        keep_part = keep.with_name(keep.name + ".part") if keep else None
+        found: dict[str, dict] = {}
+        names: list[str] = []
+        with _open(url) as response, ExitStack() as stack:
+            keep_fh = stack.enter_context(open(keep_part, "wb")) if keep_part else None
+            reader = _HashingReader(response, keep_fh)
+            try:
+                with tarfile.open(fileobj=reader, mode="r|gz", bufsize=TAR_BUFFER) as tar:
+                    for member in tar:
+                        names.append(member.name)
+                        hits = [s for s in wanted if member.name.endswith(s)]
+                        if not hits:
+                            continue
+                        if len(hits) > 1 or hits[0] in found or not member.isfile():
+                            raise ValueError(f"{url}: member {member.name!r} is ambiguous")
+                        digest, size = hashlib.sha256(), 0
+                        source = tar.extractfile(member)
+                        with open(parts[hits[0]], "wb") as out:
+                            while chunk := source.read(CHUNK):
+                                digest.update(chunk)
+                                out.write(chunk)
+                                size += len(chunk)
+                        if size != member.size:
+                            raise ChecksumError(
+                                f"{url}: {member.name} gave {size} of {member.size} bytes"
+                            )
+                        found[hits[0]] = {"member": member.name, "bytes": size,
+                                          "sha256": digest.hexdigest()}  # fmt: skip
+                reader.drain()
+            except (tarfile.TarError, EOFError, zlib.error) as err:
+                raise ChecksumError(f"{url}: damaged stream ({err})") from err
+        if reader.md5.hexdigest() != md5:
+            raise ChecksumError(f"{url}: MD5 {reader.md5.hexdigest()} does not match {md5}")
+        missing = sorted(set(wanted) - set(found))
+        if missing:
+            raise ValueError(f"{url}: no member ends with {missing}; members: {names}")
+        for suffix, part in parts.items():
+            part.replace(wanted[suffix])
+        if keep_part:
+            keep_part.replace(keep)
+        return {"url": url, "bytes": reader.bytes, "md5": md5, "members": found}
+
+    return _retry(f"GET {url}", attempt)
+
+
+def gcs_exists(path: str) -> bool:
+    """Whether a Cloud Storage object exists (replaced by a local check in tests)."""
+    result = subprocess.run(["gcloud", "storage", "ls", path], capture_output=True)
+    return result.returncode == 0
+
+
+def mirrored_reads(bucket: str, site_name: str, sample: int, dest: Path) -> dict:
+    """A sample's read file from the bucket's mirror, checked against its record's sha256."""
+    source = f"{bucket.rstrip('/')}/binner/reads/{site_name}/S{sample}"
+    record_path = dest.with_name(dest.name + ".json")
+    gcs_cp(source + ".json", str(record_path))
+    record = json.loads(record_path.read_text())
+    gcs_cp(source + ".fq.gz", str(dest))
+    got = sha256(dest)
+    if got != record["sha256"]:
+        raise ChecksumError(f"{source}.fq.gz: sha256 {got} differs from its record")
+    record_path.unlink()
+    return {"mirror": source + ".fq.gz", "bytes": dest.stat().st_size, "sha256": got}
+
+
+def prepare_archive_site(
+    site: ArchiveSite,
+    *,
+    out_root: Path,
+    work_root: Path,
+    threads: int,
+    parallel_samples: int = 3,
+    bucket: str | None = None,
+    upload: bool = False,
+    mirror_reads: bool = False,
+    base: str = FRL,
+    commit: str | None = None,
+) -> Path:
+    """Prepare an archive site's multi-split dataset (and mirror its reads); returns its folder.
+
+    A dataset already in the bucket (its prepare.json) is not made again, and samples
+    whose read record is already in the mirror are skipped.
+    """
+    if (upload or mirror_reads) and not bucket:
+        raise ValueError("upload and mirror_reads need a bucket")
+    started = time.monotonic()
+    timings = _Timings()
+    work = work_root / site.name
+    shutil.rmtree(work, ignore_errors=True)
+    (work / "reads").mkdir(parents=True)
+    folder = out_root / site.dataset_id
+    datasets = f"{bucket.rstrip('/')}/binner/datasets/{site.dataset_id}" if bucket else None
+    md5s = read_md5sums(base)
+    log(f"archive site {site.name}: samples {list(site.samples)}; {len(md5s)} MD5s listed")
+
+    if upload and gcs_exists(f"{datasets}/prepare.json"):
+        log(f"{site.dataset_id}: already in the bucket; not made again")
+    else:
+        _prepare_archive_dataset(site, folder, work, threads, parallel_samples, base, md5s,
+                                 timings, commit, started)  # fmt: skip
+        if upload:
+            t = time.monotonic()
+            gcs_cp(str(work / "setup.tar.gz"), f"{datasets}/sources/{site.prefix}_setup.tar.gz")
+            for name in sorted(p.name for p in folder.iterdir()):
+                if name != "prepare.json":
+                    gcs_cp(str(folder / name), f"{datasets}/", recursive=(folder / name).is_dir())
+            gcs_cp(str(folder / "prepare.json"), f"{datasets}/prepare.json")  # the done mark
+            timings.add("upload-dataset", None, t, to=datasets)
+
+    if mirror_reads:
+        mirror = f"{bucket.rstrip('/')}/binner/reads/{site.name}"
+        todo = [s for s in site.samples if not gcs_exists(f"{mirror}/S{s}.json")]
+        log(f"reads: {len(todo)} of {len(site.samples)} samples to mirror")
+
+        def one(s: int) -> dict:
+            t0 = time.monotonic()
+            reads = work / "reads" / f"S{s}.fq.gz"
+            meta = fetch_tar_members(site.url(base, f"sample_{s}_reads"),
+                                     md5s[site.key(f"sample_{s}_reads")],
+                                     {"/reads/anonymous_reads.fq.gz": reads})  # fmt: skip
+            member = meta["members"]["/reads/anonymous_reads.fq.gz"]
+            record = {"site": site.name, "sample": f"S{s}", "url": meta["url"],
+                      "archive_bytes": meta["bytes"], "archive_md5": meta["md5"],
+                      "member": member["member"], "bytes": member["bytes"],
+                      "sha256": member["sha256"], "mirror": f"{mirror}/S{s}.fq.gz",
+                      "seconds": round(time.monotonic() - t0, 1)}  # fmt: skip
+            manifest = work / "reads" / f"S{s}.json"
+            manifest.write_text(json.dumps(record, indent=1) + "\n")
+            gcs_cp(str(reads), record["mirror"])
+            gcs_cp(str(manifest), f"{mirror}/S{s}.json")  # the done mark
+            reads.unlink()
+            timings.add("mirror-reads", s, t0, bytes=member["bytes"])
+            return record
+
+        t_reads = time.monotonic()
+        with ThreadPoolExecutor(max(1, parallel_samples)) as pool:
+            records = [job.result() for job in as_completed([pool.submit(one, s) for s in todo])]
+        elapsed = time.monotonic() - t_reads
+        total = sum(r["archive_bytes"] for r in records)
+        log(f"reads: {total / 1e9:.1f} GB in {elapsed / 60:.1f} min "
+            f"({total / max(elapsed, 1e-9) / 1e6:.1f} MB/s)")  # fmt: skip
+    shutil.rmtree(work)
+    log(f"archive site {site.name} done in {(time.monotonic() - started) / 60:.1f} min")
+    return folder
+
+
+def _prepare_archive_dataset(
+    site: ArchiveSite, folder: Path, work: Path, threads: int, parallel_samples: int,
+    base: str, md5s: dict[str, str], timings: _Timings, commit: str | None, started: float,
+) -> None:  # fmt: skip
+    """Download the setup and contigs tarballs and write the dataset folder (no depth)."""
+    shutil.rmtree(folder, ignore_errors=True)
+    (folder / "setup").mkdir(parents=True)
+    (folder / "mappings").mkdir()
+
+    # 1. The setup tarball (kept whole as a source) and its small files.
+    t = time.monotonic()
+    names = [*SETUP_MEMBERS, *(f"taxonomic_profile_{s}.txt" for s in site.samples)]
+    setup = fetch_tar_members(site.url(base, "setup"), md5s[site.key("setup")],
+                              {f"/{n}": folder / "setup" / n for n in names},
+                              keep=work / "setup.tar.gz")  # fmt: skip
+    timings.add("download-setup", None, t, bytes=setup["bytes"])
+
+    # 2. Every sample's contigs tarball, a few at a time.
+    t = time.monotonic()
+    inputs: dict[int, dict] = {}
+
+    def contigs(s: int) -> tuple[int, dict]:
+        return s, fetch_tar_members(
+            site.url(base, f"sample_{s}_contigs"), md5s[site.key(f"sample_{s}_contigs")],
+            {"/contigs/anonymous_gsa.fasta.gz": work / f"S{s}.anonymous_gsa.fasta.gz",
+             "/contigs/gsa_mapping.tsv.gz": folder / "mappings" / f"S{s}.gsa_mapping.tsv.gz"},
+        )  # fmt: skip
+
+    with ThreadPoolExecutor(max(1, parallel_samples)) as pool:
+        for job in as_completed([pool.submit(contigs, s) for s in site.samples]):
+            s, meta = job.result()
+            inputs[s] = {"archive": meta}
+    fetched = sum(i["archive"]["bytes"] for i in inputs.values())
+    timings.add("download-contigs", None, t, bytes=fetched)
+
+    # 3. The concatenation and its truth, with prepare_site's checks.
+    t = time.monotonic()
+    fasta = work / "multisplit.fna"
+    with open(fasta, "wb") as out, open(folder / "truth.tsv", "w") as truth:
+        truth.write("contig_id\tgenome_id\tlength\n")
+        for s in site.samples:
+            inputs[s]["contigs"] = unpack_assembly(
+                work / f"S{s}.anonymous_gsa.fasta.gz", s,
+                read_mapping(folder / "mappings" / f"S{s}.gsa_mapping.tsv.gz"), [out], truth,
+            )  # fmt: skip
+            (work / f"S{s}.anonymous_gsa.fasta.gz").unlink()
+    with open(folder / "contigs.fna.gz", "wb") as out:
+        _run(["pigz", "-p", str(threads), "-c", str(fasta)], stdout=out)
+    fasta.unlink()
+    contig_ids, lengths = _read_lengths(folder / "truth.tsv")
+    with open(folder / "truth.tsv") as handle:
+        next(handle)
+        genomes = {line.split("\t")[1] for line in handle}
+    timings.add("references-and-truth", None, t, contigs=len(contig_ids))
+
+    files = ["contigs.fna.gz", "truth.tsv",
+             *sorted(f"setup/{p.name}" for p in (folder / "setup").iterdir()),
+             *sorted(f"mappings/{p.name}" for p in (folder / "mappings").iterdir())]  # fmt: skip
+    record = {
+        "dataset": site.dataset_id,
+        "kind": "multi-split",
+        "site": site.name,
+        "reference_samples": list(site.samples),
+        "depth_samples": [f"S{s}" for s in site.samples],
+        "split_separator": SEPARATOR,
+        "contigs": len(contig_ids),
+        "bp": sum(lengths.values()),
+        "genomes": len(genomes),
+        "inputs": {f"S{s}": inputs[s] for s in site.samples},
+        "setup": setup,
+        "outputs": {f: {"bytes": (folder / f).stat().st_size, "sha256": sha256(folder / f)}
+                    for f in files},  # fmt: skip
+        "tools": {"pigz": _first_line(["pigz", "--version"])},
+        "commands": ARCHIVE_COMMANDS,
+        "threads": threads,
+        "timings": timings.rows,
+        "binner_commit": commit,
+        "created": datetime.now(UTC).isoformat(timespec="seconds"),
+        "wall_seconds": round(time.monotonic() - started, 1),
+    }
+    (folder / "prepare.json").write_text(json.dumps(record, indent=1) + "\n")

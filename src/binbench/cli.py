@@ -10,6 +10,8 @@
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
     binbench prepare --site oral --split-depth [--mirror-reads] [--upload]
                                                         add SemiBin2 split-contig depth (VM)
+    binbench prepare --site marine --upload --mirror-reads
+                                                        CAMI II marine from CAMI's archive (VM)
     binbench baseline --tool vamb --dataset ID --out D  run a published binner (no scoring)
 
 Sealed test datasets additionally need `--milestone "<reason>"` and a clean tree.
@@ -249,13 +251,26 @@ def cmd_prepare(args) -> int:
     import os
 
     from binbench.datasets import data_root
-    from binbench.prepare import SITES, add_split_depth, prepare_site
+    from binbench.prepare import (
+        ARCHIVE_SITES,
+        SITES,
+        add_split_depth,
+        prepare_archive_site,
+        prepare_site,
+    )
 
     bucket = args.bucket or os.environ.get("BINNER_BUCKET")
     if (args.upload or args.mirror_reads) and not bucket:
         raise SystemExit("--upload and --mirror-reads need --bucket or $BINNER_BUCKET")
-    if args.mirror_reads and not args.split_depth:
-        raise SystemExit("--mirror-reads works with --split-depth only")
+    archive = [name for name in args.site if name in ARCHIVE_SITES]
+    if archive and len(archive) != len(args.site):
+        raise SystemExit("prepare archive sites (marine) apart from the toy human sites")
+    if args.mirror_reads and not archive and not args.split_depth:
+        raise SystemExit("--mirror-reads works with --split-depth only (toy human sites)")
+    if args.mirror_reads and archive and args.split_depth:
+        raise SystemExit("an archive site's split depth reads its mirror; mirror it first")
+    if archive and args.split_depth and not bucket:
+        raise SystemExit("an archive site's split depth needs --bucket or $BINNER_BUCKET")
     out = Path(args.out) if args.out else data_root()
     work = Path(args.work) if args.work else out / "prepare-work"
     common = {
@@ -267,13 +282,18 @@ def cmd_prepare(args) -> int:
         "commit": git_state().get("commit"),
     }
     for name in args.site:
+        site = ARCHIVE_SITES.get(name) or SITES[name]
         if args.split_depth:
             add_split_depth(
-                SITES[name], bucket=bucket, upload=args.upload, mirror_reads=args.mirror_reads,
+                site, bucket=bucket, upload=args.upload, mirror_reads=args.mirror_reads,
                 **common,
             )  # fmt: skip
+        elif name in ARCHIVE_SITES:
+            common.pop("segment_streams", None)
+            prepare_archive_site(site, bucket=bucket, upload=args.upload,
+                                 mirror_reads=args.mirror_reads, **common)  # fmt: skip
         else:
-            prepare_site(SITES[name], bucket=bucket if args.upload else None, **common)
+            prepare_site(site, bucket=bucket if args.upload else None, **common)
     return 0
 
 
@@ -356,12 +376,13 @@ def main(argv: list[str] | None = None) -> int:
     p_refs.add_argument("--refs", help="target folder (default: $BINNER_REFS or <data>/refs)")
     p_refs.set_defaults(func=cmd_refs)
 
-    from binbench.prepare import SITES
+    from binbench.prepare import ARCHIVE_SITES, SITES
 
-    p_prep = sub.add_parser("prepare", help="download and map CAMI II toy human sites (VM)")
+    p_prep = sub.add_parser("prepare", help="download and prepare CAMI II data sets (VM)")
     p_prep.add_argument(
-        "--site", action="append", required=True, choices=sorted(SITES),
-        help="body site; repeat for several, prepared in the order given",
+        "--site", action="append", required=True, choices=sorted({*SITES, *ARCHIVE_SITES}),
+        help="toy human body site or CAMI II challenge data set (marine); repeat for "
+        "several, prepared in the order given",
     )  # fmt: skip
     p_prep.add_argument("--out", help="dataset folders go here (default: $BINNER_DATA)")
     p_prep.add_argument("--work", help="scratch space (default: <out>/prepare-work)")
@@ -376,8 +397,8 @@ def main(argv: list[str] | None = None) -> int:
     p_prep.add_argument("--split-depth", action="store_true",
                         help="add SemiBin2's split-contig depth to a site's datasets")  # fmt: skip
     p_prep.add_argument("--mirror-reads", action="store_true",
-                        help="with --split-depth: also copy each read file to "
-                        "<bucket>/binner/reads/<site>/")  # fmt: skip
+                        help="copy each read file to <bucket>/binner/reads/<site>/ (toy human "
+                        "sites: with --split-depth; archive sites: when preparing)")  # fmt: skip
     p_prep.set_defaults(func=cmd_prepare)
 
     from binbench.baselines import TOOLS
