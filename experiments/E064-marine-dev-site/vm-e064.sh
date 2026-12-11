@@ -4,6 +4,7 @@
 # Usage: bash vm-e064.sh prep
 #        bash vm-e064.sh depth BUDGET_MIN [MAP_BUDGET_MIN]
 #        bash vm-e064.sh runs BUDGET_MIN
+#        bash vm-e064.sh semibin2 BUDGET_MIN
 #        bash vm-e064.sh offline BUDGET_MIN [STEP ...]
 #
 # prep (job A; c3d-standard-8, 150 GB pd-balanced): `binbench prepare --site marine --upload
@@ -29,12 +30,13 @@
 # runs (job B2; c3d-highmem-16, 300 GB pd-balanced): first v0 (`binbench run --depth
 #   depth-sam.tsv.gz`, all vCPUs): `configs/e053.yaml` as E064-sam
 #   (D032; the pool of every offline arm), then `configs/default.yaml` as E064-default
-#   (D043). Then SemiBin2 (`binbench baseline --tool semibin2` with 3/4 of the vCPUs: its
-#   multi-sample steps, two samples training at once on 16), then `binbench eval`
-#   (E064-semibin2, and its pre-reclustering bins), beside the offline steps below. Each
-#   run's folder and run-log line go to
+#   (D043). Then the offline steps below. Each run's folder and run-log line go to
 #   binner/runs/E064/cami2-marine/<label>/ (the line last: the done mark); finished runs
 #   are fetched, not run again.
+# semibin2 (job B2b, on the other VM at the same time: c2d-highmem-16): SemiBin2
+#   (`binbench baseline --tool semibin2 --threads 24`: its multi-sample steps, four samples
+#   training at once with three threads each), then `binbench eval` (E064-semibin2, and its
+#   pre-reclustering bins as E064-semibin2-prerecluster).
 # offline (job B3, or the end of B2): truth-scored analyses on the logged runs, each step
 #   logged and uploaded on its own; a failing step does not stop the others. Steps (all by
 #   default): tools (E059's kmers and E062's seqtools, built with conda-forge's Rust),
@@ -42,7 +44,7 @@
 #   r2, losses (marine), human (the loss
 #   classes of the human sites' E063 runs, from binner/runs/E064/human/).
 set -uo pipefail
-MODE="${1:?usage: vm-e064.sh prep | depth BUDGET_MIN [MAP_BUDGET_MIN] | runs BUDGET_MIN | offline BUDGET_MIN [STEP ...]}"
+MODE="${1:?usage: vm-e064.sh prep | depth BUDGET_MIN [MAP_BUDGET_MIN] | runs BUDGET_MIN | semibin2 BUDGET_MIN | offline BUDGET_MIN [STEP ...]}"
 D="$BINNER_DATA"
 B="$BINNER_BUCKET"
 OUT="$B/binner/runs/E064"
@@ -188,7 +190,7 @@ for row in r["timings"]:
       [ "$rc" = 0 ] || fail "split depth (exit $rc)" 8
     fi
     ;;
-  runs|offline)
+  runs|offline|semibin2)
     BUDGET_MIN="${2:?budget minutes}"; shift 2
     STEPS="${*:-tools kmers taxonomy oracle s4 arms ceiling ceilall r2 losses human}"
     left() { echo $(( BUDGET_MIN - ($(date +%s) - START) / 60 )); }
@@ -203,12 +205,12 @@ for row in r["timings"]:
       fi
     done
     ln -sfn "$D/scratch" scratch; ln -sfn "$D" data
-    envs="default"; [ "$MODE" = runs ] && envs="default semibin2"
+    envs="default"; [ "$MODE" = semibin2 ] && envs="default semibin2"
     case " $STEPS " in *" r2 "*) envs="$envs ml" ;; esac
     for env in $envs; do pixi install --frozen -e "$env" > /dev/null || fail "pixi install $env" 2; done
     PY="$PWD/.pixi/envs/default/bin/python"
     MARINE=0  # the marine runs and depth are needed by the runs and by these steps only
-    [ "$MODE" = runs ] && MARINE=1
+    [ "$MODE" != offline ] && MARINE=1
     for st in oracle s4 arms ceiling ceilall r2 losses; do case " $STEPS " in *" $st "*) MARINE=1 ;; esac; done
     echo "[$(stamp)] inputs"
     mkdir -p "$D/$DS"
@@ -267,7 +269,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       if exists "$R/semibin2/done"; then echo "SemiBin2 done before"; return 0; fi
       echo "[$(stamp)] start SemiBin2"
       timeout "$(( $(left) - 20 ))m" pixi run binbench baseline --tool semibin2 --dataset "$DS" \
-        --out "$out" --threads "$(( $(nproc) * 3 / 4 ))" > "$D/logs/semibin2.log" 2>&1
+        --out "$out" --threads 24 > "$D/logs/semibin2.log" 2>&1
       local rc=$?
       echo "[$(stamp)] end SemiBin2 exit $rc"
       [ "$rc" = 0 ] || return 1
@@ -288,7 +290,9 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       # the lighter offline steps.
       v0_run E064-sam configs/e053.yaml "$(nproc)" || echo "FAIL: E064-sam"
       v0_run E064-default configs/default.yaml "$(nproc)" || echo "FAIL: E064-default"
-      semibin2_lane > "$D/logs/lane-semibin2.log" 2>&1 & SBPID=$!
+    elif [ "$MODE" = semibin2 ]; then
+      semibin2_lane || fail "SemiBin2" 5
+      kill "$SAMPLER"; upload_logs; echo "== exit 0"; exit 0
     elif [ "$MARINE" = 1 ]; then
       fetch_run E064-sam || fail "no E064-sam run" 4
       fetch_run E064-default || fail "no E064-default run" 4
@@ -400,11 +404,6 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
     step r2 r2
     step losses losses
     step human human
-    if [ -n "${SBPID:-}" ]; then
-      echo "[$(stamp)] waiting for SemiBin2"
-      wait "$SBPID" || echo "FAIL: SemiBin2 lane"
-      cat "$D/logs/lane-semibin2.log"
-    fi
     ;;
   *) fail "unknown mode $MODE" 2 ;;
 esac
