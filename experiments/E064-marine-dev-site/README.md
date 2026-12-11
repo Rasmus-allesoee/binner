@@ -1,6 +1,6 @@
 # E064 — A diverse dev site: CAMI II marine
 
-Status: done (2026-12-11) · Verdict: keep (D044): marine is a dev site; the default stands (163 NC against SemiBin2's 122); M3's mechanisms hold there; next, fragmented genomes
+Status: done (2026-12-11) · Verdict: keep (D044): marine replaces Skin in the decision suite (GI, Oral; marine the holdout); the default stands (163 NC against SemiBin2's 122); M3's mechanisms hold there; next, fragmented genomes
 Branch: none planned (harness and operations code on `main`; offline tools in this folder) · Datasets: `cami2-marine` (new, dev); `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` for the loss-class comparison
 
 ## Question
@@ -484,12 +484,33 @@ pre-registered rule, applied:
     problem.
   - E065 starts with an oracle that measures whether contigs of 150–999 bp
     carry a separable signal.
-- **Q4: all four sites stay.** No human site shares half its genomes or
-  species with another: Skin and Oral share 48.4% and 48.0% of their
-  species, and 5.5–7.2% of their genome ids.
-  - Skin's verdicts changed decisions in E061 and E062, so it stays the
-    holdout.
-  - Marine becomes a design site from E065 on.
+- **Q4: Skin leaves the decision suite.** The suite is GI and Oral for
+  design, with marine as the holdout. This is a revision, made after the
+  results at the owner's request (2026-12-11).
+  - *As pre-registered, the rule kept all four sites.* By genome id, Skin
+    and Oral share 5.5–7.2% of their genomes; by species, 48.4% and 48.0%.
+    Skin's verdicts had changed decisions in E061 and E062.
+  - *Why the rule was revised.* The owner judged four dev sites too
+    demanding for what the three human sites add, and the rule turned out
+    mis-specified on both counts:
+    - CAMI gives the same genome a different id on each site, so overlap by
+      id understates it. By sequence, 313 of Skin's 610 genomes are
+      identical to Oral genomes (51%; the Skin card, from dl_binner), which
+      meets the 50% bar.
+    - "Its verdicts never differed" is the wrong test for a holdout, whose
+      job is to differ. Marine now gives a far more independent check
+      against over-tuning: 2–7% shared species against 48%.
+  - *Which human site goes:* Skin, not GI.
+    - Oral and Skin are the redundant pair; GI shares little with either.
+    - Oral holds the most strains and twins, and 346 fragmented genomes for
+      E065's target.
+    - GI is the cheapest site and carries the near-identical-twin case.
+  - *What is given up:* Skin's two holdout catches (E061's NC-first
+    selectors, E062's strain merges). Skin keeps `role: dev`, so a
+    strain-related mechanism can still be confirmed there.
+  - *Totals on the new suite (GI, Oral, marine):* the default gives 595 NC
+    (188 + 244 + 163), SemiBin2 431, and perfect bins 1,798. Skin, reported
+    apart, gives 217 against 142.
 
 **What E064 settled beyond the rule:**
 - **Marine is a different test.** It shares only 2–7% of its species with

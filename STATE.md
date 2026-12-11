@@ -19,7 +19,10 @@ never drop useful, valid information to meet it (AGENTS.md).
 - E063 (D042, D043): strain-aware fusion and the learned recruiter (numpy),
   the default.
 - **E064 (D044): keep.** CAMI II marine is a dev site.
-  - The suite has four sites: GI, Oral, Skin (the holdout) and marine.
+  - **The decision suite is GI and Oral (design), with marine the
+    holdout.** Skin left it at the owner's request: 51% of its genomes are
+    Oral's by sequence. It stays dev data for confirming strain-related
+    mechanisms.
   - The default stands: 163 NC on marine against SemiBin2's 122.
   - Every M3 mechanism held there (S4 0, recruitment +8, union fusion +1,
     learned recruiter +9).
@@ -45,11 +48,11 @@ never drop useful, valid information to meet it (AGENTS.md).
 
 | Dev site | E062 (D041) | **Default (D043)** | SemiBin2 | Perfect bins |
 | --- | ---: | ---: | ---: | ---: |
-| Gastrointestinal | 182 | **188** (196) | 153 | 265 |
-| Oral | 237 | **244** (264) | 156 | 758 |
-| Skin (holdout) | 213 | **217** (234) | 142 | 595 |
-| Marine | 153 (offline) | **163** (199) | 122 (139) | 775 (327) |
-| **Four sites** | 785 | **812** | 573 | 2,393 |
+| Gastrointestinal (design) | 182 | **188** (196) | 153 | 265 |
+| Oral (design) | 237 | **244** (264) | 156 | 758 |
+| Marine (holdout) | 153 (offline) | **163** (199) | 122 (139) | 775 (327) |
+| **The suite** | 572 | **595** | 431 | 1,798 |
+| Skin (outside the suite) | 213 | 217 (234) | 142 | 595 |
 
 - Marine's runs, commit `899faa5`:
   - D032: `20261211T155812Z-1434ea`, 145 NC;
@@ -127,8 +130,9 @@ D044). It needs VM time; the prompt below approves up to $10 of Spot.
 > 0.01% abundance is missed.
 >
 > 1. Write experiments/E065-... with the question and a keep/change/drop
->    rule before any run: four-site NC against D043's 812, Skin the
->    holdout, and the purity guard.
+>    rule before any run: the suite's NC against D043's 595 (GI and Oral to
+>    design on, marine the holdout; D044), with Skin reported apart, and the
+>    purity guard.
 > 2. Diagnose first (truth only in the experiment folder). For contigs of
 >    150–499 bp, 500–999 bp and 1–2.5 kb, how well do depth (ten plain and
 >    ten EM columns) and composition separate genomes?

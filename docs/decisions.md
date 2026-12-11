@@ -4,17 +4,27 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
-## D044 — 2026-12-11: CAMI II marine joins the dev suite; the default stands; fragmented genomes come next (E064)
+## D044 — 2026-12-11: CAMI II marine replaces Skin in the decision suite; the default stands; fragmented genomes come next (E064)
 
 **Decision.**
-- *`cami2-marine` is a dev site (role `dev`), and the decision suite has
-  four sites: GI, Oral, Skin and marine.*
-  - Per E064's Q4 rule, no human site is dropped. Skin and Oral share
-    48.4% and 48.0% of their species, under the 50% bar, and Skin's
-    verdicts changed decisions in E061 and E062.
-  - Skin stays the holdout. Marine is a design site from E065 on.
-  - Four-site totals become the headline: the default gives 812 NC
-    (649 + 163), SemiBin2 573.
+- *`cami2-marine` is a dev site, and the decision suite becomes GI and
+  Oral (design) with marine (holdout).*
+  - Skin keeps `role: dev`, outside the suite, for confirming
+    strain-related mechanisms.
+  - Suite totals: the default gives 595 NC (188 + 244 + 163), SemiBin2 431
+    and perfect bins 1,798. Skin, reported apart, gives 217 against 142.
+  - *This revises E064's pre-registered Q4 rule after the results, at the
+    owner's request.* As written, the rule kept all four sites.
+  - *Why the revision:*
+    - Four dev sites are too demanding for what the human sites add.
+    - The rule measured overlap by genome id, but CAMI renames genomes per
+      site: by sequence, 313 of Skin's 610 genomes are Oral's (51%), and
+      48% of the species are shared.
+    - A holdout's job is to differ, and marine (2–7% shared species) checks
+      over-tuning far more independently than Skin.
+  - *Skin rather than GI:* Oral and Skin are the redundant pair. Oral holds
+    the most strains, twins and fragmented genomes, and GI is the cheapest
+    site, with near-identical twins.
 - *E063's default (D043) stays the default.*
   - It beats SemiBin2 on marine: 163 against 122 NC (ratio 1.34; 199
     against 139 at ≥ 2 kb), with purity 0.977 against 0.962.
@@ -52,9 +62,14 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   1 kb in the graph and 500 bp in recruitment.
 
 **Alternatives considered.**
-- *Replacing GI or Skin with marine* (the owner's suggestion): the
-  pre-registered overlap test kept both. GI is the cheapest site and Skin
-  the proven holdout.
+- *Keeping all four sites* (the rule as first written): about a third
+  more work per experiment for a site half of whose genomes Oral already
+  has.
+- *Dropping GI instead:* it shares little with the other sites, costs
+  least, and carries the near-identical-twin case.
+- *Keeping Skin as the holdout and designing on marine:* marine is the
+  stronger test of transfer, and GI and Oral have 382 fragmented genomes to
+  design on.
 - *Plant-associated instead of marine:* larger (115 GB), with host DNA and
   fungi. It stays a later option.
 - *The next-largest classes:*
@@ -68,6 +83,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   coverage, so the sub-500 bp class is partly a property of the benchmark.
   Real data with CheckM2 should check any gain.
 - Marine costs about 2.5 times Oral per v0 run (1.8–2 hours on 16 vCPUs).
+- Without Skin in the suite, strain-merge failures (which Skin caught in
+  E062) are watched only on Oral and GI. Confirm strain-related
+  mechanisms on Skin before promotion.
 
 **Revisit** after E065, and when a real-data dev site is added.
 

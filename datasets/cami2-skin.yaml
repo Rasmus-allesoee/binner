@@ -15,6 +15,9 @@ history: >
   Downloaded and prepared in dl_binner (E021) but never scored. 313 of its 610
   genomes are identical to Oral genomes, so it is not independent of Oral.
   Prepared for the multi-split protocol in milestone 1 step 5 (2026-11-28).
+  The holdout of E061-E063. From D044 (E064, 2026-12-11) outside the decision
+  suite: marine replaced it, because 313 of its genomes are Oral's. It stays
+  dev data for confirming strain-related mechanisms.
 files:
   contigs: contigs.fna.gz
   depth: depth.tsv

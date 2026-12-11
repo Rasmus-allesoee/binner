@@ -412,7 +412,10 @@ first:**
    - Grouped calibration by depth support and designed strain outliers were
      tried and dropped.
 8. **A diverse dev site: CAMI II marine (E064, D044: done).**
-   - *Marine joins the dev suite* (four sites, Skin the holdout).
+   - *Marine replaces Skin in the decision suite:* GI and Oral to design on,
+     marine the holdout. This revises E064's Q4 rule at the owner's
+     request: Skin shares 51% of its genomes with Oral by sequence. Skin
+     stays a dev dataset outside the suite.
    - *The default holds there:* 163 NC against SemiBin2's 122. Every M3
      mechanism held or gained there (S4 neutral, recruitment +8, union
      fusion +1, learned recruiter +9).

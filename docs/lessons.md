@@ -679,6 +679,13 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   recruitment of every length into the default's bins adds only +102 NC
   over four sites. The fragmented class is 1,096 genomes. Those genomes
   need new bins, built from short contigs.
+- **Measure overlap between sites by sequence, not by id.** CAMI renames
+  genomes per site. By id, Skin and Oral share 7%; by sequence, 51% of
+  Skin's genomes are Oral's. E064's suite rule used ids and kept a
+  redundant site, until the owner questioned it.
+- **Rules can be revised in the open.** A pre-registered rule that turns out
+  mis-specified is revised with its reason, recorded beside the original
+  outcome, not silently and not left standing.
 - **Novelty barely mattered on marine once abundance is set.** New species
   were recovered at about the rate of known strains (11 of 47 against 136
   of 600). v0 uses no reference, so this is expected, but it is worth
