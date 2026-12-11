@@ -6,7 +6,8 @@
 # What it does, in order:
 #   1. schedules a hard power-off after MAX_MINUTES (the guest-side runtime limit;
 #      the instance's max-run-duration is the platform-side one);
-#   2. holds OS updates for this boot (apt timers and unattended-upgrades masked);
+#   2. holds OS updates for this boot (apt timers and unattended-upgrades masked) and
+#      snap refreshes for the job's length (they restart the snap-packaged gcloud);
 #   3. formats (if new) and mounts the job's data disk at /mnt/data;
 #   4. installs the pinned pixi if missing, and checks out the repo at COMMIT;
 #   5. runs COMMAND as the job user in the repo, logging to job.log, and stops it
@@ -89,7 +90,10 @@ fi
 systemctl stop apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service >>"$LOG" 2>&1
 systemctl mask --runtime apt-daily.timer apt-daily-upgrade.timer \
   apt-daily.service apt-daily-upgrade.service unattended-upgrades.service >>"$LOG" 2>&1
-log "apt timers and unattended-upgrades held for this boot"
+# Snap refreshes restart a snap's running commands: the snap-packaged gcloud died with
+# SIGTERM mid-upload on a fresh VM (E064). Hold them for the job (and an hour more).
+snap refresh --hold="$(( MAX_MINUTES / 60 + 2 ))h" >>"$LOG" 2>&1 || log "could not hold snap refreshes"
+log "apt timers, unattended-upgrades and snap refreshes held for this job"
 
 # 3. Data disk.
 if [ -n "${DATA_DEVICE:-}" ]; then

@@ -61,6 +61,8 @@ SAMPLER=$!
 
 case "$MODE" in
   prep)
+    sudo -n journalctl -b -1 --no-pager 2> /dev/null | grep -i -E "snapd.*(refresh|auto)|SIGTERM" \
+      | tail -n 8  # why the last attempt's gcloud died (the previous boot's journal)
     pixi install --frozen -e prep > /dev/null || fail "pixi install prep" 2
     echo "[$(stamp)] prepare marine"
     pixi run -e prep binbench prepare --site marine --upload --mirror-reads \

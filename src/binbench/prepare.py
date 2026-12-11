@@ -798,8 +798,21 @@ def prepare_site(
 
 
 def gcs_cp(src: str, dest: str, *, recursive: bool = False) -> None:
-    """Copy to or from Cloud Storage with gcloud (replaced by a local copy in tests)."""
-    _run(["gcloud", "storage", "cp", *(["--recursive"] if recursive else []), src, dest])
+    """Copy to or from Cloud Storage with gcloud, three attempts (a local copy in tests).
+
+    An interrupted upload creates no object, so a retry is safe (E064: a snap refresh
+    killed gcloud mid-upload).
+    """
+    cmd = ["gcloud", "storage", "cp", *(["--recursive"] if recursive else []), src, dest]
+    for attempt in range(1, 4):
+        try:
+            _run(cmd)
+            return
+        except subprocess.CalledProcessError as err:
+            if attempt == 3:
+                raise
+            log(f"{' '.join(cmd[3:])}: attempt {attempt} failed ({err}); retrying")
+            time.sleep(RETRY_WAIT * attempt)
 
 
 def split_contigs(src: Path, dest: Path) -> dict[str, int]:
