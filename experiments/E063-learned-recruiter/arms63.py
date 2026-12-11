@@ -79,6 +79,7 @@ def f2_stats(st: B.State, U, comp0) -> dict:
                 rec |= {f"{tag}j": j, f"{tag}a": float(share.max()), f"{tag}das_ok": bool(merged)}
                 rec |= {f"{tag}{kk}": vv for kk, vv in pair_stats(comp0, k, j).items()}
             out[int(k)] = rec
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as fh:
         pickle.dump(out, fh)
     print(f"{st.site}: fusion statistics for {len(out)} components in "
