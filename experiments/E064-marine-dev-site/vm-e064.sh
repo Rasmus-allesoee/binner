@@ -12,21 +12,24 @@
 #   truth.tsv, prepare.json, setup/, mappings/) to binner/datasets/cami2-marine/ and
 #   mirrors every sample's reads to binner/reads/marine/S<n>.fq.gz with a record.
 #   Resumable: a dataset or read record already in the bucket is not made again.
-# depth (job B1; c3d-highmem-30, 300 GB pd-balanced): D039's depth step for every sample.
-#   The concatenation is indexed once (strobealign 0.20.0, -r 150). A timing slice (the
-#   first 1 M pairs of S0 at -M 200, 30 threads) projects the mapping time; above
-#   MAP_BUDGET_MIN (default 330) the job stops before mapping (exit 7). Then each sample's
-#   mirrored reads stream through rapidgzip into `strobealign -t 15 --use-index -r 150 -p -U
-#   -N -1 --st 1.0 -M 200` and `binner depth sample --separator C`, two samples at once; each
+# depth (job B1; c3d-highmem-16, 300 GB pd-balanced; C3D's regional quota is 24 vCPUs):
+#   D039's depth step for every sample. The concatenation is indexed once (strobealign
+#   0.20.0, -r 150). A timing slice (the first 1 M pairs of S0 at -M 200, all threads)
+#   projects the mapping time from strobealign's own timing; above MAP_BUDGET_MIN (default
+#   330) the job stops before mapping (exit 7). Then each sample's mirrored reads stream
+#   through rapidgzip into `strobealign -t T --use-index -r 150 -p -U -N -1 --st 1.0 -M 200`
+#   and `binner depth sample --separator C`, two samples at once with half the threads each
+#   on 30 or more vCPUs, else one at a time with all of them (each process holds the
+#   index, about 4.4 bytes per reference base: about 46 GB here); each
 #   sample's classes, depth, logs and record go to binner/runs/E064/cami2-marine/samples/
 #   (the record last: the done mark). `binner depth merge` makes depth-sam.tsv.gz, copied
 #   to binner/datasets/cami2-marine/. Then SemiBin2's split-contig depth (`binbench prepare
 #   --site marine --split-depth --upload`, reads from the mirror). Resumable after a Spot
 #   preemption: samples and tables already in the bucket are skipped.
-# runs (job B2; c3d-highmem-30, 300 GB pd-balanced): two lanes. SemiBin2 (`binbench baseline
-#   --tool semibin2`, 24 threads: its multi-sample steps, four samples training at once)
-#   then `binbench eval` (E064-semibin2, and its pre-reclustering bins); beside it v0
-#   (`binbench run --depth depth-sam.tsv.gz`, 16 threads): `configs/e053.yaml` as E064-sam
+# runs (job B2; c3d-highmem-16, 300 GB pd-balanced): two lanes. SemiBin2 (`binbench baseline
+#   --tool semibin2` with 3/4 of the vCPUs: its multi-sample steps, two samples training at
+#   once on 16) then `binbench eval` (E064-semibin2, and its pre-reclustering bins); beside it
+#   v0 (`binbench run --depth depth-sam.tsv.gz`, all vCPUs): `configs/e053.yaml` as E064-sam
 #   (D032; the pool of every offline arm), then `configs/default.yaml` as E064-default
 #   (D043). Then the offline steps below. Each run's folder and run-log line go to
 #   binner/runs/E064/cami2-marine/<label>/ (the line last: the done mark); finished runs
@@ -80,6 +83,7 @@ for row in r["timings"]:
     BUDGET_MIN="${2:?budget minutes}"; MAP_BUDGET_MIN="${3:-330}"
     left() { echo $(( BUDGET_MIN - ($(date +%s) - START) / 60 )); }
     DS=cami2-marine; DSB="$B/binner/datasets/$DS"; W="$D/$DS/e064"; M=200; PAIRS_M=16.7
+    T=$(nproc); if [ "$T" -ge 30 ]; then AT_ONCE=2; MT=$(( T / 2 )); else AT_ONCE=1; MT=$T; fi
     mkdir -p "$W"
     for env in default prep metabuli; do  # metabuli: rapidgzip
       pixi install --frozen -e "$env" > /dev/null || fail "pixi install $env" 2
@@ -105,7 +109,7 @@ for row in r["timings"]:
         gcloud storage cp "$DSB/contigs.fna.gz" "$D/$DS/" > /dev/null 2>&1 || fail "fetch contigs" 3
         gzip -dc "$D/$DS/contigs.fna.gz" > "$W/ref.fa" || fail "decompress" 3
         t0=$(date +%s)
-        "$SB" -t 30 -i -r 150 "$W/ref.fa" > "$D/logs/index.log" 2>&1 || fail "index" 3
+        "$SB" -t "$T" -i -r 150 "$W/ref.fa" > "$D/logs/index.log" 2>&1 || fail "index" 3
         echo "index: $(( $(date +%s) - t0 )) s; $(tail -n 2 "$D/logs/memory.log" | head -n 1)"
         ls -l "$W"
       fi
@@ -115,7 +119,7 @@ for row in r["timings"]:
           gcloud storage cat -r 0-399999999 "$B/binner/reads/marine/S0.fq.gz" 2> /dev/null \
             | gzip -dc 2> /dev/null | head -n 8000000 > "$W/slice.fq" )
         t0=$(date +%s)
-        "$SB" -t 30 --use-index -r 150 -p -U -N -1 --st 1.0 -M "$M" "$W/ref.fa" \
+        "$SB" -t "$MT" --use-index -r 150 -p -U -N -1 --st 1.0 -M "$M" "$W/ref.fa" \
             "$W/slice.fq" 2> "$W/S0-M$M.map.log" \
           | "$BD" depth sample --name slice --separator C --out-prefix "$W/S0-M$M" --threads 8 \
             > /dev/null 2>&1
@@ -124,7 +128,7 @@ for row in r["timings"]:
         grep -h '^Mapping:' "$W/S0-M$M.map.log" | tr -s ' '
         gcloud storage cp "$W/S0-M$M.map.log" "$W/S0-M$M.json" "$OUT/$DS/slice/" > /dev/null 2>&1
         map_sec=$(awk '/^Mapping:/ {print $2}' "$W/S0-M$M.map.log")  # strobealign's own timing
-        projected=$(python3 -c "print(round(${map_sec:-$sec} * $PAIRS_M * 10 / 60))")
+        projected=$(python3 -c "print(round(${map_sec:-$sec} * $PAIRS_M * 10 / 60 / $AT_ONCE))")
         echo "projected mapping: $projected min for ten samples (budget $MAP_BUDGET_MIN)"
         rm -f "$W/slice.fq" "$W"/S0-M$M.*
         [ "$projected" -le "$MAP_BUDGET_MIN" ] || fail "projected mapping $projected min > $MAP_BUDGET_MIN" 7
@@ -133,7 +137,7 @@ for row in r["timings"]:
         local s=$1 t0; t0=$(date +%s)
         gcloud storage cat "$B/binner/reads/marine/$s.fq.gz" 2> "$W/$s.cat.log" \
           | "$RG" -d -c -P 4 2> "$W/$s.rg.log" \
-          | timeout 240m "$SB" -t 15 --use-index -r 150 -p -U -N -1 --st 1.0 -M "$M" "$W/ref.fa" - \
+          | timeout 240m "$SB" -t "$MT" --use-index -r 150 -p -U -N -1 --st 1.0 -M "$M" "$W/ref.fa" - \
               2> "$W/$s.map.log" \
           | "$BD" depth sample --name "$s" --separator C --out-prefix "$W/$s" --threads 4 \
               > "$W/$s.depth.log" 2>&1
@@ -150,7 +154,7 @@ for row in r["timings"]:
       while [ $# -gt 0 ]; do
         [ "$(left)" -gt 60 ] || fail "no time left to map" 5
         a=$1; shift
-        if [ $# -gt 0 ]; then
+        if [ $# -gt 0 ] && [ "$AT_ONCE" = 2 ]; then
           b=$1; shift
           map_sample "$a" & pa=$!
           map_sample "$b" & pb=$!
@@ -176,7 +180,7 @@ for row in r["timings"]:
       [ "$(left)" -gt 45 ] || fail "no time left for the split depth" 8
       echo "[$(stamp)] split-contig depth for SemiBin2"
       timeout "$(( $(left) - 10 ))m" pixi run -e prep binbench prepare --site marine --split-depth \
-        --upload --threads 30 --parallel-samples 2 > "$D/logs/split-depth.log" 2>&1
+        --upload --threads "$T" --parallel-samples 2 > "$D/logs/split-depth.log" 2>&1
       rc=$?
       tail -n 30 "$D/logs/split-depth.log"
       [ "$rc" = 0 ] || fail "split depth (exit $rc)" 8
@@ -252,7 +256,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       if exists "$R/semibin2/done"; then echo "SemiBin2 done before"; return 0; fi
       echo "[$(stamp)] start SemiBin2"
       timeout "$(( $(left) - 20 ))m" pixi run binbench baseline --tool semibin2 --dataset "$DS" \
-        --out "$out" --threads 24 > "$D/logs/semibin2.log" 2>&1
+        --out "$out" --threads "$(( $(nproc) * 3 / 4 ))" > "$D/logs/semibin2.log" 2>&1
       local rc=$?
       echo "[$(stamp)] end SemiBin2 exit $rc"
       [ "$rc" = 0 ] || return 1
@@ -269,8 +273,8 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
 
     if [ "$MODE" = runs ]; then
       semibin2_lane > "$D/logs/lane-semibin2.log" 2>&1 & SBPID=$!
-      v0_run E064-sam configs/e053.yaml 16 || echo "FAIL: E064-sam"
-      v0_run E064-default configs/default.yaml 16 || echo "FAIL: E064-default"
+      v0_run E064-sam configs/e053.yaml "$(nproc)" || echo "FAIL: E064-sam"
+      v0_run E064-default configs/default.yaml "$(nproc)" || echo "FAIL: E064-default"
     else
       fetch_run E064-sam || fail "no E064-sam run" 4
       fetch_run E064-default || fail "no E064-default run" 4

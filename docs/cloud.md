@@ -51,8 +51,10 @@ costs $1.26/hour.
   `~/.ssh/dl_binner_c3d_known_hosts`, read from the VM's guest attributes.
 - **Using it.**
   - Every `scripts/gcp.sh` command acts on it when `BINNER_VM=c3d` is set.
-  - `run` then takes C3D machine types only (shapes 4, 8, 16, 30; 30 vCPUs is the
-    largest under the 32-vCPU quota).
+  - `run` then takes C3D machine types only. **C3D has its own regional quota of 24
+    vCPUs** (`CPUS_PER_VM_FAMILY`, which `regions describe` does not list), so the
+    largest shapes that start are c3d-standard-16 and c3d-highmem-16 (16 vCPUs, 128 GB,
+    about $0.24/hour as Spot). A c3d-*-30 needs a quota increase.
   - Job disks default to pd-balanced.
   - It takes no GPUs.
 - **First job.** It installs pixi and the job's environments on the new boot disk,
