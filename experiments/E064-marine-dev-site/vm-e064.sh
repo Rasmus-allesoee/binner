@@ -196,7 +196,10 @@ for row in r["timings"]:
     mkdir -p "$BINNER_RESULTS" "$BINNER_RUNS/cache" "$D/scratch" "$D/out"
     cp results/runs.jsonl "$BINNER_RESULTS/runs.jsonl"  # the human sites' records
     for link in scratch data; do  # E061-E063 read <repo>/scratch and <repo>/data
-      [ ! -e "$link" ] || [ -L "$link" ] || fail "<repo>/$link exists and is not a link" 2
+      if [ -e "$link" ] && [ ! -L "$link" ]; then  # an older job's folder on the boot disk: kept
+        mv "$link" "$link.kept-$(date -u +%Y%m%d%H%M%S)" || fail "move <repo>/$link aside" 2
+        echo "moved the boot disk's <repo>/$link aside"
+      fi
     done
     ln -sfn "$D/scratch" scratch; ln -sfn "$D" data
     envs="default"; [ "$MODE" = runs ] && envs="default semibin2"
