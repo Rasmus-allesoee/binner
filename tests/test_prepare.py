@@ -525,7 +525,15 @@ def make_archive_site(store: FakeArchive) -> prepare.ArchiveSite:
     setup = {f"{folder}/{n}": f"{n} of the toy\n".encode() for n in prepare.SETUP_MEMBERS}
     setup |= {f"{folder}/taxonomic_profile_{s}.txt": b"@SampleID:\n" for s in site.samples}
     setup[f"{folder}/anonymous_gsa_pooled.fasta.gz"] = _gz(">P0\nACGT\n")
-    put("setup", setup)
+    buffer = io.BytesIO()  # CAMI's marine setup lists genome_to_id.tsv twice
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        for name, payload in [*setup.items(), (f"{folder}/genome_to_id.tsv", b"second copy\n")]:
+            info = tarfile.TarInfo(name)
+            info.size = len(payload)
+            tar.addfile(info, io.BytesIO(payload))
+    data = buffer.getvalue()
+    store.files[f"data/{site.key('setup')}"] = data
+    md5.append(f"{hashlib.md5(data).hexdigest()}  {site.key('setup')}")
     for s in site.samples:
         src = f"CAMI_Toy/short_read/{STAMP}_sample_{s}"
         stamp = f"{folder}/2018.08.15_09.49.32_sample_{s}"
@@ -590,6 +598,10 @@ def test_prepare_archive_site_end_to_end_and_resume(archive, tmp_path, monkeypat
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == meta["sha256"]
     assert {"setup/metadata.tsv", "setup/taxonomic_profile_3.txt",
             "mappings/S2.gsa_mapping.tsv.gz"} <= set(record["outputs"])  # fmt: skip
+    assert (folder / "setup" / "genome_to_id.tsv").read_text() == "second copy\n"
+    member = record["setup"]["members"]["/genome_to_id.tsv"]
+    first = hashlib.sha256(b"genome_to_id.tsv of the toy\n").hexdigest()
+    assert member["superseded"][0]["sha256"] == first
     truth = load_truth(folder / "truth.tsv")
     report = evaluate(dict(truth.contig_genome), truth, split_separator="C")
     assert report["nc"] == 3 and report["nc_genome_sample_pairs"] == 6

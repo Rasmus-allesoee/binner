@@ -1113,9 +1113,11 @@ def fetch_tar_members(
 ) -> dict:
     """Stream a .tar.gz once: check the whole download's MD5 and extract the wanted members.
 
-    `wanted` maps a member-name suffix to its destination; each suffix must match exactly
-    one regular member. `keep` also writes the archive itself. Outputs appear only after
-    the MD5 matched. Returns the URL, bytes, MD5 and each member's name, bytes and sha256.
+    `wanted` maps a member-name suffix to its destination; each suffix must match a
+    regular member, and a later member of the same name supersedes an earlier one (its
+    record is kept under `superseded`). `keep` also writes the archive itself. Outputs
+    appear only after the MD5 matched. Returns the URL, bytes, MD5 and each member's name,
+    bytes and sha256.
     """
 
     def attempt():
@@ -1133,8 +1135,11 @@ def fetch_tar_members(
                         hits = [s for s in wanted if member.name.endswith(s)]
                         if not hits:
                             continue
-                        if len(hits) > 1 or hits[0] in found or not member.isfile():
+                        if len(hits) > 1 or not member.isfile():
                             raise ValueError(f"{url}: member {member.name!r} is ambiguous")
+                        # A later member of the same name supersedes an earlier one, as
+                        # when tar extracts (CAMI's marine setup lists one file twice).
+                        earlier = found.pop(hits[0], None)
                         digest, size = hashlib.sha256(), 0
                         source = tar.extractfile(member)
                         with open(parts[hits[0]], "wb") as out:
@@ -1148,6 +1153,10 @@ def fetch_tar_members(
                             )
                         found[hits[0]] = {"member": member.name, "bytes": size,
                                           "sha256": digest.hexdigest()}  # fmt: skip
+                        if earlier:
+                            found[hits[0]]["superseded"] = [
+                                *earlier.pop("superseded", []), earlier
+                            ]
                 reader.drain()
             except (tarfile.TarError, EOFError, zlib.error) as err:
                 raise ChecksumError(f"{url}: damaged stream ({err})") from err
