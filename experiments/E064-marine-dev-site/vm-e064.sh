@@ -216,8 +216,8 @@ for row in r["timings"]:
     echo "[$(stamp)] inputs"
     mkdir -p "$D/$DS"
     files="contigs.fna.gz"; dirs="setup"
-    [ "$MARINE" = 1 ] && files="$files truth.tsv prepare.json depth-sam.tsv.gz split_depth.json" \
-      && dirs="$dirs split_depth"
+    [ "$MARINE" = 1 ] && files="$files truth.tsv prepare.json depth-sam.tsv.gz"
+    [ "$MODE" = semibin2 ] && files="$files split_depth.json" && dirs="$dirs split_depth"
     for f in $files; do
       [ -s "$D/$DS/$f" ] || gcloud storage cp "$DSB/$f" "$D/$DS/" > /dev/null 2>&1 || fail "fetch $f" 3
     done
