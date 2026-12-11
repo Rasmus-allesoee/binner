@@ -43,13 +43,24 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   - recruitment after selection (`binner.recruit`, E062; `recruit`, off by
     default):
     - *fusion:* non-selected pool candidates that are split-off pieces of a
-      selected bin's genome join it;
+      selected bin's genome join it. With `recruit_fusion: union` (E063,
+      strain-aware), fusion is decided by recruitment first: a candidate joins
+      the bin whose genome model explains most of its bp with the candidate
+      removed. E062's depth-shape rule then adds pairs whose per-assembly EM
+      depth agrees too;
     - *recruitment:* unbinned contigs, from `recruit_min_contig_length`
       (below `min_contig_length` too, read only for this step), join a bin
       when a likelihood test prefers it to every other bin and to background
       components. The test combines negative-binomial reads per depth column
       and 4-mer composition. Rejection is calibrated leave-one-bin-out on
-      members and simulated fragments;
+      members and simulated fragments. `recruit_composition_alpha` (E063)
+      adds a 4-mer typicality gate;
+    - *the learned recruiter* (`recruit: learned`, `binner.learned`, E063): a
+      softmax regression per sample over the sample's bins and background
+      components, trained in numpy on v0's own bins with dynamic fragment
+      views. It chooses the bin; the likelihood test must agree and find the
+      depth typical. Held-out bins calibrate its rejection (D042: no
+      PyTorch);
   - multi-split inputs (`binner.multisplit`, E051): with a sample separator
     and `multisplit` on, no candidate mixes samples and DAS Tool runs once
     per sample. `split-and-cluster` builds the graph, Leiden grid, seeds and
@@ -59,10 +70,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     every cluster split by sample); E053 deleted it, because its extra
     genomes did not pay for its runtime.
 
-  It has no learned representation yet. E062's learned recruiter (a
-  classifier trained on v0's own bins) gained 9 NC over the likelihood
-  recruiter offline, but needs PyTorch and stays in the experiment folder for
-  now.
+  It has no learned representation. Its one learned step is the learned
+  recruiter, a linear classifier of the run's own bins: E063 found that a
+  two-hidden-layer network gains nothing over it.
 
 **Contracts:**
 - **Contigs:** FASTA, ids unique and without whitespace. Multi-sample datasets
@@ -135,7 +145,8 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     (`fused` or `recruited`) for every contig recruitment added. `bins.tsv`
     already holds them; this file says which bins' contigs came from
     recruitment. `run.json`'s `stats.recruit` holds the fitted noise model,
-    the calibrated margins per length band and the counts.
+    the calibrated margins (or the learned recruiter's thresholds) per length
+    band, the 4-mer limits when the gate is on, and the counts.
 
 **Conventions:**
 - One `--threads` setting covers every stage: gene calls, kNN and Leiden

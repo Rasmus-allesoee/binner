@@ -260,7 +260,7 @@ def cal_rows(ua: BR.Universe, comp, noise, p: BR.RecruitParams, max_rows: int = 
     parts = {k: [] for k in ("row", "margin", "ok", "bp", "band", "best", "deviance")}
     for s in np.unique(ua.samples[mem]):
         rs = mem[ua.samples[mem] == s]
-        sc = BR.score_sample(ua, s, rs, comp, noise, p.tau, exclude_own=True)
+        sc = BR.score_sample(ua, s, rs, comp, noise, p.tau, exclude=ua.bin[rs])
         best = np.maximum(sc["best"], 0)
         parts["row"].append(rs)
         parts["margin"].append(sc["margin"])

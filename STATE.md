@@ -5,7 +5,7 @@ never drop useful, valid information to meet it (AGENTS.md).
 
 ## Where we are
 
-**M3 is open (plan.md, D031).** Ten experiments are done.
+**M3 is open (plan.md, D031).** Eleven experiments are done.
 - E053 (D032): tolerant cannot-links joined the default, and
   cluster-and-split was deleted.
 - E054–E056 (D033–D035): a reference-assisted taxonomy mode (Metabuli,
@@ -14,34 +14,31 @@ never drop useful, valid information to meet it (AGENTS.md).
 - E057–E058 (D036–D037): depth is the lever for twins.
 - E059 (D038): no learned representation; raw features' errors are strains.
 - E060 (D039): `binner depth`'s `sam` depth is the working depth (603 NC).
-- E061 (D040): change; selection is near its truth-free limit. S4 (exact
-  marker ties to the lower kNN misfit) was kept as a candidate.
-- **E062 (D041): keep, the new default.** Recruitment after selection,
-  with S4:
-  - *fusion:* non-selected candidates that are split-off pieces of a bin's
-    genome join it;
-  - *likelihood recruiter:* unbinned contigs from 500 bp join a bin when a
-    negative-binomial depth and 4-mer likelihood prefers it to every other
-    bin and to background components, with leave-one-bin-out calibrated
-    rejection.
-  - **+29 NC: 603 → 632** (690 at ≥ 2 kb). Purity falls at most 0.005 per
-    site; Skin's margin is 0.0001.
-  - Logged end-to-end runs reproduce the offline numbers.
+- E061 (D040): change; selection is near its truth-free limit (S4 kept).
+- E062 (D041): keep. Recruitment after selection (fusion and a likelihood
+  recruiter) with S4: 632 NC.
+- **E063 (D042, D043): keep, the new default.**
+  - *Strain-aware fusion:* a candidate joins the bin that the genome models
+    prefer for most of its bp with it removed, and E062's fusion pairs join
+    only if their per-assembly EM depth agrees.
+  - *The learned recruiter:* a softmax regression of each sample's own bins,
+    in numpy, gated by the likelihood test (agreement, depth typicality).
+  - **+17 NC: 632 → 649** (694 at ≥ 2 kb), purity up on every site, the
+    added bp 90–95% correct (the default's 66–87%). Logged end-to-end runs
+    reproduce the offline numbers.
   - What it settled:
-    - E059's distance recruiter fails because it cannot say "none":
-      unbinned contigs of genomes without a bin (mostly strains) outnumber
-      recruitable ones 2–7 to 1.
-    - Short contigs are recruited at 86–98% precision.
-    - Fusion is the larger lever for long contigs.
-    - Cross-assembly 31-mer anchors cannot separate strains.
-  - **The learned recruiter** (R2, a classifier trained on v0's own bins
-    with dynamic fragment views, PyTorch) beats the likelihood recruiter by
-    9 NC (+1, +3, +5; Skin was the holdout). It costs purity and is not in
-    `src`. This is the first deep-learning gain in this repo.
+    - Fusion's marker rule refused 14–25 Mb of genuine pieces per site.
+    - Plain depth cannot see strains; EM depth can.
+    - The calibration's false accepts are poorly covered bins, not strain
+      pairs, so grouped calibration lost.
+    - **A linear softmax matched E062's network and was better calibrated:**
+      the gain is discriminative training on the run's own bins, not depth.
+      So no PyTorch in `src` (D042).
 
-**The default (`configs/default.yaml`, D041):** v0 (D032) with
-`dastool_tie_break: misfit` and `recruit: likelihood` (`configs/e062.yaml`
-holds the same settings).
+**The default (`configs/default.yaml`, D043):** v0 (D032), with:
+- `dastool_tie_break: misfit`;
+- `recruit: learned` and `recruit_fusion: union` (`configs/e063.yaml` holds
+  the same settings).
 - *Working depth on the multi-split dev sites (D039):* the cards'
   `files.depth_sam`; pass it with
   `binbench run --depth data/<site>/depth-sam.tsv.gz`.
@@ -54,37 +51,35 @@ holds the same settings).
 
 **Results** (NC on all contigs):
 
-| Dev site | D032 | `sam` (D039) | **E062, the default (D041)** | Taxonomy mode (D032 settings) |
+| Dev site | `sam` (D039) | E062 (D041) | **E063, the default (D043)** | Taxonomy mode (D032 settings) |
 | --- | ---: | ---: | ---: | ---: |
-| Gastrointestinal | 168 | 175 | **182** | 181 |
-| Oral | 202 | 225 | **237** | 211 |
-| Skin | 194 | 203 | **213** | 232 |
-| **Three sites** | 564 (631 at ≥ 2 kb) | 603 (669) | **632 (690)** | 624 (702) |
+| Gastrointestinal | 175 | 182 | **188** | 181 |
+| Oral | 225 | 237 | **244** | 211 |
+| Skin | 203 | 213 | **217** | 232 |
+| **Three sites** | 603 (669 at ≥ 2 kb) | 632 (690) | **649 (694)** | 624 (702) |
 
 - SemiBin2 gives 451 on the three dev sites (491 at ≥ 2 kb).
 - *Published, for orientation (TaxVAMB 2026, at ≥ 2 kb, another
-  evaluator):* GI 174, Oral 222–251, Skin 247. The default gives GI 191,
-  Oral 265 and Skin 234 at ≥ 2 kb.
+  evaluator):* GI 174, Oral 222–251, Skin 247. The default gives GI 196,
+  Oral 264 and Skin 234 at ≥ 2 kb.
 - *Test references (E052, M2):* v0 250 NC on Airways + Urogenital against
   SemiBin2's 216.
 
 ## Current best and in flight
 
-- **Default runs (E062, label `E062-recruit`, from commit `b5e33dc`):** GI
-  `20261210T003819Z-c6103f`, Oral `20261210T012423Z-985434`, Skin
-  `20261210T030855Z-9a160e` (632 NC; Oral's and Skin's records say dirty
-  because the docs had uncommitted edits; `src` and configs were
-  `b5e33dc`'s).
-  The `sam` runs (D039): GI `20261208T160347Z-6e755e`, Oral
-  `20261208T220303Z-915f6f`, Skin `20261209T031447Z-1bf778`.
-- E062's tools (`experiments/E062-recruitment/`):
-  - `common.py` loads a run's contigs from 500 bp with depth, bins and
-    truth;
-  - `final.py` runs `binner.recruit` on a logged run exactly as the
-    pipeline does;
-  - `r2.py` is the learned recruiter (`ml` environment);
-  - `seqtools/` is a Rust tool for k-mers from 500 bp, fragments and
-    FracMinHash anchors.
+- **Default runs (E063, label `E063-learned`, from commit `6d819d4`, clean):**
+  GI `20261210T191952Z-a74ca6`, Skin `20261210T194025Z-2c6339`, Oral
+  `20261210T211926Z-53f5b3` (649 NC; each equals the offline number).
+  - D041's runs (632): GI `20261210T003819Z-c6103f`, Oral
+    `20261210T012423Z-985434`, Skin `20261210T030855Z-9a160e`.
+  - The `sam` runs (D039): GI `20261208T160347Z-6e755e`, Oral
+    `20261208T220303Z-915f6f`, Skin `20261209T031447Z-1bf778`.
+- E063's tools (`experiments/E063-learned-recruiter/`):
+  - `base63.py` replays the recruiter step by step on S4's bins;
+  - `arms63.py` holds the fusion and calibration arms;
+  - `r2x.py` and `r2rules.py` are the PyTorch learned recruiter and its
+    rules (`ml` environment);
+  - `final63.py` runs the `src` recruiter on a logged run.
 - Reference-assisted runs (D035): GI `20261205T133547Z-b76ad4`, Oral
   `20261205T134243Z-8e8524`, Skin `20261205T052636Z-07e846`.
 - The test sites stay sealed until M3's milestone run. That job classifies
@@ -93,31 +88,39 @@ holds the same settings).
 - **Nothing in flight.** The VM is TERMINATED, and no job disk is left.
 - Bucket: `binner/runs/E060/` (4.4 GB); the `sam` tables are also under
   `binner/datasets/<site>/depth-sam.tsv.gz`.
-- Local data, all ignored by Git (the Mac has about 13 GB free):
+- Local data, all ignored by Git (the Mac has about 12 GB free):
   - `data/`;
-  - `scratch/E062/` (universe caches, fragment banks, saved recruits). The
-    500–999 bp k-mer files, R2's fragment banks and the anchors were deleted
-    to free disk; `seqtools` regenerates them in minutes;
-  - `scratch/E061/` (kNN graphs), `scratch/E060/`, `scratch/E059/` (k-mer
-    counts), `scratch/E058/`, `scratch/E057/`.
+  - `scratch/E063/` (replay caches, fusion statistics, the PyTorch runs'
+    outputs), `scratch/E062/` (universe caches, S4 bins), `scratch/E061/`,
+    `scratch/E060/`, `scratch/E059/`, `scratch/E058/`, `scratch/E057/`.
 
   All can be regenerated.
 - Rust tools build with `CARGO_HOME=scratch/E058/cargo
   CARGO_TARGET_DIR=scratch/E0NN/target pixi exec -s rust -- cargo build
-  --release` in their folders (E062's target is `scratch/E062/target`).
+  --release` in their folders (E062's `seqtools` is at
+  `scratch/E062/target`; E063 uses it).
 - Experiment scripts run from the repository root, with
   `.pixi/envs/default/bin/python` (or `.pixi/envs/ml/bin/python` for
   PyTorch); this avoids pixi's manifest warning.
+- **Heavy jobs go to the VM (the owner, 2026-12-10).** Full dev-site runs,
+  Oral-sized replays, trainings and end-to-end checks run as Spot VM jobs
+  that stop themselves, not on the Mac. E063 spent about 9 hours on Mac runs
+  (Oral swapped up to 18 GB), which made the Mac barely usable. The Mac is
+  for code, tests and GI-sized checks.
 - Maintenance: pixi warns that `pixi.toml`'s `system-requirements` table
   is deprecated.
 
 ## Cloud
 
 - Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU; SSD quota 812 GB.
-- The binner repo's VM jobs have used about $75 (E062: none).
-- Plan the remaining credits: M3's milestone job (Metabuli, test-site
-  mapping with `binner depth`, and runs: about $8–12), and a diverse dev
-  site if the owner wants one (downloads and mapping: to be estimated).
+- The binner repo's VM jobs have used about $75 (E062 and E063: none; from
+  E064 on, heavy steps run on the VM).
+- Plan the remaining credits:
+  - M3's milestone job: Metabuli, test-site mapping with `binner depth`,
+    and runs; about $8–12;
+  - a diverse dev site, if the owner approves. CAMI II marine is about 57 GB
+    to download and about $12 of Spot time for preparation, depth, runs
+    and the offline tools (estimated). Plant-associated is about 115 GB and about $15–20.
 - D026: credits go to our binner, Spot for every job, external tools only
   when a claim needs them.
 - Bucket about 416 GB (about $8/month).
@@ -126,43 +129,43 @@ holds the same settings).
 
 ## Next step
 
-E063: the learned recruiter in the product, with strain-aware fusion
-(plan.md target 7). E062's learned recruiter beat the likelihood one by 9
-NC, but it costs purity and needs PyTorch. Skin's purity margin is 0.0001,
-because fusion merges strain components there.
+E064: a diverse dev site, CAMI II marine, then M3's milestone (plan.md
+target 8). Every M3 gain was designed on three human CAMI II sites. Marine
+stresses the binner differently. It needs the owner's approval for the
+download and the VM time; sending the prompt below gives it.
 
-> Start M3's next experiment in the binner repo: E063, the learned
-> recruiter in the product, with strain-aware fusion (plan.md target 7;
-> D041, D038). Read STATE.md, AGENTS.md, docs/lessons.md (E059–E062), D038
-> and D041 in docs/decisions.md, and E062's note and tools (`final.py`,
-> `r2.py`, `recruit.py`, `src/binner/recruit.py`). E062's default (S4, then
-> fusion, then the likelihood recruiter) gives 632 NC.
-> - Offline, its learned recruiter (R2: a classifier of v0's own bins and
->   background components, trained with dynamic fragment views) gained +9
->   NC over the likelihood recruiter on every site, holdout included. It
->   lowered purity, and its softmax is overconfident on unseen genomes.
-> - Fusion merged 7 Mb of markerless strain components on Skin, leaving
->   Skin's purity guard a 0.0001 margin.
+> Start M3's next experiment in the binner repo: E064, a diverse dev site,
+> CAMI II marine (plan.md target 8; D043, D042). By sending this prompt, the
+> owner approves two things. First, downloading CAMI II marine's short-read
+> data (10 samples: reads about 52 GB, per-sample gold-standard assemblies
+> about 4.2 GB, setup about 0.9 GB, from
+> frl.publisso.de/data/frl:6425521/marine/) to a Spot VM and the archive
+> bucket. Second, about $12 of Spot VM time. Read STATE.md, AGENTS.md,
+> docs/lessons.md (E060–E063), D039, D042 and D043 in docs/decisions.md,
+> docs/benchmarks.md, docs/cloud.md, datasets/README.md and
+> src/binbench/prepare.py.
 >
-> 1. Write `experiments/E063-...` with the question and a keep/change/drop
-> rule before any run (against D041's runs; the same purity guard; Skin
-> stays the holdout).
-> 2. Measure S4 + fusion + R2 against the default. Then improve its
-> open-set rejection, for example with an energy score, background classes
-> from held-out bins, or temperature scaling on held-out bins.
-> 3. Make fusion strain-aware: per-assembly EM depth separates strains
-> (E060), and fusion reads only the plain columns now. Measure per-bin
-> calibration (strain pairs set every bin's margin now).
-> 4. If R2 wins, decide how it enters `src/binner`: PyTorch as an optional
-> dependency, or training in PyTorch and inference ported to numpy. Write
-> the decision first (D038 kept PyTorch out). Confirm end to end with logged
-> runs on the Mac.
-> 5. Apply the rule, write the verdict, docs and STATE, commit, push, and
-> recommend the next prompt. Before M3's milestone run, propose to the owner
-> a more diverse dev site (CAMI II marine or plant gold-standard
-> assemblies, or real data with CheckM2), with download sizes and a cost
-> estimate.
+> 1. Write `experiments/E064-...` with the question and a decision rule
+>    before any run. Does E063's default beat SemiBin2 on marine? Does each
+>    M3 mechanism keep its gain there: recruitment, union fusion, the
+>    learned recruiter, and its linear-against-deep ablation? Marine
+>    becomes a dev site (a card with `role: dev`).
+> 2. Prepare it in one Spot VM job that stops itself, with a cost estimate
+>    first:
+>    - download and checksum the data;
+>    - concatenate the per-sample assemblies and make split truth
+>      (`binbench prepare`, extended for marine's file names);
+>    - make the working depth with `binner depth` (D039);
+>    - archive the results to the bucket.
+> 3. On the VM (the same or a second Spot job), run v0 on the multi-split
+>    protocol (E063's default, D041's and D032's) and SemiBin2 with its
+>    recommended settings. Then run E063's offline tools on marine: the
+>    step-by-step replay, the arms, and the learned recruiter, linear
+>    against the network. Keep the Mac for code and small checks.
+> 4. Apply the rule. Write the verdict, docs and STATE, commit, push, and
+>    recommend the next prompt: M3's milestone on the sealed test sites,
+>    or more work if marine shows a gap.
 >
 > Follow AGENTS.md's hard rules: sealed test data, truth never in
 > `src/binner`, run ids for every number, Spot jobs that stop themselves,
-> and ask before anything that costs real money or downloads external data.
+> and ask before anything that costs real money beyond this approval.

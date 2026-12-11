@@ -19,6 +19,15 @@ Method.
    whose 4-mer Jensen-Shannon divergence is at most `fusion_max_jsd`, and whose marker
    families pass `fusion` ("d0": none shared; "d1": at most one; "das": DAS Tool's score
    of bin plus component at least the bin's; "d1das": both).
+   "union" (E063, strain-aware): fusion by recruitment first. Each background
+   component's members are scored by the genome models of step 3 (fitted before fusion)
+   with the component itself removed. The bin that is the best component for at least
+   `fusion_min_share` of its bp takes it, if they share at most `fusion_max_shared`
+   marker families. Then the "d0" pairs above, for the components left, if their
+   per-assembly EM depth shape is at most `fusion_max_shape_asm` too (strains differ
+   there while their plain depth agrees). Fusion by recruitment is relative: it needs
+   the sample's other genomes as competing components. A genome that only the component
+   itself represents goes to the bin that explains most of its bp, if one does.
 3. *A genome model per component*, after fusion:
    - depth: a contig's reads per column (depth x length / 150) are negative binomial
      around s x the component's bp-weighted mean depth x length / 150 (+ 0.05 stray
@@ -39,6 +48,10 @@ Method.
    that is a selected bin, its margin over the runner-up is at least m(band), its depth
    deviance is below the chi-square 1 - `alpha_t` quantile and, if it carries markers, it
    shares no marker family with the bin.
+   With `alpha_composition` > 0 (E063), it must also be typical of the bin's 4-mers: its
+   G statistic against the bin's frequencies within the 1 - `alpha_composition` quantile
+   of the bins' own members and fragments at its length band. The calibration of step 4
+   applies the same gate, so the margins are set with it.
 
 Inputs (`recruit`): per contig of the recruitment universe (the eligible contigs first,
 in the pipeline's order, then the shorter ones): sequence, length, sample code, depth row;
@@ -61,8 +74,9 @@ from binner.features import kmer_count_matrix
 
 READ_LENGTH = 150.0
 BAND_EDGES = (750, 1000, 1500, 2500, 5000)  # length bands for the margins
-FUSION_RULES = ("off", "d0", "d1", "das", "d1das")
+FUSION_RULES = ("off", "d0", "d1", "das", "d1das", "union")
 DEPTH_COLUMNS = ("both", "plain", "asm")
+RECRUITERS = ("likelihood", "learned")
 
 
 @dataclass(frozen=True)
@@ -77,6 +91,12 @@ class RecruitParams:
     fusion_max_jsd: float = 0.002
     background_min_bp: int = 50_000
     background_max_owned: float = 0.1
+    fusion_min_share: float = 0.7  # "union": share of q's bp whose best other component is B
+    fusion_max_shared: int = 2  # "union": marker families q may share with B
+    fusion_max_shape_asm: float = 0.3  # "union": EM-depth shape limit for "d0" pairs
+    alpha_composition: float = 0.0  # 4-mer typicality gate (E063); 0 is off
+    recruiter: str = "likelihood"  # or "learned" (binner.learned, E063)
+    learned_alpha: float = 0.02  # the learned recruiter's false-accept rate per length band
     seed: int = 0
 
     def __post_init__(self) -> None:
@@ -88,6 +108,14 @@ class RecruitParams:
             raise ValueError(f"fusion must be one of {FUSION_RULES}, not {self.fusion!r}")
         if self.depth_columns not in DEPTH_COLUMNS:
             raise ValueError(f"depth_columns must be one of {DEPTH_COLUMNS}")
+        if not 0 < self.fusion_min_share <= 1 or self.fusion_max_shared < 0:
+            raise ValueError("fusion_min_share in (0, 1] and fusion_max_shared >= 0")
+        if self.fusion_max_shape_asm < 0 or not 0 <= self.alpha_composition < 1:
+            raise ValueError("fusion_max_shape_asm >= 0 and alpha_composition in [0, 1)")
+        if self.recruiter not in RECRUITERS or not 0 < self.learned_alpha < 1:
+            raise ValueError(f"recruiter must be one of {RECRUITERS}; learned_alpha in (0, 1)")
+        if self.recruiter == "learned" and self.alpha_composition > 0:
+            raise ValueError("the 4-mer gate (alpha_composition) is the likelihood recruiter's")
 
 
 @dataclass
@@ -210,10 +238,22 @@ def _jsd(p: np.ndarray, q: np.ndarray) -> np.ndarray:
     return 0.5 * ((p * np.log(p / mix)).sum(axis=-1) + (q * np.log(q / mix)).sum(axis=-1))
 
 
-def fuse(comp: Components, p: RecruitParams, eps: float = 0.05) -> dict:
-    """{background component: bin component} for the components that join a bin."""
+def _shape(comp: Components, q: int, bins: np.ndarray, cols: slice, eps: float = 0.05):
+    """(shape, scale) of component q against each of `bins` over depth columns `cols`: the
+    abundance-weighted RMS of the per-sample log ratio around its mean, and that mean."""
+    aq, ab = comp.abund[q, cols] + eps, comp.abund[bins, cols] + eps
+    lr = np.log(aq[None, :] / ab)
+    w = np.sqrt(aq[None, :] * ab)
+    t = (w * lr).sum(axis=1) / w.sum(axis=1)
+    return np.sqrt((w * (lr - t[:, None]) ** 2).sum(axis=1) / w.sum(axis=1)), t
+
+
+def fuse(comp: Components, p: RecruitParams) -> dict:
+    """{background component: bin component} for the components that join a bin, by the
+    depth-shape, 4-mer and marker tests ("union" mode uses `fuse_union`)."""
     if p.fusion == "off":
         return {}
+    rule = "d0" if p.fusion == "union" else p.fusion
     half = comp.abund.shape[1] // 2
     freq = np.exp(comp.logp)
     out = {}
@@ -222,25 +262,63 @@ def fuse(comp: Components, p: RecruitParams, eps: float = 0.05) -> dict:
         if not len(bins):
             continue
         for q in np.flatnonzero(~comp.is_bin & (comp.sample == s)):
-            aq, ab = comp.abund[q, :half] + eps, comp.abund[bins, :half] + eps
-            lr = np.log(aq[None, :] / ab)
-            w = np.sqrt(aq[None, :] * ab)
-            t = (w * lr).sum(axis=1) / w.sum(axis=1)
-            shape = np.sqrt((w * (lr - t[:, None]) ** 2).sum(axis=1) / w.sum(axis=1))
+            shape, t = _shape(comp, q, bins, slice(0, half))
             ok = (shape <= p.fusion_max_shape) & (
                 _jsd(freq[bins], freq[q][None, :]) <= p.fusion_max_jsd
             )
             dup = ((comp.families[bins] > 0) & (comp.families[q] > 0)).sum(axis=1)
-            if p.fusion == "d0":
+            if rule == "d0":
                 ok &= dup == 0
-            elif p.fusion in ("d1", "d1das"):
+            elif rule in ("d1", "d1das"):
                 ok &= dup <= 1
-            if p.fusion in ("das", "d1das"):
+            if rule in ("das", "d1das"):
                 merged = [_das_score(comp.families[b] + comp.families[q]) for b in bins]
                 ok &= np.array(merged) >= np.array([_das_score(comp.families[b]) for b in bins])
             if ok.any():
                 good = np.flatnonzero(ok)
                 out[int(q)] = int(bins[good[np.argmin((shape + np.abs(t))[good])]])
+    return out
+
+
+def fuse_union(u: Universe, comp: Components, noise: Noise, p: RecruitParams) -> dict:
+    """Strain-aware fusion (E063): fusion by recruitment, plus `fuse`'s "d0" pairs whose
+    per-assembly EM depth agrees.
+
+    1. Each background component q's members are scored against the sample's other
+       components (q removed). j*, the bin that is the best component for the largest
+       share of q's bp, takes q if that share is at least `fusion_min_share` and q shares
+       at most `fusion_max_shared` marker families with it. All depth columns count, so a
+       strain whose EM depth differs is explained by another component.
+    2. For the components step 1 leaves alone, `fuse`'s "d0" pairs whose EM-column shape is
+       at most `fusion_max_shape_asm`.
+    """
+    out = {}
+    for s in np.unique(comp.sample):
+        bgs = np.flatnonzero(~comp.is_bin & (comp.sample == s))
+        if not len(bgs):
+            continue
+        rows = np.concatenate([comp.members[k] for k in bgs])
+        excl = np.concatenate([np.full(len(comp.members[k]), k) for k in bgs])
+        sc = score_sample(u, s, rows, comp, noise, p.tau, exclude=excl)
+        bp = u.lengths[rows].astype(np.float64)
+        isbin = (sc["best"] >= 0) & comp.is_bin[np.maximum(sc["best"], 0)]
+        for k in bgs:
+            sel = excl == k
+            good = sel & isbin
+            if not good.any():
+                continue
+            js, inv = np.unique(sc["best"][good], return_inverse=True)
+            share = np.bincount(inv, weights=bp[good]) / bp[sel].sum()
+            j = int(js[np.argmax(share)])
+            shared = int(((comp.families[j] > 0) & (comp.families[k] > 0)).sum())
+            if share.max() >= p.fusion_min_share and shared <= p.fusion_max_shared:
+                out[int(k)] = j
+    half = comp.abund.shape[1] // 2
+    for q, j in fuse(comp, p).items():
+        if q not in out:
+            shape, _ = _shape(comp, q, np.array([j]), slice(half, None))
+            if shape[0] <= p.fusion_max_shape_asm:
+                out[q] = j
     return out
 
 
@@ -341,52 +419,58 @@ def loglik(u: Universe, rows: np.ndarray, comp: Components, cand: np.ndarray, no
     return ll_dep + ll_tnf, stat
 
 
-def _shortlist(u: Universe, rows, comp: Components, cand, noise: Noise, own, exclude_own: bool,
+def _shortlist(u: Universe, rows, comp: Components, cand, noise: Noise, excl_local,
                k_depth: int = 8, k_comp: int = 4) -> np.ndarray:  # fmt: skip
-    """Local indices into `cand` worth exact scoring, (len(rows), k), per row."""
+    """Local indices into `cand` worth exact scoring, (len(rows), k), per row: the k_depth
+    nearest in log depth and the k_comp best by composition, then the nearest by depth.
+    excl_local[i] (a local index, -1 for none) is never listed for row i."""
     k_all = len(cand)
-    k = min(k_all, k_depth + k_comp)
     w = noise.weight
     x = np.log(u.depth[rows] + 0.1)
     y = np.log(comp.abund[cand] + 0.1)
     dist = (w * x * x).sum(axis=1)[:, None] + (w * y * y).sum(axis=1)[None, :] - 2 * (x * w) @ y.T
     cmp = u.kmer4[rows] @ comp.logp[cand].T
-    lookup = {int(b): j for j, b in enumerate(comp.bin_index[cand]) if b >= 0}
-    own_local = np.array([lookup.get(int(b), -1) for b in own])
-    has = np.flatnonzero(own_local >= 0)
-    if exclude_own:
-        dist[has, own_local[has]] = np.inf
-        cmp[has, own_local[has]] = -np.inf
+    has = np.flatnonzero(excl_local >= 0)
+    dist[has, excl_local[has]] = np.inf
+    cmp[has, excl_local[has]] = -np.inf
     pick = np.zeros(dist.shape, dtype=bool)
     kd, kc = min(k_depth, k_all), min(k_comp, k_all)
     np.put_along_axis(pick, np.argpartition(dist, kd - 1, axis=1)[:, :kd], True, axis=1)
     np.put_along_axis(pick, np.argpartition(-cmp, kc - 1, axis=1)[:, :kc], True, axis=1)
-    if not exclude_own:
-        pick[has, own_local[has]] = True
+    pick[has, excl_local[has]] = False
     key = np.where(pick, -np.inf, dist)
-    if exclude_own:
-        key[has, own_local[has]] = np.inf
-        k = min(k, k_all - 1)
+    key[has, excl_local[has]] = np.inf
+    k = min(k_depth + k_comp, k_all - (1 if len(has) else 0))
+    if k < 1:
+        return np.zeros((len(rows), 0), dtype=np.int64)
     return np.argpartition(key, k - 1, axis=1)[:, :k]
 
 
 def score_sample(u: Universe, s: int, rows: np.ndarray, comp: Components, noise: Noise, tau: float,
-                 exclude_own: bool = False, chunk: int = 4000) -> dict:  # fmt: skip
-    """Best component, margin over the runner-up and depth deviance for rows of sample s."""
-    cand = np.flatnonzero(comp.sample == s)
+                 exclude: np.ndarray | None = None, chunk: int = 4000,
+                 allowed: np.ndarray | None = None) -> dict:  # fmt: skip
+    """Best component, margin over the runner-up and depth deviance for rows of sample s.
+    exclude[i] (a component index, -1 for none) is removed from row i's competitors, and
+    only components with `allowed` (a boolean per component, if given) compete."""
+    cand = np.flatnonzero((comp.sample == s) & (True if allowed is None else allowed))
     out = {"best": np.full(len(rows), -1, dtype=np.int64), "margin": np.full(len(rows), np.nan),
            "deviance": np.full(len(rows), np.nan)}  # fmt: skip
-    if len(cand) == 0 or (exclude_own and len(cand) == 1):
+    if len(cand) == 0:
         return out
-    own = u.bin[rows]
+    if exclude is None:
+        exclude = np.full(len(rows), -1, dtype=np.int64)
+    local_of = np.full(len(comp.sample), -1, dtype=np.int64)
+    local_of[cand] = np.arange(len(cand))
     for a in range(0, len(rows), chunk):
         rr = rows[a : a + chunk]
-        local = _shortlist(u, rr, comp, cand, noise, own[a : a + chunk], exclude_own)
+        ex = exclude[a : a + chunk]
+        ex_local = np.where(ex >= 0, local_of[np.maximum(ex, 0)], -1)
+        local = _shortlist(u, rr, comp, cand, noise, ex_local)
+        if local.shape[1] == 0:
+            continue
         c2 = cand[local]
         ll, dev = loglik(u, rr, comp, c2, noise, tau)
-        if exclude_own:
-            o = own[a : a + chunk, None]
-            ll[(comp.bin_index[c2] == o) & (o >= 0)] = -np.inf
+        ll[(c2 == ex[:, None]) & (ex[:, None] >= 0)] = -np.inf
         idx = np.arange(len(rr))
         if ll.shape[1] == 1:
             best = np.zeros(len(rr), dtype=np.int64)
@@ -445,9 +529,50 @@ def _margin_for(margin, ok, bp, alpha: float) -> float:
     return 0.0 if not len(over) else float(np.nextafter(cand[over[0]], np.inf))
 
 
+def composition_g(u: Universe, rows: np.ndarray, comps: np.ndarray, comp: Components,
+                  chunk: int = 50_000) -> np.ndarray:  # fmt: skip
+    """The 4-mer G statistic of each row against its component's frequencies:
+    2 sum_k n_k log(n_k / (N p_k)). A large value means the contig's 4-mers are atypical."""
+    out = np.zeros(len(rows))
+    for a in range(0, len(rows), chunk):
+        n = u.kmer4[rows[a : a + chunk]].astype(np.float64)
+        tot = n.sum(axis=1, keepdims=True)
+        lp = comp.logp[np.maximum(comps[a : a + chunk], 0)]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = np.where(n > 0, n * (np.log(np.where(n > 0, n, 1.0)) - np.log(tot) - lp), 0.0)
+        out[a : a + chunk] = 2.0 * t.sum(axis=1)
+    return out
+
+
+def composition_limits(u: Universe, comp: Components, p: RecruitParams,
+                       max_rows: int = 60_000) -> dict:  # fmt: skip
+    """Per length band, the 1 - `alpha_composition` quantile of the bins' own members' and
+    fragments' G against their own bin: how atypical a member may look."""
+    rng = np.random.default_rng(p.seed + 7)
+    mem = np.flatnonzero(u.bin >= 0)
+    band = band_of(u.lengths[mem])
+    out = {}
+    for b in np.unique(band):
+        idx = mem[band == b]
+        if len(idx) > max_rows:
+            idx = rng.choice(idx, max_rows, replace=False)
+        g = composition_g(u, idx, u.bin[idx], comp)  # bins are components 0..n_bins - 1
+        out[int(b)] = float(np.quantile(g, 1 - p.alpha_composition))
+    return out
+
+
+def _typical(u: Universe, rows, comps, comp: Components, limits: dict | None) -> np.ndarray:
+    if limits is None:
+        return np.ones(len(rows), dtype=bool)
+    lim = np.array([limits.get(int(b), np.inf) for b in band_of(u.lengths[rows])])
+    return composition_g(u, rows, comps, comp) <= lim
+
+
 def calibrate(u: Universe, comp: Components, noise: Noise, p: RecruitParams,
-              max_rows: int = 60_000) -> dict:  # fmt: skip
-    """Leave-one-bin-out margins per length band (rows: members and fragments)."""
+              max_rows: int = 60_000, limits: dict | None = None) -> dict:  # fmt: skip
+    """Leave-one-bin-out margins per length band (rows: members and fragments). With 4-mer
+    `limits`, a row another bin explains counts as a false accept only if it is typical of
+    that bin's 4-mers too (the decision's gate)."""
     rng = np.random.default_rng(p.seed)
     mem = np.flatnonzero(u.bin >= 0)
     band_all = band_of(u.lengths[mem])
@@ -462,10 +587,11 @@ def calibrate(u: Universe, comp: Components, noise: Noise, p: RecruitParams,
     margins_all, ok_all, bp_all, band = [], [], [], []
     for s in np.unique(u.samples[mem]):
         rs = mem[u.samples[mem] == s]
-        sc = score_sample(u, s, rs, comp, noise, p.tau, exclude_own=True)
+        sc = score_sample(u, s, rs, comp, noise, p.tau, exclude=u.bin[rs])  # bins come first
         best = np.maximum(sc["best"], 0)
         margins_all.append(sc["margin"])
-        ok_all.append((sc["best"] >= 0) & comp.is_bin[best] & (sc["deviance"] <= chi))
+        ok_all.append((sc["best"] >= 0) & comp.is_bin[best] & (sc["deviance"] <= chi)
+                      & _typical(u, rs, sc["best"], comp, limits))  # fmt: skip
         bp_all.append(u.lengths[rs].astype(np.float64))
         band.append(band_of(u.lengths[rs]))
     if not margins_all:
@@ -515,7 +641,11 @@ def recruit(
         return Recruits(out_bin, kind, stats_ | {"bins": 0})
     comp = components(u, pool, markers, len(bins), p)
     stats_["background_components"] = int((~comp.is_bin).sum())
-    fused = fuse(comp, p)
+    weights = column_weights(u.depth.shape[1], p.depth_columns)
+    if p.fusion == "union":
+        fused = fuse_union(u, comp, fit_noise(u, comp, weights, p.seed), p)
+    else:
+        fused = fuse(comp, p)
     for q, j in fused.items():
         for row in comp.members[q]:
             out_bin[int(row)] = int(comp.bin_index[j])
@@ -524,15 +654,27 @@ def recruit(
     stats_["fused_components"] = len(fused)
     if fused:
         comp = components(u, pool, markers, len(bins), p)
-    noise = fit_noise(u, comp, column_weights(u.depth.shape[1], p.depth_columns), p.seed)
+    noise = fit_noise(u, comp, weights, p.seed)
     stats_["noise"] = {"nb_size_plain": round(float(noise.size[0]), 1),
                        "nb_size_asm": round(float(noise.size[-1]), 1),
                        "v_o": round(noise.v_o, 5), "bias": round(noise.bias, 1)}  # fmt: skip
-    ua = fragments(u, seqs, comp, noise, p.min_length, seed=p.seed)
-    margins = calibrate(ua, comp, noise, p)
-    stats_["margins"] = {str(b): round(m, 3) for b, m in sorted(margins.items())}
     chi = stats.chi2.ppf(1 - p.alpha_t, df=float(noise.weight.sum()))
     rows = np.flatnonzero((u.bin < 0) & (u.lengths >= p.min_length))
+    if p.recruiter == "learned":
+        from binner.learned import decide
+
+        added, extra = decide(u, seqs, comp, noise, p, markers, float(chi), rows)
+        for i, b in added.items():
+            out_bin[i] = b
+            kind[i] = "recruited"
+        stats_ |= extra
+        return _finish(u, out_bin, kind, stats_, n_eligible, t0)
+    ua = fragments(u, seqs, comp, noise, p.min_length, seed=p.seed)
+    limits = composition_limits(ua, comp, p) if p.alpha_composition > 0 else None
+    margins = calibrate(ua, comp, noise, p, limits=limits)
+    stats_["margins"] = {str(b): round(m, 3) for b, m in sorted(margins.items())}
+    if limits is not None:
+        stats_["composition_limits"] = {str(b): round(x, 1) for b, x in sorted(limits.items())}
     for s in np.unique(u.samples[rows]):
         rs = rows[u.samples[rows] == s]
         sc = score_sample(u, s, rs, comp, noise, p.tau)
@@ -542,6 +684,7 @@ def recruit(
         ok = (
             (sc["best"] >= 0) & comp.is_bin[best] & (sc["margin"] >= need) & (sc["deviance"] <= chi)
         )
+        ok &= _typical(u, rs, sc["best"], comp, limits)
         for i, j in zip(rs[ok], best[ok], strict=True):
             if i < u.n_eligible:
                 fam = markers.indices[markers.indptr[i] : markers.indptr[i + 1]]
@@ -549,6 +692,11 @@ def recruit(
                     continue
             out_bin[int(i)] = int(comp.bin_index[j])
             kind[int(i)] = "recruited"
+    return _finish(u, out_bin, kind, stats_, n_eligible, t0)
+
+
+def _finish(u: Universe, out_bin: dict, kind: dict, stats_: dict, n_eligible: int,
+            t0: float) -> Recruits:  # fmt: skip
     by_kind = {k: [r for r, v in kind.items() if v == k] for k in ("fused", "recruited")}
     for k, rws in by_kind.items():
         stats_[f"{k}_contigs"] = len(rws)

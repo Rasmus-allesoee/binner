@@ -392,18 +392,37 @@ first:**
      0.005 on every site, confirmed end to end. It is the default.
    - The learned recruiter (a classifier of v0's own bins with fragment
      views) beats the likelihood recruiter by 9 NC offline (+1, +3, +5) but
-     costs purity, and it needs PyTorch.
-   - Fusion merges markerless strain components on Skin.
-7. **The learned recruiter in the product, strain-aware fusion (next,
-   E063).**
-   - *Measure S4 + fusion + R2* end to end against D041's default, with the
-     purity guard.
-   - *Fix fusion's strain merges* on Skin: 7 Mb wrong; per-assembly EM
-     depth separates strains, as E060 showed.
-   - *Calibrate per bin,* so that bins without a sibling strain recruit
-     more.
-   - *Decide whether PyTorch enters `src/binner`* (D038), or whether the
-     trained network's inference is ported.
+     costs purity, and it needs PyTorch (E063 resolved both: target 7).
+   - Fusion merges markerless strain components on Skin (fixed in E063).
+7. **The learned recruiter in the product, strain-aware fusion (E063, D042,
+   D043: keep).**
+   - *Diagnosed first:* fusion refused 14–25 Mb of genuine genome pieces
+     per design site over one shared marker family, and merged strains whose
+     per-assembly EM depth differs. The calibration's false accepts were
+     half distant genomes, landing on bins covered in only 1–3 samples.
+   - *Strain-aware fusion ("union"):* a candidate joins the bin the genome
+     models prefer for ≥ 70% of its bp with the candidate removed; E062's
+     pairs join only if their EM depth agrees.
+   - *The learned recruiter:* a softmax regression of each sample's own
+     components with fragment views, gated by the likelihood test's
+     agreement and depth typicality. A linear model matched E062's network
+     and was better calibrated, so it is numpy, not PyTorch (D042).
+   - Together: +17 NC (649; GI 188, Oral 244, Skin 217), purity up on every
+     site, the added bp 90–95% correct. It is the default.
+   - Grouped calibration by depth support and designed strain outliers were
+     tried and dropped.
+8. **A diverse dev site, then M3's milestone (next).** Every M3 gain was
+   designed on three human CAMI II sites. Before the milestone run on the
+   sealed test sites, add a dev site that stresses the binner differently,
+   with the owner's approval (downloads and VM cost):
+   - CAMI II marine (10 samples, per-sample gold-standard assemblies, about
+     57 GB to download), or plant-associated (21 samples, fungi and host
+     DNA, about 115 GB);
+   - later, real multi-sample data scored with CheckM2.
+
+   Check E062–E063's mechanisms there (fusion, the learned recruiter and
+   its linear-against-deep ablation) against SemiBin2. Then run the
+   milestone.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

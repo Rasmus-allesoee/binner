@@ -133,6 +133,12 @@ def test_config_keys_and_digest():
     base = Config(method="v0")
     assert base.digest() == Config(method="v0", recruit="off").digest()  # added keys at default
     assert Config(method="v0", recruit="likelihood").digest() != base.digest()
+    assert base.digest() == Config(method="v0", recruit_composition_alpha=0.0).digest()
+    assert Config(method="v0", recruit="likelihood", recruit_fusion="union",
+                  recruit_composition_alpha=0.05).recruit_params().fusion == "union"  # fmt: skip
+    assert Config(method="v0", recruit="learned").recruit_params().recruiter == "learned"
+    with pytest.raises(ValueError):
+        Config(method="v0", recruit="learned", recruit_composition_alpha=0.05)
     with pytest.raises(ValueError):
         Config(method="v0", recruit="greedy")
     with pytest.raises(ValueError):
@@ -159,3 +165,65 @@ def test_v0_runs_with_recruitment(marker_community, test_panel, tmp_path):
     assert "margins" in stats and "seconds" in stats
     record = json.loads((out / "run.json").read_text())
     assert record["config"]["recruit"] == "likelihood"
+
+
+def test_union_fusion_takes_a_split_piece_that_shares_a_marker_family():
+    # The left-out A contigs carry family 0, which bin A has too: "d0" refuses the piece,
+    # "union" takes it (fusion by recruitment allows two shared families) and leaves C out.
+    # Fusion by recruitment is relative: C's members must have another component to prefer
+    # (here C is two pool candidates, as a genome without a bin usually is in the pool).
+    c = community(split_a=60)
+    c_rows = c["pool"][0][1]
+    left_out = c["pool"][1][1]
+    c["pool"] = [("L0.0", c_rows[::2]), ("L0.2", c_rows[1::2]), c["pool"][1]]
+    rows = np.concatenate([c["bins"][0][:1], left_out[:1]])
+    c["markers"] = sparse.csr_matrix((np.ones(2, dtype=np.int32), (rows, [0, 0])),
+                                     shape=(c["n_eligible"], 4))  # fmt: skip
+    assert _run(c, fusion="d0").stats["fused_components"] == 0
+    res = _run(c, fusion="union")
+    assert res.stats["fused_components"] == 1
+    assert all(res.bin_of.get(int(r)) == 0 and res.kind[int(r)] == "fused" for r in left_out)
+    assert not any(int(r) in res.bin_of for r in c_rows)
+    strict = _run(c, fusion="union", fusion_max_shared=0, fusion_max_shape_asm=0.0)
+    assert strict.stats["fused_components"] == 0
+
+
+def test_composition_gate_keeps_the_genomes_recruits_and_is_calibrated():
+    c = community()
+    plain, gated = _run(c, alpha=0.05), _run(c, alpha=0.05, alpha_composition=0.05)
+    assert "composition_limits" in gated.stats and "composition_limits" not in plain.stats
+    g = c["genome"]
+    right = [r for r, b in gated.bin_of.items() if g[r] == ("A", "B")[b]]
+    assert len(right) >= 0.6 * 120
+    assert all(g[r] == ("A", "B")[b] for r, b in gated.bin_of.items() if r not in plain.bin_of)
+    with pytest.raises(ValueError):
+        RecruitParams(alpha_composition=1.0)
+    with pytest.raises(ValueError):
+        RecruitParams(fusion_min_share=0)
+
+
+def test_learned_recruiter_takes_short_contigs_and_refuses_the_unbinned_genome():
+    c = community()
+    res = _run(c, recruiter="learned", learned_alpha=0.05)
+    g = c["genome"]
+    assert "learned_thresholds" in res.stats and "margins" not in res.stats
+    right = [r for r, b in res.bin_of.items() if g[r] == ("A", "B")[b]]
+    wrong = [r for r, b in res.bin_of.items() if g[r] != ("A", "B")[b]]
+    assert len(right) >= 0.5 * 120 and len(wrong) <= 3
+    again = _run(c, recruiter="learned", learned_alpha=0.05)
+    assert again.bin_of == res.bin_of  # deterministic
+    with pytest.raises(ValueError):
+        RecruitParams(recruiter="learned", alpha_composition=0.05)
+    with pytest.raises(ValueError):
+        RecruitParams(recruiter="deep")
+
+
+def test_softmax_training_learns_separable_classes():
+    from binner.learned import predict, train
+
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, 20000)
+    x = rng.normal(0, 1, (20000, 5)) + np.eye(3, 5)[y] * 4.0
+    w, b = train(lambda epoch: x, y, 3, 5, np.random.default_rng(1))
+    choice, gap = predict(w, b, x)
+    assert (choice == y).mean() > 0.97 and (gap > 0).all()

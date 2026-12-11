@@ -1,8 +1,9 @@
-# Current best (D041, 2026-12-10): E062's configuration, identical to configs/e062.yaml:
+# Current best (D043, 2026-12-10): E063's configuration, identical to configs/e063.yaml:
 # v0 as in D032 (E053's config: groups of long contigs, per-sample split-and-cluster,
-# tolerant long-contig groups), with E061's S4 tie-break (exact DAS Tool score ties go
-# to the lower misfit in v0's kNN graph), then recruitment after selection: fusion of
-# split-off genome pieces and a likelihood recruiter from 500 bp (E062).
+# tolerant long-contig groups), with E061's S4 tie-break, then recruitment after
+# selection: strain-aware fusion (fusion by recruitment, and E062's pairs whose
+# per-assembly EM depth agrees) and the learned recruiter (a numpy softmax regression of
+# each sample's own bins, gated by the likelihood test; D042), from 500 bp (E063).
 # The e0NN configs stay as the record of their runs; this file follows the best.
 method: v0
 min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
@@ -27,11 +28,15 @@ dastool_tie_break: misfit        # E061 S4, joined in E062: exact score ties to 
 min_bin_bp: 200000
 multisplit: split-and-cluster    # E051: graph, Leiden grid and selection per sample
 long_groups_tolerances: [0, 4]   # E053: strict groups and groups tolerating 4 duplicated families
-recruit: likelihood              # E062: fusion, then likelihood recruitment
+recruit: learned                 # E063: fusion, then the learned recruiter (binner.learned)
 recruit_min_contig_length: 500   # contigs read below min_contig_length only to recruit them
-recruit_alpha: 0.02              # leave-one-bin-out false-accept rate per length band
-recruit_tau: 0.25                # weight of 4-mer composition against depth
+recruit_alpha: 0.02              # the likelihood recruiter's (unused with the learned one)
+recruit_tau: 0.25                # weight of 4-mer composition against depth (the gates' test)
 recruit_depth_columns: both      # all depth columns (plain and per-assembly EM)
-recruit_fusion: d0               # fuse only components sharing no marker family with the bin
-recruit_fusion_max_shape: 0.5    # plain-depth shape mismatch (RMS log ratio)
-recruit_fusion_max_jsd: 0.002    # 4-mer Jensen-Shannon divergence
+recruit_fusion: union            # E063: fusion by recruitment, plus E062's d0 pairs whose EM depth agrees
+recruit_fusion_max_shape: 0.5    # d0 pairs: plain-depth shape mismatch (RMS log ratio)
+recruit_fusion_max_jsd: 0.002    # d0 pairs: 4-mer Jensen-Shannon divergence
+recruit_fusion_min_share: 0.7    # share of a candidate's bp the bin's genome model explains best
+recruit_fusion_max_shared_families: 2   # marker families the candidate may share with the bin
+recruit_fusion_max_shape_asm: 0.3       # d0 pairs: per-assembly EM depth shape mismatch
+recruit_learned_alpha: 0.02      # E063: held-out bins' false-accept rate per length band

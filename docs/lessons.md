@@ -601,6 +601,54 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   with large margins. Per-bin calibration should recruit more for bins
   without a sibling.
 
+## Strain-aware fusion and the learned recruiter (E063, 2026-12-10)
+
+- **Ask what a test refuses, not only what it accepts.** Fusion's "no shared
+  marker family" rule refused 14–25 Mb of genuine genome pieces per design
+  site, about as much as it fused or more. A marker gene split at a contig
+  end is counted on both sides. Fusion by recruitment, allowing two shared families,
+  fused them at 96–97% precision.
+- **Per-assembly EM depth separates the strains plain depth merges.**
+  Wrongly fused strain components had a plain-depth shape of 0.03 (median)
+  against the bin, but an EM shape of 0.87. Keeping E062's fusion pairs
+  only when the EM shape is ≤ 0.3 removed Skin's strain merges (purity
+  +0.0044).
+- **A per-contig test can be too strict per component.** R1's depth
+  deviance refused most genuine pieces ≥ 5 kb: long contigs have so many
+  reads that a small systematic offset is significant. The best component
+  alone, summed over the component's bp, was the right evidence.
+- **Find what sets a threshold before calibrating in groups.** The
+  calibration's false accepts were half distant genomes, not strains.
+  95% landed on 5% of bins, those covered in only one to three samples,
+  where depth says little. Grouped calibration freed the well-covered bins
+  and lost NC, because the genomes still short of NC sit in the poorly
+  covered ones.
+- **A discriminative choice needs a generative "none".** Softmax
+  classifiers of v0's own bins are confident on genomes they never saw.
+  Gating the classifier's choice with the likelihood model's agreement and
+  depth typicality made it work at a 2% false-accept rate. It then beat the
+  likelihood recruiter on NC and purity on every site.
+- **Ablate depth before adopting a network.** A linear softmax on the same
+  inputs, fragment views and gates matched E062's two-hidden-layer network
+  on both design sites, and was better calibrated. The gain came from
+  discriminative training on the run's own bins, not from depth. So the
+  product needs no deep-learning framework (D042).
+- **Open-set scores from image benchmarks did not transfer.** Maximum
+  logit and energy ranked worst: the unseen genomes here are close
+  relatives, not far-off inputs. The top-two logit gap ranked best.
+  Designed strain outliers (a bin's 4-mers at shifted depth, as an extra
+  class) added nothing.
+- **Port, then check the port against the original.** The per-sample numpy
+  softmax reproduced the PyTorch runs on both design sites (188 and 244).
+  Training per sample needed a smaller batch (128) to give each model the
+  optimizer steps the shared network had; a unit test caught the
+  under-training.
+- **Heavy runs belong on the VM.** E063 ran its trainings, Oral replays and
+  end-to-end runs on the Mac. About 9 hours went to waiting, and the swapping
+  (up to 18 GB) made the owner's Mac barely usable. A 32-vCPU Spot VM runs
+  them several times faster for a few dollars. Plan those steps as
+  self-stopping VM jobs; keep the Mac for code and GI-sized checks.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

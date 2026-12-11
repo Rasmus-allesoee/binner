@@ -1,0 +1,100 @@
+{
+ "run": "20261208T220303Z-915f6f",
+ "base": {
+  "nc": 226,
+  "nc_2kb": 259,
+  "pairs": 523,
+  "frag": 182,
+  "multi": 183,
+  "mq": 294,
+  "purity": 0.9599,
+  "assigned": 0.5159,
+  "bins": 788
+ },
+ "params": {
+  "site": "cami2-oral",
+  "name": "src-learned",
+  "fusion": "union",
+  "alpha_composition": 0.05,
+  "recruiter": "learned",
+  "learned_alpha": 0.02
+ },
+ "numbers": {
+  "nc": 244,
+  "nc_2kb": 264,
+  "pairs": 565,
+  "frag": 203,
+  "multi": 204,
+  "mq": 294,
+  "purity": 0.957,
+  "assigned": 0.5333,
+  "bins": 788,
+  "recruited": 57392,
+  "recruited_bp": 59035497,
+  "precision_bp": 0.873,
+  "mb_by_category": {
+   "correct": 51.54,
+   "distant, has a bin": 0.15,
+   "distant, no bin": 0.68,
+   "same genus, has a bin": 0.04,
+   "same genus, no bin": 1.05,
+   "strain, has a bin": 0.26,
+   "strain, no bin": 5.31
+  },
+  "precision_by_band": {
+   "0": [
+    0.834,
+    18.7
+   ],
+   "1": [
+    0.89,
+    22.15
+   ],
+   "2": [
+    0.532,
+    1.06
+   ],
+   "3": [
+    0.514,
+    0.86
+   ],
+   "4": [
+    0.55,
+    0.63
+   ],
+   "5": [
+    0.951,
+    15.63
+   ]
+  }
+ },
+ "recruit_stats": {
+  "universe_contigs": 1232000,
+  "below_floor": 690046,
+  "background_components": 980,
+  "fused_components": 63,
+  "noise": {
+   "nb_size_plain": 132.6,
+   "nb_size_asm": 62.4,
+   "v_o": 0.0066,
+   "bias": 124.4
+  },
+  "learned_training_rows": 1502100,
+  "learned_thresholds": {
+   "0": 1.644,
+   "1": 1.295,
+   "2": 0.876,
+   "3": 0.303,
+   "4": 0.0,
+   "5": 0.0
+  },
+  "learned_seconds": 1770.7,
+  "fused_contigs": 426,
+  "fused_bp": 15553724,
+  "recruited_contigs": 56966,
+  "recruited_bp": 43481773,
+  "recruited_below_floor": 55616,
+  "seconds": 2306.6
+ },
+ "seconds": 2540.3
+}

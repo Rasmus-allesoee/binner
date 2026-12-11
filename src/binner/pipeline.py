@@ -24,7 +24,10 @@ Two methods:
      non-selected candidates that are split-off pieces of a selected bin's genome join
      it (fusion), and unbinned contigs from `recruit_min_contig_length` (below
      `min_contig_length` too) join a bin when a likelihood test with calibrated
-     rejection prefers it to every other bin and to the background.
+     rejection prefers it to every other bin and to the background. E063 adds
+     strain-aware fusion ("union"), a 4-mer typicality gate and, as `recruit: learned`,
+     a softmax regression of the run's own bins (`binner.learned`) with the likelihood
+     test as its gate.
 
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
@@ -80,8 +83,13 @@ RECRUIT_KEYS = (
     "recruit_fusion",
     "recruit_fusion_max_shape",
     "recruit_fusion_max_jsd",
+    "recruit_fusion_min_share",
+    "recruit_fusion_max_shared_families",
+    "recruit_fusion_max_shape_asm",
+    "recruit_composition_alpha",
+    "recruit_learned_alpha",
 )
-RECRUIT_MODES = ("off", "likelihood")
+RECRUIT_MODES = ("off", "likelihood", "learned")
 METHOD_KEYS = {
     "baseline-hdbscan": (
         *COMMON_KEYS,
@@ -169,14 +177,19 @@ class Config:
     dastool_tie_break: str = "n50"
     multisplit: str = "off"  # off: the input is one sample, even with a separator
     taxonomy_candidates: bool = False  # E055: species candidates from a taxa file; off: no refs
-    recruit: str = "off"  # E062: off | likelihood (fusion and recruitment after selection)
+    recruit: str = "off"  # E062: off | likelihood | learned (E063; fusion, then recruitment)
     recruit_min_contig_length: int = 500
     recruit_alpha: float = 0.02  # leave-one-bin-out false-accept rate per length band
     recruit_tau: float = 0.25  # weight of 4-mer composition against depth
     recruit_depth_columns: str = "both"  # both | plain | asm (the `sam` layout's halves)
-    recruit_fusion: str = "d0"  # off | d0 | d1 | das | d1das: the marker test for fusion
+    recruit_fusion: str = "d0"  # off | d0 | d1 | das | d1das: the marker test; union (E063)
     recruit_fusion_max_shape: float = 0.5
     recruit_fusion_max_jsd: float = 0.002
+    recruit_fusion_min_share: float = 0.7  # union: share of a component's bp the bin explains
+    recruit_fusion_max_shared_families: int = 2  # union: marker families it may share
+    recruit_fusion_max_shape_asm: float = 0.3  # union: EM-depth shape limit for d0 pairs
+    recruit_composition_alpha: float = 0.0  # E063: 4-mer typicality gate; 0 is off
+    recruit_learned_alpha: float = 0.02  # E063: the learned recruiter's false-accept rate
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -258,6 +271,12 @@ class Config:
             fusion=self.recruit_fusion,
             fusion_max_shape=self.recruit_fusion_max_shape,
             fusion_max_jsd=self.recruit_fusion_max_jsd,
+            fusion_min_share=self.recruit_fusion_min_share,
+            fusion_max_shared=self.recruit_fusion_max_shared_families,
+            fusion_max_shape_asm=self.recruit_fusion_max_shape_asm,
+            alpha_composition=self.recruit_composition_alpha,
+            recruiter="learned" if self.recruit == "learned" else "likelihood",
+            learned_alpha=self.recruit_learned_alpha,
             seed=self.seed,
         )
 
