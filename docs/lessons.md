@@ -649,6 +649,76 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   them several times faster for a few dollars. Plan those steps as
   self-stopping VM jobs; keep the Mac for code and GI-sized checks.
 
+## A diverse dev site: CAMI II marine (E064, 2026-12-11)
+
+- **M3's mechanisms held on a site none of them saw.** On marine, frozen:
+  - recruitment (+8) and the learned recruiter (+9) gained;
+  - S4 and union fusion were neutral;
+  - nothing failed.
+
+  The default beat SemiBin2 163 to 122 NC. A holdout from another
+  environment is the strongest check of over-tuning we have run.
+- **A new site can move the weak point, not only the score.**
+  - On the human sites the losses were strains, contamination and short
+    contigs among genomes reachable from 1 kb.
+  - On marine, v0 already recovers 89% of those (163 of 184). Its 813
+    misses are fragmented or tiny:
+    - 544 genomes need contigs under 500 bp;
+    - 47 are reachable only from 500 bp;
+    - 201 are under 200 kb (mostly plasmids).
+  - Every one of its 343 genomes below 0.01% mean abundance is missed.
+- **Count the universe's gap before reading NC.** Marine's perfect bins
+  give 775 NC on all contigs but 327 at ≥ 2 kb, and v0 gives 163 and 199.
+  A site where most bp sit in short contigs rewards a lower length floor
+  far more than better grouping.
+- **The open-set problem changes with the site.** Marine's wrong recruits
+  are mostly distant genomes without a bin (15 of 22 Mb), not strains. A
+  "none of these bins" test must handle many unbinned, fragmented
+  outsiders there.
+- **Recruitment cannot reach genomes that have no bin.** Perfect
+  recruitment of every length into the default's bins adds only +102 NC
+  over four sites. The fragmented class is 1,096 genomes. Those genomes
+  need new bins, built from short contigs.
+- **Novelty barely mattered on marine once abundance is set.** New species
+  were recovered at about the rate of known strains (11 of 47 against 136
+  of 600). v0 uses no reference, so this is expected, but it is worth
+  checking on real data.
+
+- **Check machine families' prices before sizing a job.** Google's billing
+  catalog put C3D Spot at $0.0071 per vCPU-hour, against N2's $0.0190.
+  - Speed: C3D's AMD Genoa cores are also faster.
+  - Requirements: C3D needs gVNIC and pd-balanced disks, so it needed a new
+    VM (`dl-binner-c3d`).
+  - Quota: it has its own 24-vCPU regional quota, which `regions describe`
+    does not list. So 16 vCPUs is its largest shape here.
+
+  Marine's ten samples mapped through `binner depth` in 1.6 hours on
+  c3d-highmem-16, for about $0.40.
+- **A closed SSH session can kill a job's snap commands.**
+  - The cause: an SSH session starts the user's systemd manager, and snap
+    commands the job launches meanwhile (`gcloud` is a snap) run in that
+    manager's scopes. When the last session closes, the manager stops and
+    sends them SIGTERM.
+  - What it cost: a 5 GB read upload died mid-way.
+  - The fix: the runner now enables lingering for the job user. The previous
+    boot's journal (`journalctl -b -1`) showed the cause within minutes. The
+    first guess, a snap refresh, was wrong.
+- **CAMI's archive tarballs list a file twice, once as a link.** Stream each
+  tarball once, check its MD5 while extracting, let a later member supersede
+  an earlier one, and skip link members.
+- **Test a job's shell plumbing locally before the VM.** Four of E064's job
+  starts failed within two minutes on plumbing:
+  - `timeout` cannot run a shell function;
+  - a copy into a missing folder;
+  - an input that a step did not need;
+  - an old folder on the boot disk.
+
+  Each cost cents, but each cost a round trip. A ten-line local harness of
+  the step wrapper would have caught the first.
+- **Single-threaded table code becomes the bottleneck at marine's size.**
+  `binner depth merge` took 10 minutes for 18 million contigs. The ten
+  samples' mapping took 95 minutes.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

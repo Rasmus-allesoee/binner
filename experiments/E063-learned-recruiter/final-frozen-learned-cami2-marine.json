@@ -1,0 +1,100 @@
+{
+ "run": "20261211T155812Z-1434ea",
+ "base": {
+  "nc": 145,
+  "nc_2kb": 198,
+  "pairs": 585,
+  "frag": 140,
+  "multi": 140,
+  "mq": 202,
+  "purity": 0.9824,
+  "assigned": 0.3071,
+  "bins": 880
+ },
+ "params": {
+  "site": "cami2-marine",
+  "name": "frozen-learned",
+  "fusion": "union",
+  "alpha_composition": 0.0,
+  "recruiter": "learned",
+  "learned_alpha": 0.02
+ },
+ "numbers": {
+  "nc": 163,
+  "nc_2kb": 199,
+  "pairs": 683,
+  "frag": 158,
+  "multi": 158,
+  "mq": 198,
+  "purity": 0.9767,
+  "assigned": 0.3228,
+  "bins": 880,
+  "recruited": 177904,
+  "recruited_bp": 162549280,
+  "precision_bp": 0.8649,
+  "mb_by_category": {
+   "correct": 140.59,
+   "distant, has a bin": 0.39,
+   "distant, no bin": 14.99,
+   "same genus, has a bin": 0.25,
+   "same genus, no bin": 2.3,
+   "strain, has a bin": 0.27,
+   "strain, no bin": 3.75
+  },
+  "precision_by_band": {
+   "0": [
+    0.79,
+    52.38
+   ],
+   "1": [
+    0.877,
+    78.21
+   ],
+   "2": [
+    0.755,
+    4.19
+   ],
+   "3": [
+    0.764,
+    0.99
+   ],
+   "4": [
+    0.7,
+    0.32
+   ],
+   "5": [
+    1.0,
+    26.46
+   ]
+  }
+ },
+ "recruit_stats": {
+  "universe_contigs": 4414666,
+  "below_floor": 3030476,
+  "background_components": 992,
+  "fused_components": 45,
+  "noise": {
+   "nb_size_plain": 1000.0,
+   "nb_size_asm": 297.4,
+   "v_o": 0.00154,
+   "bias": 105.2
+  },
+  "learned_training_rows": 3965610,
+  "learned_thresholds": {
+   "0": 1.128,
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.0
+  },
+  "learned_seconds": 981.1,
+  "fused_contigs": 441,
+  "fused_bp": 26208368,
+  "recruited_contigs": 177463,
+  "recruited_bp": 136340912,
+  "recruited_below_floor": 173446,
+  "seconds": 1239.6
+ },
+ "seconds": 1629.7
+}

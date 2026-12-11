@@ -1,0 +1,165 @@
+{
+ "site": "cami2-marine",
+ "label": "E064-default",
+ "run": "20261211T174612Z-54f10c",
+ "sam_run": "20261211T155812Z-1434ea",
+ "numbers": {
+  "nc": 163,
+  "nc_2kb": 199,
+  "pairs": 683,
+  "frag": 158,
+  "multi": 158,
+  "mq": 198,
+  "purity": 0.9767,
+  "assigned": 0.3228,
+  "bins": 880
+ },
+ "genomes": 976,
+ "nc_genomes": 163,
+ "missed_genomes": 813,
+ "missed_by_class": {
+  "in pool, not selected": 13,
+  "twin": 0,
+  "contaminated": 4,
+  "short-contig": 4,
+  "mid-contig": 0,
+  "long-contig": 0,
+  "reachable from 500 bp": 47,
+  "sub-500 bp contigs": 544,
+  "under 200 kb": 201
+ },
+ "copies_by_class": {
+  "NC": 683,
+  "in pool, not selected": 65,
+  "twin": 2,
+  "contaminated": 7,
+  "short-contig": 13,
+  "mid-contig": 8,
+  "long-contig": 5,
+  "reachable from 500 bp": 167,
+  "sub-500 bp contigs": 3707,
+  "under 200 kb": 1702
+ },
+ "breakdown": {
+  "novelty": {
+   "known_strain": {
+    "genomes": 600,
+    "NC": 136,
+    "sub-500 bp contigs": 405,
+    "reachable from 500 bp": 38,
+    "contaminated": 3,
+    "short-contig": 2,
+    "in pool, not selected": 12,
+    "under 200 kb": 4
+   },
+   "new_family": {
+    "genomes": 3,
+    "NC": 0,
+    "sub-500 bp contigs": 3
+   },
+   "new_genus": {
+    "genomes": 1,
+    "NC": 1
+   },
+   "new_order": {
+    "genomes": 9,
+    "NC": 0,
+    "sub-500 bp contigs": 9
+   },
+   "new_species": {
+    "genomes": 47,
+    "NC": 11,
+    "sub-500 bp contigs": 33,
+    "reachable from 500 bp": 3
+   },
+   "new_strain": {
+    "genomes": 116,
+    "NC": 15,
+    "sub-500 bp contigs": 94,
+    "reachable from 500 bp": 6,
+    "in pool, not selected": 1
+   },
+   "plasmid": {
+    "genomes": 108,
+    "NC": 0,
+    "under 200 kb": 107,
+    "short-contig": 1
+   },
+   "unknown": {
+    "genomes": 88,
+    "NC": 0,
+    "under 200 kb": 87,
+    "short-contig": 1
+   },
+   "virus": {
+    "genomes": 4,
+    "NC": 0,
+    "under 200 kb": 3,
+    "contaminated": 1
+   }
+  },
+  "abundance": {
+   "0.01-0.05%": {
+    "genomes": 359,
+    "NC": 46,
+    "sub-500 bp contigs": 212,
+    "reachable from 500 bp": 41,
+    "in pool, not selected": 4,
+    "short-contig": 1,
+    "under 200 kb": 52,
+    "contaminated": 3
+   },
+   "0.05-0.2%": {
+    "genomes": 179,
+    "NC": 89,
+    "contaminated": 1,
+    "short-contig": 3,
+    "under 200 kb": 78,
+    "reachable from 500 bp": 2,
+    "in pool, not selected": 6
+   },
+   "< 0.01%": {
+    "genomes": 343,
+    "NC": 0,
+    "sub-500 bp contigs": 332,
+    "reachable from 500 bp": 4,
+    "under 200 kb": 7
+   },
+   ">= 0.2%": {
+    "genomes": 95,
+    "NC": 28,
+    "under 200 kb": 64,
+    "in pool, not selected": 3
+   }
+  },
+  "species genomes": {
+   "1 genome in its species": {
+    "genomes": 530,
+    "NC": 125,
+    "sub-500 bp contigs": 355,
+    "reachable from 500 bp": 37,
+    "short-contig": 1,
+    "in pool, not selected": 10,
+    "under 200 kb": 2
+   },
+   "2-5": {
+    "genomes": 121,
+    "NC": 20,
+    "sub-500 bp contigs": 88,
+    "reachable from 500 bp": 4,
+    "in pool, not selected": 3,
+    "under 200 kb": 4,
+    "contaminated": 2
+   },
+   "> 5": {
+    "genomes": 325,
+    "NC": 18,
+    "sub-500 bp contigs": 101,
+    "reachable from 500 bp": 6,
+    "contaminated": 2,
+    "short-contig": 3,
+    "under 200 kb": 195
+   }
+  }
+ }
+}

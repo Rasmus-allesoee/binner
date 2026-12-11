@@ -1,6 +1,6 @@
 # E064 — A diverse dev site: CAMI II marine
 
-Status: planned (2026-12-11) · Verdict: —
+Status: done (2026-12-11) · Verdict: keep (D044): marine is a dev site; the default stands (163 NC against SemiBin2's 122); M3's mechanisms hold there; next, fragmented genomes
 Branch: none planned (harness and operations code on `main`; offline tools in this folder) · Datasets: `cami2-marine` (new, dev); `cami2-gastrointestinal`, `cami2-oral`, `cami2-skin` for the loss-class comparison
 
 ## Question
@@ -316,8 +316,235 @@ Perfect recruitment of unbinned contigs into the default's bins
 So contigs under 500 bp add only +14 to existing bins. Most genomes in
 that class have no bin to recruit into.
 
-(Marine results pending.)
+### Marine: logged runs (commit `899faa5`, clean)
+
+v0 ran in job `20261211t155614z-e064-runs` (c2d-highmem-16) and SemiBin2
+in job `20261211t164759z-e064-semibin2` (c3d-highmem-16).
+
+| Run | Id | NC | NC ≥ 2 kb | MQ | Purity | Assigned | NC pairs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Perfect bins (E064-oracle) | `20261211T194915Z-469689` | 775 | 327 | 775 | 1.0 | 0.995 | 4,657 |
+| **v0, the default (D043)** | `20261211T174612Z-54f10c` | **163** | **199** | 198 | 0.9767 | 0.3228 | 683 |
+| v0, D032's config (`sam`) | `20261211T155812Z-1434ea` | 145 | 198 | 202 | 0.9807 | 0.3078 | 584 |
+| SemiBin2 | `20261211T211259Z-be3221` | 122 | 139 | 173 | 0.9615 | 0.2782 | 414 |
+| SemiBin2, before reclustering | `20261211T211403Z-e219dd` | 116 | 132 | 162 | 0.8786 | 0.2783 | 304 |
+
+- **Runtimes on 16 vCPUs:**
+  - v0's D032 run took 1 h 48 min; the default took 1 h 57 min, 27 min of
+    it the learned recruiter.
+  - SemiBin2 took 4 h 21 min.
+- **Marine is hard in the all-contigs universe.** 971 of its 976 genomes
+  need more than one contig. 56% of its bp sit in contigs under 1 kb, which
+  v0's graph never sees, so v0 assigns only 31–32% of the bp. Perfect bins
+  give 775 NC on all contigs but only 327 at ≥ 2 kb.
+
+### Marine: M3's mechanisms, one at a time
+
+These are offline, on E064-sam's pool, through `src`; job
+`20261211t155614z-e064-runs`. The `src` arm with every mechanism equals
+the logged default exactly (163 NC, MQ 198, purity 0.9767, assigned
+0.3228).
+
+| Arm | NC | NC ≥ 2 kb | Purity | ΔNC | Rule |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `sam` (D032) | 145 | 198 | 0.9807 | | |
+| + S4 (D040) | 145 | 198 | 0.9824 | 0 | neutral |
+| + fusion and the likelihood recruiter (D041) | 153 | 198 | 0.9789 | +8 | transfers |
+| union fusion, likelihood recruiter, 4-mer gate (E063) | 154 | 199 | 0.9783 | +1 | neutral |
+| union fusion, learned recruiter (D043) | 163 | 199 | 0.9767 | +9 | transfers |
+
+**Recruitment precision (bp of recruited contigs that belong to the bin's
+genome; `final63.py`) is about as on the human sites:** 0.879 (D041),
+0.879 (E063's likelihood recruiter with the gate) and 0.865 (learned).
+The learned recruiter had 0.936 on GI, 0.873 on Oral and 0.847 on Skin.
+- *The wrong bp are a different kind:* 15.0 of the learned recruiter's
+  22 Mb of wrong bp come from distant genomes without a bin. Only 3.8 Mb
+  are strains.
+- *Marine's outsiders are fragmented genomes.* Its many unbinned genomes are
+  fragmented low-abundance ones, not the strains that dominated the human
+  sites' errors.
+- *Precision by length band* is 0.79 (500–750 bp) and 0.88 (750–1000 bp),
+  where most recruited bp sit.
+
+**Network against linear (Q2b):** (pending; job `20261211t212654z-e064-r2`).
+
+### Marine: where the genomes are lost
+
+Loss classes under the default (`losses.py`): of 976 genomes, 163 are NC
+and 813 missed. The ≥ 1 kb-reachable classes:
+
+| Class | Missed genomes |
+| --- | ---: |
+| In the pool, not selected | 13 |
+| Twin | 0 |
+| Contaminated | 4 |
+| Short-contig | 4 |
+| Mid-contig | 0 |
+| Long-contig | 0 |
+
+So v0 recovers 163 of the 184 genomes that contigs ≥ 1 kb make reachable
+(89%; Oral about 70%). The remaining 792 missed genomes are not reachable
+from 1 kb:
+
+| Not reachable from 1 kb | Missed genomes |
+| --- | ---: |
+| Reachable from 500 bp | 47 |
+| Needs contigs under 500 bp | 544 |
+| Under 200 kb in every sample | 201 (107 plasmids, 87 "unknown" circular elements, 3 viruses, 4 genomes) |
+
+**Abundance decides it.**
+
+| Mean abundance | Genomes | NC | Needs contigs < 500 bp |
+| --- | ---: | ---: | ---: |
+| < 0.01% | 343 | 0 | 332 |
+| 0.01–0.05% | 359 | 46 | 212 |
+| 0.05–0.2% | 179 | 89 | — |
+| ≥ 0.2% | 95 | 28 (most of the rest are plasmids and other elements) | — |
+
+**Novelty barely matters, once abundance is set.**
+
+| Novelty | NC rate |
+| --- | ---: |
+| New species | 11 of 47 |
+| New strains | 15 of 116 |
+| Known strains | 136 of 600 |
+
+Most misses are fragmented.
+
+**Strain-rich species are missed through fragmentation too, not strain
+mixing.**
+
+| Genomes in the species | NC rate |
+| --- | ---: |
+| One | 125 of 530 |
+| More than five | 18 of 325, most of them plasmids |
+
+There is no twin loss at all.
+
+**Recruitment ceilings into the default's bins:**
+
+| Floor | NC gained |
+| --- | ---: |
+| From 1 kb | +7 |
+| From 500 bp | +20 |
+| Any length | +22 |
+
+Into E064-sam's bins (E062's `ceiling.py`) they are +10 from 1 kb, +50 from
+500 bp and +51 at any length. The default took 18 of the 50.
+- **Most unbinned bp belong to copies with no bin.** That is 1.2 Gb in
+  500–750 bp contigs alone, against 82 Mb for copies with a bin.
+
+### The four sites side by side
+
+Missed genomes by class, under the default:
+
+| Class | GI | Oral | Skin | Marine | Four sites |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| In the pool, not selected | 5 | 7 | 5 | 13 | 30 |
+| Twin | 2 | 34 | 24 | 0 | 60 |
+| Contaminated | 9 | 21 | 61 | 4 | 95 |
+| Short-contig | 6 | 34 | 92 | 4 | 136 |
+| Mid- or long-contig | 4 | 6 | 6 | 0 | 16 |
+| Reachable from 500 bp | 15 | 66 | 20 | 47 | 148 |
+| **Needs contigs under 500 bp** | 36 | 346 | 170 | 544 | **1,096** |
+| Under 200 kb (unreachable) | 3 | 41 | 15 | 201 | 260 |
+
+| Recruitment ceiling into the default's bins | GI | Oral | Skin | Marine | Four sites |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| From 1 kb | +8 | +17 | +21 | +7 | +53 |
+| From 500 bp | +12 | +26 | +28 | +20 | +86 |
+| Any length | +13 | +34 | +33 | +22 | +102 |
+
+## Verdict
+
+**Keep: marine is a dev site, and the default stands (D044).** The
+pre-registered rule, applied:
+
+- **Q1: the default beats SemiBin2 on marine,** 163 NC against 122 (ratio
+  1.34 ≥ 1.2, so the lead is kept). The ≥ 2 kb universe gives 199 against
+  139, and purity is 0.977 against 0.962. Four-site totals: 812 against
+  573.
+- **Q2: no M3 mechanism fails on marine:**
+  - S4 is neutral (0 NC, purity +0.0017);
+  - recruitment (D041) transfers (+8, purity −0.0035);
+  - union fusion with the 4-mer gate is neutral (+1, −0.0006);
+  - the learned recruiter transfers (+9, −0.0016).
+
+  The default needs no change.
+- **Q2b: the network against the linear softmax:** (pending).
+- **Q3: the next upgrade targets fragmented genomes.**
+  - Q1 shows no gap. The largest loss class over the four sites is the
+    genomes that need contigs under 500 bp: 1,096 (GI 36, Oral 346, Skin
+    170, marine 544).
+  - Its measured recruitment ceiling into existing bins is +16 NC (+1, +8,
+    +5, +2), over the bar of 10.
+  - Perfect bins make every one of these genomes NC, but most have no bin
+    to recruit into. So the upgrade must build bins, not only recruit.
+  - The genomes reachable only from 500 bp (148) are part of the same
+    problem.
+  - E065 starts with an oracle that measures whether contigs of 150–999 bp
+    carry a separable signal.
+- **Q4: all four sites stay.** No human site shares half its genomes or
+  species with another: Skin and Oral share 48.4% and 48.0% of their
+  species, and 5.5–7.2% of their genome ids.
+  - Skin's verdicts changed decisions in E061 and E062, so it stays the
+    holdout.
+  - Marine becomes a design site from E065 on.
+
+**What E064 settled beyond the rule:**
+- **Marine is a different test.** It shares only 2–7% of its species with
+  the human sites. Its weak point is fragmentation, not strains: v0
+  recovers 89% of the genomes reachable from 1 kb, and loses no twin.
+- **The recruiter's errors differ there too.** They are distant genomes
+  without a bin, not strains.
+- **Low abundance decides recovery,** not novelty.
+- **The sub-500 bp class is partly a property of gold-standard
+  assemblies.** CAMI keeps every read-covered fragment from 150 bp, and a
+  real assembler would not assemble a genome at 1–3× coverage this way. A
+  gain there should be checked on real data with CheckM2.
 
 ## Errors and costs
 
-(Pending.)
+**Errors, all caught before they cost more than cents. Data and plumbing:**
+- CAMI's setup tarball lists `genome_to_id.tsv` twice, the second time as a
+  hard link (two failed starts).
+- C3D has its own 24-vCPU regional quota, which `regions describe` does not
+  list. The planned c3d-highmem-30 could not start, so the jobs used
+  c3d-highmem-16.
+- The job script's plumbing failed four times:
+  - `timeout` cannot run a shell function;
+  - a copy into a missing folder;
+  - an input the mode did not need;
+  - an older `scratch` folder on the cpu VM's boot disk.
+- E063's `arms63.py` wrote its fusion cache without creating the folder,
+  which existed on the Mac only. The network-against-linear step therefore
+  reran as its own job.
+
+**A real trap:** closing my SSH session stopped the VM user's systemd
+manager, and with it a `gcloud` upload of the job (journal of the previous
+boot). The runner now enables lingering (`docs/cloud.md`).
+
+**Costs, Spot list prices (estimated from runtimes):**
+
+| Job | Machine | Hours | Cost |
+| --- | --- | ---: | ---: |
+| A (download, checks, prepare, mirror; three short failed starts) | c3d-standard-8 + 100–150 GB | 0.8 | $0.10 |
+| B1 (`sam` depth for ten samples, split depth) | c3d-highmem-16 + 300 GB | 3.0 | $0.83 |
+| Human loss classes (three short failed starts) | e2-highmem-8 + 60 GB | 0.5 | $0.12 |
+| B2a (v0's two runs, offline steps) | c2d-highmem-16 + 250 GB | 5.6 | $2.85 |
+| B2b (SemiBin2) | c3d-highmem-16 + 250 GB | 4.5 | $1.20 |
+| B3 (network against linear) | c3d-highmem-16 + 150 GB | about 2 | about $0.55 |
+| Setup checks on the new VM | c3d-standard-4 | 0.3 | $0.02 |
+| **Total** | | | **about $5.7** |
+
+That is under the approved $12. The same plan on N2 machines was
+estimated at $15–20.
+
+**Standing costs:**
+- The new VM's boot disk is 30 GB pd-balanced, $3.00/month.
+- Marine adds 63 GB to the bucket, about $1.27/month: 51.7 GB of reads,
+  6.9 GB of dataset and 4.7 GB of run outputs. The run outputs include the
+  per-sample tied-placement classes, which can remake depth variants
+  without mapping.
+- The Mac ran only GI-sized checks (and Skin's and Oral's 20–45 s ceiling
+  scripts).

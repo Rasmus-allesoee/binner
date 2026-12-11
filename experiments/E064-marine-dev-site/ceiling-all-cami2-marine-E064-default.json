@@ -1,0 +1,59 @@
+{
+ "site": "cami2-marine",
+ "label": "E064-default",
+ "run": "20261211T174612Z-54f10c",
+ "base": {
+  "nc": 163,
+  "nc_2kb": 199,
+  "pairs": 683,
+  "frag": 158,
+  "multi": 158,
+  "mq": 198,
+  "purity": 0.9767,
+  "assigned": 0.3228,
+  "bins": 880
+ },
+ "copies_with_bin": 880,
+ ">= 1000 bp": {
+  "nc": 170,
+  "nc_2kb": 201,
+  "pairs": 714,
+  "frag": 165,
+  "multi": 166,
+  "mq": 199,
+  "purity": 0.977,
+  "assigned": 0.3272,
+  "bins": 880,
+  "recruited_contigs": 17238,
+  "recruited_bp": 46223419,
+  "genomes_gained": 7
+ },
+ ">= 500 bp": {
+  "nc": 183,
+  "nc_2kb": 201,
+  "pairs": 785,
+  "frag": 178,
+  "multi": 179,
+  "mq": 200,
+  "purity": 0.9774,
+  "assigned": 0.3333,
+  "bins": 880,
+  "recruited_contigs": 110279,
+  "recruited_bp": 109531140,
+  "genomes_gained": 20
+ },
+ ">= 0 bp": {
+  "nc": 185,
+  "nc_2kb": 201,
+  "pairs": 809,
+  "frag": 180,
+  "multi": 181,
+  "mq": 201,
+  "purity": 0.9779,
+  "assigned": 0.3406,
+  "bins": 880,
+  "recruited_contigs": 353326,
+  "recruited_bp": 185479522,
+  "genomes_gained": 22
+ }
+}

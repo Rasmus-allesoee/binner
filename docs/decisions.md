@@ -4,6 +4,73 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D044 — 2026-12-11: CAMI II marine joins the dev suite; the default stands; fragmented genomes come next (E064)
+
+**Decision.**
+- *`cami2-marine` is a dev site (role `dev`), and the decision suite has
+  four sites: GI, Oral, Skin and marine.*
+  - Per E064's Q4 rule, no human site is dropped. Skin and Oral share
+    48.4% and 48.0% of their species, under the 50% bar, and Skin's
+    verdicts changed decisions in E061 and E062.
+  - Skin stays the holdout. Marine is a design site from E065 on.
+  - Four-site totals become the headline: the default gives 812 NC
+    (649 + 163), SemiBin2 573.
+- *E063's default (D043) stays the default.*
+  - It beats SemiBin2 on marine: 163 against 122 NC (ratio 1.34; 199
+    against 139 at ≥ 2 kb), with purity 0.977 against 0.962.
+  - Marine was a pure holdout for every M3 mechanism, and none failed
+    there:
+    - S4 is neutral (0 NC, purity +0.0017);
+    - recruitment (D041) transfers (+8);
+    - union fusion with E063's gate is neutral (+1);
+    - the learned recruiter transfers (+9).
+  - The whole M3 recruitment stack gains +18 on marine (145 to 163), and
+    purity falls by 0.004.
+- *M3's milestone run is not next* (the owner, 2026-12-11). Work continues
+  on recovering NC genomes.
+- *Next: fragmented genomes,* chosen by E064's pre-registered Q3 order.
+  - They are the largest loss class on all four sites together: 1,096
+    missed genomes need contigs under 500 bp to reach 90% (GI 36, Oral 346,
+    Skin 170, marine 544).
+  - 148 more are reachable only from 500 bp.
+  - Their measured recruitment ceiling into existing bins is +16 NC below
+    500 bp and +33 from 500 bp to 1 kb. Most of these genomes have no bin
+    at all.
+  - E065 first measures whether short contigs carry a separable signal (a
+    truth-label oracle), then builds bins from them.
+
+**Why.**
+- *Marine stresses v0 differently from the human sites.*
+  - Half its bp sit in contigs under 1 kb, and 343 genomes have a mean
+    abundance below 0.01% (none of them recovered).
+  - Its losses are fragmentation, not strains. v0 recovers 163 of the 184
+    genomes that contigs ≥ 1 kb make reachable, and loses no twin.
+  - The recruiter's wrong bp come mostly from distant genomes without a
+    bin, not from strains.
+- *E064's question needed new data,* and the answer is in: M3's mechanisms
+  hold off the human sites. The weak point is the floor of what v0 sees,
+  1 kb in the graph and 500 bp in recruitment.
+
+**Alternatives considered.**
+- *Replacing GI or Skin with marine* (the owner's suggestion): the
+  pre-registered overlap test kept both. GI is the cheapest site and Skin
+  the proven holdout.
+- *Plant-associated instead of marine:* larger (115 GB), with host DNA and
+  fungi. It stays a later option.
+- *The next-largest classes:*
+  - short-contig (136 over four sites), contaminated (95) and twins (60);
+  - remaining recruitment from 500 bp into existing bins (+86 ceiling over
+    four sites, partly the same genomes).
+
+**Caveats.**
+- CAMI's gold-standard assemblies keep every read-covered fragment, from
+  150 bp. A real assembler would not assemble much of a genome at 1–3×
+  coverage, so the sub-500 bp class is partly a property of the benchmark.
+  Real data with CheckM2 should check any gain.
+- Marine costs about 2.5 times Oral per v0 run (1.8–2 hours on 16 vCPUs).
+
+**Revisit** after E065, and when a real-data dev site is added.
+
 ## D043 — 2026-12-10: strain-aware fusion and the learned recruiter join v0's default (E063)
 
 **Decision.**

@@ -1,171 +1,155 @@
-# State — 2026-12-10
+# State — 2026-12-11
 
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
 ## Where we are
 
-**M3 is open (plan.md, D031).** Eleven experiments are done.
+**M3 is open (plan.md, D031).** Twelve experiments are done.
 - E053 (D032): tolerant cannot-links joined the default, and
   cluster-and-split was deleted.
 - E054–E056 (D033–D035): a reference-assisted taxonomy mode (Metabuli,
   GTDB R226) keeps on every dev site. It is v0's reference-assisted
-  configuration, reported apart, and joins M3's milestone run.
+  configuration, reported apart.
 - E057–E058 (D036–D037): depth is the lever for twins.
-- E059 (D038): no learned representation; raw features' errors are strains.
-- E060 (D039): `binner depth`'s `sam` depth is the working depth (603 NC).
-- E061 (D040): change; selection is near its truth-free limit (S4 kept).
-- E062 (D041): keep. Recruitment after selection (fusion and a likelihood
-  recruiter) with S4: 632 NC.
-- **E063 (D042, D043): keep, the new default.**
-  - *Strain-aware fusion:* a candidate joins the bin that the genome models
-    prefer for most of its bp with it removed, and E062's fusion pairs join
-    only if their per-assembly EM depth agrees.
-  - *The learned recruiter:* a softmax regression of each sample's own bins,
-    in numpy, gated by the likelihood test (agreement, depth typicality).
-  - **+17 NC: 632 → 649** (694 at ≥ 2 kb), purity up on every site, the
-    added bp 90–95% correct (the default's 66–87%). Logged end-to-end runs
-    reproduce the offline numbers.
-  - What it settled:
-    - Fusion's marker rule refused 14–25 Mb of genuine pieces per site.
-    - Plain depth cannot see strains; EM depth can.
-    - The calibration's false accepts are poorly covered bins, not strain
-      pairs, so grouped calibration lost.
-    - **A linear softmax matched E062's network and was better calibrated:**
-      the gain is discriminative training on the run's own bins, not depth.
-      So no PyTorch in `src` (D042).
+- E059 (D038): no learned representation.
+- E060 (D039): `binner depth`'s `sam` depth is the working depth.
+- E061 (D040): selection is near its truth-free limit (S4 kept).
+- E062 (D041): recruitment after selection.
+- E063 (D042, D043): strain-aware fusion and the learned recruiter (numpy),
+  the default.
+- **E064 (D044): keep.** CAMI II marine is a dev site.
+  - The suite has four sites: GI, Oral, Skin (the holdout) and marine.
+  - The default stands: 163 NC on marine against SemiBin2's 122.
+  - Every M3 mechanism held there (S4 0, recruitment +8, union fusion +1,
+    learned recruiter +9).
+  - The loss diagnosis on all four sites puts **fragmented genomes** first:
+    1,096 need contigs under 500 bp (GI 36, Oral 346, Skin 170, marine
+    544), and 148 more are reachable only from 500 bp.
+  - Most of those genomes have no bin, so recruitment into existing bins
+    reaches few of them (+16 below 500 bp).
+- **The owner moved M3's milestone run back (2026-12-11):** keep improving
+  NC first.
 
 **The default (`configs/default.yaml`, D043):** v0 (D032), with:
 - `dastool_tie_break: misfit`;
-- `recruit: learned` and `recruit_fusion: union` (`configs/e063.yaml` holds
-  the same settings).
-- *Working depth on the multi-split dev sites (D039):* the cards'
-  `files.depth_sam`; pass it with
-  `binbench run --depth data/<site>/depth-sam.tsv.gz`.
-- *The product's depth step (D039):* per sample, `strobealign -t T
-  --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 ref.fa reads | binner depth
-  sample --name S --separator C --out-prefix S`, then `binner depth merge`.
-- *Taxonomy mode* (`taxonomy_candidates: true`,
-  `configs/e055-taxonomy.yaml`, D032's settings): reference-assisted,
-  reported apart.
+- `recruit: learned` and `recruit_fusion: union`.
+- *Working depth (D039):* the cards' `files.depth_sam` (marine's card
+  `depth` is the same table); pass it with `binbench run --depth
+  data/<site>/depth-sam.tsv.gz`.
+- *The product's depth step:* per sample, `strobealign -t T --use-index -r
+  150 -p -U -N -1 --st 1.0 -M 200 ref.fa reads | binner depth sample --name
+  S --separator C --out-prefix S`, then `binner depth merge`.
 
-**Results** (NC on all contigs):
+**Results** (NC on all contigs, with NC at ≥ 2 kb in brackets):
 
-| Dev site | `sam` (D039) | E062 (D041) | **E063, the default (D043)** | Taxonomy mode (D032 settings) |
+| Dev site | E062 (D041) | **Default (D043)** | SemiBin2 | Perfect bins |
 | --- | ---: | ---: | ---: | ---: |
-| Gastrointestinal | 175 | 182 | **188** | 181 |
-| Oral | 225 | 237 | **244** | 211 |
-| Skin | 203 | 213 | **217** | 232 |
-| **Three sites** | 603 (669 at ≥ 2 kb) | 632 (690) | **649 (694)** | 624 (702) |
+| Gastrointestinal | 182 | **188** (196) | 153 | 265 |
+| Oral | 237 | **244** (264) | 156 | 758 |
+| Skin (holdout) | 213 | **217** (234) | 142 | 595 |
+| Marine | 153 (offline) | **163** (199) | 122 (139) | 775 (327) |
+| **Four sites** | 785 | **812** | 573 | 2,393 |
 
-- SemiBin2 gives 451 on the three dev sites (491 at ≥ 2 kb).
-- *Published, for orientation (TaxVAMB 2026, at ≥ 2 kb, another
-  evaluator):* GI 174, Oral 222–251, Skin 247. The default gives GI 196,
-  Oral 264 and Skin 234 at ≥ 2 kb.
+- Marine's runs, commit `899faa5`:
+  - D032: `20261211T155812Z-1434ea`, 145 NC;
+  - the default: `20261211T174612Z-54f10c`;
+  - SemiBin2: `20261211T211259Z-be3221`;
+  - perfect bins: `20261211T194915Z-469689`.
+- Human default runs (E063): GI `20261210T191952Z-a74ca6`, Skin
+  `20261210T194025Z-2c6339`, Oral `20261210T211926Z-53f5b3`.
 - *Test references (E052, M2):* v0 250 NC on Airways + Urogenital against
-  SemiBin2's 216.
+  SemiBin2's 216. The test sites stay sealed.
 
-## Current best and in flight
+## Tools and data
 
-- **Default runs (E063, label `E063-learned`, from commit `6d819d4`, clean):**
-  GI `20261210T191952Z-a74ca6`, Skin `20261210T194025Z-2c6339`, Oral
-  `20261210T211926Z-53f5b3` (649 NC; each equals the offline number).
-  - D041's runs (632): GI `20261210T003819Z-c6103f`, Oral
-    `20261210T012423Z-985434`, Skin `20261210T030855Z-9a160e`.
-  - The `sam` runs (D039): GI `20261208T160347Z-6e755e`, Oral
-    `20261208T220303Z-915f6f`, Skin `20261209T031447Z-1bf778`.
-- E063's tools (`experiments/E063-learned-recruiter/`):
-  - `base63.py` replays the recruiter step by step on S4's bins;
-  - `arms63.py` holds the fusion and calibration arms;
-  - `r2x.py` and `r2rules.py` are the PyTorch learned recruiter and its
-    rules (`ml` environment);
-  - `final63.py` runs the `src` recruiter on a logged run.
-- Reference-assisted runs (D035): GI `20261205T133547Z-b76ad4`, Oral
-  `20261205T134243Z-8e8524`, Skin `20261205T052636Z-07e846`.
-- The test sites stay sealed until M3's milestone run. That job classifies
-  them with Metabuli (D035; about $4) and makes their depth with `binner
-  depth` (D039).
-- **Nothing in flight.** The VM is TERMINATED, and no job disk is left.
-- Bucket: `binner/runs/E060/` (4.4 GB); the `sam` tables are also under
-  `binner/datasets/<site>/depth-sam.tsv.gz`.
-- Local data, all ignored by Git (the Mac has about 12 GB free):
-  - `data/`;
-  - `scratch/E063/` (replay caches, fusion statistics, the PyTorch runs'
-    outputs), `scratch/E062/` (universe caches, S4 bins), `scratch/E061/`,
-    `scratch/E060/`, `scratch/E059/`, `scratch/E058/`, `scratch/E057/`.
-
-  All can be regenerated.
-- Rust tools build with `CARGO_HOME=scratch/E058/cargo
-  CARGO_TARGET_DIR=scratch/E0NN/target pixi exec -s rust -- cargo build
-  --release` in their folders (E062's `seqtools` is at
-  `scratch/E062/target`; E063 uses it).
-- Experiment scripts run from the repository root, with
-  `.pixi/envs/default/bin/python` (or `.pixi/envs/ml/bin/python` for
-  PyTorch); this avoids pixi's manifest warning.
-- **Heavy jobs go to the VM (the owner, 2026-12-10).** Full dev-site runs,
-  Oral-sized replays, trainings and end-to-end checks run as Spot VM jobs
-  that stop themselves, not on the Mac. E063 spent about 9 hours on Mac runs
-  (Oral swapped up to 18 GB), which made the Mac barely usable. The Mac is
-  for code, tests and GI-sized checks.
-- Maintenance: pixi warns that `pixi.toml`'s `system-requirements` table
-  is deprecated.
+- **E064's tools (`experiments/E064-marine-dev-site/`):**
+  - `losses.py`: loss classes of any logged run, including the classes not
+    reachable from 1 kb;
+  - `ceiling_all.py`: perfect recruitment from 1 kb, 500 bp and any length;
+  - `genomes.py`: marine's lineage, novelty and abundance;
+  - `suite.py`: site overlaps;
+  - `summary.py`: the rule's tables;
+  - `vm-e064.sh`: the VM modes: prep, depth, runs, semibin2, offline.
+- **E061–E063's offline tools accept marine.** E061's `label()` maps it to
+  `E064-sam`, and records whose config moved are redirected to
+  `configs/e053.yaml` or `e063.yaml`.
+- **Bucket:**
+  - marine's dataset is in `binner/datasets/cami2-marine/` (contigs,
+    truth, depth-sam, split_depth, setup/, mappings/, sources/);
+  - its reads are in `binner/reads/marine/`;
+  - E064's runs, per-sample classes and offline outputs are in
+    `binner/runs/E064/`;
+  - the human runs used for loss classes are in `binner/runs/E064/human/`.
+- **Locally:** only `data/cami2-marine/{prepare.json,setup/}`. The marine
+  data stay on the VM side; scratch folders as before.
+- **Rust tools** (E059's `kmers`, E062's `seqtools`) build on the VM with
+  conda-forge's Rust and cc (`vm-e064.sh` `build_tools`).
 
 ## Cloud
 
-- Credits until 2027-01-12; quotas 32 vCPUs, 1 GPU; SSD quota 812 GB.
-- The binner repo's VM jobs have used about $75 (E062 and E063: none; from
-  E064 on, heavy steps run on the VM).
-- Plan the remaining credits:
-  - M3's milestone job: Metabuli, test-site mapping with `binner depth`,
-    and runs; about $8–12;
-  - a diverse dev site, if the owner approves. CAMI II marine is about 57 GB
-    to download and about $12 of Spot time for preparation, depth, runs
-    and the offline tools (estimated). Plant-associated is about 115 GB and about $15–20.
-- D026: credits go to our binner, Spot for every job, external tools only
-  when a claim needs them.
-- Bucket about 416 GB (about $8/month).
-- **Owner, before 2027-01-12:** set a budget alert; decide on the bucket and
-  the boot disk.
+- **Two VMs, both TERMINATED, no job disks left.**
+  - `dl-binner-cpu` (N2/E2/C2D, GPUs, pd-standard boot);
+  - **`dl-binner-c3d` (new, E064):** C3D Spot is about 2.7 times cheaper
+    per vCPU. Use `BINNER_VM=c3d scripts/gcp.sh run ...`. Shapes up to 16
+    vCPUs: C3D's own regional quota is 24, and a bigger shape needs a quota
+    increase (the owner's call).
+
+  Both count against the 32-vCPU quota.
+- **Jobs now keep the user's systemd manager lingering.** A closed SSH
+  session killed a job's `gcloud` once; `docs/cloud.md` has the details.
+- **E064 used about $5.7 of Spot time** (approved $12). The binner repo's VM
+  jobs total about $81.
+- **Standing:** boot disks $1.20 + $3.00/month; bucket about 479 GB (about
+  $9.6/month).
+- **Credits until 2027-01-12. Owner, before then:** set a budget alert;
+  decide on the bucket and both boot disks.
 
 ## Next step
 
-E064: a diverse dev site, CAMI II marine, then M3's milestone (plan.md
-target 8). Every M3 gain was designed on three human CAMI II sites. Marine
-stresses the binner differently. It needs the owner's approval for the
-download and the VM time; sending the prompt below gives it.
+E065: bins for fragmented genomes from short contigs (plan.md target 9,
+D044). It needs VM time; the prompt below approves up to $10 of Spot.
 
-> Start M3's next experiment in the binner repo: E064, a diverse dev site,
-> CAMI II marine (plan.md target 8; D043, D042). By sending this prompt, the
-> owner approves two things. First, downloading CAMI II marine's short-read
-> data (10 samples: reads about 52 GB, per-sample gold-standard assemblies
-> about 4.2 GB, setup about 0.9 GB, from
-> frl.publisso.de/data/frl:6425521/marine/) to a Spot VM and the archive
-> bucket. Second, about $12 of Spot VM time. Read STATE.md, AGENTS.md,
-> docs/lessons.md (E060–E063), D039, D042 and D043 in docs/decisions.md,
-> docs/benchmarks.md, docs/cloud.md, datasets/README.md and
-> src/binbench/prepare.py.
+> Start M3's next experiment in the binner repo: E065, bins for fragmented
+> genomes from short contigs (plan.md target 9; D044). By sending this
+> prompt, the owner approves up to $10 of Spot VM time (C3D, `BINNER_VM=c3d`).
+> Read STATE.md, AGENTS.md, docs/lessons.md (E059–E064), D038–D044 in
+> docs/decisions.md, E064's note and tools (losses.py, ceiling_all.py,
+> vm-e064.sh), and E062's universe and recruiter code.
 >
-> 1. Write `experiments/E064-...` with the question and a decision rule
->    before any run. Does E063's default beat SemiBin2 on marine? Does each
->    M3 mechanism keep its gain there: recruitment, union fusion, the
->    learned recruiter, and its linear-against-deep ablation? Marine
->    becomes a dev site (a card with `role: dev`).
-> 2. Prepare it in one Spot VM job that stops itself, with a cost estimate
->    first:
->    - download and checksum the data;
->    - concatenate the per-sample assemblies and make split truth
->      (`binbench prepare`, extended for marine's file names);
->    - make the working depth with `binner depth` (D039);
->    - archive the results to the bucket.
-> 3. On the VM (the same or a second Spot job), run v0 on the multi-split
->    protocol (E063's default, D041's and D032's) and SemiBin2 with its
->    recommended settings. Then run E063's offline tools on marine: the
->    step-by-step replay, the arms, and the learned recruiter, linear
->    against the network. Keep the Mac for code and small checks.
-> 4. Apply the rule. Write the verdict, docs and STATE, commit, push, and
->    recommend the next prompt: M3's milestone on the sealed test sites,
->    or more work if marine shows a gap.
+> On the four dev sites, the largest loss class is fragmented genomes:
+> - 1,096 genomes need contigs under 500 bp to reach 90% (GI 36, Oral 346,
+>   Skin 170, marine 544);
+> - 148 more are reachable only from 500 bp.
+>
+> Most have no bin, so recruitment into existing bins reaches few (+16 NC
+> below 500 bp, +33 from 500 bp to 1 kb). On marine, every genome below
+> 0.01% abundance is missed.
+>
+> 1. Write experiments/E065-... with the question and a keep/change/drop
+>    rule before any run: four-site NC against D043's 812, Skin the
+>    holdout, and the purity guard.
+> 2. Diagnose first (truth only in the experiment folder). For contigs of
+>    150–499 bp, 500–999 bp and 1–2.5 kb, how well do depth (ten plain and
+>    ten EM columns) and composition separate genomes?
+>    - Measure the kNN same-genome share and a truth-seeded clustering
+>      oracle, by abundance band and site.
+>    - Which of the class's genomes would a perfect grouping of short
+>      contigs make NC?
+>    - Only if raw features fall short, compare a learned fragment encoder
+>      (CompleteBin-style views).
+> 3. Then truth-free arms, if the oracle shows a signal:
+>    - v0's graph and pool from 500 bp;
+>    - a second graph and Leiden over the short contigs that no bin
+>      explains, giving new candidates for selection;
+>    - the learned recruiter below 500 bp.
+>
+>    At marine's scale (4.4 M contigs ≥ 500 bp, 18 M in all), write the kNN
+>    and table steps in Rust where Python is too slow.
+> 4. Run heavy steps as self-stopping Spot jobs on the C3D VM. Confirm a
+>    winner end to end with logged runs, then apply the rule. Write the
+>    verdict, docs and STATE, commit, push, and recommend the next prompt.
 >
 > Follow AGENTS.md's hard rules: sealed test data, truth never in
-> `src/binner`, run ids for every number, Spot jobs that stop themselves,
-> and ask before anything that costs real money beyond this approval.
+> `src/binner`, run ids for every number, Spot jobs that stop themselves, and
+> ask before anything that costs real money beyond this approval.

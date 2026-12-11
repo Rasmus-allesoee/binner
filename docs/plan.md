@@ -411,18 +411,28 @@ first:**
      site, the added bp 90–95% correct. It is the default.
    - Grouped calibration by depth support and designed strain outliers were
      tried and dropped.
-8. **A diverse dev site, then M3's milestone (next).** Every M3 gain was
-   designed on three human CAMI II sites. Before the milestone run on the
-   sealed test sites, add a dev site that stresses the binner differently,
-   with the owner's approval (downloads and VM cost):
-   - CAMI II marine (10 samples, per-sample gold-standard assemblies, about
-     57 GB to download), or plant-associated (21 samples, fungi and host
-     DNA, about 115 GB);
-   - later, real multi-sample data scored with CheckM2.
-
-   Check E062–E063's mechanisms there (fusion, the learned recruiter and
-   its linear-against-deep ablation) against SemiBin2. Then run the
-   milestone.
+8. **A diverse dev site: CAMI II marine (E064, D044: done).**
+   - *Marine joins the dev suite* (four sites, Skin the holdout).
+   - *The default holds there:* 163 NC against SemiBin2's 122. Every M3
+     mechanism held or gained there (S4 neutral, recruitment +8, union
+     fusion +1, learned recruiter +9).
+   - *The loss diagnosis on all four sites:* the largest class is
+     fragmented genomes, which need contigs under 500 bp (1,096 genomes),
+     then those reachable only from 500 bp (148).
+   - *Infrastructure:* a C3D Spot VM, about 2.7 times cheaper per vCPU.
+   - *The owner moved M3's milestone run back;* the work continues on NC
+     recovery.
+9. **Fragmented genomes: bins from short contigs (E065, next).**
+   - *Diagnose first:* with truth labels, can depth (ten plain and ten EM
+     columns) and composition group contigs of 150–999 bp by genome?
+     Measure it per length band and per abundance, against the
+     recruitment ceilings E064 measured.
+   - *Then build, if the oracle says the signal is there:*
+     - v0's graph from 500 bp;
+     - a second graph over the short contigs that no bin explains;
+     - the learned recruiter below 500 bp.
+   - *Efficiency:* marine has 4.4 million contigs ≥ 500 bp and 18 million
+     in all, so kNN at that scale is a place for Rust.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

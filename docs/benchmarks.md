@@ -215,6 +215,7 @@ The cards in `datasets/` are authoritative.
 | `cami2-oral`: CAMI II toy human Oral, multi-split | simulated, 10 per-sample GSAs | dev (ready) | dl_binner's main dev site; GenomeFace trained on it; BAMs for COMEBin |
 | `cami2-gastrointestinal`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | low complexity (24–82 genomes per sample) |
 | `cami2-skin`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | shares 313 of 610 genomes with Oral |
+| `cami2-marine`: CAMI II marine, multi-split | simulated, 10 per-sample GSAs | dev (ready, E064, D044) | the first non-human site: 777 genomes and 200 circular elements, 18 million contigs (10.4 Gbp), half the bp under 1 kb; `sam` depth only; 2–7% species overlap with the human sites |
 | MAM targets `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1` | simulated, 1 GSA + site depth | dev (ready, fast loop; on the Mac) | see above |
 | `cami2-airways`, multi-split | simulated, 10 per-sample GSAs | **test** (sealed; opened once at E052, M2) | VAMB tuned hyperparameters on it (`vamb_paper.md:112`) |
 | `cami2-urogenital`, multi-split | simulated, 9 per-sample GSAs | **test** (sealed; opened once at E052, M2) | VAMB tuned on it too |
@@ -227,15 +228,18 @@ VAMB's tuning on Airways and Urogenital may favour VAMB on our test sites; we
 record that as a limitation and keep the split.
 
 **Ceilings: perfect bins on each dataset** (every contig binned with its
-true genome; runs labelled `step5-oracle`, and `E052-oracle` for the test
-sites, scored at the milestone). No binner can score more under our
-protocol.
+true genome; runs labelled `step5-oracle`, `E052-oracle` for the test
+sites, scored at the milestone, and `E064-oracle` for marine, run
+`20261211T194915Z-469689`). No binner can score more under our protocol.
+Marine's gap between the two universes (775 against 327) is the widest:
+most of its genomes are fragmented into contigs under 2 kb.
 
 | Dataset | Genomes | NC, all contigs | NC, ≥ 2 kb | NC genome–sample pairs |
 | --- | ---: | ---: | ---: | ---: |
 | `cami2-oral` | 799 | 758 | 516 | 1,690 |
 | `cami2-gastrointestinal` | 268 | 265 | 240 | 536 |
 | `cami2-skin` | 610 | 595 | 497 | 948 |
+| `cami2-marine` | 976 | 775 | 327 | 4,657 |
 | `cami2-oral-mam-s6` | 89 | 87 | 76 | — |
 | `cami2-gastrointestinal-mam-s0` | 69 | 67 | 64 | — |
 | `cami2-skin-mam-s1` | 90 | 90 | 81 | — |
