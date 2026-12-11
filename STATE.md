@@ -26,6 +26,8 @@ never drop useful, valid information to meet it (AGENTS.md).
   - The default stands: 163 NC on marine against SemiBin2's 122.
   - Every M3 mechanism held there (S4 0, recruitment +8, union fusion +1,
     learned recruiter +9).
+  - The network recruiter lost 3 NC to the linear one there (160 against
+    163), so D042 stands.
   - The loss diagnosis on all four sites puts **fragmented genomes** first:
     1,096 need contigs under 500 bp (GI 36, Oral 346, Skin 170, marine
     544), and 148 more are reachable only from 500 bp.
@@ -101,7 +103,7 @@ never drop useful, valid information to meet it (AGENTS.md).
   Both count against the 32-vCPU quota.
 - **Jobs now keep the user's systemd manager lingering.** A closed SSH
   session killed a job's `gcloud` once; `docs/cloud.md` has the details.
-- **E064 used about $5.7 of Spot time** (approved $12). The binner repo's VM
+- **E064 used about $5.7 of Spot time** (approved $12; every VM is stopped). The binner repo's VM
   jobs total about $81.
 - **Standing:** boot disks $1.20 + $3.00/month; bucket about 479 GB (about
   $9.6/month).

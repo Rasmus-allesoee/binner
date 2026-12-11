@@ -36,6 +36,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
     - the learned recruiter transfers (+9).
   - The whole M3 recruitment stack gains +18 on marine (145 to 163), and
     purity falls by 0.004.
+  - *D042 stands.* On marine the two-hidden-layer network gives 160 NC
+    against the linear softmax's 163 (precision 0.893 against 0.866) at the
+    frozen rule.
 - *M3's milestone run is not next* (the owner, 2026-12-11). Work continues
   on recovering NC genomes.
 - *Next: fragmented genomes,* chosen by E064's pre-registered Q3 order.

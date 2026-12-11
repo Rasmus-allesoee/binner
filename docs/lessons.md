@@ -675,6 +675,11 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   are mostly distant genomes without a bin (15 of 22 Mb), not strains. A
   "none of these bins" test must handle many unbinned, fragmented
   outsiders there.
+- **Depth in the recruiter bought caution, not genomes, again.** On
+  marine the two-hidden-layer network recruited 13% fewer contigs at higher
+  precision and lost 3 NC to the linear softmax. Without the likelihood
+  gates it accepted nothing at α 0.1, as on Oral. Two kinds of site now
+  agree with D042.
 - **Recruitment cannot reach genomes that have no bin.** Perfect
   recruitment of every length into the default's bins adds only +102 NC
   over four sites. The fragmented class is 1,096 genomes. Those genomes

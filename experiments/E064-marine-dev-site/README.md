@@ -366,7 +366,24 @@ The learned recruiter had 0.936 on GI, 0.873 on Oral and 0.847 on Skin.
 - *Precision by length band* is 0.79 (500–750 bp) and 0.88 (750–1000 bp),
   where most recruited bp sit.
 
-**Network against linear (Q2b):** (pending; job `20261211t212654z-e064-r2`).
+**Network against linear (Q2b).** E063's PyTorch recruiter (`r2x.py`) ran
+on the union fusion's components in job `20261211t212654z-e064-r2`
+(c3d-highmem-16, 48 min for the network, 23 for the linear model).
+
+| Recruiter, rule | NC | MQ | Purity | Recruited contigs | Precision (bp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Network (157 → 384 → 384), logit gap, agree + typ, α 0.02 | 160 | 201 | 0.9784 | 153,689 | 0.893 |
+| Linear softmax, same rule | 163 | 198 | 0.9768 | 176,420 | 0.866 |
+| Network, MSP, no gate, α 0.1 (E062's rule) | 148 | 202 | 0.9824 | 0 | — |
+| Linear, MSP, no gate, α 0.1 | 160 | 193 | 0.9653 | 254,124 | 0.727 |
+
+- **The network is 3 NC behind the linear model.** It is more cautious: it
+  recruits 13% fewer contigs at higher precision, and keeps 4.4 Mb fewer
+  wrong bp from distant genomes without a bin.
+- **The PyTorch linear model gives the numpy product's 163** (purity
+  0.9768 against 0.9767). The port holds on a new site.
+- **Without the generative gates, the network's softmax again accepts
+  nothing** at α 0.1, the overconfidence E063 found on Oral.
 
 ### Marine: where the genomes are lost
 
@@ -471,7 +488,9 @@ pre-registered rule, applied:
   - the learned recruiter transfers (+9, −0.0016).
 
   The default needs no change.
-- **Q2b: the network against the linear softmax:** (pending).
+- **Q2b: the network is −3 NC against the linear softmax** (160 against
+  163, purity +0.0016), so D042 stands, with more evidence. On a site with
+  other genomes, depth again bought caution, not genomes.
 - **Q3: the next upgrade targets fragmented genomes.**
   - Q1 shows no gap. The largest loss class over the four sites is the
     genomes that need contigs under 500 bp: 1,096 (GI 36, Oral 346, Skin
@@ -554,7 +573,7 @@ boot). The runner now enables lingering (`docs/cloud.md`).
 | Human loss classes (three short failed starts) | e2-highmem-8 + 60 GB | 0.5 | $0.12 |
 | B2a (v0's two runs, offline steps) | c2d-highmem-16 + 250 GB | 5.6 | $2.85 |
 | B2b (SemiBin2) | c3d-highmem-16 + 250 GB | 4.5 | $1.20 |
-| B3 (network against linear) | c3d-highmem-16 + 150 GB | about 2 | about $0.55 |
+| B3 (network against linear) | c3d-highmem-16 + 150 GB | 2.1 | $0.53 |
 | Setup checks on the new VM | c3d-standard-4 | 0.3 | $0.02 |
 | **Total** | | | **about $5.7** |
 
