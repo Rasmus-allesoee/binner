@@ -331,6 +331,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
     }
     kmer_caches() {
       for site in $DS $HUMAN; do
+        mkdir -p "$D/$site"
         [ -s "$D/$site/contigs.fna.gz" ] || gcloud storage cp "$B/binner/datasets/$site/contigs.fna.gz" \
           "$D/$site/" > /dev/null 2>&1 || return 1
         mkdir -p "scratch/E059/$site" "scratch/E062/$site"
@@ -374,6 +375,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       gcloud storage cp -r "$OUT/human/runs/*" "$BINNER_RUNS/" > /dev/null 2>&1 || return 1
       gcloud storage cp "$OUT/human/cache/*" "$BINNER_RUNS/cache/" > /dev/null 2>&1 || return 1
       for site in $HUMAN; do
+        mkdir -p "$D/$site"
         for f in truth.tsv depth-sam.tsv.gz; do
           [ -s "$D/$site/$f" ] || gcloud storage cp "$B/binner/datasets/$site/$f" "$D/$site/" \
             > /dev/null 2>&1 || return 1
