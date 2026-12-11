@@ -1,13 +1,14 @@
 id: cami2-marine
 title: CAMI II marine (10 per-sample gold-standard assemblies, multi-split)
 role: dev
-status: planned
+status: ready
 kind: simulated
 source:
   page: https://cami-challenge.org/datasets/
   archive: https://frl.publisso.de/data/frl:6425521/marine/short_read/
   md5sums: https://frl.publisso.de/data/frl:6425521/md5sums.txt
-  prepared_by: binbench prepare --site marine --upload --mirror-reads (src/binbench/prepare.py, E064 job A)
+  prepared_by: binbench prepare --site marine --upload --mirror-reads (src/binbench/prepare.py, commit aa177c9, job 20261211t124203z-e064-prep; the last read file by job 20261211t131758z-e064-prep)
+  depth_by: experiments/E064-marine-dev-site/vm-e064.sh depth (binner depth, commit 60829ae, job 20261211t134716z-e064-depth)
   archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-marine/
   reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/marine/
 history: >
@@ -30,5 +31,25 @@ protocol:
   split_separator: C
 notes: >
   Concatenation of samples 0-9's gold-standard assemblies (contig ids S<sample>C<n>
-  as CAMI ships them). The card's depth is the `sam` working depth (D039): no
-  strobealign --aemb table is made for this site. Filled in by E064 once prepared.
+  as CAMI ships them): 18,057,427 contigs, 10,389,109,998 bp, 976 genomes with
+  contigs (of 977 listed; 1.48-2.22 million contigs and 0.91-1.20 Gbp per sample);
+  1,384,190 contigs of at least 1 kb. Every tarball was MD5-checked against CAMI's
+  md5sums.txt while it was extracted; each mapping lists exactly its assembly's
+  contigs at their lengths. Truth keeps CAMI's genome ids (Otu...); the harness makes
+  them per sample. setup/ holds CAMI's metadata.tsv (novelty categories),
+  genome_to_id.tsv, config.ini and the ten taxonomic profiles; mappings/ each
+  sample's gsa_mapping.tsv.gz; the setup tarball (with the pooled gold-standard
+  assembly) is kept under sources/. sha256: contigs.fna.gz
+  14a2acf54761d15b7a51516543e6cca6c1658b9be99fb42b59f6002341d2ed90 (3,340,515,940
+  bytes), truth.tsv 9a69c34d731ea64360738bf8c82ec37cbffe1c61c11b02882f7f8b0c2d840672
+  (410,360,628 bytes). prepare.json beside them records every input's MD5, member
+  sha256s, sizes and timings. The read mirror holds each sample's
+  anonymous_reads.fq.gz as shipped (about 5.17 GB each, 16.7 M pairs), with a record
+  of the tarball's MD5 and the file's sha256.
+  Depth: only the `sam` working depth (D039), which is also the card's depth (no
+  strobealign --aemb table is made for this site). depth-sam.tsv.gz holds ten 1/n
+  columns, then ten <sample>_asm_em columns: each sample's reads (stock strobealign
+  0.20.0 -t 16 --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 against the
+  concatenation, streamed into `binner depth sample --separator C`), then `binner
+  depth merge`. sha256 22450dc40872b84ee9a8aab5062459eac1c088384db487e5f8caea6ea626014f.
+  Mapping took 9.2-9.8 minutes per sample on c3d-highmem-16.

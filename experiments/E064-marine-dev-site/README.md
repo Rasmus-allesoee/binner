@@ -255,7 +255,68 @@ design or holdout site later is decided in the verdict.
 
 ## Results
 
-(Pending.)
+### The data, as prepared
+
+Job A (`20261211t131758z-e064-prep` finished it; dataset from
+`20261211t124203z-e064-prep`) MD5-checked every tarball against CAMI's
+list.
+
+| What | Value |
+| --- | --- |
+| Contigs | 18,057,427 (1.48–2.22 million per sample) |
+| bp | 10,389,109,998 (0.91–1.20 Gbp per sample) |
+| Genomes with contigs | 976 of 977 |
+| Contigs ≥ 1 kb (v0's eligible) | 1,384,190, 2.6 times Oral's 541,954 |
+
+- **Read mirror:** 51.7 GB, sha256 per file.
+- **Mapping speed:** 9.2–9.5 minutes per sample on c3d-highmem-16, with
+  strobealign's mapping taking about 360 s of each. That beats the slice's
+  137-minute projection for ten samples.
+
+**Overlap with the human sites (`suite.py`).** Marine's species are 2.1%
+(GI), 6.5% (Oral) and 5.0% (Skin) shared with the human sites, and no
+genome id is shared. The human sites overlap as follows:
+
+| Pair | Shared genome ids | Shared species |
+| --- | ---: | ---: |
+| Skin and Oral | 7.2% | 48.4% |
+| Oral and Skin | 5.5% | 48.0% |
+| GI and Skin | 6.3% | 35.0% |
+
+(dl_binner found 313 of Skin's genomes sequence-identical to Oral's, under
+other ids.)
+
+### The human sites under the default, for comparison
+
+Loss classes (`losses.py`, job `20261211t141334z-e064-human`, on the E063
+runs). Missed genomes by their most recoverable copy:
+
+| Class | GI (268) | Oral (799) | Skin (610) | Three sites |
+| --- | ---: | ---: | ---: | ---: |
+| NC (the default) | 188 | 244 | 217 | 649 |
+| In the pool, not selected | 5 | 7 | 5 | 17 |
+| Twin | 2 | 34 | 24 | 60 |
+| Contaminated | 9 | 21 | 61 | 91 |
+| Short-contig | 6 | 34 | 92 | 132 |
+| Mid-contig | 4 | 5 | 4 | 13 |
+| Long-contig | 0 | 1 | 2 | 3 |
+| Not reachable from 1 kb, reachable from 500 bp | 15 | 66 | 20 | 101 |
+| Needs contigs under 500 bp | 36 | 346 | 170 | 552 |
+| Under 200 kb in every sample | 3 | 41 | 15 | 59 |
+
+Perfect recruitment of unbinned contigs into the default's bins
+(`ceiling_all.py`, local):
+
+| Floor | GI | Oral | Skin | Three sites |
+| --- | ---: | ---: | ---: | ---: |
+| From 1 kb | +8 | +17 | +21 | +46 |
+| From 500 bp | +12 | +26 | +28 | +66 |
+| Any length | +13 | +34 | +33 | +80 |
+
+So contigs under 500 bp add only +14 to existing bins. Most genomes in
+that class have no bin to recruit into.
+
+(Marine results pending.)
 
 ## Errors and costs
 

@@ -205,8 +205,9 @@ for row in r["timings"]:
       fi
     done
     ln -sfn "$D/scratch" scratch; ln -sfn "$D" data
+    export PIXI_CACHE_DIR="$D/pixi-cache"  # downloads on the job disk; the boot disk is small
+    df -h "$HOME" | tail -n 1
     envs="default"; [ "$MODE" = semibin2 ] && envs="default semibin2"
-    case " $STEPS " in *" r2 "*) envs="$envs ml" ;; esac
     for env in $envs; do pixi install --frozen -e "$env" > /dev/null || fail "pixi install $env" 2; done
     PY="$PWD/.pixi/envs/default/bin/python"
     MARINE=0  # the marine runs and depth are needed by the runs and by these steps only
@@ -366,6 +367,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
         --recruiter learned --learned-alpha 0.02 || return 1
     }
     r2() {
+      pixi install --frozen -e ml > /dev/null || return 1  # PyTorch, only for this step
       local ML="$PWD/.pixi/envs/ml/bin/python"
       lim "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 || return 1
       lim "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 --linear || return 1
