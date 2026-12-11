@@ -3,6 +3,8 @@
 #
 # Usage: bash vm-e064.sh prep
 #        bash vm-e064.sh depth BUDGET_MIN [MAP_BUDGET_MIN]
+#        bash vm-e064.sh runs BUDGET_MIN
+#        bash vm-e064.sh offline BUDGET_MIN [STEP ...]
 #
 # prep (job A; c3d-standard-8, 150 GB pd-balanced): `binbench prepare --site marine --upload
 #   --mirror-reads` downloads CAMI's PUBLISSO tarballs four at a time, checks each against
@@ -21,8 +23,21 @@
 #   to binner/datasets/cami2-marine/. Then SemiBin2's split-contig depth (`binbench prepare
 #   --site marine --split-depth --upload`, reads from the mirror). Resumable after a Spot
 #   preemption: samples and tables already in the bucket are skipped.
+# runs (job B2; c3d-highmem-30, 300 GB pd-balanced): two lanes. SemiBin2 (`binbench baseline
+#   --tool semibin2`, 24 threads: its multi-sample steps, four samples training at once)
+#   then `binbench eval` (E064-semibin2, and its pre-reclustering bins); beside it v0
+#   (`binbench run --depth depth-sam.tsv.gz`, 16 threads): `configs/e053.yaml` as E064-sam
+#   (D032; the pool of every offline arm), then `configs/default.yaml` as E064-default
+#   (D043). Then the offline steps below. Each run's folder and run-log line go to
+#   binner/runs/E064/cami2-marine/<label>/ (the line last: the done mark); finished runs
+#   are fetched, not run again.
+# offline (job B3, or the end of B2): truth-scored analyses on the logged runs, each step
+#   logged and uploaded on its own; a failing step does not stop the others. Steps (all by
+#   default): tools (E059's kmers and E062's seqtools, built with conda-forge's Rust),
+#   kmers, taxonomy, oracle, s4, arms, ceiling, r2, losses (marine), human (the loss
+#   classes of the human sites' E063 runs, from binner/runs/E064/human/).
 set -uo pipefail
-MODE="${1:?usage: vm-e064.sh prep | depth BUDGET_MIN [MAP_BUDGET_MIN]}"
+MODE="${1:?usage: vm-e064.sh prep | depth BUDGET_MIN [MAP_BUDGET_MIN] | runs BUDGET_MIN | offline BUDGET_MIN [STEP ...]}"
 D="$BINNER_DATA"
 B="$BINNER_BUCKET"
 OUT="$B/binner/runs/E064"
@@ -164,6 +179,198 @@ for row in r["timings"]:
       rc=$?
       tail -n 30 "$D/logs/split-depth.log"
       [ "$rc" = 0 ] || fail "split depth (exit $rc)" 8
+    fi
+    ;;
+  runs|offline)
+    BUDGET_MIN="${2:?budget minutes}"; shift 2
+    STEPS="${*:-tools kmers taxonomy oracle s4 arms ceiling r2 losses human}"
+    left() { echo $(( BUDGET_MIN - ($(date +%s) - START) / 60 )); }
+    DS=cami2-marine; DSB="$B/binner/datasets/$DS"; R="$OUT/$DS"
+    export BINNER_RESULTS="$D/results" BINNER_RUNS="$D/runs"
+    mkdir -p "$BINNER_RESULTS" "$BINNER_RUNS/cache" "$D/scratch" "$D/out"
+    cp results/runs.jsonl "$BINNER_RESULTS/runs.jsonl"  # the human sites' records
+    for link in scratch data; do  # E061-E063 read <repo>/scratch and <repo>/data
+      [ ! -e "$link" ] || [ -L "$link" ] || fail "<repo>/$link exists and is not a link" 2
+    done
+    ln -sfn "$D/scratch" scratch; ln -sfn "$D" data
+    envs="default"; [ "$MODE" = runs ] && envs="default semibin2"
+    case " $STEPS " in *" r2 "*) envs="$envs ml" ;; esac
+    for env in $envs; do pixi install --frozen -e "$env" > /dev/null || fail "pixi install $env" 2; done
+    PY="$PWD/.pixi/envs/default/bin/python"
+    echo "[$(stamp)] inputs"
+    mkdir -p "$D/$DS"
+    for f in contigs.fna.gz truth.tsv prepare.json depth-sam.tsv.gz split_depth.json; do
+      [ -s "$D/$DS/$f" ] || gcloud storage cp "$DSB/$f" "$D/$DS/" > /dev/null 2>&1 || fail "fetch $f" 3
+    done
+    for f in split_depth setup; do
+      [ -d "$D/$DS/$f" ] || gcloud storage cp -r "$DSB/$f" "$D/$DS/" > /dev/null 2>&1 || fail "fetch $f" 3
+    done
+    gcloud storage cp "$B/binner/refs/semibin2-marker.hmm" "$D/" > /dev/null 2>&1 || fail "refs" 3
+    pixi run binbench refs --from "$D/semibin2-marker.hmm" > /dev/null || fail "refs install" 3
+
+    log_run() {  # label: copy its newest run-log line, the run's folder and caches to the bucket
+      local label=$1 dest="$R/$1"
+      python3 -c '
+import json, sys
+rows = [line for line in open(sys.argv[1]) if json.loads(line).get("label") == sys.argv[2]]
+sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$label.jsonl" || return 1
+      local run_id; run_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
+      gcloud storage cp -r "$BINNER_RUNS/$run_id" "$dest/" > /dev/null 2>&1 || return 1
+      for f in "$BINNER_RUNS"/cache/markers-*.tsv; do
+        [ -e "$f" ] && ! exists "$R/cache/$(basename "$f")" && gcloud storage cp "$f" "$R/cache/" > /dev/null 2>&1
+      done
+      gcloud storage cp "$D/logs/$label.jsonl" "$dest/run.jsonl" > /dev/null 2>&1 || return 1
+      grep -o '"nc": [0-9]*' "$D/logs/$label.jsonl" | head -2 | tr '\n' ' '; echo "($label, $run_id)"
+    }
+    fetch_run() {  # label: a finished run's folder and line from the bucket
+      local label=$1 dest="$R/$1"
+      exists "$dest/run.jsonl" || return 1
+      gcloud storage cp "$dest/run.jsonl" "$D/logs/$label.jsonl" > /dev/null 2>&1 || return 1
+      local run_id; run_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
+      gcloud storage cp -r "$dest/$run_id" "$BINNER_RUNS/" > /dev/null 2>&1 || return 1
+      cat "$D/logs/$label.jsonl" >> "$BINNER_RESULTS/runs.jsonl"
+      gcloud storage cp "$R/cache/*" "$BINNER_RUNS/cache/" > /dev/null 2>&1
+      echo "fetched $label ($run_id)"
+    }
+    v0_run() {  # label config threads
+      local label=$1 config=$2 threads=$3
+      fetch_run "$label" && return 0
+      [ "$MODE" = runs ] || { echo "no logged $label run"; return 1; }
+      echo "[$(stamp)] start $label ($config, $threads threads)"
+      local before; before=$(wc -l < "$BINNER_RESULTS/runs.jsonl")
+      timeout "$(( $(left) - 20 ))m" pixi run binbench run --dataset "$DS" --config "$config" \
+        --depth "$D/$DS/depth-sam.tsv.gz" --label "$label" --threads "$threads" \
+        > "$D/logs/run-$label.log" 2>&1
+      local rc=$?
+      echo "[$(stamp)] end $label exit $rc"
+      [ "$rc" = 0 ] && [ "$(wc -l < "$BINNER_RESULTS/runs.jsonl")" -gt "$before" ] || return 1
+      log_run "$label"
+    }
+    semibin2_lane() {
+      local out="$D/out/semibin2"
+      if exists "$R/semibin2/done"; then echo "SemiBin2 done before"; return 0; fi
+      echo "[$(stamp)] start SemiBin2"
+      timeout "$(( $(left) - 20 ))m" pixi run binbench baseline --tool semibin2 --dataset "$DS" \
+        --out "$out" --threads 24 > "$D/logs/semibin2.log" 2>&1
+      local rc=$?
+      echo "[$(stamp)] end SemiBin2 exit $rc"
+      [ "$rc" = 0 ] || return 1
+      gcloud storage cp "$out/bins.tsv" "$out/bins_prerecluster.tsv" "$out/baseline.json" \
+        "$R/semibin2/" > /dev/null 2>&1 || return 1
+      for kind in "" _prerecluster; do
+        pixi run binbench eval --dataset "$DS" --bins "$out/bins$kind.tsv" \
+          --tool-meta "$out/baseline.json" --label "E064-semibin2${kind//_/-}" \
+          > "$D/logs/eval-semibin2$kind.log" 2>&1 || return 1
+        log_run "E064-semibin2${kind//_/-}" || return 1
+      done
+      echo done > "$D/out/done"; gcloud storage cp "$D/out/done" "$R/semibin2/done" > /dev/null 2>&1
+    }
+
+    if [ "$MODE" = runs ]; then
+      semibin2_lane > "$D/logs/lane-semibin2.log" 2>&1 & SBPID=$!
+      v0_run E064-sam configs/e053.yaml 16 || echo "FAIL: E064-sam"
+      v0_run E064-default configs/default.yaml 16 || echo "FAIL: E064-default"
+    else
+      fetch_run E064-sam || fail "no E064-sam run" 4
+      fetch_run E064-default || fail "no E064-default run" 4
+    fi
+    upload_logs
+
+    # --- offline steps (truth; experiments only) ---
+    E59=experiments/E059-learned-representation; E62=experiments/E062-recruitment
+    E63=experiments/E063-learned-recruiter; E64=experiments/E064-marine-dev-site
+    HUMAN="cami2-gastrointestinal cami2-oral cami2-skin"
+    step() {  # name command...: run one step, log it, never stop the job
+      local name=$1; shift
+      case " $STEPS " in *" $name "*) ;; *) return 0 ;; esac
+      [ "$(left)" -gt 15 ] || { echo "no time left for $name"; return 0; }
+      echo "[$(stamp)] step $name"
+      timeout "$(( $(left) - 10 ))m" "$@" > "$D/logs/step-$name.log" 2>&1
+      local rc=$?
+      echo "[$(stamp)] step $name exit $rc"; tail -n 25 "$D/logs/step-$name.log"
+      gcloud storage cp "$D/logs/step-$name.log" "$OUT/offline/$BINNER_JOB_ID/" > /dev/null 2>&1
+      for f in $E64/*.json $E62/*marine*.json $E63/*marine*.json* $E64/*.tsv; do
+        [ -e "$f" ] && gcloud storage cp "$f" "$OUT/offline/$BINNER_JOB_ID/$name/" > /dev/null 2>&1
+      done
+      return 0
+    }
+    build_tools() {
+      local spec=(-s rust -s c-compiler -s binutils)
+      for crate in "$E59/kmers:E059" "$E62/seqtools:E062"; do
+        CARGO_HOME="$D/cargo" CARGO_TARGET_DIR="$D/scratch/${crate##*:}/target" pixi exec "${spec[@]}" -- bash -c '
+          pick() { for t in "$@"; do command -v "$t" && return; done; ls "$CONDA_PREFIX"/bin/*-"$1" 2> /dev/null | head -1; }
+          export CC="$(pick cc gcc)" AR="$(pick ar)"
+          cargo build --release --locked --manifest-path "$1/Cargo.toml"' _ "${crate%%:*}" || return 1
+      done
+      ls -l "$D/scratch/E059/target/release/kmers" "$D/scratch/E062/target/release/seqtools"
+    }
+    kmer_caches() {
+      for site in $DS $HUMAN; do
+        [ -s "$D/$site/contigs.fna.gz" ] || gcloud storage cp "$B/binner/datasets/$site/contigs.fna.gz" \
+          "$D/$site/" > /dev/null 2>&1 || return 1
+        mkdir -p "scratch/E059/$site" "scratch/E062/$site"
+        [ -s "scratch/E059/$site/kmers.u32" ] || scratch/E059/target/release/kmers \
+          "$D/$site/contigs.fna.gz" 1000 "scratch/E059/$site/kmers" || return 1
+      done
+      [ -s "scratch/E062/$DS/kmers500.u16" ] || scratch/E062/target/release/seqtools kmers \
+        "$D/$DS/contigs.fna.gz" 500 1000 "scratch/E062/$DS/kmers500" || return 1
+      ls -l scratch/E059/*/kmers.u32 scratch/E062/$DS/kmers500.u16
+    }
+    taxonomy() {
+      mkdir -p "$D/cami2-taxonomy"
+      gcloud storage cp "$OUT/human/genome-taxonomy.tsv" "$D/cami2-taxonomy/" > /dev/null 2>&1 || return 1
+      "$PY" $E64/genomes.py "$D/$DS/setup" --taxonomy "$D/cami2-taxonomy/genome-taxonomy.tsv"
+    }
+    oracle() {
+      # Perfect bins: every contig of a genome in that genome's bin (the harness splits by sample).
+      awk -F'\t' 'NR > 1 && $2 != "" {print $1 "\t" $2}' "$D/$DS/truth.tsv" > "$D/out/oracle.tsv" || return 1
+      fetch_run E064-oracle && return 0
+      pixi run binbench eval --dataset "$DS" --bins "$D/out/oracle.tsv" --label E064-oracle || return 1
+      log_run E064-oracle
+    }
+    arms() {
+      "$PY" $E63/final63.py $DS frozen-d041 --fusion d0 --alpha-composition 0 || return 1
+      "$PY" $E63/final63.py $DS frozen-nonlearned --fusion union --alpha-composition 0.05 || return 1
+      "$PY" $E63/final63.py $DS frozen-learned --fusion union --alpha-composition 0 \
+        --recruiter learned --learned-alpha 0.02 || return 1
+    }
+    r2() {
+      local ML="$PWD/.pixi/envs/ml/bin/python"
+      "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 || return 1
+      "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 --linear || return 1
+      "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3 --only gap/agree+typ/0.02 msp/none/0.1 || return 1
+      "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3-linear --only gap/agree+typ/0.02 msp/none/0.1
+    }
+    losses() {
+      "$PY" $E64/losses.py $DS E064-default --genomes $E64/marine-genomes.tsv || return 1
+      "$PY" $E64/losses.py $DS E064-sam --genomes $E64/marine-genomes.tsv
+    }
+    human() {
+      gcloud storage cp -r "$OUT/human/runs/*" "$BINNER_RUNS/" > /dev/null 2>&1 || return 1
+      gcloud storage cp "$OUT/human/cache/*" "$BINNER_RUNS/cache/" > /dev/null 2>&1 || return 1
+      for site in $HUMAN; do
+        for f in truth.tsv depth-sam.tsv.gz; do
+          [ -s "$D/$site/$f" ] || gcloud storage cp "$B/binner/datasets/$site/$f" "$D/$site/" \
+            > /dev/null 2>&1 || return 1
+        done
+        mkdir -p scratch/E060/gi; ln -sfn "$D/cami2-gastrointestinal/depth-sam.tsv.gz" scratch/E060/gi/
+        "$PY" $E64/losses.py "$site" E063-learned || return 1
+      done
+    }
+    step tools build_tools
+    step kmers kmer_caches
+    step taxonomy taxonomy
+    step oracle oracle
+    step s4 "$PY" $E62/s4_bins.py $DS
+    step arms arms
+    step ceiling "$PY" $E62/ceiling.py $DS
+    step r2 r2
+    step losses losses
+    step human human
+    if [ -n "${SBPID:-}" ]; then
+      echo "[$(stamp)] waiting for SemiBin2"
+      wait "$SBPID" || echo "FAIL: SemiBin2 lane"
+      cat "$D/logs/lane-semibin2.log"
     fi
     ;;
   *) fail "unknown mode $MODE" 2 ;;

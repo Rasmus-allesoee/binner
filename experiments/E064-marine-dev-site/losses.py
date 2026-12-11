@@ -51,24 +51,6 @@ from binbench.datasets import runs_dir  # noqa: E402
 from binbench.truth import UNKNOWN_GENOME  # noqa: E402
 from binner.io import read_bins  # noqa: E402
 
-# The human sites' `sam` runs record configs/default.yaml, which D041 and D043 changed;
-# their digest is D032's configuration, kept as configs/e053.yaml (as E063's `base63`).
-_latest = C.d51.latest
-
-
-def _latest_d032(ds_id: str, label: str):
-    from binner.pipeline import Config
-
-    rec = _latest(ds_id, label)
-    if rec and Config.from_yaml(rec["config"]["path"]).digest() != rec["config"]["digest"]:
-        for alt in ("configs/e053.yaml", "configs/e063.yaml"):
-            if Config.from_yaml(alt).digest() == rec["config"]["digest"]:
-                return rec | {"config": rec["config"] | {"path": alt}}
-    return rec
-
-
-C.d51.latest = _latest_d032
-
 REACHABLE = ("in pool, not selected", "twin", "contaminated", "short-contig", "mid-contig",
              "long-contig")  # fmt: skip
 UNREACHABLE = ("reachable from 500 bp", "sub-500 bp contigs", "under 200 kb")

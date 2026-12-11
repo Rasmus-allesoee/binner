@@ -4,7 +4,7 @@ Truth is used here only, on dev sites, to diagnose and to score. Nothing in this
 feeds `src/binner`, and the recruiters themselves (`recruit.py`) read no truth.
 
 `load(site)` returns a `Universe` for one multi-split dev site and its `sam` run (E060,
-D039; E061's `BASELINES["sam"]`): every contig of at least 500 bp of the run's samples,
+D039; E061's `label(site, "sam")`): every contig of at least 500 bp of the run's samples,
 the run's eligible contigs (>= 1 kb) first in the run's order, then the 500-999 bp
 contigs in FASTA order. Per contig:
 - id, length, sample index (the run's), whether it is eligible (in the run);
@@ -112,7 +112,7 @@ def _taxa(site: str) -> dict:
 def load(site: str) -> Universe:
     t0 = time.perf_counter()
     ds = load_registry()[site]
-    record = d51.latest(site, c61.BASELINES["sam"])
+    record = d51.latest(site, c61.label(site, "sam"))
     run = d51.Run(record)
     run_id = record["run_id"]
     cache = SCRATCH / site / f"universe-{run_id}.npz"
@@ -183,7 +183,7 @@ def load(site: str) -> Universe:
     taxa = _taxa(site)
     species = np.array([taxa.get(g, (-1, -1))[0] for g in genome], dtype=np.int64)
     genus = np.array([taxa.get(g, (-1, -1))[1] for g in genome], dtype=np.int64)
-    print(f"{site}: {c61.BASELINES['sam']} {run_id}, {len(ids)} contigs >= {MIN_LENGTH} bp "
+    print(f"{site}: {c61.label(site, 'sam')} {run_id}, {len(ids)} contigs >= {MIN_LENGTH} bp "
           f"({int(eligible.sum())} eligible), {len(bin_names)} bins, "
           f"loaded in {time.perf_counter() - t0:.0f} s", flush=True)  # fmt: skip
     return Universe(site, ds, run, record, ids, lengths, sample, eligible, kmer4, depth,

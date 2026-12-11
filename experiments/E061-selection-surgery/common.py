@@ -47,6 +47,13 @@ ROOT = HERE.parents[1]
 SCRATCH = ROOT / "scratch" / "E061"
 SITES = ("cami2-gastrointestinal", "cami2-oral", "cami2-skin")
 BASELINES = {"sam": "E060-sam", "working": "E058-asm-em-beside"}
+# Sites added later have their own `sam` run (D032's config on the `sam` depth): E064 marine.
+SITE_LABELS = {("cami2-marine", "sam"): "E064-sam"}
+
+
+def label(site: str, baseline: str) -> str:
+    """The run label of a site's baseline (E060's `sam` runs, or a later site's own)."""
+    return SITE_LABELS.get((site, baseline), BASELINES[baseline])
 KMER4 = slice(32, 168)  # E059's `kmers` layout: 3-, 4-, 5-mers
 
 _spec = importlib.util.spec_from_file_location(
@@ -56,6 +63,25 @@ hr = importlib.util.module_from_spec(_spec)
 sys.modules["e054_headroom"] = hr
 _spec.loader.exec_module(hr)
 d51 = hr.d51
+
+# Logged runs record their config's path; D041 and D043 later changed configs/default.yaml.
+# A record whose digest no longer matches its path is pointed at the kept copy with that
+# digest (D032's configs/e053.yaml, D043's configs/e063.yaml), so E051's `Run` loads it.
+_latest = d51.latest
+
+
+def _latest_by_digest(ds_id: str, label: str):
+    from binner.pipeline import Config
+
+    rec = _latest(ds_id, label)
+    if rec and Config.from_yaml(rec["config"]["path"]).digest() != rec["config"]["digest"]:
+        for alt in ("configs/e053.yaml", "configs/e063.yaml"):
+            if Config.from_yaml(alt).digest() == rec["config"]["digest"]:
+                return rec | {"config": rec["config"] | {"path": alt}}
+    return rec
+
+
+d51.latest = _latest_by_digest
 
 Selector = Callable[..., tuple[list[Selected], dict]]
 
@@ -112,9 +138,9 @@ class Site:
 def load(site: str, baseline: str, features: bool = True) -> Site:
     t0 = time.perf_counter()
     ds = load_registry()[site]
-    record = d51.latest(site, BASELINES[baseline])
+    record = d51.latest(site, label(site, baseline))
     if record is None:
-        raise SystemExit(f"{site}: no logged {BASELINES[baseline]} run")
+        raise SystemExit(f"{site}: no logged {label(site, baseline)} run")
     run = d51.Run(record)
     pool = run.pool()
     counts = d51.marker_counts(run)
@@ -144,7 +170,7 @@ def load(site: str, baseline: str, features: bool = True) -> Site:
         copies[i] = origin[k]
         copy_bp[i] = split_truth.genome_size[k]
     took = time.perf_counter() - t0
-    print(f"{site}: {BASELINES[baseline]} {record['run_id']}, {len(run.ids)} contigs, "
+    print(f"{site}: {label(site, baseline)} {record['run_id']}, {len(run.ids)} contigs, "
           f"{len(pool)} candidates, loaded in {took:.0f} s", flush=True)  # fmt: skip
     return Site(site, ds, run, pool, counts, tnf, dep, truth, split_truth, origin, copy,
                 copies, copy_bp)  # fmt: skip

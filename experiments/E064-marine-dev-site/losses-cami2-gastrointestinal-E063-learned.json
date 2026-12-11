@@ -1,0 +1,43 @@
+{
+ "site": "cami2-gastrointestinal",
+ "label": "E063-learned",
+ "run": "20261210T191952Z-a74ca6",
+ "sam_run": "20261208T160347Z-6e755e",
+ "numbers": {
+  "nc": 188,
+  "nc_2kb": 196,
+  "pairs": 383,
+  "frag": 141,
+  "multi": 148,
+  "mq": 207,
+  "purity": 0.9815,
+  "assigned": 0.856,
+  "bins": 442
+ },
+ "genomes": 268,
+ "nc_genomes": 188,
+ "missed_genomes": 80,
+ "missed_by_class": {
+  "in pool, not selected": 5,
+  "twin": 2,
+  "contaminated": 9,
+  "short-contig": 6,
+  "mid-contig": 4,
+  "long-contig": 0,
+  "reachable from 500 bp": 15,
+  "sub-500 bp contigs": 36,
+  "under 200 kb": 3
+ },
+ "copies_by_class": {
+  "NC": 383,
+  "in pool, not selected": 10,
+  "twin": 7,
+  "contaminated": 9,
+  "short-contig": 9,
+  "mid-contig": 10,
+  "long-contig": 5,
+  "reachable from 500 bp": 28,
+  "sub-500 bp contigs": 75,
+  "under 200 kb": 7
+ }
+}
