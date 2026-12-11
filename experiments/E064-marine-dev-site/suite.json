@@ -1,0 +1,64 @@
+{
+ "genomes": {
+  "cami2-gastrointestinal": 268,
+  "cami2-oral": 799,
+  "cami2-skin": 610,
+  "cami2-marine": 977
+ },
+ "species": {
+  "cami2-gastrointestinal": 140,
+  "cami2-oral": 248,
+  "cami2-skin": 246,
+  "cami2-marine": 479
+ },
+ "pairs": {
+  "cami2-gastrointestinal in cami2-oral": {
+   "genomes": 0.037,
+   "species": 0.086
+  },
+  "cami2-gastrointestinal in cami2-skin": {
+   "genomes": 0.063,
+   "species": 0.35
+  },
+  "cami2-gastrointestinal in cami2-marine": {
+   "genomes": 0.0,
+   "species": 0.071
+  },
+  "cami2-oral in cami2-gastrointestinal": {
+   "genomes": 0.013,
+   "species": 0.048
+  },
+  "cami2-oral in cami2-skin": {
+   "genomes": 0.055,
+   "species": 0.48
+  },
+  "cami2-oral in cami2-marine": {
+   "genomes": 0.0,
+   "species": 0.125
+  },
+  "cami2-skin in cami2-gastrointestinal": {
+   "genomes": 0.028,
+   "species": 0.199
+  },
+  "cami2-skin in cami2-oral": {
+   "genomes": 0.072,
+   "species": 0.484
+  },
+  "cami2-skin in cami2-marine": {
+   "genomes": 0.0,
+   "species": 0.098
+  },
+  "cami2-marine in cami2-gastrointestinal": {
+   "genomes": 0.0,
+   "species": 0.021
+  },
+  "cami2-marine in cami2-oral": {
+   "genomes": 0.0,
+   "species": 0.065
+  },
+  "cami2-marine in cami2-skin": {
+   "genomes": 0.0,
+   "species": 0.05
+  }
+ }
+}
