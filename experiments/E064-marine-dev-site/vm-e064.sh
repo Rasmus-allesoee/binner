@@ -298,12 +298,17 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
     E59=experiments/E059-learned-representation; E62=experiments/E062-recruitment
     E63=experiments/E063-learned-recruiter; E64=experiments/E064-marine-dev-site
     HUMAN="cami2-gastrointestinal cami2-oral cami2-skin"
+    lim() { timeout "$(( $(left) - 10 ))m" "$@"; }  # an external command, within the budget
     step() {  # name command...: run one step, log it, never stop the job
       local name=$1; shift
       case " $STEPS " in *" $name "*) ;; *) return 0 ;; esac
       [ "$(left)" -gt 15 ] || { echo "no time left for $name"; return 0; }
       echo "[$(stamp)] step $name"
-      timeout "$(( $(left) - 10 ))m" "$@" > "$D/logs/step-$name.log" 2>&1
+      if declare -F "$1" > /dev/null; then  # a function here: its commands use `lim`
+        "$@" > "$D/logs/step-$name.log" 2>&1
+      else
+        lim "$@" > "$D/logs/step-$name.log" 2>&1
+      fi
       local rc=$?
       echo "[$(stamp)] step $name exit $rc"; tail -n 25 "$D/logs/step-$name.log"
       gcloud storage cp "$D/logs/step-$name.log" "$OUT/offline/$BINNER_JOB_ID/" > /dev/null 2>&1
@@ -318,6 +323,8 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
         CARGO_HOME="$D/cargo" CARGO_TARGET_DIR="$D/scratch/${crate##*:}/target" pixi exec "${spec[@]}" -- bash -c '
           pick() { for t in "$@"; do command -v "$t" && return; done; ls "$CONDA_PREFIX"/bin/*-"$1" 2> /dev/null | head -1; }
           export CC="$(pick cc gcc)" AR="$(pick ar)"
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"  # rustc links with `cc`
+          echo "CC=$CC AR=$AR"
           cargo build --release --locked --manifest-path "$1/Cargo.toml"' _ "${crate%%:*}" || return 1
       done
       ls -l "$D/scratch/E059/target/release/kmers" "$D/scratch/E062/target/release/seqtools"
@@ -327,10 +334,10 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
         [ -s "$D/$site/contigs.fna.gz" ] || gcloud storage cp "$B/binner/datasets/$site/contigs.fna.gz" \
           "$D/$site/" > /dev/null 2>&1 || return 1
         mkdir -p "scratch/E059/$site" "scratch/E062/$site"
-        [ -s "scratch/E059/$site/kmers.u32" ] || scratch/E059/target/release/kmers \
+        [ -s "scratch/E059/$site/kmers.u32" ] || lim scratch/E059/target/release/kmers \
           "$D/$site/contigs.fna.gz" 1000 "scratch/E059/$site/kmers" || return 1
       done
-      [ -s "scratch/E062/$DS/kmers500.u16" ] || scratch/E062/target/release/seqtools kmers \
+      [ -s "scratch/E062/$DS/kmers500.u16" ] || lim scratch/E062/target/release/seqtools kmers \
         "$D/$DS/contigs.fna.gz" 500 1000 "scratch/E062/$DS/kmers500" || return 1
       ls -l scratch/E059/*/kmers.u32 scratch/E062/$DS/kmers500.u16
     }
@@ -343,25 +350,25 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       # Perfect bins: every contig of a genome in that genome's bin (the harness splits by sample).
       awk -F'\t' 'NR > 1 && $2 != "" {print $1 "\t" $2}' "$D/$DS/truth.tsv" > "$D/out/oracle.tsv" || return 1
       fetch_run E064-oracle && return 0
-      pixi run binbench eval --dataset "$DS" --bins "$D/out/oracle.tsv" --label E064-oracle || return 1
+      lim pixi run binbench eval --dataset "$DS" --bins "$D/out/oracle.tsv" --label E064-oracle || return 1
       log_run E064-oracle
     }
     arms() {
-      "$PY" $E63/final63.py $DS frozen-d041 --fusion d0 --alpha-composition 0 || return 1
-      "$PY" $E63/final63.py $DS frozen-nonlearned --fusion union --alpha-composition 0.05 || return 1
-      "$PY" $E63/final63.py $DS frozen-learned --fusion union --alpha-composition 0 \
+      lim "$PY" $E63/final63.py $DS frozen-d041 --fusion d0 --alpha-composition 0 || return 1
+      lim "$PY" $E63/final63.py $DS frozen-nonlearned --fusion union --alpha-composition 0.05 || return 1
+      lim "$PY" $E63/final63.py $DS frozen-learned --fusion union --alpha-composition 0 \
         --recruiter learned --learned-alpha 0.02 || return 1
     }
     r2() {
       local ML="$PWD/.pixi/envs/ml/bin/python"
-      "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 || return 1
-      "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 --linear || return 1
-      "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3 --only gap/agree+typ/0.02 msp/none/0.1 || return 1
-      "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3-linear --only gap/agree+typ/0.02 msp/none/0.1
+      lim "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 || return 1
+      lim "$ML" $E63/r2x.py $DS fu:0.7:d2:0.3 --linear || return 1
+      lim "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3 --only gap/agree+typ/0.02 msp/none/0.1 || return 1
+      lim "$PY" $E63/r2rules.py $DS fu_0.7_d2_0.3-linear --only gap/agree+typ/0.02 msp/none/0.1
     }
     losses() {
-      "$PY" $E64/losses.py $DS E064-default --genomes $E64/marine-genomes.tsv || return 1
-      "$PY" $E64/losses.py $DS E064-sam --genomes $E64/marine-genomes.tsv
+      lim "$PY" $E64/losses.py $DS E064-default --genomes $E64/marine-genomes.tsv || return 1
+      lim "$PY" $E64/losses.py $DS E064-sam --genomes $E64/marine-genomes.tsv
     }
     human() {
       gcloud storage cp -r "$OUT/human/runs/*" "$BINNER_RUNS/" > /dev/null 2>&1 || return 1
@@ -372,7 +379,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
             > /dev/null 2>&1 || return 1
         done
         mkdir -p scratch/E060/gi; ln -sfn "$D/cami2-gastrointestinal/depth-sam.tsv.gz" scratch/E060/gi/
-        "$PY" $E64/losses.py "$site" E063-learned || return 1
+        lim "$PY" $E64/losses.py "$site" E063-learned || return 1
       done
     }
     step tools build_tools
