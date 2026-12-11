@@ -4,6 +4,53 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D043 — 2026-12-10: strain-aware fusion and the learned recruiter join v0's default (E063)
+
+**Decision.**
+- E063 keeps under its pre-registered rule. `configs/default.yaml` becomes
+  E063's configuration (`configs/e063.yaml`): D041's, with
+  `recruit_fusion: union` and `recruit: learned`.
+  - *Offline:* 649 NC over the three dev sites against D041's 632 (GI 188,
+    Oral 244, Skin 217; 694 at ≥ 2 kb), with purity up on every site
+    (0.9815, 0.9570, 0.9613).
+  - *End to end:* logged runs on the Mac reproduce it (E063's note).
+- The learned recruiter replaces the likelihood recruiter's decision. It
+  beats the same configuration with R1 by +9 (+1, +5, +3; the rule asked
+  ≥ 5), with purity level. The likelihood recruiter stays as its gate and as
+  the fusion test, and `recruit: likelihood` stays available.
+- AGENTS.md's promotion rule holds: it wins NC overall and every site
+  gains.
+
+**Why.**
+- *Fusion was wrong in both directions.* It refused 14–25 Mb of genuine
+  pieces per design site over one shared marker family, and on Skin it
+  merged about 7 Mb of other strains that plain depth could not separate.
+  Fusion by recruitment, with the EM depth deciding E062's remaining
+  pairs, raises the precision of the added bp to 0.90–0.95, from
+  0.66–0.87.
+- *A discriminative classifier of the run's own bins chooses better than
+  the generative models,* once those models can veto. Its gain needs no
+  network depth (D042).
+
+**Alternatives considered.**
+- *The non-learned E063 configuration* (union fusion, R1 with a 4-mer
+  gate): +8, and simpler, but 9 NC behind.
+- *Grouped calibration by depth support:* −1 to −2 on the design sites.
+- *E062's network in PyTorch:* the same NC, worse calibration, 4–5 times the
+  training time and a framework in `src` (D042).
+
+**Caveats.**
+- Every setting was chosen on three human CAMI II sites; Skin was the only
+  holdout.
+- The learned recruiter trains per run: 2–8 min on GI and Skin on the Mac,
+  about 30 on Oral while it swapped.
+- Fusion by recruitment is relative. A genome represented only by one
+  background component goes to the bin that explains most of it, if one
+  does.
+
+**Revisit** on a more diverse dev site (plan.md target 8), where depth and
+composition behave differently, and at M3's milestone run.
+
 ## D042 — 2026-12-10: the learned recruiter enters v0 as a numpy softmax regression; PyTorch stays out of `src`
 
 **Decision.**
