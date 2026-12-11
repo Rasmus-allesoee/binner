@@ -203,12 +203,18 @@ for row in r["timings"]:
     case " $STEPS " in *" r2 "*) envs="$envs ml" ;; esac
     for env in $envs; do pixi install --frozen -e "$env" > /dev/null || fail "pixi install $env" 2; done
     PY="$PWD/.pixi/envs/default/bin/python"
+    MARINE=0  # the marine runs and depth are needed by the runs and by these steps only
+    [ "$MODE" = runs ] && MARINE=1
+    for st in oracle s4 arms ceiling r2 losses; do case " $STEPS " in *" $st "*) MARINE=1 ;; esac; done
     echo "[$(stamp)] inputs"
     mkdir -p "$D/$DS"
-    for f in contigs.fna.gz truth.tsv prepare.json depth-sam.tsv.gz split_depth.json; do
+    files="contigs.fna.gz"; dirs="setup"
+    [ "$MARINE" = 1 ] && files="$files truth.tsv prepare.json depth-sam.tsv.gz split_depth.json" \
+      && dirs="$dirs split_depth"
+    for f in $files; do
       [ -s "$D/$DS/$f" ] || gcloud storage cp "$DSB/$f" "$D/$DS/" > /dev/null 2>&1 || fail "fetch $f" 3
     done
-    for f in split_depth setup; do
+    for f in $dirs; do
       [ -d "$D/$DS/$f" ] || gcloud storage cp -r "$DSB/$f" "$D/$DS/" > /dev/null 2>&1 || fail "fetch $f" 3
     done
     gcloud storage cp "$B/binner/refs/semibin2-marker.hmm" "$D/" > /dev/null 2>&1 || fail "refs" 3
@@ -279,7 +285,7 @@ sys.stdout.write(rows[-1])' "$BINNER_RESULTS/runs.jsonl" "$label" > "$D/logs/$la
       v0_run E064-sam configs/e053.yaml "$(nproc)" || echo "FAIL: E064-sam"
       v0_run E064-default configs/default.yaml "$(nproc)" || echo "FAIL: E064-default"
       semibin2_lane > "$D/logs/lane-semibin2.log" 2>&1 & SBPID=$!
-    else
+    elif [ "$MARINE" = 1 ]; then
       fetch_run E064-sam || fail "no E064-sam run" 4
       fetch_run E064-default || fail "no E064-default run" 4
     fi
