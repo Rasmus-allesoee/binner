@@ -800,8 +800,8 @@ def prepare_site(
 def gcs_cp(src: str, dest: str, *, recursive: bool = False) -> None:
     """Copy to or from Cloud Storage with gcloud, three attempts (a local copy in tests).
 
-    An interrupted upload creates no object, so a retry is safe (E064: a snap refresh
-    killed gcloud mid-upload).
+    An interrupted upload creates no object, so a retry is safe (E064: gcloud was killed
+    mid-upload when the VM's user systemd manager stopped).
     """
     cmd = ["gcloud", "storage", "cp", *(["--recursive"] if recursive else []), src, dest]
     for attempt in range(1, 4):

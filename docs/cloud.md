@@ -57,6 +57,11 @@ costs $1.26/hour.
   - It takes no GPUs.
 - **First job.** It installs pixi and the job's environments on the new boot disk,
   a few minutes once.
+- **Lingering (found 2026-12-11).** The job runner turns on systemd lingering for the
+  job user. Without it, an SSH session (`gcp.sh log`, `gcp.sh ssh`) started the user's
+  systemd manager, the job's snap commands (`gcloud` is a snap) ran in its scopes, and
+  when the last session closed the manager stopped and killed them. That cut off a 5 GB
+  read upload in E064's first full job A.
 - **The quota counts both VMs.** The 32-vCPU quota covers both, so run one at a time.
 - **CAMI's PUBLISSO archive from this VM:** about 25 MB/s per stream and about
   77 MB/s with four streams at once (measured 2026-12-11).

@@ -61,8 +61,6 @@ SAMPLER=$!
 
 case "$MODE" in
   prep)
-    sudo -n journalctl -b -1 --no-pager 2> /dev/null | grep -i -E "snapd.*(refresh|auto)|SIGTERM" \
-      | tail -n 8  # why the last attempt's gcloud died (the previous boot's journal)
     pixi install --frozen -e prep > /dev/null || fail "pixi install prep" 2
     echo "[$(stamp)] prepare marine"
     pixi run -e prep binbench prepare --site marine --upload --mirror-reads \
@@ -125,7 +123,8 @@ for row in r["timings"]:
         echo "slice: $(( $(wc -l < "$W/slice.fq") / 8 )) pairs in $sec s; $(tail -n 2 "$D/logs/memory.log" | head -n 1)"
         grep -h '^Mapping:' "$W/S0-M$M.map.log" | tr -s ' '
         gcloud storage cp "$W/S0-M$M.map.log" "$W/S0-M$M.json" "$OUT/$DS/slice/" > /dev/null 2>&1
-        projected=$(python3 -c "print(round($sec * $PAIRS_M * 10 / 60))")
+        map_sec=$(awk '/^Mapping:/ {print $2}' "$W/S0-M$M.map.log")  # strobealign's own timing
+        projected=$(python3 -c "print(round(${map_sec:-$sec} * $PAIRS_M * 10 / 60))")
         echo "projected mapping: $projected min for ten samples (budget $MAP_BUDGET_MIN)"
         rm -f "$W/slice.fq" "$W"/S0-M$M.*
         [ "$projected" -le "$MAP_BUDGET_MIN" ] || fail "projected mapping $projected min > $MAP_BUDGET_MIN" 7
