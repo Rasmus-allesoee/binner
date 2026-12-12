@@ -35,8 +35,9 @@ def nc_copies(s: C.Site, truth, bins: dict) -> tuple[dict, set]:
         min_contig_bp=proto.get("min_contig_bp", 0),
         secondary_min_contig_bp=proto.get("secondary_min_contig_bp"))  # fmt: skip
     h, h2 = summary(head), summary(second)
-    codes: dict[str, int] = {}
-    b = np.array([codes.setdefault(bins[c], len(codes)) if c in bins else -1 for c in s.ids])
+    codes: dict[tuple, int] = {}  # a bin is split by sample, as the harness does
+    b = np.array([codes.setdefault((bins[c], k), len(codes)) if c in bins else -1
+                  for c, k in zip(s.ids, s.sample.tolist(), strict=True)])  # fmt: skip
     use = b >= 0
     k, n = len(s.copy_sample), s.length[use].astype(np.float64)
     tot = np.bincount(b[use], n, len(codes))
