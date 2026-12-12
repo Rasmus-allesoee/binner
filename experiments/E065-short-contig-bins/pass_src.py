@@ -8,6 +8,8 @@ With CLASSES=DIR in the environment, the pieces' depth comes from one EM per sam
 pieces, on the samples' saved read classes (`pooled.py`'s `depth_from_classes`), instead of
 the depth table.
 
+With ALONE=1 the pass ignores the run's bins, bins every piece and writes the pooled bins only.
+
 Usage: python pass_src.py SITE BASE_LABEL CONFIG OUT [KEY=VALUE ...]
 OUT gets `bins.tsv`, `new-bins.tsv`, `pooled-selection.tsv` and `stats.json`.
 """
@@ -39,7 +41,9 @@ def main(site: str, base: str, config: str, out: str, *keys: str) -> None:
     cfg = Config.from_yaml(C.ROOT / "configs" / f"{config}.yaml")
     changes = {k: yaml.safe_load(v) for k, v in (x.split("=", 1) for x in keys)}
     cfg = replace(cfg, **({"pooled": "residual"} | changes))
-    bins = read_bins(runs_dir() / logged(site, base) / "binner" / "bins.tsv")
+    bins = {}
+    if not os.environ.get("ALONE"):
+        bins = read_bins(runs_dir() / logged(site, base) / "binner" / "bins.tsv")
     timings: dict[str, float] = {}
     if os.environ.get("CLASSES"):
         folder = Path(os.environ["CLASSES"])

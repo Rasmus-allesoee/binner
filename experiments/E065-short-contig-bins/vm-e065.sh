@@ -15,7 +15,8 @@
 #   pass:SITE:CONFIG:NAME[:KEY=VALUE,...]   pass_src.py (the pooled pass of src/binner on
 #                      the default's logged run) with the config keys changed as given,
 #                      scored and logged as E065-NAME, then gains.py; a NAME ending in
-#                      `-em` takes the pieces' depth from the saved read classes
+#                      `-em` takes the pieces' depth from the saved read classes, and one
+#                      starting with `alone` bins every piece without the run's bins
 #   link               diagnose_marine.py (marine's positions: real coverage, perfect
 #                      overlap linking)
 #   run:SITE:CONFIG:LABEL   `binbench run` of configs/CONFIG.yaml with the `sam` depth; its
@@ -162,7 +163,7 @@ pass() {  # site config name keys
   inputs "$1" && refs && base_bins "$1" || return 1
   local out="$D/out/$3-$1" folder=""
   case "$3" in *-em) classes "$1" || return 1; folder="$D/classes/$1" ;; esac
-  CLASSES="$folder" timeout "$(( $(left) - 10 ))m" "$PY" $E/pass_src.py "cami2-$1" "$(base_label "$1")" "$2" "$out" \
+  ALONE="$(case "$3" in alone*) echo 1 ;; esac)" CLASSES="$folder" timeout "$(( $(left) - 10 ))m" "$PY" $E/pass_src.py "cami2-$1" "$(base_label "$1")" "$2" "$out" \
     ${4//,/ } || return 1
   gcloud storage cp "$out"/*.tsv "$out/stats.json" "$OUT/cami2-$1/E065-$3/" > /dev/null 2>&1
   pixi run binbench eval --dataset "cami2-$1" --bins "$out/bins.tsv" --label "E065-$3" || return 1

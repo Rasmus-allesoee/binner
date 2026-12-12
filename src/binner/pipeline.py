@@ -99,7 +99,7 @@ RECRUIT_KEYS = (
     "recruit_learned_alpha",
 )
 RECRUIT_MODES = ("off", "likelihood", "learned")
-POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_max_binned", "pooled_min_contigs")
+POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_max_binned", "pooled_single_min_bp")
 POOLED_MODES = ("off", "residual")
 METHOD_KEYS = {
     "baseline-hdbscan": (
@@ -206,7 +206,7 @@ class Config:
     pooled: str = "off"  # E065: off | residual (a pass over cross-sample pieces, multi-split)
     pooled_min_overlap: int = 31  # bp of exact overlap that can link two contigs
     pooled_max_binned: float = 0.5  # pieces with at least this share of bp binned are left out
-    pooled_min_contigs: int = 1  # contigs a piece needs to enter the graph (others: recruits)
+    pooled_single_min_bp: int = 0  # a piece of one contig enters the graph from this length
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -258,8 +258,8 @@ class Config:
             raise ValueError("pooled links the samples of a multi-split input; set multisplit")
         if self.pooled_min_overlap < 31 or not 0 < self.pooled_max_binned <= 1:
             raise ValueError("pooled_min_overlap >= 31 and pooled_max_binned in (0, 1]")
-        if self.pooled_min_contigs < 1:
-            raise ValueError("pooled_min_contigs must be at least 1")
+        if self.pooled_single_min_bp < 0:
+            raise ValueError("pooled_single_min_bp must be >= 0")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -714,8 +714,10 @@ def _pooled(contigs_path, depth_path, binning, config: Config, timings: dict, *,
     depth = DepthTable(names, table.samples, values)
     del table
     seqs = link.sequences(contigs, pieces, chosen)
-    several = np.bincount(pieces.piece)[chosen] >= config.pooled_min_contigs
-    long_ = several & (pieces.span[chosen] >= config.min_contig_length)
+    # A piece of one contig carries no evidence from other samples, only its length.
+    span = pieces.span[chosen]
+    linked = np.bincount(pieces.piece)[chosen] > 1
+    long_ = (span >= config.min_contig_length) & (linked | (span >= config.pooled_single_min_bp))
     split = {k: ([names[i] for i in np.flatnonzero(m)], [seqs[i] for i in np.flatnonzero(m)])
              for k, m in (("long", long_), ("short", ~long_))}  # fmt: skip
     del seqs, contigs.seq
@@ -723,7 +725,7 @@ def _pooled(contigs_path, depth_path, binning, config: Config, timings: dict, *,
     inner: dict[str, float] = {}
     found, inner_stats, artifacts = _v0(
         *split["long"],
-        pieces.span[chosen][long_],
+        span[long_],
         depth,
         replace(config, pooled="off", multisplit="off"),
         inner,
