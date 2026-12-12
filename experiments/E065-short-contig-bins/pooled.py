@@ -8,7 +8,10 @@ treats the pieces as one assembly:
 2. A piece's depth in a sample is the bases its contigs got from that sample over its own
    length (plain columns: tied reads split over all contigs, so the sum over a locus is the
    locus's). The per-assembly EM columns are length-weighted means over its contigs, each
-   assembly giving its own estimate.
+   assembly giving its own estimate. With `--classes DIR` (the samples' saved
+   equivalence classes, `S<n>.classes.tsv.gz`), both columns are made again over the
+   pieces instead: tied placements on one piece count once, plain splits a read over the
+   tied pieces, and one EM per sample runs over all pieces (`binner.depth`).
 3. v0 (configs/<CONFIG>.yaml) bins the pieces as a single sample.
 4. Every contig of a binned piece that the run left unbinned joins that bin, `pooled_<n>`.
    The harness splits the bin by sample, as for any multi-split binning.
@@ -26,14 +29,57 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from numba import njit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common65 as C  # noqa: E402
 from residual import logged  # noqa: E402
 
 from binbench.datasets import load_registry, runs_dir  # noqa: E402
+from binner.depth import Classes, depth_columns, read_classes  # noqa: E402
 from binner.io import read_bins, write_bins  # noqa: E402
 from binner.pipeline import Config, run  # noqa: E402
+
+
+@njit(cache=True)
+def unique_placements(start, c1, c2):
+    """Each class's distinct (c1, c2) placements, in place; returns the new starts."""
+    new = np.zeros_like(start)
+    w = 0
+    for k in range(len(start) - 1):
+        first = w
+        for j in range(start[k], start[k + 1]):
+            a, b = c1[j], c2[j]
+            for t in range(first, w):
+                if c1[t] == a and c2[t] == b:
+                    break
+            else:
+                c1[w], c2[w] = a, b
+                w += 1
+        new[k + 1] = w
+    return new
+
+
+def depth_from_classes(folder: Path, names: list, ids: list, length, piece, span) -> np.ndarray:
+    """Plain and EM depth of every piece, from each sample's classes over the contigs."""
+    half = len(names) // 2
+    table = np.empty((len(span), len(names)))
+    labels = [f"P{i}" for i in range(len(span))]
+    for c, name in enumerate(names[:half]):
+        got = read_classes(folder / f"{name}.classes.tsv.gz", ids, length.astype(np.int64), "C")
+        c1, c2 = piece[got.c1].astype(np.int32), piece[got.c2].astype(np.int32)
+        start = unique_placements(got.start, c1, c2)
+        one = np.zeros(len(span), dtype=np.int32)
+        pooled = Classes(labels, span.astype(np.int64), one, got.bases, start,
+                         c1[: start[-1]], c2[: start[-1]])  # fmt: skip
+        d = depth_columns(pooled)
+        table[:, c], table[:, half + c] = d.plain, d.asm_em
+        print(
+            f"  {name}: {len(got.bases)} classes, {len(got.c1)} placements on contigs, "
+            f"{start[-1]} on pieces, EM {d.stats['iterations']} iterations",
+            flush=True,
+        )
+    return table
 
 
 def main() -> None:
@@ -45,6 +91,7 @@ def main() -> None:
     p.add_argument("out", type=Path)
     p.add_argument("--max-binned", type=float, default=0.5)
     p.add_argument("--min-contigs", type=int, default=1)
+    p.add_argument("--classes", type=Path)
     p.add_argument("--threads", type=int, default=os.cpu_count())
     a = p.parse_args()
     ds = load_registry()[a.site]
@@ -74,9 +121,12 @@ def main() -> None:
         raise SystemExit("the depth table and the linker's contigs differ in order")
     half = len(names) // 2
     table = np.empty((k, len(names)))
-    for c in range(len(names)):
-        over = span if c < half else total
-        table[:, c] = np.bincount(piece, length * depth[:, c], k) / over
+    if a.classes:
+        table = depth_from_classes(a.classes, names, ids, length, piece, span)
+    else:
+        for c in range(len(names)):
+            over = span if c < half else total
+            table[:, c] = np.bincount(piece, length * depth[:, c], k) / over
     del depth, dep_ids
     readable, long_ = span >= config.read_floor(), span >= config.min_contig_length
     print(f"{a.site}: {k} pieces, {int(readable.sum())} of at least {config.read_floor()} bp; "

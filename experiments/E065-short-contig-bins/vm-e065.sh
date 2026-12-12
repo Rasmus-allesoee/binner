@@ -8,8 +8,9 @@
 #                      oracle)
 #   linker:SITE[:MIN]  the linker (linker/, Rust) on cami2-SITE at a minimum overlap of MIN
 #                      (default 31), then link_eval.py (truth)
-#   pooled:SITE:CONFIG:NAME[:MIN]   pooled.py on those pieces and the default's logged run,
-#                      scored and logged with `binbench eval` as E065-NAME, then gains.py
+#   pooled:SITE:CONFIG:NAME[:MIN[:em]]   pooled.py on those pieces and the default's logged
+#                      run, scored and logged with `binbench eval` as E065-NAME, then
+#                      gains.py; with `em`, depth over pieces from the saved read classes
 #   link               diagnose_marine.py (marine's positions: real coverage, perfect
 #                      overlap linking)
 #   run:SITE:CONFIG:LABEL   `binbench run` of configs/CONFIG.yaml with the `sam` depth; its
@@ -132,10 +133,19 @@ linker() {  # site [min overlap]; sets PIECES
   "$D/target/release/linker" "$D/cami2-$1/contigs.fna.gz" C "$min" "$PIECES" || return 1
   "$PY" $E/link_eval.py "cami2-$1" "$PIECES"
 }
-pooled() {  # site config name [min overlap]
+classes() {  # site: the samples' equivalence classes (E060, E064)
+  local src="$B/binner/runs/E060/cami2-$1/samples"
+  [ "$1" = marine ] && src="$B/binner/runs/E064/cami2-marine/samples"
+  mkdir -p "$D/classes/$1"
+  ls "$D/classes/$1"/*.gz > /dev/null 2>&1 \
+    || gcloud storage cp "$src/*.classes.tsv.gz" "$D/classes/$1/" > /dev/null 2>&1
+}
+pooled() {  # site config name [min overlap [em]]
   linker "$1" "${4:-31}" && refs && base_bins "$1" || return 1
-  local out="$D/out/$3-$1"
-  timeout "$(( $(left) - 10 ))m" "$PY" $E/pooled.py "cami2-$1" "$(base_label "$1")" "$2" "$PIECES" "$out" || return 1
+  local out="$D/out/$3-$1" extra=()
+  if [ "${5:-}" = em ]; then classes "$1" || return 1; extra=(--classes "$D/classes/$1"); fi
+  timeout "$(( $(left) - 10 ))m" "$PY" $E/pooled.py "cami2-$1" "$(base_label "$1")" "$2" \
+    "$PIECES" "$out" ${extra[@]+"${extra[@]}"} || return 1
   gcloud storage cp "$out/bins.tsv" "$out/new-bins.tsv" "$out/pass/selection.tsv" "$out/pass/run.json" \
     "$OUT/cami2-$1/E065-$3/" > /dev/null 2>&1
   pixi run binbench eval --dataset "cami2-$1" --bins "$out/bins.tsv" --label "E065-$3" || return 1
@@ -156,7 +166,7 @@ link() {
 
 for st in "$@"; do
   [ "$(left)" -gt 15 ] || { echo "no time left for $st"; continue; }
-  IFS=: read -r name a b c d <<< "$st"
+  IFS=: read -r name a b c d e <<< "$st"
   log="$D/logs/step-${st//:/-}.log"
   echo "[$(stamp)] step $st"
   case "$name" in
@@ -164,7 +174,7 @@ for st in "$@"; do
     link) link > "$log" 2>&1 ;;
     run) run_config "$a" "$b" "$c" > "$log" 2>&1 ;;
     linker) linker "$a" "$b" > "$log" 2>&1 ;;
-    pooled) pooled "$a" "$b" "$c" "$d" > "$log" 2>&1 ;;
+    pooled) pooled "$a" "$b" "$c" "$d" "$e" > "$log" 2>&1 ;;
     residual) residual "$a" "$b" "$c" > "$log" 2>&1 ;;
     *) echo "unknown step $st" > "$log"; false ;;
   esac
