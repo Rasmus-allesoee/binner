@@ -60,24 +60,36 @@ them. E065 asks:
 
 Read from the truth and `sam` depth tables before writing the rule, so the
 rule is written with this knowledge. No binning run was made.
-- *Real coverage of each genome copy:* with mean depth d over a copy's
-  contigs in its own sample (the per-assembly EM column), Lander and
-  Waterman give the true coverage c from d = c / (1 − e^−c), and the
-  covered share of the real genome 1 − e^−c. This is an estimate; marine's
-  reference genomes check it below.
-- *The sub-500 bp class is mostly not real.* Best copy per genome:
+- *Real coverage of each genome copy.* A gold-standard assembly cuts a genome
+  where its coverage ends, so a copy's mean contig length gives its coverage
+  (Lander and Waterman: F(e^a − 1)/a for fragments of F = 270 bp at fragment
+  coverage a), and 1 − e^−a is the share of the real genome that was
+  sequenced at all. Marine's reference genomes check this below.
+  - *Correction (2026-12-12, before any binning run).* The note's first
+    version used the depth of the copy's contigs instead and counted 8 (GI)
+    and 64 (Oral) genomes of the sub-500 bp class as 90% covered. That was
+    wrong: near-identical strains share their reads, which inflates their
+    depth. Contig lengths do not depend on mapping.
+- *No genome that needs contigs under 500 bp was ever nearly complete.* Best
+  copy per genome, all genomes of the class (recovered or not):
 
-  | Class | Site | Genomes | Median coverage | ≥ 90% of the genome assembled |
-  | --- | --- | ---: | ---: | ---: |
-  | Needs contigs < 500 bp | GI | 36 | 1.5x | 8 |
-  | Needs contigs < 500 bp | Oral | 346 | 1.3x | 64 |
-  | Reachable from 500 bp | GI | 16 | 3.5x | 12 |
-  | Reachable from 500 bp | Oral | 74 | 3.1x | 60 |
+  | Class | Site | Genomes | Median coverage | Median share sequenced | ≥ 90% sequenced |
+  | --- | --- | ---: | ---: | ---: | ---: |
+  | Needs contigs < 500 bp | GI | 36 | 1.3x | 68% | **0** |
+  | | Oral | 346 | 1.3x | 68% | **0** |
+  | | Skin | 170 | 1.2x | 65% | **0** |
+  | Reachable from 500 bp | GI | 16 | 3.2x | 94% | 15 |
+  | | Oral | 74 | 2.9x | 93% | 73 |
+  | | Skin | 21 | 2.9x | 92% | 20 |
 
-  (Counts here are over all genomes, before asking what v0 recovers.)
+  This is close to a mathematical identity. A genome's contigs ≥ 500 bp hold
+  90% of its assembled bp from about 2.8x, where 92% of it is covered. Below
+  that, the assembly misses too much of the genome for any real MAG to be
+  near-complete.
 - *Cross-sample bridging has little to work with on the human sites.* Most
-  of these genomes are in one sample. Only 2 (GI) and 25 (Oral) have their
-  best copy under 3x and reach 3x when their copies are summed.
+  of these genomes are in one sample (the median is one copy). By the first,
+  depth-based estimate, only 2 (GI) and 25 (Oral) have their best copy under
+  3x and reach 3x when their copies are summed.
 
 ## Plan
 
@@ -85,17 +97,24 @@ rule is written with this knowledge. No binning run was made.
 
 1. **Real coverage**, per copy and class, on all four sites, checked on
    marine against its reference genomes' lengths and the mapping positions.
-2. **kNN same-genome share** in v0's features (10 plain and 10 EM depth
-   columns, 4-mers), per sample, for contigs of 150–499 bp, 500–999 bp,
-   1–2.5 kb and longer, when the graph's floor is 150 bp, 500 bp or 1 kb,
-   by coverage band.
+2. **The neighbour oracle.** In v0's features (10 plain and 10 EM depth
+   columns, 4-mers), the share of each contig's 10 nearest neighbours in its
+   sample that come from the same genome, for graph floors of 150 bp, 500 bp
+   and 1 kb, by length and real coverage. Then each contig takes the
+   majority *true* label of its nearest neighbours. This bounds graph
+   clustering.
 3. **The genome-model oracle.** Every genome copy gets a perfect model from
    its own contigs (truth labels, five folds, so no contig is scored by a
    model that saw it): mean depth per column, and composition as Markov
    chains of order 3 to 7 with back-off. Every contig goes to the sample's
-   most likely model. Its NC, scored by the harness, bounds what *any*
-   method can do with these features, because no truth-free method has
-   better models than these.
+   most likely model. This bounds genome models (EM, k-means, recruiters).
+   - In both oracles, contigs ≥ 5 kb get their true genome, and the bins
+     are scored like the harness's. The gate below uses the better oracle.
+   - *Added after a first look at GI:* the neighbour oracle. The note first
+     called the genome-model oracle an upper bound for any method. It is
+     not: neighbours were purer (0.86) than the models' assignments (0.80)
+     at 500–999 bp. Strains share reads locus by locus, so one genome's
+     contigs do not share one depth profile.
 4. **Perfect overlap linking** (marine, positions): how much longer would
    the pieces be if contigs of all ten samples were merged where they
    overlap?
@@ -108,7 +127,7 @@ rule is written with this knowledge. No binning run was made.
 - **Longer k-mers in the genome models** of the recruiter (Scimm's idea).
 - **Recruitment below 500 bp.**
 - **Overlap linking**, only if marine's ceiling shows it matters.
-- **A learned fragment encoder** only where the genome-model oracle works
+- **A learned fragment encoder** only where an oracle works
   but raw-feature neighbours do not. If perfect models of these inputs
   fail, an encoder of the same inputs cannot help (E059).
 
@@ -120,7 +139,7 @@ Against the default (D043): 595 NC on the suite (GI 188
 designed on GI and Oral. Marine is scored once, with the frozen choice.
 
 - **Gate per length band.** Truth-free arms for a band are built only if the
-  genome-model oracle from that band's floor makes at least **10** more
+  better of the two oracles from that band's floor makes at least **10** more
   genomes NC on GI and Oral together than from the next floor up.
 - **Keep:** the frozen choice gains **≥ 10 NC** on the suite, loses at most 2
   on any suite site, lowers no site's bp-weighted purity by more than 0.01,
