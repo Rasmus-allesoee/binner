@@ -45,9 +45,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   separate strains better.
 
 **Alternatives considered.**
-- *v0's graph from 500 bp (G500):* +3 on GI (won 7, lost 4), all real, and it
-  adds to the pooled pass (193 joined). Not taken: it multiplies the graph
-  time by three to four, 9–10 hours on marine. G500_TEXT
+- *v0's graph from 500 bp (G500):* +3 on GI (won 7, lost 4) but −5 on Oral
+  (won 2, lost 7). It was left out before Oral's result was in, on cost: it
+  multiplies the graph time by three to four, 9–10 hours on marine.
 - *A second per-sample pass over the contigs left unbinned, without links:*
   nothing on GI.
 - *Filling gaps only:* 189 and 250, against 190 and 253 joined.

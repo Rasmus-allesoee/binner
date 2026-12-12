@@ -279,7 +279,7 @@ breakdowns: `gains.py`.
 | The virtual co-assembly alone (2.5 kb) | `E065-alone2500` | 170 | 211 | Oral 11/44 | 0.9882, 0.9764 |
 | **Joined by marker quality (2.5 kb)** | offline | **190** | **253** | 2/0; 9/0 | 0.9813, 0.9526 |
 | Residual pass, no links, from 500 bp | `E065-residual` | 188 | not run | 0/0 | 0.9803 |
-| G500: graph, pool and selection from 500 bp | `E065-g500` | 191 | G500_ORAL | 7/4; G500_WL | 0.9802, G500_P |
+| G500: graph, pool and selection from 500 bp | `E065-g500` | 191 | 239 | 7/4; 2/7 | 0.9802, 0.9527 |
 
 - *The links make the gain, not the second pass.* The residual pass gives
   v0 the same second chance on the contigs it left unbinned, per sample and
@@ -308,8 +308,11 @@ breakdowns: `gains.py`.
 - *An EM over all pieces* (instead of averaging the per-assembly EM columns)
   was started and stopped: about 8 minutes per Oral sample on one thread,
   and it needs the read classes beside the depth table.
-- *G500 adds to the pooled pass on GI* (joined, 193), all of it real genomes,
-  but costs three to four times the default's graph time.
+- *G500 does not hold up.* It gains 3 on GI (193 joined with the pooled pass),
+  but loses 5 on Oral, so −2 over the design sites, at three to four times
+  the default's graph time. Oral's result came in after the freeze below. On
+  contigs ≥ 2 kb alone it gains on Oral (278 against 264), so the loss
+  comes with the short contigs; why was not examined.
 
 ### The frozen choice (2026-12-12, before marine was scored)
 

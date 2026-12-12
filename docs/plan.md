@@ -438,8 +438,8 @@ first:**
    - *Result:* 742 NC on the suite against 595 (GI 190, Oral 253, marine 299
      against 163), purity within 0.0044 or better, no genome lost. It is the
      default.
-   - *Measured but not taken:* v0's graph from 500 bp (+3 on GI, three to
-     four times the graph time).
+   - *Measured and dropped:* v0's graph from 500 bp (+3 on GI, −5 on Oral, at
+     three to four times the graph time).
 10. **The virtual co-assembly on real assemblies (E066, next).**
     - *Why:* gold-standard contigs have no errors. In simulation, one wrong
       base per 10 kb cuts linked pieces from 316 kb to 8 kb, and one per kb
