@@ -266,33 +266,61 @@ no two of them (nor the contig itself) may come from one sample.
 ### Truth-free arms on GI and Oral
 
 Every arm adds to or replaces the default's logged bins (GI 188, Oral 244).
-Won and lost are genomes; "real" ones have a recovered copy that holds 90%
-of the whole genome in one sample, "whole across samples" ones do when their
-recovered copies are put together (`gains.py`).
+Won and lost are genomes. Runs: `results/runs.jsonl`, labels `E065-*`;
+breakdowns: `gains.py`.
 
-| Arm | GI | Oral | Won / lost (GI, Oral) | Purity (GI, Oral) | Pooled graph's nodes |
-| --- | ---: | ---: | --- | --- | ---: |
-| Default (D043) | 188 | 244 | | 0.9815, 0.9570 | |
-| **Pooled pass**, every piece ≥ 1 kb | 190 | 250 | 2/0, 6/0 | 0.9808, 0.9569 | 37,934; 284,010 |
-| Pooled pass, linked pieces only | 189 | 248 | 1/0, 4/0 | 0.9813, 0.9567 | 3,132; 23,983 |
-| **Pooled pass, single contigs from 2.5 kb** | 189 | 250 | 1/0, 6/0 | 0.9807, 0.9514 | 11,022; 62,568 |
-| Residual pass (no links), from 500 bp | 188 | RESIDUAL_ORAL | 0/0, RESIDUAL_WL | 0.9803, RESIDUAL_P | |
-| G500: graph, pool and selection from 500 bp | 191 | G500_ORAL | 7/4, G500_WL | 0.9802, G500_P | |
+| Arm | Label | GI | Oral | Won / lost (GI; Oral) | Purity (GI, Oral) |
+| --- | --- | ---: | ---: | --- | --- |
+| Default (D043) | `E063-learned` | 188 | 244 | | 0.9815, 0.9570 |
+| Gap filling, every piece ≥ 1 kb in the pooled graph | `E065-pooled` | 190 | 250 | 2/0; 6/0 | 0.9808, 0.9569 |
+| Gap filling, linked pieces only | `E065-multi` | 189 | 248 | 1/0; 4/0 | 0.9813, 0.9567 |
+| Gap filling, single contigs from 2.5 kb | `E065-single2500` | 189 | 250 | 1/0; 6/0 | 0.9807, 0.9514 |
+| Gap filling, single contigs from 5 kb | `E065-single5000` | | 248 | 4/0 | 0.9537 |
+| The virtual co-assembly alone (2.5 kb) | `E065-alone2500` | 170 | 211 | Oral 11/44 | 0.9882, 0.9764 |
+| **Joined by marker quality (2.5 kb)** | offline | **190** | **253** | 2/0; 9/0 | 0.9813, 0.9526 |
+| Residual pass, no links, from 500 bp | `E065-residual` | 188 | not run | 0/0 | 0.9803 |
+| G500: graph, pool and selection from 500 bp | `E065-g500` | 191 | G500_ORAL | 7/4; G500_WL | 0.9802, G500_P |
 
 - *The links make the gain, not the second pass.* The residual pass gives
-  v0 the same second chance on the same unexplained contigs, per sample and
+  v0 the same second chance on the contigs it left unbinned, per sample and
   from 500 bp, but without links: 0 on GI.
-- *What a pooled bin looks like.* Most of Oral's 27 pooled bins hold one
+- *What a pooled bin looks like.* Most of Oral's 27 gap-filling bins hold one
   genome in two to five samples at 0.8–2.6x each, 90–99% complete and
   98–100% pure in every one of them (for example 0.99/1.00 in three samples
-  at 1.0, 1.3 and 1.4x). Oral's NC copies rise from 565 to 599. The
-  headline moves less, because other samples often held the same genome
-  already.
-- *A few pooled bins mix strains* (marker contamination 7–14%). They lower
-  Oral's purity a little and win nothing.
+  at 1.0, 1.3 and 1.4x).
+- *The virtual co-assembly alone beats SemiBin2* on both sites (170 against
+  153, 211 against 156), with one graph of 129,144 nodes on Oral where the
+  per-sample graphs hold 542,000 contigs. It loses Oral's strains (44
+  genomes), whose links are ambiguous, and wins 11 the default misses.
+- *Joining beats filling gaps.* Per sample, a pooled version of a genome is
+  added where the sample's own graph found nothing. It replaces the bins it
+  overlaps if its marker quality (completeness − 5 x contamination) and its
+  size are at least theirs. NC copies rise from 383 to 402 (GI) and from 565
+  to 650 (Oral), and no genome is lost on either site.
+  - 18 settings of the rule give 250–253 on Oral. The plain one is best on
+    both sites.
+  - Completing a kept bin with the pooled version's unbinned contigs loses
+    3 (GI) and 4 (Oral) genomes, and keeping a replaced bin's leftovers
+    changes nothing. Both are left out.
 - *Single contigs fill the graph.* A piece of one contig carries nothing from
   other samples. Letting them in only from 2.5 kb keeps all of Oral's gain
   with a fifth of the nodes (10 minutes instead of 57).
 - *An EM over all pieces* (instead of averaging the per-assembly EM columns)
   was started and stopped: about 8 minutes per Oral sample on one thread,
   and it needs the read classes beside the depth table.
+- *G500 adds to the pooled pass on GI* (joined, 193), all of it real genomes,
+  but costs three to four times the default's graph time.
+
+### The frozen choice (2026-12-12, before marine was scored)
+
+`configs/e065.yaml` at commit `b1dd0b2`: the default with the pooled pass
+(`pooled: joint`, overlaps from 31 bp, single contigs from 2.5 kb), and v0's
+graph floor unchanged at 1 kb.
+- *Why not G500:* its Oral run was still in its last sample after 2 h 20 min,
+  where the whole default takes about 40 minutes on that VM. Marine has 4.4 M
+  contigs ≥ 500 bp and would need 9–10 hours. The choice was made on that cost,
+  without Oral's result. G500 stays a measured candidate.
+- *Marine's pooled pass had run by then, unscored* (job
+  `20261212t211047z-e065-marine`), to check that it scales: 18,057,427
+  contigs linked into 6,054,276 pieces, a graph of 359,632 nodes, 343 pooled
+  bins, 3.5 Gbp of unbinned contigs added, 67 minutes on 16 vCPUs.
