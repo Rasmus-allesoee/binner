@@ -17,6 +17,8 @@
 #                      scored and logged as E065-NAME, then gains.py; a NAME ending in
 #                      `-em` takes the pieces' depth from the saved read classes, and one
 #                      starting with `alone` bins every piece without the run's bins
+#   dry:SITE:CONFIG:NAME   as pass, but the bins are only saved, not scored (the holdout,
+#                      before the choice is frozen); score:SITE:NAME scores them later
 #   link               diagnose_marine.py (marine's positions: real coverage, perfect
 #                      overlap linking)
 #   run:SITE:CONFIG:LABEL   `binbench run` of configs/CONFIG.yaml with the `sam` depth; its
@@ -159,17 +161,24 @@ pooled() {  # site config name [min overlap [em]]
   log_run "$1" "E065-$3"
   compare "$1" "$out/bins.tsv" "$3"
 }
-pass() {  # site config name keys
+dry() {  # site config name keys: the pooled pass, truth-free
   inputs "$1" && refs && base_bins "$1" || return 1
   local out="$D/out/$3-$1" folder=""
   case "$3" in *-em) classes "$1" || return 1; folder="$D/classes/$1" ;; esac
   ALONE="$(case "$3" in alone*) echo 1 ;; esac)" CLASSES="$folder" timeout "$(( $(left) - 10 ))m" "$PY" $E/pass_src.py "cami2-$1" "$(base_label "$1")" "$2" "$out" \
     ${4//,/ } || return 1
   gcloud storage cp "$out"/*.tsv "$out/stats.json" "$OUT/cami2-$1/E065-$3/" > /dev/null 2>&1
-  pixi run binbench eval --dataset "cami2-$1" --bins "$out/bins.tsv" --label "E065-$3" || return 1
-  log_run "$1" "E065-$3"
-  compare "$1" "$out/bins.tsv" "$3"
 }
+score() {  # site name: score saved bins
+  inputs "$1" && base_bins "$1" || return 1
+  local out="$D/out/$2-$1"
+  mkdir -p "$out"
+  [ -s "$out/bins.tsv" ] || get "$OUT/cami2-$1/E065-$2/bins.tsv" "$out/" || return 1
+  pixi run binbench eval --dataset "cami2-$1" --bins "$out/bins.tsv" --label "E065-$2" || return 1
+  log_run "$1" "E065-$2"
+  compare "$1" "$out/bins.tsv" "$2"
+}
+pass() { dry "$@" && score "$1" "$3"; }
 sep() {  # marine's 18 M contigs: neighbours from 500 bp only (from 150 bp would take hours)
   local floors="150 500 1000"; [ "$1" = marine ] && floors="500 1000"
   inputs "$1" && timeout "$(( $(left) - 5 ))m" "$PY" $E/separability.py "cami2-$1" \
@@ -194,6 +203,8 @@ for st in "$@"; do
     linker) linker "$a" "$b" > "$log" 2>&1 ;;
     pooled) pooled "$a" "$b" "$c" "$d" "$e" > "$log" 2>&1 ;;
     pass) pass "$a" "$b" "$c" "$d" > "$log" 2>&1 ;;
+    dry) dry "$a" "$b" "$c" "$d" > "$log" 2>&1 ;;
+    score) score "$a" "$b" > "$log" 2>&1 ;;
     residual) residual "$a" "$b" "$c" > "$log" 2>&1 ;;
     *) echo "unknown step $st" > "$log"; false ;;
   esac
