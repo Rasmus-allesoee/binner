@@ -40,7 +40,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from numba import njit, prange
+from numba import config as numba_config
+from numba import njit, prange, set_num_threads
 
 K = 31
 MASK = np.uint64((1 << (2 * K)) - 1)
@@ -393,10 +394,12 @@ def _layout(order, start, first, near):
     return piece, offset, reverse, span[:count].copy(), conflicts
 
 
-def link(contigs: Contigs, min_overlap: int = K) -> Pieces:
+def link(contigs: Contigs, min_overlap: int = K, threads: int | None = None) -> Pieces:
     """Merge the contigs of all samples into pieces (module docstring)."""
     if min_overlap < K:
         raise ValueError(f"min_overlap must be at least {K}")
+    if threads:
+        set_num_threads(min(threads, numba_config.NUMBA_NUM_THREADS))
     seq, start, sample = contigs.seq, contigs.start, contigs.sample
     n = len(sample)
     key, forward, valid = _end_kmers(seq, start)

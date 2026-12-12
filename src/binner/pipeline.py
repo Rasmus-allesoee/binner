@@ -29,6 +29,13 @@ Two methods:
      a softmax regression of the run's own bins (`binner.learned`) with the likelihood
      test as its gate.
 
+  8. optionally (`pooled`, E065; multi-split inputs), the pooled pass: the contigs of all
+     samples are merged into pieces along unambiguous exact overlaps (`binner.link`), and
+     steps 1-7 run once more on the pieces that the per-sample bins leave unexplained, as
+     one virtual co-assembly. A genome too shallow in every single sample can be whole
+     across them. A pooled bin takes every unbinned contig of its pieces, of any length
+     and any sample.
+
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
   (`binner.taxonomy`). Off by default; its results are reported apart from
@@ -52,7 +59,9 @@ run was reference-assisted); `v0` also writes `candidates.npz` (every
 Leiden labelling, each contig's sample and the extra candidates, from which
 `load_pool` rebuilds the pool for diagnostics), `selection.tsv` (each
 selected bin's source and marker quality) and, with recruitment on, `recruits.tsv`
-(each added contig, its bin and whether it was fused or recruited).
+(each added contig, its bin and whether it was fused or recruited), and with the pooled
+pass `pooled.tsv` (each contig of a pooled bin, its bin and its piece) and
+`pooled-selection.tsv` (the pooled bins' marker quality, over pieces).
 """
 
 from __future__ import annotations
@@ -62,7 +71,7 @@ import json
 import resource
 import sys
 import time
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -71,7 +80,7 @@ import yaml
 from binner import __version__
 from binner.cluster import hdbscan_bins, standardize
 from binner.features import abundance_features, kmer_frequencies
-from binner.io import read_depth, read_fasta, write_bins
+from binner.io import DepthTable, read_depth, read_fasta, write_bins
 
 COMMON_KEYS = ("method", "min_contig_length", "kmer_k", "kmer_pseudocount", "min_bin_bp")
 RECRUIT_KEYS = (
@@ -90,6 +99,8 @@ RECRUIT_KEYS = (
     "recruit_learned_alpha",
 )
 RECRUIT_MODES = ("off", "likelihood", "learned")
+POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_max_binned")
+POOLED_MODES = ("off", "residual")
 METHOD_KEYS = {
     "baseline-hdbscan": (
         *COMMON_KEYS,
@@ -119,6 +130,7 @@ METHOD_KEYS = {
         "multisplit",
         "taxonomy_candidates",
         *RECRUIT_KEYS,
+        *POOLED_KEYS,
     ),
 }
 METHODS = tuple(METHOD_KEYS)
@@ -134,6 +146,7 @@ ADDED_KEYS = {
         "long_groups_tolerances",
         "taxonomy_candidates",
         *RECRUIT_KEYS,
+        *POOLED_KEYS,
     ),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
@@ -190,6 +203,9 @@ class Config:
     recruit_fusion_max_shape_asm: float = 0.3  # union: EM-depth shape limit for d0 pairs
     recruit_composition_alpha: float = 0.0  # E063: 4-mer typicality gate; 0 is off
     recruit_learned_alpha: float = 0.02  # E063: the learned recruiter's false-accept rate
+    pooled: str = "off"  # E065: off | residual (a pass over cross-sample pieces, multi-split)
+    pooled_min_overlap: int = 31  # bp of exact overlap that can link two contigs
+    pooled_max_binned: float = 0.5  # pieces with at least this share of bp binned are left out
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -235,6 +251,12 @@ class Config:
             raise ValueError(f"recruit must be one of {RECRUIT_MODES}, not {self.recruit!r}")
         if self.recruit_min_contig_length > self.min_contig_length:
             raise ValueError("recruit_min_contig_length must be at most min_contig_length")
+        if self.pooled not in POOLED_MODES:
+            raise ValueError(f"pooled must be one of {POOLED_MODES}, not {self.pooled!r}")
+        if self.pooled != "off" and self.multisplit == "off":
+            raise ValueError("pooled links the samples of a multi-split input; set multisplit")
+        if self.pooled_min_overlap < 31 or not 0 < self.pooled_max_binned <= 1:
+            raise ValueError("pooled_min_overlap >= 31 and pooled_max_binned in (0, 1]")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -378,6 +400,11 @@ def _floor(ids, seqs, lengths, depth_path, config: Config, timings: dict):
     return binning, {"samples": n_samples, "bins": len(kept)}, {}
 
 
+def _depth_table(source) -> DepthTable:
+    """The depth table itself, or the one at a path (read when a stage needs it)."""
+    return source if isinstance(source, DepthTable) else read_depth(source)
+
+
 def v0_features(seqs, depth: np.ndarray, config: Config) -> np.ndarray:
     """Log TNF and log(1 + depth), z-scored, block-scaled, depth weighted (float32)."""
     tnf = standardize(np.log(kmer_frequencies(seqs, config.kmer_k, config.kmer_pseudocount)))
@@ -491,7 +518,7 @@ def _v0(
     memory["markers"] = _peak_mb()
 
     t0 = time.perf_counter()
-    depth = read_depth(depth_path)
+    depth = _depth_table(depth_path)
     stats["samples"] = len(depth.samples)
     x = v0_features(seqs, depth.rows(ids), config)
     del depth
@@ -610,7 +637,7 @@ def _v0(
 
         t0 = time.perf_counter()
         all_ids = list(ids) + list(short_ids)
-        table = read_depth(depth_path)
+        table = _depth_table(depth_path)
         depth_all = table.rows(all_ids)
         del table
         samples_all, _ = sample_index(all_ids, None if config.multisplit == "off" else separator)
@@ -653,6 +680,72 @@ def _v0(
         "recruits": recruits,
     }
     return binning, stats, artifacts
+
+
+def _pooled(contigs_path, depth_path, binning, config: Config, timings: dict, *, refs_dir,
+            cache_dir, threads, separator):  # fmt: skip
+    """The pooled pass (E065): v0 on the cross-sample pieces that `binning` leaves unexplained.
+
+    Returns {contig: pooled bin}, the added contigs' lengths, statistics and artifacts.
+    """
+    from binner import link
+
+    t0 = time.perf_counter()
+    contigs = link.read_contigs(contigs_path, separator)
+    pieces = link.link(contigs, config.pooled_min_overlap, threads=threads)
+    length = contigs.length
+    binned = np.fromiter((c in binning for c in contigs.names), dtype=bool, count=len(length))
+    total = np.bincount(pieces.piece, length)
+    taken = np.bincount(pieces.piece, length * binned) / total
+    chosen = np.flatnonzero(
+        (pieces.span >= config.read_floor()) & (taken < config.pooled_max_binned)
+    )
+    stats = {"link": pieces.stats, "pieces_kept": len(chosen),
+             "bp_kept": int(pieces.span[chosen].sum())}  # fmt: skip
+    timings["pooled_link"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    table = read_depth(depth_path)
+    plain = [c for c, name in enumerate(table.samples) if not name.endswith("_asm_em")]
+    values = link.depth(contigs, pieces, table.rows(contigs.names), plain)[chosen]
+    names = [f"P{p}" for p in chosen]
+    depth = DepthTable(names, table.samples, values)
+    del table
+    seqs = link.sequences(contigs, pieces, chosen)
+    long_ = pieces.span[chosen] >= config.min_contig_length
+    split = {k: ([names[i] for i in np.flatnonzero(m)], [seqs[i] for i in np.flatnonzero(m)])
+             for k, m in (("long", long_), ("short", ~long_))}  # fmt: skip
+    del seqs, contigs.seq
+    timings["pooled_inputs"] = time.perf_counter() - t0
+    inner: dict[str, float] = {}
+    found, inner_stats, artifacts = _v0(
+        *split["long"],
+        pieces.span[chosen][long_],
+        depth,
+        replace(config, pooled="off", multisplit="off"),
+        inner,
+        refs_dir=refs_dir,
+        cache_dir=cache_dir,
+        threads=threads,
+        separator=None,
+        short_ids=split["short"][0],
+        short_seqs=split["short"][1],
+    )
+    timings.update((f"pooled_{k}", v) for k, v in inner.items())
+    bin_of = {int(p[1:]): f"pooled_{b.split('_')[1]}" for p, b in found.items()}
+    added = {}
+    lengths = {}
+    piece_of = []
+    for i in np.flatnonzero(~binned):
+        b = bin_of.get(int(pieces.piece[i]))
+        if b is not None:
+            name = contigs.names[i]
+            added[name] = b
+            lengths[name] = int(length[i])
+            piece_of.append((name, b, f"P{pieces.piece[i]}"))
+    stats |= {"bins": len(artifacts["selection"]), "contigs_added": len(added),
+              "bp_added": sum(lengths.values()), "pass": inner_stats}  # fmt: skip
+    selection = [(b.replace("bin_", "pooled_"), x) for b, x in artifacts["selection"]]
+    return added, lengths, stats, {"pooled": piece_of, "pooled_selection": selection}
 
 
 def bin_contigs(
@@ -706,6 +799,15 @@ def bin_contigs(
         )
     length_of = dict(zip(ids, lengths.tolist(), strict=True))
     length_of.update((c, len(x)) for c, x in zip(short_ids, short_seqs, strict=True))
+    if config.method == "v0" and config.pooled != "off" and separator:
+        del seqs, short_seqs
+        added, more, method_stats["pooled"], pooled_artifacts = _pooled(
+            contigs_path, depth_path, binning, config, timings,
+            refs_dir=refs_dir, cache_dir=cache_dir, threads=threads, separator=separator,
+        )  # fmt: skip
+        binning = binning | added
+        length_of.update(more)
+        artifacts.update(pooled_artifacts)
     artifacts.update(ids=ids, lengths=lengths)
     stats = {
         "contigs_total": total,
@@ -721,7 +823,25 @@ def bin_contigs(
     return RunResult(binning, stats, artifacts)
 
 
+def _write_selection(path: Path, selection) -> None:
+    with open(path, "w") as fh:
+        fh.write(
+            "bin_id\tsource\ttrimmed\tcontigs\tsize\tn50\tcompleteness\tcontamination\tscore\n"
+        )
+        for bin_id, s in selection:
+            fh.write(
+                f"{bin_id}\t{s.name}\t{int(s.trimmed)}\t{len(s.contigs)}\t{s.size}\t{s.n50}\t"
+                f"{s.quality.completeness:.2f}\t{s.quality.contamination:.2f}\t{s.score:.4f}\n"
+            )
+
+
 def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
+    if "pooled" in artifacts:
+        with open(out / "pooled.tsv", "w") as fh:
+            fh.write("contig_id\tbin_id\tpiece\n")
+            for row in artifacts["pooled"]:
+                fh.write("\t".join(row) + "\n")
+        _write_selection(out / "pooled-selection.tsv", artifacts["pooled_selection"])
     if artifacts.get("recruits"):
         with open(out / "recruits.tsv", "w") as fh:
             fh.write("contig_id\tbin_id\thow\n")
@@ -748,15 +868,7 @@ def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
             else np.zeros(0, dtype=np.int32)
         ),
     )
-    with open(out / "selection.tsv", "w") as fh:
-        fh.write(
-            "bin_id\tsource\ttrimmed\tcontigs\tsize\tn50\tcompleteness\tcontamination\tscore\n"
-        )
-        for bin_id, s in artifacts["selection"]:
-            fh.write(
-                f"{bin_id}\t{s.name}\t{int(s.trimmed)}\t{len(s.contigs)}\t{s.size}\t{s.n50}\t"
-                f"{s.quality.completeness:.2f}\t{s.quality.contamination:.2f}\t{s.score:.4f}\n"
-            )
+    _write_selection(out / "selection.tsv", artifacts["selection"])
 
 
 def run(

@@ -190,3 +190,75 @@ files (truth).
   v0 recovers 163. So most of marine's "fragmented" genomes are not
   hopeless: each sample holds a different, random part of them, and the ten
   assemblies together hold nearly all of it.
+
+### The oracles on GI and Oral: how much signal one sample's features hold
+
+`separability.py`, job `20261212t180501z-e065-diag`
+(`separability-<site>.json`; tables with `report.py`). Contigs ≥ 5 kb get
+their true genome in both oracles.
+
+Same-genome share of the 10 nearest neighbours in v0's features:
+
+| Contig length | GI | Oral |
+| --- | ---: | ---: |
+| 150–299 bp | 0.54 | **0.17** |
+| 300–499 bp | 0.79 | 0.37 |
+| 500–999 bp | 0.86 | 0.54 |
+| 1–2.5 kb | 0.87 | 0.69 |
+| 2.5–5 kb | 0.88 | 0.80 |
+
+The shares do not depend on the graph's floor: adding shorter contigs does
+not dilute the neighbours of longer ones (Oral's 1–2.5 kb: 0.69 at every
+floor).
+
+NC genomes if every contig took the best label the true labels allow:
+
+| Contigs from | GI, neighbour votes | Oral, neighbour votes | GI, genome models | Oral, genome models |
+| --- | ---: | ---: | ---: | ---: |
+| 1 kb | 208 | 302 | 202 | 268 |
+| 500 bp | 216 | 314 | 205 | 275 |
+| 150 bp | 226 (216 real) | 326 (319 real) | 209 (207 real) | 282 (276 real) |
+
+- *The gate opens for 500–999 bp:* +20 NC over the two sites, all of them
+  real genomes.
+- *It opens for 150–499 bp only on paper:* +22 NC, of which 5 are real. Of
+  Oral's 346 genomes that need such contigs, perfect labels on every
+  neighbour would make 6 NC.
+- *A genome's contigs do not share one depth profile.* Neighbour votes beat
+  perfect genome models on both sites and at every length (Oral's
+  500–999 bp: 0.61 against 0.55), because strains share reads locus by
+  locus.
+- *Longer k-mers do not help.* Markov chains of order 5 (6-mers) beat
+  4-mers only under 500 bp (Oral's 150–299 bp: 0.24 against 0.20), and
+  order 7 loses everywhere. Scimm's idea is dropped, for the recruiter too.
+- *No learned encoder.* The plan asked for one only where an oracle works
+  and raw neighbours do not. Under 500 bp neither works on Oral, and E059
+  showed that an encoder of these inputs adds nothing new to them.
+
+So inside one sample the fragmented class is out of reach. What is missing is
+not a better use of depth and composition but another source of evidence.
+
+### The linker
+
+`linker/` (Rust prototype) and `src/binner/link.py` (numba, the product
+form; the same pieces on simulated assemblies, checked against brute
+force in `tests/test_link.py`). It finds exact overlaps of at least 31 bp
+between contigs of different samples and links two contigs only where the
+overlap is unambiguous: all contigs that reach beyond an end must agree, and
+no two of them (nor the contig itself) may come from one sample.
+
+| | GI | Oral |
+| --- | ---: | ---: |
+| Contigs → pieces | 520,419 → 305,771 | 2,964,257 → 2,365,937 |
+| Links within one genome | 95.5% | 92.4% |
+| bp purity of pieces of several contigs | 0.970 | 0.976 |
+| Layout conflicts | 0 | 2 |
+| Seconds (16 vCPUs, reading included) | 18 | 57 |
+
+- *Wrong links are strains,* and the overlap's length says little about
+  them: Oral's links are 83% right at 31–49 bp and 95% from 500 bp. The
+  minimum stays 31 bp.
+- *Completing existing bins through pieces does not pay.* On GI, unbinned
+  contigs that share a piece with a bin's contigs of another sample join
+  their own sample's counterpart bin with 61% precision, and even the right
+  ones alone give +1 NC. Pieces are for new bins.
