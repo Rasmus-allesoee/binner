@@ -16,6 +16,10 @@ treats the pieces as one assembly:
 4. Every contig of a binned piece that the run left unbinned joins that bin, `pooled_<n>`.
    The harness splits the bin by sample, as for any multi-split binning.
 
+With `--alone` the pass ignores the run's bins: all pieces are binned, and the output holds
+the pooled bins only. It shows what the virtual co-assembly does without the per-sample
+graphs.
+
 Usage: python pooled.py SITE BASE_LABEL CONFIG LINKER_PREFIX OUT
 OUT gets `bins.tsv` (the run's bins plus the new ones), `new-bins.tsv` and `pass/` (v0's
 outputs on the pieces). Score with `binbench eval`.
@@ -92,11 +96,14 @@ def main() -> None:
     p.add_argument("--max-binned", type=float, default=0.5)
     p.add_argument("--min-contigs", type=int, default=1)
     p.add_argument("--classes", type=Path)
+    p.add_argument("--alone", action="store_true")
     p.add_argument("--threads", type=int, default=os.cpu_count())
     a = p.parse_args()
     ds = load_registry()[a.site]
     config = Config.from_yaml(C.ROOT / "configs" / f"{a.config}.yaml")
-    base = read_bins(runs_dir() / logged(a.site, a.base) / "binner" / "bins.tsv")
+    base = {}
+    if not a.alone:
+        base = read_bins(runs_dir() / logged(a.site, a.base) / "binner" / "bins.tsv")
     a.out.mkdir(parents=True, exist_ok=True)
     ids, piece, length, end = [], [], [], []
     with open(a.prefix + ".tsv") as fh:

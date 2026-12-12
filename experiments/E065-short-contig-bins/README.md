@@ -158,3 +158,35 @@ designed on GI and Oral. Marine is scored once, with the frozen choice.
 At most $10 of Spot time (approved): diagnosis on the C3D VM about $1, arms
 on Oral about $2, and end-to-end runs on the suite and Skin about $4. GI-sized
 steps run on the Mac.
+
+## Results
+
+### Marine's positions: the coverage estimate, and perfect overlap linking
+
+`diagnose_marine.py`, job `20261212t180947z-e065-link`, from CAMI's mapping
+files (truth).
+- *The estimate from contig lengths holds.* Over 4,894 copies of at least
+  50 kb it agrees with the reference on which side of 90% a copy lies for
+  99.0% of them, and it errs low (median −10 points of the covered share).
+- *Real targets per class* (best copy per genome; here all genomes count):
+
+  | Class | Genomes | Median coverage, best sample | Median share sequenced | ≥ 90% sequenced |
+  | --- | ---: | ---: | ---: | ---: |
+  | Reachable from 1 kb | 172 | 7.8x | 100% | 172 |
+  | Reachable from 500 bp | 59 | 3.0x | 93% | 59 |
+  | Needs contigs < 500 bp | 544 | 1.1x | 62% | 9 |
+  | Under 200 kb (mostly plasmids) | 201 | 9.9x | 98% | 194 |
+
+- *Perfect linking changes the class.* If the contigs of all ten samples are
+  merged wherever two overlap by 31 bp or more on the same reference, 18.1 M
+  contigs become 1.8 M pieces. Counting each contig with its piece's length:
+
+  | A copy's bp counts if its ... is at least | Contig | Linked piece |
+  | --- | ---: | ---: |
+  | 500 bp | 231 genomes reachable | **522** |
+  | 1 kb | 172 | **417** |
+  | 2.5 kb | 137 | **318** |
+
+  v0 recovers 163. So most of marine's "fragmented" genomes are not
+  hopeless: each sample holds a different, random part of them, and the ten
+  assemblies together hold nearly all of it.

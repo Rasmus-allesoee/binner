@@ -1,0 +1,53 @@
+{
+ "copies": 6359,
+ "median_difference": -0.09953049763208044,
+ "same_side_of_90": 0.9901920719248059,
+ "contigs >= 500": {
+  "genomes": 231,
+  "real": 231
+ },
+ "contigs >= 1000": {
+  "genomes": 172,
+  "real": 172
+ },
+ "contigs >= 2500": {
+  "genomes": 137,
+  "real": 137
+ },
+ "linked pieces >= 500": {
+  "genomes": 522,
+  "real": 240
+ },
+ "linked pieces >= 1000": {
+  "genomes": 417,
+  "real": 235
+ },
+ "linked pieces >= 2500": {
+  "genomes": 318,
+  "real": 226
+ },
+ "reachable from 1 kb": {
+  "genomes": 172,
+  "median_covered": 0.9982967081810503,
+  "covered_90": 172,
+  "median_best_coverage": 7.789089428609968
+ },
+ "reachable from 500 bp": {
+  "genomes": 59,
+  "median_covered": 0.9315829110396134,
+  "covered_90": 59,
+  "median_best_coverage": 3.0485721522229254
+ },
+ "sub-500 bp contigs": {
+  "genomes": 544,
+  "median_covered": 0.6248781221331607,
+  "covered_90": 9,
+  "median_best_coverage": 1.0946557790629028
+ },
+ "under 200 kb": {
+  "genomes": 201,
+  "median_covered": 0.9836383207750269,
+  "covered_90": 194,
+  "median_best_coverage": 9.940930701628007
+ }
+}

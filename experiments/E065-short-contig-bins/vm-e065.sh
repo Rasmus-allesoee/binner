@@ -10,7 +10,8 @@
 #                      (default 31), then link_eval.py (truth)
 #   pooled:SITE:CONFIG:NAME[:MIN[:em]]   pooled.py on those pieces and the default's logged
 #                      run, scored and logged with `binbench eval` as E065-NAME, then
-#                      gains.py; with `em`, depth over pieces from the saved read classes
+#                      gains.py; with `em`, depth over pieces from the saved read classes;
+#                      a NAME starting with `alone` bins all pieces, without the run's bins
 #   link               diagnose_marine.py (marine's positions: real coverage, perfect
 #                      overlap linking)
 #   run:SITE:CONFIG:LABEL   `binbench run` of configs/CONFIG.yaml with the `sam` depth; its
@@ -144,6 +145,7 @@ pooled() {  # site config name [min overlap [em]]
   linker "$1" "${4:-31}" && refs && base_bins "$1" || return 1
   local out="$D/out/$3-$1" extra=()
   if [ "${5:-}" = em ]; then classes "$1" || return 1; extra=(--classes "$D/classes/$1"); fi
+  case "$3" in alone*) extra+=(--alone) ;; esac
   timeout "$(( $(left) - 10 ))m" "$PY" $E/pooled.py "cami2-$1" "$(base_label "$1")" "$2" \
     "$PIECES" "$out" ${extra[@]+"${extra[@]}"} || return 1
   gcloud storage cp "$out/bins.tsv" "$out/new-bins.tsv" "$out/pass/selection.tsv" "$out/pass/run.json" \
