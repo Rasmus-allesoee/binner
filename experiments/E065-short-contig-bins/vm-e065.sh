@@ -6,11 +6,19 @@
 # binner/runs/E065/<job>/ and a failing step does not stop the others:
 #   sep:SITE           separability.py on cami2-SITE (truth; kNN shares and the genome-model
 #                      oracle)
+#   linker:SITE[:MIN]  the linker (linker/, Rust) on cami2-SITE at a minimum overlap of MIN
+#                      (default 31), then link_eval.py (truth)
+#   pooled:SITE:CONFIG:NAME[:MIN]   pooled.py on those pieces and the default's logged run,
+#                      scored and logged with `binbench eval` as E065-NAME, then gains.py
 #   link               diagnose_marine.py (marine's positions: real coverage, perfect
 #                      overlap linking)
 #   run:SITE:CONFIG:LABEL   `binbench run` of configs/CONFIG.yaml with the `sam` depth; its
 #                      folder and run-log line go to binner/runs/E065/<site>/LABEL/ (the
 #                      line last: the done mark). A finished run is fetched, not run again.
+#                      Then gains.py against the default's logged run.
+#   residual:SITE:CONFIG:NAME   residual.py on the default's logged run (D043: E063-learned,
+#                      on marine E064-default) with configs/CONFIG.yaml, scored and logged
+#                      with `binbench eval` as E065-NAME, then gains.py
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e065.sh BUDGET_MIN STEP [STEP ...]}"; shift
 D="$BINNER_DATA"; B="$BINNER_BUCKET"; OUT="$B/binner/runs/E065"; E=experiments/E065-short-contig-bins
@@ -76,7 +84,63 @@ run_config() {  # site config label
     gcloud storage cp "$OUT/cache/*" "$BINNER_RUNS/cache/" > /dev/null 2>&1; touch "$D/logs/cache.done"; }
   timeout "$(( $(left) - 10 ))m" pixi run binbench run --dataset "cami2-$1" --config "configs/$2.yaml" \
     --depth "$D/cami2-$1/depth-sam.tsv.gz" --label "$3" --threads "$(nproc)" || return 1
-  log_run "$1" "$3"
+  log_run "$1" "$3" || return 1
+  run_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$3-$1.jsonl")
+  compare "$1" "$BINNER_RUNS/$run_id/binner/bins.tsv" "$3"
+}
+base_label() { [ "$1" = marine ] && echo E064-default || echo E063-learned; }
+base_bins() {  # site: the default's logged run from the bucket; prints its bins.tsv
+  local id src
+  id=$(python3 -c '
+import json, sys
+rows = [json.loads(x) for x in open(sys.argv[1])]
+rows = [r for r in rows if r.get("label") == sys.argv[2] and r.get("dataset") == sys.argv[3]]
+print(rows[-1]["run_id"])' results/runs.jsonl "$(base_label "$1")" "cami2-$1") || return 1
+  src="$B/binner/runs/E064/human/runs/$id"
+  [ "$1" = marine ] && src="$B/binner/runs/E064/cami2-marine/E064-default/$id"
+  [ -s "$BINNER_RUNS/$id/binner/bins.tsv" ] \
+    || gcloud storage cp -r "$src" "$BINNER_RUNS/" > /dev/null 2>&1 || return 1
+  echo "$BINNER_RUNS/$id/binner/bins.tsv"
+}
+compare() {  # site bins name
+  local base; base=$(base_bins "$1") || return 1
+  "$PY" $E/gains.py "cami2-$1" "$base" "$2" "$3"
+}
+residual() {  # site config name
+  inputs "$1" && refs && base_bins "$1" || return 1
+  local out="$D/out/$3-$1"
+  timeout "$(( $(left) - 10 ))m" "$PY" $E/residual.py "cami2-$1" "$(base_label "$1")" "$2" "$out" || return 1
+  gcloud storage cp "$out/bins.tsv" "$out/new-bins.tsv" "$out/pass/selection.tsv" \
+    "$OUT/cami2-$1/E065-$3/" > /dev/null 2>&1
+  pixi run binbench eval --dataset "cami2-$1" --bins "$out/bins.tsv" --label "E065-$3" || return 1
+  log_run "$1" "E065-$3"
+  compare "$1" "$out/bins.tsv" "$3"
+}
+linker() {  # site [min overlap]; sets PIECES
+  local min="${2:-31}"; PIECES="$D/pieces/$1-$min"
+  [ -s "$PIECES.fna" ] && return 0
+  inputs "$1" || return 1
+  mkdir -p "$D/pieces"
+  if [ ! -x "$D/target/release/linker" ]; then
+    CARGO_HOME="$D/cargo" CARGO_TARGET_DIR="$D/target" pixi exec -s rust -s c-compiler -s binutils -- bash -c '
+      pick() { for t in "$@"; do command -v "$t" && return; done; ls "$CONDA_PREFIX"/bin/*-"$1" 2> /dev/null | head -1; }
+      export CC="$(pick cc gcc)" AR="$(pick ar)"
+      export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
+      cargo build --release --locked --manifest-path "$1/Cargo.toml"' _ "$E/linker" || return 1
+    "$PY" $E/test_linker.py "$D/target/release/linker" || return 1
+  fi
+  "$D/target/release/linker" "$D/cami2-$1/contigs.fna.gz" C "$min" "$PIECES" || return 1
+  "$PY" $E/link_eval.py "cami2-$1" "$PIECES"
+}
+pooled() {  # site config name [min overlap]
+  linker "$1" "${4:-31}" && refs && base_bins "$1" || return 1
+  local out="$D/out/$3-$1"
+  timeout "$(( $(left) - 10 ))m" "$PY" $E/pooled.py "cami2-$1" "$(base_label "$1")" "$2" "$PIECES" "$out" || return 1
+  gcloud storage cp "$out/bins.tsv" "$out/new-bins.tsv" "$out/pass/selection.tsv" "$out/pass/run.json" \
+    "$OUT/cami2-$1/E065-$3/" > /dev/null 2>&1
+  pixi run binbench eval --dataset "cami2-$1" --bins "$out/bins.tsv" --label "E065-$3" || return 1
+  log_run "$1" "E065-$3"
+  compare "$1" "$out/bins.tsv" "$3"
 }
 sep() {  # marine's 18 M contigs: neighbours from 500 bp only (from 150 bp would take hours)
   local floors="150 500 1000"; [ "$1" = marine ] && floors="500 1000"
@@ -92,13 +156,16 @@ link() {
 
 for st in "$@"; do
   [ "$(left)" -gt 15 ] || { echo "no time left for $st"; continue; }
-  IFS=: read -r name a b c <<< "$st"
+  IFS=: read -r name a b c d <<< "$st"
   log="$D/logs/step-${st//:/-}.log"
   echo "[$(stamp)] step $st"
   case "$name" in
     sep) sep "$a" > "$log" 2>&1 ;;
     link) link > "$log" 2>&1 ;;
     run) run_config "$a" "$b" "$c" > "$log" 2>&1 ;;
+    linker) linker "$a" "$b" > "$log" 2>&1 ;;
+    pooled) pooled "$a" "$b" "$c" "$d" > "$log" 2>&1 ;;
+    residual) residual "$a" "$b" "$c" > "$log" 2>&1 ;;
     *) echo "unknown step $st" > "$log"; false ;;
   esac
   rc=$?

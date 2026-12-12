@@ -1,0 +1,15 @@
+[package]
+name = "linker"
+version = "0.1.0"
+edition = "2021"
+description = "E065: merge contigs of several per-sample assemblies by unambiguous exact overlaps"
+publish = false
+
+[dependencies]
+# Pure-Rust backends only, as E058's asm-em and E059's kmers.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+rayon = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
