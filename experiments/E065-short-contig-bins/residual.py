@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from binbench.datasets import load_registry, runs_dir  # noqa: E402
+from binbench.datasets import load_registry, refs_dir, runs_dir  # noqa: E402
 from binner.io import read_bins, read_fasta, write_bins  # noqa: E402
 from binner.pipeline import Config, run  # noqa: E402
 
@@ -66,7 +66,7 @@ def main() -> None:
         dst.write(next(src))
         dst.writelines(line for line in src if line.split("\t", 1)[0] in wanted)
     print(f"{a.site}: {len(wanted)} contigs left by {a.base} ({len(base)} binned)", flush=True)
-    result = run(fasta, table, config, a.out / "pass", refs_dir=None, cache_dir=None,
+    result = run(fasta, table, config, a.out / "pass", refs_dir=refs_dir(),
                  threads=a.threads, separator=ds.protocol["split_separator"])  # fmt: skip
     quality = {}
     for line in (a.out / "pass" / "selection.tsv").read_text().splitlines():

@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common65 as C  # noqa: E402
 from residual import logged  # noqa: E402
 
-from binbench.datasets import load_registry, runs_dir  # noqa: E402
+from binbench.datasets import load_registry, refs_dir, runs_dir  # noqa: E402
 from binner.depth import Classes, depth_columns, read_classes  # noqa: E402
 from binner.io import read_bins, write_bins  # noqa: E402
 from binner.pipeline import Config, run  # noqa: E402
@@ -149,7 +149,7 @@ def main() -> None:
         fh.write("contig_id\t" + "\t".join(names) + "\n")
         for q in np.flatnonzero(keep):
             fh.write(f"P{q}\t" + "\t".join(f"{x:.6f}" for x in table[q]) + "\n")
-    result = run(fasta, tsv, config, a.out / "pass", threads=a.threads, separator=None)
+    result = run(fasta, tsv, config, a.out / "pass", refs_dir=refs_dir(), threads=a.threads)
     bin_of = np.full(k, -1, dtype=np.int64)
     labels = sorted(set(result.binning.values()))
     index = {b: i for i, b in enumerate(labels)}
