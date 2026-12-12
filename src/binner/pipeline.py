@@ -99,7 +99,7 @@ RECRUIT_KEYS = (
     "recruit_learned_alpha",
 )
 RECRUIT_MODES = ("off", "likelihood", "learned")
-POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_max_binned")
+POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_max_binned", "pooled_min_contigs")
 POOLED_MODES = ("off", "residual")
 METHOD_KEYS = {
     "baseline-hdbscan": (
@@ -206,6 +206,7 @@ class Config:
     pooled: str = "off"  # E065: off | residual (a pass over cross-sample pieces, multi-split)
     pooled_min_overlap: int = 31  # bp of exact overlap that can link two contigs
     pooled_max_binned: float = 0.5  # pieces with at least this share of bp binned are left out
+    pooled_min_contigs: int = 1  # contigs a piece needs to enter the graph (others: recruits)
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -257,6 +258,8 @@ class Config:
             raise ValueError("pooled links the samples of a multi-split input; set multisplit")
         if self.pooled_min_overlap < 31 or not 0 < self.pooled_max_binned <= 1:
             raise ValueError("pooled_min_overlap >= 31 and pooled_max_binned in (0, 1]")
+        if self.pooled_min_contigs < 1:
+            raise ValueError("pooled_min_contigs must be at least 1")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -711,7 +714,8 @@ def _pooled(contigs_path, depth_path, binning, config: Config, timings: dict, *,
     depth = DepthTable(names, table.samples, values)
     del table
     seqs = link.sequences(contigs, pieces, chosen)
-    long_ = pieces.span[chosen] >= config.min_contig_length
+    several = np.bincount(pieces.piece)[chosen] >= config.pooled_min_contigs
+    long_ = several & (pieces.span[chosen] >= config.min_contig_length)
     split = {k: ([names[i] for i in np.flatnonzero(m)], [seqs[i] for i in np.flatnonzero(m)])
              for k, m in (("long", long_), ("short", ~long_))}  # fmt: skip
     del seqs, contigs.seq

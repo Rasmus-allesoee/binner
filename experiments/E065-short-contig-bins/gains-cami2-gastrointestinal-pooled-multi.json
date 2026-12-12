@@ -1,0 +1,38 @@
+{
+ "site": "cami2-gastrointestinal",
+ "name": "pooled-multi",
+ "base": {
+  "nc": 188,
+  "nc_2kb": 196,
+  "mq": 207,
+  "purity": 0.9815,
+  "assigned": 0.856,
+  "nc_real": 188,
+  "nc_copies": 383,
+  "nc_pooled": 188
+ },
+ "new": {
+  "nc": 189,
+  "nc_2kb": 197,
+  "mq": 209,
+  "purity": 0.9813,
+  "assigned": 0.8624,
+  "nc_real": 188,
+  "nc_copies": 385,
+  "nc_pooled": 188
+ },
+ "won": {
+  "genomes": 1,
+  "real": 0,
+  "pooled": 0,
+  "classes": {
+   "sub-500 bp contigs": 1
+  }
+ },
+ "lost": {
+  "genomes": 0,
+  "real": 0,
+  "pooled": 0,
+  "classes": {}
+ }
+}
