@@ -1,11 +1,11 @@
-# State — 2026-12-11
+# State — 2026-12-13
 
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
 ## Where we are
 
-**M3 is open (plan.md, D031).** Twelve experiments are done.
+**M3 is open (plan.md, D031).** Thirteen experiments are done.
 - E053 (D032): tolerant cannot-links joined the default, and
   cluster-and-split was deleted.
 - E054–E056 (D033–D035): a reference-assisted taxonomy mode (Metabuli,
@@ -16,145 +16,123 @@ never drop useful, valid information to meet it (AGENTS.md).
 - E060 (D039): `binner depth`'s `sam` depth is the working depth.
 - E061 (D040): selection is near its truth-free limit (S4 kept).
 - E062 (D041): recruitment after selection.
-- E063 (D042, D043): strain-aware fusion and the learned recruiter (numpy),
-  the default.
-- **E064 (D044): keep.** CAMI II marine is a dev site.
-  - **The decision suite is GI and Oral (design), with marine the
-    holdout.** Skin left it at the owner's request: 51% of its genomes are
-    Oral's by sequence. It stays dev data for confirming strain-related
-    mechanisms.
-  - The default stands: 163 NC on marine against SemiBin2's 122.
-  - Every M3 mechanism held there (S4 0, recruitment +8, union fusion +1,
-    learned recruiter +9).
-  - The network recruiter lost 3 NC to the linear one there (160 against
-    163), so D042 stands.
-  - The loss diagnosis on all four sites puts **fragmented genomes** first:
-    1,096 need contigs under 500 bp (GI 36, Oral 346, Skin 170, marine
-    544), and 148 more are reachable only from 500 bp.
-  - Most of those genomes have no bin, so recruitment into existing bins
-    reaches few of them (+16 below 500 bp).
+- E063 (D042, D043): strain-aware fusion and the learned recruiter (numpy).
+- E064 (D044): CAMI II marine is a dev site. The decision suite is GI and
+  Oral (design), with marine the holdout; Skin is reported apart.
+- **E065 (D045): keep. The virtual co-assembly joined the default.**
+  - The contigs of all samples are merged into *pieces* along unambiguous
+    exact overlaps (`src/binner/link.py`). v0 runs once more on the pieces,
+    and each sample keeps the better version of a genome by marker quality
+    (`src/binner/pooled.py`).
+  - **The suite: 742 NC against 595** (GI 190, Oral 253, marine 299 against
+    163). No genome lost; purity within 0.0044 or better.
+  - *Contigs under 500 bp are not a target in their own right.* Genomes that
+    need them were never 90% sequenced in any one sample (0 of 552 on the
+    human sites, 9 of marine's 544). Only pooling samples makes them whole:
+    289 of marine's 299 are, across their recovered copies.
+  - **Marine's gain is a best case.** Gold-standard contigs have no errors. In
+    simulation, one wrong base per 10 kb cuts linked pieces from 316 kb to 8
+    kb, and one per kb to about 1 kb. Real assemblies are the next test.
 - **The owner moved M3's milestone run back (2026-12-11):** keep improving
   NC first.
 
-**The default (`configs/default.yaml`, D043):** v0 (D032), with:
-- `dastool_tie_break: misfit`;
-- `recruit: learned` and `recruit_fusion: union`.
-- *Working depth (D039):* the cards' `files.depth_sam` (marine's card
-  `depth` is the same table); pass it with `binbench run --depth
-  data/<site>/depth-sam.tsv.gz`.
+**The default (`configs/default.yaml` = `configs/e065.yaml`, D045):** v0 with:
+- `dastool_tie_break: misfit`; `recruit: learned`; `recruit_fusion: union`;
+- `pooled: joint`, `pooled_min_overlap: 31`, `pooled_single_min_bp: 2500`.
+  It needs a multi-split input; with one sample the pass is skipped.
+- *Working depth (D039):* the cards' `files.depth_sam`; pass it with
+  `binbench run --depth data/<site>/depth-sam.tsv.gz`.
 - *The product's depth step:* per sample, `strobealign -t T --use-index -r
   150 -p -U -N -1 --st 1.0 -M 200 ref.fa reads | binner depth sample --name
   S --separator C --out-prefix S`, then `binner depth merge`.
 
 **Results** (NC on all contigs, with NC at ≥ 2 kb in brackets):
 
-| Dev site | E062 (D041) | **Default (D043)** | SemiBin2 | Perfect bins |
+| Dev site | D043 | **Default (D045)** | SemiBin2 | Perfect bins |
 | --- | ---: | ---: | ---: | ---: |
-| Gastrointestinal (design) | 182 | **188** (196) | 153 | 265 |
-| Oral (design) | 237 | **244** (264) | 156 | 758 |
-| Marine (holdout) | 153 (offline) | **163** (199) | 122 (139) | 775 (327) |
-| **The suite** | 572 | **595** | 431 | 1,798 |
-| Skin (outside the suite) | 213 | 217 (234) | 142 | 595 |
+| Gastrointestinal (design) | 188 (196) | **190** (196) | 153 | 265 |
+| Oral (design) | 244 (264) | **253** (269) | 156 | 758 |
+| Marine (holdout) | 163 (199) | **299** (254) | 122 (139) | 775 (327) |
+| **The suite** | 595 | **742** | 431 | 1,798 |
+| Skin (outside the suite) | 217 (234) | SKIN_STATE | 142 | 595 |
 
-- Marine's runs, commit `899faa5`:
-  - D032: `20261211T155812Z-1434ea`, 145 NC;
-  - the default: `20261211T174612Z-54f10c`;
-  - SemiBin2: `20261211T211259Z-be3221`;
-  - perfect bins: `20261211T194915Z-469689`.
-- Human default runs (E063): GI `20261210T191952Z-a74ca6`, Skin
-  `20261210T194025Z-2c6339`, Oral `20261210T211926Z-53f5b3`.
+- End-to-end runs of the default (E065): GI `20261212T225611Z-73ae0d`, Oral
+  `ORAL_RUN`, Skin `SKIN_RUN`, marine `MARINE_RUN`.
 - *Test references (E052, M2):* v0 250 NC on Airways + Urogenital against
   SemiBin2's 216. The test sites stay sealed.
 
 ## Tools and data
 
-- **E064's tools (`experiments/E064-marine-dev-site/`):**
-  - `losses.py`: loss classes of any logged run, including the classes not
-    reachable from 1 kb;
-  - `ceiling_all.py`: perfect recruitment from 1 kb, 500 bp and any length;
-  - `genomes.py`: marine's lineage, novelty and abundance;
-  - `suite.py`: site overlaps;
-  - `summary.py`: the rule's tables;
-  - `vm-e064.sh`: the VM modes: prep, depth, runs, semibin2, offline.
-- **E061–E063's offline tools accept marine.** E061's `label()` maps it to
-  `E064-sam`, and records whose config moved are redirected to
-  `configs/e053.yaml` or `e063.yaml`.
-- **Bucket:**
-  - marine's dataset is in `binner/datasets/cami2-marine/` (contigs,
-    truth, depth-sam, split_depth, setup/, mappings/, sources/);
-  - its reads are in `binner/reads/marine/`;
-  - E064's runs, per-sample classes and offline outputs are in
-    `binner/runs/E064/`;
-  - the human runs used for loss classes are in `binner/runs/E064/human/`.
-- **Locally:** only `data/cami2-marine/{prepare.json,setup/}`. The marine
-  data stay on the VM side; scratch folders as before.
-- **Rust tools** (E059's `kmers`, E062's `seqtools`) build on the VM with
-  conda-forge's Rust and cc (`vm-e064.sh` `build_tools`).
+- **E065's tools (`experiments/E065-short-contig-bins/`):**
+  - `common65.py`: loads a whole site at every length, and each genome copy's
+    real coverage from its contig lengths;
+  - `gains.py`: genomes won and lost against a run, by class, with the
+    "real" counts (use it for every NC gain from now on);
+  - `separability.py`, `report.py`: the neighbour and genome-model oracles;
+  - `diagnose_marine.py`, `error_test.py`, `link_eval.py`: perfect linking,
+    contig errors, link precision;
+  - `pass_src.py`: the product's pooled pass on a logged run's bins;
+  - `vm-e065.sh`: VM steps `sep`, `linker`, `pass`, `dry`, `score`, `run`,
+    `residual`; `linker/`: the Rust prototype.
+- E064's `losses.py`, `ceiling_all.py`, `summary.py` and E061–E063's offline
+  tools were written for per-sample bins and are not tested with pooled bins,
+  which span samples; `gains.py` splits them by sample.
+- **Bucket:** E065's runs and bins in `binner/runs/E065/`; marine's dataset in
+  `binner/datasets/cami2-marine/`; all sites' reads in `binner/reads/`;
+  read classes in `binner/runs/E060/` and `E064/`.
+- **Locally:** GI, Oral and Skin data; marine only as `prepare.json` and
+  `setup/`.
 
 ## Cloud
 
-- **Two VMs, both TERMINATED, no job disks left.**
-  - `dl-binner-cpu` (N2/E2/C2D, GPUs, pd-standard boot);
-  - **`dl-binner-c3d` (new, E064):** C3D Spot is about 2.7 times cheaper
-    per vCPU. Use `BINNER_VM=c3d scripts/gcp.sh run ...`. Shapes up to 16
-    vCPUs: C3D's own regional quota is 24, and a bigger shape needs a quota
-    increase (the owner's call).
-
-  Both count against the 32-vCPU quota.
-- **Jobs now keep the user's systemd manager lingering.** A closed SSH
-  session killed a job's `gcloud` once; `docs/cloud.md` has the details.
-- **E064 used about $5.7 of Spot time** (approved $12; every VM is stopped). The binner repo's VM
-  jobs total about $81.
-- **Standing:** boot disks $1.20 + $3.00/month; bucket about 479 GB (about
+- **Two VMs, both TERMINATED, no job disks left:** `dl-binner-cpu` (N2, E2,
+  C2D, GPUs) and `dl-binner-c3d` (C3D, about 2.7 times cheaper per vCPU; at
+  most 16 vCPUs per job). Use `BINNER_VM=c3d scripts/gcp.sh run ...`.
+- **E065 used about COST_E065 of Spot time** (approved $10). The binner repo's
+  VM jobs total about COST_TOTAL.
+- **Standing:** boot disks $1.20 + $3.00/month; bucket about 480 GB (about
   $9.6/month).
 - **Credits until 2027-01-12. Owner, before then:** set a budget alert;
   decide on the bucket and both boot disks.
 
 ## Next step
 
-E065: bins for fragmented genomes from short contigs (plan.md target 9,
-D044). It needs VM time; the prompt below approves up to $10 of Spot.
+E066: the virtual co-assembly on real assemblies (plan.md target 10, D045).
 
-> Start M3's next experiment in the binner repo: E065, bins for fragmented
-> genomes from short contigs (plan.md target 9; D044). By sending this
-> prompt, the owner approves up to $10 of Spot VM time (C3D, `BINNER_VM=c3d`).
-> Read STATE.md, AGENTS.md, docs/lessons.md (E059–E064), D038–D044 in
-> docs/decisions.md, E064's note and tools (losses.py, ceiling_all.py,
-> vm-e064.sh), and E062's universe and recruiter code.
+> Start M3's next experiment in the binner repo: E066, the virtual
+> co-assembly on real assemblies (plan.md target 10; D045). By sending this
+> prompt, the owner approves up to $10 of Spot VM time (C3D,
+> `BINNER_VM=c3d`). No new downloads: the reads are mirrored in our bucket.
+> Read STATE.md, AGENTS.md, docs/lessons.md (E060–E065), D039 and D043–D045
+> in docs/decisions.md, E065's note and tools, `src/binner/link.py` and
+> `src/binner/pooled.py`.
 >
-> On the four dev sites, the largest loss class is fragmented genomes:
-> - 1,096 genomes need contigs under 500 bp to reach 90% (GI 36, Oral 346,
->   Skin 170, marine 544);
-> - 148 more are reachable only from 500 bp.
+> E065's pooled pass took the suite from 595 to 742 NC, 136 of the 147 on
+> marine. But CAMI's gold-standard contigs have no errors and exist from 1x
+> coverage. In simulation, one wrong base per 10 kb already cuts linked
+> pieces from 316 kb to 8 kb. Find out what the pass gives on contigs a real
+> assembler makes, and make the linker tolerate what it meets there.
 >
-> Most have no bin, so recruitment into existing bins reaches few (+16 NC
-> below 500 bp, +33 from 500 bp to 1 kb). On marine, every genome below
-> 0.01% abundance is missed.
->
-> 1. Write experiments/E065-... with the question and a keep/change/drop
->    rule before any run: the suite's NC against D043's 595 (GI and Oral to
->    design on, marine the holdout; D044), with Skin reported apart, and the
->    purity guard.
-> 2. Diagnose first (truth only in the experiment folder). For contigs of
->    150–499 bp, 500–999 bp and 1–2.5 kb, how well do depth (ten plain and
->    ten EM columns) and composition separate genomes?
->    - Measure the kNN same-genome share and a truth-seeded clustering
->      oracle, by abundance band and site.
->    - Which of the class's genomes would a perfect grouping of short
->      contigs make NC?
->    - Only if raw features fall short, compare a learned fragment encoder
->      (CompleteBin-style views).
-> 3. Then truth-free arms, if the oracle shows a signal:
->    - v0's graph and pool from 500 bp;
->    - a second graph and Leiden over the short contigs that no bin
->      explains, giving new candidates for selection;
->    - the learned recruiter below 500 bp.
->
->    At marine's scale (4.4 M contigs ≥ 500 bp, 18 M in all), write the kNN
->    and table steps in Rust where Python is too slow.
-> 4. Run heavy steps as self-stopping Spot jobs on the C3D VM. Confirm a
->    winner end to end with logged runs, then apply the rule. Write the
->    verdict, docs and STATE, commit, push, and recommend the next prompt.
+> 1. Write experiments/E066-... with the question and a keep/change/drop rule
+>    before any run. The measure: NC against truth on the assembled contigs,
+>    with the "real" counts (`gains.py`), purity, and runtime.
+> 2. Prepare real assemblies on the VM from the mirrored reads: MEGAHIT per
+>    sample for marine and for one human site (GI, or Oral if strains matter
+>    more). Label each contig by aligning it to the gold-standard contigs
+>    (genome, or unknown if chimeric or ambiguous), as a new dev card kind.
+>    Make the `sam` depth. Start with two samples to time it.
+> 3. Diagnose first: how often do real contigs of one genome from two samples
+>    disagree, and how (substitutions, indels, ends, chimeras)? How many
+>    genomes would perfect, exact and tolerant linking make reachable?
+> 4. Then an error-tolerant linker: overlaps that allow a calibrated mismatch
+>    rate, ends that are ambiguous only when the disagreement exceeds it, and
+>    strains still kept apart. Compare no linking (D043), exact linking
+>    (D045), tolerant linking, SemiBin2, and a real co-assembly of the pooled
+>    reads, the standard alternative. Keep the gold-standard suite (742) as a
+>    regression check.
+> 5. Heavy steps as self-stopping Spot jobs. Apply the rule, write the
+>    verdict, docs and STATE, commit, push, and recommend the next prompt
+>    (likely a real cohort with CheckM2).
 >
 > Follow AGENTS.md's hard rules: sealed test data, truth never in
 > `src/binner`, run ids for every number, Spot jobs that stop themselves, and

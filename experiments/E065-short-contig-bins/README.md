@@ -324,3 +324,57 @@ graph floor unchanged at 1 kb.
   `20261212t211047z-e065-marine`), to check that it scales: 18,057,427
   contigs linked into 6,054,276 pieces, a graph of 359,632 nodes, 343 pooled
   bins, 3.5 Gbp of unbinned contigs added, 67 minutes on 16 vCPUs.
+
+### Marine, the holdout, scored once
+
+Run `20261212T225012Z-6bb3a7` (label `E065-joint`), the frozen choice's
+pooled pass on the default's logged bins.
+
+| | Default (D043) | With the pooled pass | SemiBin2 (E064) |
+| --- | ---: | ---: | ---: |
+| NC, all contigs | 163 | **299** | 122 |
+| NC, ≥ 2 kb | 199 | **254** | 139 |
+| MQ | 198 | 356 | 173 |
+| bp-weighted purity | 0.9767 | **0.9858** | 0.9615 |
+| Assigned fraction | 0.3228 | 0.6693 | |
+| NC genome copies | 683 | 2,104 | |
+| NC genomes with a copy 90% sequenced in one sample | 163 | 189 | |
+| NC genomes whole across their recovered copies | 163 | 289 | |
+
+- *136 genomes won, none lost.* 110 of them need contigs under 500 bp in
+  every sample, and 26 are reachable only from 500 bp.
+- *Most are whole only across samples.* 26 of the 136 have a copy that is 90%
+  sequenced on its own; 126 are 90% sequenced when their recovered copies
+  are put together. So the pass turns E064's "not real" class into real
+  genomes by pooling, which no single-sample bin could.
+- *Truth-free evidence agrees.* By single-copy markers alone, 215 of the 343
+  pooled bins are at least 90% complete and at most 5% contaminated, and 17
+  exceed 5% contamination. Most pooled bins hold five to nine samples.
+
+### How far this can be trusted: contigs are not perfect in real data
+
+CAMI's gold-standard contigs have no errors, all ten marine samples hold the
+same strains, and a contig exists wherever one read pair landed. That is the
+best case for exact overlaps. `error_test.py` simulates one 1 Mb genome in
+eight samples (no benchmark data): the piece length that half of the contigs'
+bp sits in, before and after linking.
+
+| Coverage per sample | Fragments a contig needs | Errors per kb | Contigs | Linked pieces |
+| --- | ---: | ---: | ---: | ---: |
+| 0.7–2x | 1 (gold standard) | 0 | 635 bp | 316 kb |
+| 0.7–2x | 1 | 0.1 | 716 bp | 8.0 kb |
+| 0.7–2x | 1 | 1 | 849 bp | 1.0 kb |
+| 2–5x | 2 (a real assembler) | 0 | 1.3 kb | 1.0 Mb |
+| 2–5x | 2 | 0.1 | 1.0 kb | 8.4 kb |
+| 2–5x | 2 | 1 | 1.4 kb | 1.6 kb |
+
+- One wrong base in 10 kb still leaves pieces long enough to bin. One in 1 kb
+  (a typical distance between two samples' strains of one species, or poor
+  low-coverage contigs) leaves almost nothing, because one mismatch breaks
+  an exact overlap and makes an end ambiguous.
+- A real assembler also makes no contigs at 1x. The genomes that can gain on
+  real data sit at about 2–5x per sample.
+
+So marine's +136 is an upper estimate of what the pass gives on real
+assemblies. Error-tolerant linking, tested on real assemblies, is the next
+experiment.
