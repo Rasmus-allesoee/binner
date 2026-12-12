@@ -76,16 +76,18 @@ def main(site: str, base: str, new: str, name: str = "") -> None:
         pooled = {g: 1 - np.exp(-x) for g, x in depth.items()}
         genomes[key] = (share, pooled)
         out[key] = numbers | {"nc_real": len(real), "nc_copies": len(copies),
-                              "nc_pooled": sum(x >= 0.9 for x in pooled.values())}  # fmt: skip
+                              "nc_pooled": int(sum(x >= 0.9 for x in pooled.values()))}  # fmt: skip
         print(f"{site} {name or new} {key}: {out[key]}")
     for word, a, b in (("won", "new", "base"), ("lost", "base", "new")):
         got = sorted(set(genomes[a][0]) - set(genomes[b][0]))
         classes = Counter(C.CLASSES[best[g]] for g in got)
         real = sum(genomes[a][0][g] >= 0.9 for g in got)
-        pooled = sum(genomes[a][1][g] >= 0.9 for g in got)
+        pooled = int(sum(genomes[a][1][g] >= 0.9 for g in got))
         out[word] = {"genomes": len(got), "real": real, "pooled": pooled, "classes": dict(classes)}
-        print(f"  {word}: {len(got)} genomes ({real} at least 90% sequenced in one sample, {pooled} "
-              f"across their recovered copies): {dict(classes)}")  # fmt: skip
+        print(
+            f"  {word}: {len(got)} genomes ({real} at least 90% sequenced in one sample, "
+            f"{pooled} across their recovered copies): {dict(classes)}"
+        )
     path = C.HERE / f"gains-{site}-{name or Path(new).parent.name}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
 
