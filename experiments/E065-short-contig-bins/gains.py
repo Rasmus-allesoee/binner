@@ -3,6 +3,9 @@
 Scores both with the harness's evaluator. For the NC genomes won and lost: the genome's
 class (its best copy's, common65) and the real coverage of the copy that was recovered.
 `real` counts NC genomes with a recovered copy that holds at least 90% of the real genome.
+`pooled` counts those whose recovered NC copies, put together over the samples, do (the
+copies' fragment coverages add up: a genome in several shallow samples can be whole only
+across them).
 
 Usage: python gains.py SITE BASE_BINS NEW_BINS [NAME]
 """
@@ -65,19 +68,24 @@ def main(site: str, base: str, new: str, name: str = "") -> None:
     for key, path in (("base", base), ("new", new)):
         numbers, copies = nc_copies(s, truth, read_bins(path))
         real = {int(s.copy_genome[c]) for c in copies if cp["covered"][c] >= 0.9}
-        share = {}
+        share, depth = {}, {}
         for c in copies:
             g = int(s.copy_genome[c])
             share[g] = max(share.get(g, 0.0), float(cp["covered"][c]))
-        genomes[key] = share
-        out[key] = numbers | {"nc_real": len(real), "nc_copies": len(copies)}
+            depth[g] = depth.get(g, 0.0) + float(-np.log(max(1 - cp["covered"][c], 1e-12)))
+        pooled = {g: 1 - np.exp(-x) for g, x in depth.items()}
+        genomes[key] = (share, pooled)
+        out[key] = numbers | {"nc_real": len(real), "nc_copies": len(copies),
+                              "nc_pooled": sum(x >= 0.9 for x in pooled.values())}  # fmt: skip
         print(f"{site} {name or new} {key}: {out[key]}")
     for word, a, b in (("won", "new", "base"), ("lost", "base", "new")):
-        got = sorted(set(genomes[a]) - set(genomes[b]))
+        got = sorted(set(genomes[a][0]) - set(genomes[b][0]))
         classes = Counter(C.CLASSES[best[g]] for g in got)
-        real = sum(genomes[a][g] >= 0.9 for g in got)
-        out[word] = {"genomes": len(got), "real": real, "classes": dict(classes)}
-        print(f"  {word}: {len(got)} genomes ({real} at least 90% sequenced): {dict(classes)}")
+        real = sum(genomes[a][0][g] >= 0.9 for g in got)
+        pooled = sum(genomes[a][1][g] >= 0.9 for g in got)
+        out[word] = {"genomes": len(got), "real": real, "pooled": pooled, "classes": dict(classes)}
+        print(f"  {word}: {len(got)} genomes ({real} at least 90% sequenced in one sample, {pooled} "
+              f"across their recovered copies): {dict(classes)}")  # fmt: skip
     path = C.HERE / f"gains-{site}-{name or Path(new).parent.name}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
 
