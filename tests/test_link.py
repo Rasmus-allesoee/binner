@@ -14,6 +14,7 @@ from synthetic_genes import flank, gene, protein, revcomp, write_panel
 
 from binner import link as L
 from binner.pipeline import Config, run
+from binner.pooled import join
 
 
 def rng_genome(rng, n):
@@ -223,20 +224,22 @@ def test_pooled_pass_bins_a_genome_no_sample_holds(shallow_community, monkeypatc
     args = (c["root"] / "contigs.fna", c["root"] / "depth.tsv")
     kw = dict(refs_dir=c["root"], separator="C")
     off = run(*args, Config(**POOLED), tmp_path / "off", **kw)
-    on = run(*args, Config(**POOLED, pooled="residual"), tmp_path / "on", **kw)
+    on = run(*args, Config(**POOLED, pooled="joint"), tmp_path / "on", **kw)
     assert share(off.binning, c, "gA") > 0.99 and share(off.binning, c, "gD") < 0.2
-    assert share(on.binning, c, "gD") > 0.9
-    # the per-sample bins stay as they are, and no contig changes bin
-    assert off.binning.items() <= on.binning.items()
-    added = set(on.binning) - set(off.binning)
-    assert {c["origin"][x] for x in added} == {"gD"}
-    assert {on.binning[x] for x in added} == {"pooled_00001"}
+    assert share(on.binning, c, "gD") > 0.9 and share(on.binning, c, "gA") > 0.99
+    for b in set(on.binning.values()):  # no bin mixes the two genomes
+        assert len({c["origin"][x] for x, y in on.binning.items() if y == b}) == 1
     stats = on.stats["pooled"]
-    assert stats["bins"] == 1 and stats["contigs_added"] == len(added)
+    assert stats["versions_new"] >= 4 and stats["link"]["pieces"] < stats["link"]["contigs"]
     assert on.stats["contigs_binned"] == len(on.binning)
-    lines = (tmp_path / "on" / "pooled.tsv").read_text().splitlines()
-    assert lines[0] == "contig_id\tbin_id\tpiece" and len(lines) == len(added) + 1
-    assert len((tmp_path / "on" / "pooled-selection.tsv").read_text().splitlines()) == 2
+    assert on.stats["bp_binned"] == sum(c["lengths"][x] for x in on.binning)
+    rows = [r.split("\t") for r in (tmp_path / "on" / "pooled.tsv").read_text().splitlines()]
+    assert rows[0] == ["bin_id", "sample", "contigs", "bp", "replaces"]
+    assert len(rows) - 1 == stats["versions_new"] + stats["versions_replacing"]
+    in_pooled = sum(b.startswith("pooled_") for b in on.binning.values())
+    assert sum(int(r[2]) for r in rows[1:]) == in_pooled
+    selected = (tmp_path / "on" / "pooled-selection.tsv").read_text().splitlines()
+    assert len(selected) == stats["bins"] + 1
     assert not (tmp_path / "off" / "pooled.tsv").exists()
 
 
@@ -244,9 +247,60 @@ def test_pooled_is_a_config_key_that_keeps_old_digests():
     base = Config(**POOLED)
     assert base.pooled == "off"
     assert Config(**POOLED, pooled_min_overlap=31).digest() == base.digest()
-    assert Config(**POOLED, pooled="residual").digest() != base.digest()
-    for bad in (dict(pooled="yes"), dict(pooled_min_overlap=20), dict(pooled_max_binned=0)):
+    assert Config(**POOLED, pooled="joint").digest() != base.digest()
+    for bad in (dict(pooled="yes"), dict(pooled_min_overlap=20), dict(pooled_single_min_bp=-1)):
         with pytest.raises(ValueError, match="pooled"):
             Config(**POOLED, **bad)
     with pytest.raises(ValueError, match="multisplit"):
-        Config(**{**POOLED, "multisplit": "off"}, pooled="residual")
+        Config(**{**POOLED, "multisplit": "off"}, pooled="joint")
+
+
+# --- which version a sample keeps --------------------------------------------------------------
+
+
+def joined(own, pooled, own_quality, pooled_quality, samples=None, bp=100, min_bin_bp=150):
+    n = len(own)
+    return join(np.array(own), np.array(pooled), np.zeros(n, int) if samples is None else
+                np.array(samples), np.full(n, bp), np.array(own_quality, float),
+                np.array(pooled_quality, float), min_bin_bp)  # fmt: skip
+
+
+def test_join_adds_what_the_sample_missed():
+    # Pooled bin 0 holds unbinned contigs of two samples; sample 1 has one contig of it only.
+    own, taken, added = joined([0, 0, -1, -1, -1], [-1, -1, 0, 0, 0], [90], [10],
+                               samples=[0, 0, 0, 0, 1])  # fmt: skip
+    assert own.tolist() == [0, 0, -1, -1, -1] and taken.tolist() == [-1, -1, 0, 0, -1]
+    assert [(a.pooled, a.sample, a.contigs, a.bp, a.replaced) for a in added] == [
+        (0, 0, 2, 200, ())
+    ]
+
+
+def test_join_replaces_only_by_a_better_version_at_least_as_large():
+    own, pooled = [0, 0, 0, -1], [0, 0, 0, 0]
+    _, taken, added = joined(own, pooled, [80], [80])
+    assert taken.tolist() == [0, 0, 0, 0] and added[0].replaced == (0,)
+    kept, taken, added = joined(own, pooled, [81], [80])  # lower marker quality
+    assert kept.tolist() == own and (taken == -1).all() and not added
+    kept, taken, _ = joined([0, 0, 0, 0], [0, 0, 0, -1], [80], [99])  # smaller
+    assert kept.tolist() == [0, 0, 0, 0] and (taken == -1).all()
+
+
+def test_join_drops_a_replaced_bins_leftovers_and_spares_other_bins():
+    # The version holds bin 0 but for one contig, and a sliver (1 of 20 contigs) of bin 1.
+    own = [0] * 10 + [1] * 20
+    pooled = [0] * 9 + [-1] + [0] + [-1] * 19
+    kept, taken, added = joined(own, pooled, [50, 99], [60])
+    assert taken[:9].tolist() == [0] * 9 and added[0].replaced == (0,)
+    assert kept[9] == -1 and taken[9] == -1  # the leftover is unbinned
+    assert (kept[10:] == 1).all() and (taken[10:] == -1).all()  # bin 1 is whole
+    assert not ((kept >= 0) & (taken >= 0)).any()
+
+
+def test_join_takes_the_best_pooled_bin_first():
+    # Both pooled bins overlap bin 0. The better one replaces it; the other then finds its
+    # own contigs free and becomes a new bin.
+    kept, taken, added = joined([0] * 6, [0, 0, 1, 1, 1, 1], [10], [20, 30], min_bin_bp=150)
+    assert (kept == 0).sum() == 6 and not added  # neither is as large as bin 0
+    kept, taken, added = joined([0, 0, 0, 0, 0, -1, -1], [0, 0, 1, 1, 1, 1, 1], [10], [20, 30])
+    assert [a.pooled for a in added] == [1, 0]
+    assert taken.tolist() == [0, 0, 1, 1, 1, 1, 1] and added[1].replaced == ()

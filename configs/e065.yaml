@@ -1,8 +1,10 @@
-# E065: E063's configuration (D043) with the pooled pass. After the per-sample bins, the
-# contigs of all samples are merged into pieces along unambiguous exact overlaps
-# (binner.link), and v0 runs once more on the pieces those bins leave unexplained, as one
-# virtual co-assembly. It recovers genomes that are too shallow in every single sample but
-# whole across them. Settings chosen on Gastrointestinal and Oral (E065's note).
+# E065: E063's configuration (D043) with the pooled pass. The contigs of all samples are
+# merged into pieces along unambiguous exact overlaps (binner.link), and v0 runs once more
+# on the pieces, as one virtual co-assembly. It recovers genomes that are too shallow in
+# every single sample but whole across them. Per sample, a pooled bin is added where the
+# sample's own graph found no bin, and replaces the bins it overlaps if its marker quality
+# and size are at least theirs (binner.pooled). Settings chosen on Gastrointestinal and
+# Oral (E065's note).
 method: v0
 min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
 kmer_k: 4
@@ -38,7 +40,6 @@ recruit_fusion_min_share: 0.7    # share of a candidate's bp the bin's genome mo
 recruit_fusion_max_shared_families: 2   # marker families the candidate may share with the bin
 recruit_fusion_max_shape_asm: 0.3       # d0 pairs: per-assembly EM depth shape mismatch
 recruit_learned_alpha: 0.02      # E063: held-out bins' false-accept rate per length band
-pooled: residual                 # E065: the pooled pass over cross-sample pieces
+pooled: joint                    # E065: the pooled pass over cross-sample pieces, joined per sample
 pooled_min_overlap: 31           # bp of exact overlap that can link two contigs
-pooled_max_binned: 0.5           # pieces with at least this share of bp already binned are left out
 pooled_single_min_bp: 2500       # pieces of one contig enter the pooled graph from this length

@@ -1,0 +1,41 @@
+{
+ "site": "cami2-gastrointestinal",
+ "name": "g500",
+ "base": {
+  "nc": 188,
+  "nc_2kb": 196,
+  "mq": 207,
+  "purity": 0.9815,
+  "assigned": 0.856,
+  "nc_real": 188,
+  "nc_copies": 383,
+  "nc_pooled": 188
+ },
+ "new": {
+  "nc": 191,
+  "nc_2kb": 197,
+  "mq": 208,
+  "purity": 0.9802,
+  "assigned": 0.8596,
+  "nc_real": 191,
+  "nc_copies": 391,
+  "nc_pooled": 191
+ },
+ "won": {
+  "genomes": 7,
+  "real": 7,
+  "pooled": 7,
+  "classes": {
+   "reachable from 500 bp": 4,
+   "reachable from 1 kb": 3
+  }
+ },
+ "lost": {
+  "genomes": 4,
+  "real": 4,
+  "pooled": 4,
+  "classes": {
+   "reachable from 1 kb": 4
+  }
+ }
+}

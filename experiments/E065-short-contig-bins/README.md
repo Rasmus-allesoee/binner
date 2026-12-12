@@ -262,3 +262,37 @@ no two of them (nor the contig itself) may come from one sample.
   contigs that share a piece with a bin's contigs of another sample join
   their own sample's counterpart bin with 61% precision, and even the right
   ones alone give +1 NC. Pieces are for new bins.
+
+### Truth-free arms on GI and Oral
+
+Every arm adds to or replaces the default's logged bins (GI 188, Oral 244).
+Won and lost are genomes; "real" ones have a recovered copy that holds 90%
+of the whole genome in one sample, "whole across samples" ones do when their
+recovered copies are put together (`gains.py`).
+
+| Arm | GI | Oral | Won / lost (GI, Oral) | Purity (GI, Oral) | Pooled graph's nodes |
+| --- | ---: | ---: | --- | --- | ---: |
+| Default (D043) | 188 | 244 | | 0.9815, 0.9570 | |
+| **Pooled pass**, every piece ≥ 1 kb | 190 | 250 | 2/0, 6/0 | 0.9808, 0.9569 | 37,934; 284,010 |
+| Pooled pass, linked pieces only | 189 | 248 | 1/0, 4/0 | 0.9813, 0.9567 | 3,132; 23,983 |
+| **Pooled pass, single contigs from 2.5 kb** | 189 | 250 | 1/0, 6/0 | 0.9807, 0.9514 | 11,022; 62,568 |
+| Residual pass (no links), from 500 bp | 188 | RESIDUAL_ORAL | 0/0, RESIDUAL_WL | 0.9803, RESIDUAL_P | |
+| G500: graph, pool and selection from 500 bp | 191 | G500_ORAL | 7/4, G500_WL | 0.9802, G500_P | |
+
+- *The links make the gain, not the second pass.* The residual pass gives
+  v0 the same second chance on the same unexplained contigs, per sample and
+  from 500 bp, but without links: 0 on GI.
+- *What a pooled bin looks like.* Most of Oral's 27 pooled bins hold one
+  genome in two to five samples at 0.8–2.6x each, 90–99% complete and
+  98–100% pure in every one of them (for example 0.99/1.00 in three samples
+  at 1.0, 1.3 and 1.4x). Oral's NC copies rise from 565 to 599. The
+  headline moves less, because other samples often held the same genome
+  already.
+- *A few pooled bins mix strains* (marker contamination 7–14%). They lower
+  Oral's purity a little and win nothing.
+- *Single contigs fill the graph.* A piece of one contig carries nothing from
+  other samples. Letting them in only from 2.5 kb keeps all of Oral's gain
+  with a fifth of the nodes (10 minutes instead of 57).
+- *An EM over all pieces* (instead of averaging the per-assembly EM columns)
+  was started and stopped: about 8 minutes per Oral sample on one thread,
+  and it needs the read classes beside the depth table.
