@@ -3,6 +3,40 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
+## In flight (remove this section when E065 is merged)
+
+E065 is frozen and scored; only its end-to-end confirmation is open. Work is on
+branch `exp/E065-short-contig-bins`, not merged.
+- **Two Spot jobs, both stop their VM themselves:**
+  - `20261212t224641z-e065-final` on `dl-binner-cpu` (c2d-highmem-16):
+    `run:oral` then `run:skin` with `configs/e065.yaml` (GI is done);
+  - `20261212t232114z-e065-marine-e2e` on `dl-binner-c3d`
+    (c3d-highmem-16): `run:marine`.
+  - Follow: `BINNER_VM=cpu|c3d scripts/gcp.sh wait JOB` (it also deletes the
+    job disk). Results: `binner/runs/E065/cami2-<site>/E065-joint-e2e/`
+    (`run.jsonl` is the run-log line). A job that Spot preempted runs again
+    with the same command; finished steps are fetched, not repeated.
+- **Offline numbers the end-to-end runs must reproduce** (NC; NC ≥ 2 kb; MQ;
+  purity; assigned; NC copies):
+  - GI 190; 196; 211; 0.9813; 0.898; 402: **matched** by
+    `20261212T225611Z-73ae0d`;
+  - Oral 253; 269; 307; 0.9526; 0.6077; 650 (prototype and
+    `binner.pooled.join` on the logged bins, no run id);
+  - marine 299; 254; 356; 0.9858; 0.6693; 2,104 (`20261212T225012Z-6bb3a7`);
+  - Skin has no offline number: the default is 217 (234 at ≥ 2 kb), and the
+    rule lets it lose at most 3.
+- **Then, in order:**
+  1. compare; if a number differs, find out why before anything else;
+  2. append the missing lines to `results/runs.jsonl`: `E065-g500` on Oral,
+     `E065-joint` on marine and the four `E065-joint-e2e` runs;
+  3. fill the open fields: `ORAL_RUN`, `SKIN_RUN`, `MARINE_RUN`,
+     `SKIN_STATE`, `COST_E065`, `COST_TOTAL` here; `SKIN_TEXT` in D045;
+  4. in E065's note: the status line, an end-to-end table, the verdict (keep),
+     errors and costs; E065's line in `experiments/INDEX.md`; the suite
+     note in `docs/benchmarks.md`;
+  5. `pixi run check`, merge the branch into `main`, push, check that both
+     VMs are TERMINATED without job disks.
+
 ## Where we are
 
 **M3 is open (plan.md, D031).** Thirteen experiments are done.
