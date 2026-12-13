@@ -30,12 +30,23 @@ from binbench.datasets import cache_dir, load_registry, refs_dir, runs_dir  # no
 from binner.io import read_bins, write_bins  # noqa: E402
 from binner.pipeline import Config, _pooled, _write_selection  # noqa: E402
 
+MARKERS = 107  # the default panel, semibin2-107
+
+
+def exact(percent: str) -> float:
+    """A marker percentage of the 107-marker panel from its two printed decimals.
+
+    The join compares qualities for "at least", so 99.07 for 106 of 107 markers (99.0654)
+    would lose an exact tie. It did in `20261212T225012Z-6bb3a7` (105 of marine's bins).
+    """
+    return round(float(percent) * MARKERS / 100) * 100 / MARKERS
+
 
 def read_selection(path: Path) -> list:
     """The selected bins of a run with their marker quality, as the pipeline holds them."""
     rows = [line.split("\t") for line in path.read_text().splitlines()[1:]]
-    return [(r[0], SimpleNamespace(quality=SimpleNamespace(completeness=float(r[6]),
-                                                           contamination=float(r[7]))))
+    return [(r[0], SimpleNamespace(quality=SimpleNamespace(completeness=exact(r[6]),
+                                                           contamination=exact(r[7]))))
             for r in rows]  # fmt: skip
 
 

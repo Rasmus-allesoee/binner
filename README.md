@@ -4,7 +4,7 @@ A metagenomic genome binner for human-associated microbiomes, developed as open
 research, plus `binbench`, the harness that scores it honestly against
 published binners on standard benchmarks.
 
-**Status (2026-12-12):** the binner v0 is the default
+**Status (2026-12-13):** the binner v0 is the default
 (`configs/default.yaml`).
 - What it is: marker genes, kNN graphs and a Leiden grid per sample, DAS
   Tool selection, recruitment by genome models and a linear classifier of the

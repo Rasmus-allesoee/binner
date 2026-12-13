@@ -16,6 +16,7 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
     truth had shown that perfect linking would help there, so it was a
     holdout for the settings, not for the idea.
   - *Skin, apart:* 219 against 217 (+2, none lost), purity −0.0038.
+  - *End-to-end runs confirm every count* on all four sites (E065's note).
   - *Real NC genomes* (a copy 90% sequenced): 627 against 595 on the suite.
 - *What it does.* The contigs of all samples are merged into pieces along
   unambiguous exact overlaps (`binner.link`), a virtual co-assembly. v0 runs
@@ -70,7 +71,8 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   samples that share nothing, it changes nothing and costs its run time.
 - Pooled bins lower purity slightly on Oral (−0.0044) and Skin (−0.0038): a
   few mix strains.
-- The pass adds half to four fifths of the run time on the human sites.
+- The pass adds half to four fifths of the run time (marine: 73 minutes on
+  top of 132).
 
 **Revisit** with real assemblies: error-tolerant linking comes next (E066).
 

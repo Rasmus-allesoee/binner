@@ -384,30 +384,43 @@ experiment.
 
 ### End to end: the frozen config as one logged run per site
 
-`binbench run` with `configs/e065.yaml` (digest `134eadaa230b`) from commit
-`840f2a8`, clean, label `E065-joint-e2e`. The numbers above came from the
+`binbench run` with `configs/e065.yaml` (digest `134eadaa230b`) from commits
+`840f2a8` and, for marine, `282c85d` (the same `src/`), clean, label
+`E065-joint-e2e`. The numbers above came from the
 pooled pass applied to the default's logged bins; these runs start from the
 contigs and the depth table.
 
 | | GI | Oral | Marine | Skin (apart) |
 | --- | ---: | ---: | ---: | ---: |
-| Run | `20261212T225611Z-73ae0d` | `20261212T231000Z-b726e0` | `MARINE_RUN` | `20261213T000508Z-547525` |
+| Run | `20261212T225611Z-73ae0d` | `20261212T231000Z-b726e0` | `20261212T232303Z-f2291a` | `20261213T000508Z-547525` |
 | NC, default (D043) | 188 | 244 | 163 | 217 |
 | NC, offline | 190 | 253 | 299 | not run |
-| **NC, end to end** | **190** | **253** | **MARINE_NC** | **219** |
-| Won / lost | 2 / 0 | 9 / 0 | MARINE_WL | 2 / 0 |
-| NC at ≥ 2 kb (default) | 196 (196) | 269 (264) | MARINE_2K (199) | 236 (234) |
-| MQ (default) | 211 (207) | 307 (294) | MARINE_MQ (198) | 273 (268) |
-| bp-weighted purity (default) | 0.9813 (0.9815) | 0.9526 (0.9570) | MARINE_PUR (0.9767) | 0.9575 (0.9613) |
-| Assigned fraction (default) | 0.898 (0.856) | 0.608 (0.533) | MARINE_ASG (0.323) | 0.653 (0.616) |
-| NC genome copies (default) | 402 (383) | 650 (565) | MARINE_COP (683) | 408 (395) |
-| *Real* NC, one copy 90% sequenced (default) | 189 (188) | 249 (244) | MARINE_REAL (163) | 218 (217) |
-| *Real* NC, across the recovered copies | 190 | 251 | MARINE_RPOOL | 218 |
-| Minutes: per-sample part + pooled pass | 8 + 5 | 35 + 18 | MARINE_MIN | 24 + 19 |
+| **NC, end to end** | **190** | **253** | **299** | **219** |
+| Won / lost | 2 / 0 | 9 / 0 | 136 / 0 | 2 / 0 |
+| NC at ≥ 2 kb (default) | 196 (196) | 269 (264) | 254 (199) | 236 (234) |
+| MQ (default) | 211 (207) | 307 (294) | 356 (198) | 273 (268) |
+| bp-weighted purity (default) | 0.9813 (0.9815) | 0.9526 (0.9570) | 0.9858 (0.9767) | 0.9575 (0.9613) |
+| Assigned fraction (default) | 0.898 (0.856) | 0.608 (0.533) | 0.669 (0.323) | 0.653 (0.616) |
+| NC genome copies (default) | 402 (383) | 650 (565) | 2,104 (683) | 408 (395) |
+| *Real* NC, one copy 90% sequenced (default) | 189 (188) | 249 (244) | 189 (163) | 218 (217) |
+| *Real* NC, across the recovered copies | 190 | 251 | 289 | 218 |
+| Minutes: per-sample part + pooled pass | 8 + 5 | 35 + 18 | 132 + 73 | 24 + 19 |
 
-- MARINE_MATCH
-- *The pass adds half to four fifths of the run time* on the human sites (16
-  threads). GI's and Oral's marker searches came from the cache. Skin's
+- *Every count equals its offline number:* NC, NC at ≥ 2 kb, MQ, copies, and
+  genomes won and lost. Purity and the assigned fraction agree to four
+  decimals on GI and Oral.
+- *Marine differed in one detail, and the product is right.* Its assigned
+  fraction is 0.6695 against 0.6693 offline. Candidates, selection,
+  recruits and pooled bins are the same files. Only the join differs: 500
+  versions replaced a sample's own bins against 395.
+  - The cause was the offline tool. It read the bins' marker quality from
+    `selection.tsv`, which prints two decimals, so 106 of 107 markers became
+    99.07 instead of 99.0654, and a pooled bin of the same quality lost the
+    tie. All 105 extra replacements are such ties.
+  - The rule says "at least", so the product follows it. `pass_src.py` now
+    restores the exact values.
+- *The pass adds half to four fifths of the run time* (marine on
+  c3d-highmem-16, the others on c2d-highmem-16, 16 threads each). GI's and Oral's marker searches came from the cache. Skin's
   pieces were new, and their search took 4.5 of its 19 minutes.
 
 ## Verdict
@@ -462,6 +475,8 @@ then an error-tolerant linker, against SemiBin2 and a real co-assembly.
 - *The first pooled passes failed,* because v0 was not given its marker
   folder.
 - *G500 crashed* on bin members of exactly 500 bp in the learned recruiter. Fixed in `learned.py`, with a test.
+- *`pass_src.py` lost exact quality ties to rounding* (above). It changed no
+  genome count, only 0.02% of marine's assigned bp.
 - *`gains.py` first counted a pooled bin as one genome copy.* It now splits
   pooled bins by sample, and agrees with the harness.
 
@@ -475,8 +490,8 @@ then an error-tolerant linker, against SemiBin2 and a real co-assembly.
 | G500 and the residual pass (2 × `e065-g500`) | c3d-highmem-16 | 4.0 | $0.97 |
 | Marine's pooled pass (`e065-marine`) | c2d-highmem-16 | 1.1 | $0.54 |
 | Marine's score; GI, Oral and Skin end to end (`e065-final`) | c2d-highmem-16 | 2.0 | $0.95 |
-| Marine end to end (`e065-marine-e2e`) | c3d-highmem-16 | MARINE_H | MARINE_COST |
-| **Total** | | | **about COST_E065** |
+| Marine end to end (`e065-marine-e2e`) | c3d-highmem-16 | 3.6 | $0.86 |
+| **Total** | | | **about $5** with disks |
 
 That is under the approved $10. Every job stopped its VM itself or was
 stopped by hand once its needed step was done.

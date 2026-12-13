@@ -3,34 +3,7 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-## In flight (remove this section when E065 is merged)
-
-E065 is frozen and scored; only its end-to-end confirmation is open. Work is on
-branch `exp/E065-short-contig-bins`, not merged.
-- **One Spot job, which stops its VM itself:**
-  - `20261212t232114z-e065-marine-e2e` on `dl-binner-c3d`
-    (c3d-highmem-16): `run:marine`.
-  - Follow: `BINNER_VM=cpu|c3d scripts/gcp.sh wait JOB` (it also deletes the
-    job disk). Results: `binner/runs/E065/cami2-<site>/E065-joint-e2e/`
-    (`run.jsonl` is the run-log line). A job that Spot preempted runs again
-    with the same command; finished steps are fetched, not repeated.
-- **Offline numbers the end-to-end runs must reproduce** (NC; NC ≥ 2 kb; MQ;
-  purity; assigned; NC copies):
-  - GI 190; 196; 211; 0.9813; 0.898; 402: **matched** by
-    `20261212T225611Z-73ae0d`;
-  - Oral 253; 269; 307; 0.9526; 0.6077; 650: **matched** by
-    `20261212T231000Z-b726e0`;
-  - marine 299; 254; 356; 0.9858; 0.6693; 2,104 (`20261212T225012Z-6bb3a7`);
-  - Skin 219 (236 at ≥ 2 kb) against the default's 217 (234): **passes**,
-    `20261213T000508Z-547525`.
-- **Then, in order:**
-  1. compare; if a number differs, find out why before anything else;
-  2. append marine's `E065-joint-e2e` line to `results/runs.jsonl` (the
-     others are in);
-  3. fill the open `MARINE_*` and `COST_*` fields here, in E065's note and in
-     `experiments/INDEX.md`; the verdict (keep) is already written;
-  4. `pixi run check`, merge the branch into `main`, push, check that both
-     VMs are TERMINATED without job disks.
+Nothing is in flight. E065 is finished and merged into `main`.
 
 ## Where we are
 
@@ -55,7 +28,12 @@ branch `exp/E065-short-contig-bins`, not merged.
     (`src/binner/pooled.py`).
   - **The suite: 742 NC against 595** (GI 190, Oral 253, marine 299 against
     163). No genome lost; purity within 0.0044 or better. Skin +2. By the
-    "real" count (one copy 90% sequenced) it is 627 against 595.
+    "real" count (one copy 90% sequenced) it is 627 against 595. End-to-end
+    runs confirm every count on all four sites.
+  - It adds half to four fifths of the run time (marine: 73 minutes on top of
+    132 on 16 vCPUs).
+  - Marine was a holdout for the settings, not for the idea: its truth had
+    shown that perfect linking would help there.
   - *Contigs under 500 bp are not a target in their own right.* Genomes that
     need them were never 90% sequenced in any one sample (0 of 552 on the
     human sites, 9 of marine's 544). Only pooling samples makes them whole:
@@ -87,7 +65,7 @@ branch `exp/E065-short-contig-bins`, not merged.
 | Skin (outside the suite) | 217 (234) | **219** (236) | 142 | 595 |
 
 - End-to-end runs of the default (E065): GI `20261212T225611Z-73ae0d`, Oral
-  `20261212T231000Z-b726e0`, Skin `20261213T000508Z-547525`, marine `MARINE_RUN`.
+  `20261212T231000Z-b726e0`, Skin `20261213T000508Z-547525`, marine `20261212T232303Z-f2291a`.
 - *Test references (E052, M2):* v0 250 NC on Airways + Urogenital against
   SemiBin2's 216. The test sites stay sealed.
 
@@ -118,8 +96,8 @@ branch `exp/E065-short-contig-bins`, not merged.
 - **Two VMs, both TERMINATED, no job disks left:** `dl-binner-cpu` (N2, E2,
   C2D, GPUs) and `dl-binner-c3d` (C3D, about 2.7 times cheaper per vCPU; at
   most 16 vCPUs per job). Use `BINNER_VM=c3d scripts/gcp.sh run ...`.
-- **E065 used about COST_E065 of Spot time** (approved $10). The binner repo's
-  VM jobs total about COST_TOTAL.
+- **E065 used about $5 of Spot time** (approved $10). The binner repo's
+  VM jobs total about $86.
 - **Standing:** boot disks $1.20 + $3.00/month; bucket about 480 GB (about
   $9.6/month).
 - **Credits until 2027-01-12. Owner, before then:** set a budget alert;
