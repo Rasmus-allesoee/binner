@@ -7,9 +7,7 @@ never drop useful, valid information to meet it (AGENTS.md).
 
 E065 is frozen and scored; only its end-to-end confirmation is open. Work is on
 branch `exp/E065-short-contig-bins`, not merged.
-- **Two Spot jobs, both stop their VM themselves:**
-  - `20261212t224641z-e065-final` on `dl-binner-cpu` (c2d-highmem-16):
-    `run:oral` then `run:skin` with `configs/e065.yaml` (GI is done);
+- **One Spot job, which stops its VM itself:**
   - `20261212t232114z-e065-marine-e2e` on `dl-binner-c3d`
     (c3d-highmem-16): `run:marine`.
   - Follow: `BINNER_VM=cpu|c3d scripts/gcp.sh wait JOB` (it also deletes the
@@ -20,21 +18,18 @@ branch `exp/E065-short-contig-bins`, not merged.
   purity; assigned; NC copies):
   - GI 190; 196; 211; 0.9813; 0.898; 402: **matched** by
     `20261212T225611Z-73ae0d`;
-  - Oral 253; 269; 307; 0.9526; 0.6077; 650 (prototype and
-    `binner.pooled.join` on the logged bins, no run id);
+  - Oral 253; 269; 307; 0.9526; 0.6077; 650: **matched** by
+    `20261212T231000Z-b726e0`;
   - marine 299; 254; 356; 0.9858; 0.6693; 2,104 (`20261212T225012Z-6bb3a7`);
-  - Skin has no offline number: the default is 217 (234 at ≥ 2 kb), and the
-    rule lets it lose at most 3.
+  - Skin 219 (236 at ≥ 2 kb) against the default's 217 (234): **passes**,
+    `20261213T000508Z-547525`.
 - **Then, in order:**
   1. compare; if a number differs, find out why before anything else;
-  2. append the missing lines to `results/runs.jsonl`: `E065-g500` on Oral,
-     `E065-joint` on marine and the four `E065-joint-e2e` runs;
-  3. fill the open fields: `ORAL_RUN`, `SKIN_RUN`, `MARINE_RUN`,
-     `SKIN_STATE`, `COST_E065`, `COST_TOTAL` here; `SKIN_TEXT` in D045;
-  4. in E065's note: the status line, an end-to-end table, the verdict (keep),
-     errors and costs; E065's line in `experiments/INDEX.md`; the suite
-     note in `docs/benchmarks.md`;
-  5. `pixi run check`, merge the branch into `main`, push, check that both
+  2. append marine's `E065-joint-e2e` line to `results/runs.jsonl` (the
+     others are in);
+  3. fill the open `MARINE_*` and `COST_*` fields here, in E065's note and in
+     `experiments/INDEX.md`; the verdict (keep) is already written;
+  4. `pixi run check`, merge the branch into `main`, push, check that both
      VMs are TERMINATED without job disks.
 
 ## Where we are
@@ -59,7 +54,8 @@ branch `exp/E065-short-contig-bins`, not merged.
     and each sample keeps the better version of a genome by marker quality
     (`src/binner/pooled.py`).
   - **The suite: 742 NC against 595** (GI 190, Oral 253, marine 299 against
-    163). No genome lost; purity within 0.0044 or better.
+    163). No genome lost; purity within 0.0044 or better. Skin +2. By the
+    "real" count (one copy 90% sequenced) it is 627 against 595.
   - *Contigs under 500 bp are not a target in their own right.* Genomes that
     need them were never 90% sequenced in any one sample (0 of 552 on the
     human sites, 9 of marine's 544). Only pooling samples makes them whole:
@@ -88,10 +84,10 @@ branch `exp/E065-short-contig-bins`, not merged.
 | Oral (design) | 244 (264) | **253** (269) | 156 | 758 |
 | Marine (holdout) | 163 (199) | **299** (254) | 122 (139) | 775 (327) |
 | **The suite** | 595 | **742** | 431 | 1,798 |
-| Skin (outside the suite) | 217 (234) | SKIN_STATE | 142 | 595 |
+| Skin (outside the suite) | 217 (234) | **219** (236) | 142 | 595 |
 
 - End-to-end runs of the default (E065): GI `20261212T225611Z-73ae0d`, Oral
-  `ORAL_RUN`, Skin `SKIN_RUN`, marine `MARINE_RUN`.
+  `20261212T231000Z-b726e0`, Skin `20261213T000508Z-547525`, marine `MARINE_RUN`.
 - *Test references (E052, M2):* v0 250 NC on Airways + Urogenital against
   SemiBin2's 216. The test sites stay sealed.
 

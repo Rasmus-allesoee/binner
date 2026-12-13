@@ -1,7 +1,7 @@
 # E065 — Bins for fragmented genomes from short contigs
 
-Status: running (2026-12-12) · Verdict: —
-Branch: `exp/E065-short-contig-bins` if a winner touches `src/` · Datasets: `cami2-gastrointestinal`, `cami2-oral` (design), `cami2-marine` (holdout), `cami2-skin` (reported apart)
+Status: done (2026-12-13) · Verdict: **keep** (D045)
+Branch: `exp/E065-short-contig-bins`, merged into `main` · Datasets: `cami2-gastrointestinal`, `cami2-oral` (design), `cami2-marine` (holdout), `cami2-skin` (reported apart)
 
 ## Question
 
@@ -381,3 +381,102 @@ bp sits in, before and after linking.
 So marine's +136 is an upper estimate of what the pass gives on real
 assemblies. Error-tolerant linking, tested on real assemblies, is the next
 experiment.
+
+### End to end: the frozen config as one logged run per site
+
+`binbench run` with `configs/e065.yaml` (digest `134eadaa230b`) from commit
+`840f2a8`, clean, label `E065-joint-e2e`. The numbers above came from the
+pooled pass applied to the default's logged bins; these runs start from the
+contigs and the depth table.
+
+| | GI | Oral | Marine | Skin (apart) |
+| --- | ---: | ---: | ---: | ---: |
+| Run | `20261212T225611Z-73ae0d` | `20261212T231000Z-b726e0` | `MARINE_RUN` | `20261213T000508Z-547525` |
+| NC, default (D043) | 188 | 244 | 163 | 217 |
+| NC, offline | 190 | 253 | 299 | not run |
+| **NC, end to end** | **190** | **253** | **MARINE_NC** | **219** |
+| Won / lost | 2 / 0 | 9 / 0 | MARINE_WL | 2 / 0 |
+| NC at ≥ 2 kb (default) | 196 (196) | 269 (264) | MARINE_2K (199) | 236 (234) |
+| MQ (default) | 211 (207) | 307 (294) | MARINE_MQ (198) | 273 (268) |
+| bp-weighted purity (default) | 0.9813 (0.9815) | 0.9526 (0.9570) | MARINE_PUR (0.9767) | 0.9575 (0.9613) |
+| Assigned fraction (default) | 0.898 (0.856) | 0.608 (0.533) | MARINE_ASG (0.323) | 0.653 (0.616) |
+| NC genome copies (default) | 402 (383) | 650 (565) | MARINE_COP (683) | 408 (395) |
+| *Real* NC, one copy 90% sequenced (default) | 189 (188) | 249 (244) | MARINE_REAL (163) | 218 (217) |
+| *Real* NC, across the recovered copies | 190 | 251 | MARINE_RPOOL | 218 |
+| Minutes: per-sample part + pooled pass | 8 + 5 | 35 + 18 | MARINE_MIN | 24 + 19 |
+
+- MARINE_MATCH
+- *The pass adds half to four fifths of the run time* on the human sites (16
+  threads). GI's and Oral's marker searches came from the cache. Skin's
+  pieces were new, and their search took 4.5 of its 19 minutes.
+
+## Verdict
+
+**Keep (D045).** `configs/default.yaml` now equals `configs/e065.yaml`.
+
+| Rule | Needed | Measured |
+| --- | --- | --- |
+| Suite NC | ≥ +10 | **+147** (595 → 742) |
+| Largest loss on a suite site | at most 2 | none (+2, +9, +136) |
+| Purity | no site down by more than 0.01 | −0.0002, −0.0044, +0.0091 |
+| *Real* NC on the suite | not lower | 627 against 595 |
+| Skin, apart | at most 3 lost | +2, purity −0.0038 |
+
+What we learned:
+1. **Short contigs were the symptom.** Genomes that need contigs under 500 bp
+   were never 90% sequenced in one sample (0 of 552 on the human sites, 9 of
+   marine's 544). Perfect labels on every neighbour inside a sample would add
+   22 NC on GI and Oral, 5 of them real. No graph, encoder or recruiter that
+   works within a sample can change that.
+2. **The other samples hold the missing evidence.** Coverage breaks a genome
+   at different random places in each sample, so contigs of several samples
+   bridge each other's gaps. Exact overlaps show it without any depth or
+   composition.
+3. **The gain is marine's.** 136 of the 147 come from the site with many
+   shallow genomes shared by its ten samples. The human sites, where most
+   such genomes are in one sample, gain 2, 9 and 2.
+4. **It is a best case.** 32 of the 147 are real by the strict count (one
+   copy 90% sequenced) and 135 are whole across their recovered copies, but
+   CAMI's contigs have no errors and exist from 1x. One wrong base per 10 kb
+   cuts linked pieces from 316 kb to 8 kb in simulation.
+
+5. **Marine was a holdout for the settings, not for the idea.** The oracle for
+   perfect linking used marine's truth before any arm was built, and it is why
+   linking was tried. The settings were chosen on GI and Oral, and marine was
+   scored once. E066's real assemblies are the cleaner test.
+
+**Next: E066,** the virtual co-assembly on real assemblies. MEGAHIT contigs
+from the mirrored reads, the disagreements between samples measured first,
+then an error-tolerant linker, against SemiBin2 and a real co-assembly.
+
+## Errors and costs
+
+**Errors, none of which reached a logged result:**
+- *The first coverage estimate was wrong.* It used contig depth, which
+  near-identical strains inflate. Contig lengths replaced it before any
+  binning run (the correction is in the text above).
+- *I called the genome-model oracle an upper bound.* Neighbour votes beat it,
+  so that oracle was added, and the gate uses the better one.
+- *An all-against-all neighbour search overloaded the owner's Mac.* It moved
+  to the VM, in blocks that fit the cache.
+- *The first pooled passes failed,* because v0 was not given its marker
+  folder.
+- *G500 crashed* on bin members of exactly 500 bp in the learned recruiter. Fixed in `learned.py`, with a test.
+- *`gains.py` first counted a pooled bin as one genome copy.* It now splits
+  pooled bins by sample, and agrees with the harness.
+
+**Costs, Spot list prices (estimated from the jobs' run times):**
+
+| Jobs | Machine | Hours | Cost |
+| --- | --- | ---: | ---: |
+| Oracles (`e065-diag`) | c3d-highmem-16 | 1.1 | $0.27 |
+| Marine's positions (`e065-link`) | e2-highmem-4 | 0.1 | $0.01 |
+| Pooled arms, with a failed start and the stopped EM variant (2 × `e065-pool`, `e065-multi`, `e065-single`) | c2d-highmem-16 | 2.6 | $1.24 |
+| G500 and the residual pass (2 × `e065-g500`) | c3d-highmem-16 | 4.0 | $0.97 |
+| Marine's pooled pass (`e065-marine`) | c2d-highmem-16 | 1.1 | $0.54 |
+| Marine's score; GI, Oral and Skin end to end (`e065-final`) | c2d-highmem-16 | 2.0 | $0.95 |
+| Marine end to end (`e065-marine-e2e`) | c3d-highmem-16 | MARINE_H | MARINE_COST |
+| **Total** | | | **about COST_E065** |
+
+That is under the approved $10. Every job stopped its VM itself or was
+stopped by hand once its needed step was done.

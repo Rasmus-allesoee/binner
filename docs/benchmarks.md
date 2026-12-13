@@ -539,6 +539,26 @@ groups), and with D030's default (E051) before it:
 | Gastrointestinal s0, MAM | 29 / 38 | 28 / 37 | 21 / 21 |
 | Skin s1, MAM | 28 / 36 | 28 / 36 | 14 / 16 |
 
+**The decision suite and the default since D043** (multi-split, `sam` depth
+(D039), NC on all contigs / at ≥ 2 kb; run ids in the E063, E064 and E065
+notes). D045 adds the pooled pass over cross-sample pieces:
+
+| Dataset | Ceiling | v0 (D045) | v0 (D043) | SemiBin2 |
+| --- | ---: | ---: | ---: | ---: |
+| Gastrointestinal (design) | 265 / 240 | 190 / 196 | 188 / 196 | 153 / 159 |
+| Oral (design) | 758 / 516 | 253 / 269 | 244 / 264 | 156 / 167 |
+| Marine (holdout) | 775 / 327 | 299 / 254 | 163 / 199 | 122 / 139 |
+| **The suite** | 1,798 / 1,083 | **742 / 719** | 595 / 659 | 431 / 465 |
+| Skin (outside the suite) | 595 / 497 | 219 / 236 | 217 / 234 | 142 / 165 |
+
+- *Real genomes.* AMBER's rule sizes a genome by its assembled bp, so a
+  genome at 1x coverage is a full target. D045's suite count holds 627
+  genomes with one recovered copy that is 90% sequenced (D043: 595), and 730
+  that are whole across their recovered copies.
+- *Marine's gain is a best case:* gold-standard contigs have no errors, and
+  the pass links contigs by exact overlaps (E065). Real assemblies are
+  E066.
+
 **Milestone runs on the sealed test sites.** M2's first (E052, 2026-12-04,
 commit `8a9e91f`): v0 with `configs/default.yaml` (D030) and tier 1, same
 protocol and settings as on dev, each scoring a logged milestone access.

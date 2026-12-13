@@ -12,8 +12,11 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   - *The suite:* 742 NC against D043's 595 (+147): GI 190 (+2), Oral 253
     (+9), marine 299 (+136). No genome is lost on any of the three.
   - *Purity:* −0.0002 (GI), −0.0044 (Oral), +0.0091 (marine).
-  - *Marine was the holdout,* scored once after the choice was frozen.
-  - *Skin, apart:* SKIN_TEXT
+  - *Marine was the holdout,* scored once after the choice was frozen. But its
+    truth had shown that perfect linking would help there, so it was a
+    holdout for the settings, not for the idea.
+  - *Skin, apart:* 219 against 217 (+2, none lost), purity −0.0038.
+  - *Real NC genomes* (a copy 90% sequenced): 627 against 595 on the suite.
 - *What it does.* The contigs of all samples are merged into pieces along
   unambiguous exact overlaps (`binner.link`), a virtual co-assembly. v0 runs
   once more on the pieces. Per sample, a pooled bin is added where the
@@ -65,7 +68,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   kb leaves almost no gain.
 - The pass needs several samples that share genomes. With one sample, or
   samples that share nothing, it changes nothing and costs its run time.
-- Pooled bins lower Oral's purity slightly: a few mix strains.
+- Pooled bins lower purity slightly on Oral (−0.0044) and Skin (−0.0038): a
+  few mix strains.
+- The pass adds half to four fifths of the run time on the human sites.
 
 **Revisit** with real assemblies: error-tolerant linking comes next (E066).
 
