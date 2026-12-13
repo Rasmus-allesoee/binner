@@ -1,9 +1,10 @@
-# Current best (D043, 2026-12-10): E063's configuration, identical to configs/e063.yaml:
-# v0 as in D032 (E053's config: groups of long contigs, per-sample split-and-cluster,
-# tolerant long-contig groups), with E061's S4 tie-break, then recruitment after
-# selection: strain-aware fusion (fusion by recruitment, and E062's pairs whose
-# per-assembly EM depth agrees) and the learned recruiter (a numpy softmax regression of
-# each sample's own bins, gated by the likelihood test; D042), from 500 bp (E063).
+# Current best (D045, 2026-12-12): E065's configuration, identical to configs/e065.yaml:
+# v0 as in D043 (groups of long contigs, per-sample split-and-cluster, tolerant long-contig
+# groups, E061's S4 tie-break, strain-aware fusion and the learned recruiter from 500 bp),
+# with the pooled pass (E065): the contigs of all samples are merged into pieces along
+# unambiguous exact overlaps, v0 runs once more on the pieces, and each sample keeps the
+# better of its own and the pooled version of a genome. The pass needs a multi-split input
+# (a sample separator); without one it is skipped.
 # The e0NN configs stay as the record of their runs; this file follows the best.
 method: v0
 min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
@@ -40,3 +41,6 @@ recruit_fusion_min_share: 0.7    # share of a candidate's bp the bin's genome mo
 recruit_fusion_max_shared_families: 2   # marker families the candidate may share with the bin
 recruit_fusion_max_shape_asm: 0.3       # d0 pairs: per-assembly EM depth shape mismatch
 recruit_learned_alpha: 0.02      # E063: held-out bins' false-accept rate per length band
+pooled: joint                    # E065: the pooled pass over cross-sample pieces, joined per sample
+pooled_min_overlap: 31           # bp of exact overlap that can link two contigs
+pooled_single_min_bp: 2500       # pieces of one contig enter the pooled graph from this length

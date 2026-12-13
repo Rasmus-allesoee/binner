@@ -731,6 +731,60 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   `binner depth merge` took 10 minutes for 18 million contigs. The ten
   samples' mapping took 95 minutes.
 
+## Fragmented genomes and the virtual co-assembly (E065, 2026-12-12)
+
+- **Ask whether a loss class is real before building for it.** E064's largest
+  class, genomes that need contigs under 500 bp (1,096 on four sites), was
+  almost entirely a property of the benchmark.
+  - A gold-standard assembly keeps every read-covered fragment, and AMBER
+    sizes a genome by its assembled bp. A genome at 1x is then a full
+    target with a third of it never sequenced.
+  - Contigs ≥ 500 bp hold 90% of a genome's assembled bp from about 2.8x,
+    where 92% of it is covered. So a genome that needs shorter contigs
+    cannot be near-complete in any real sense. None of the 552 on the human
+    sites had 90% of its genome sequenced, and 9 of marine's 544.
+  - Report a *real* count beside NC: genomes whose recovered copy holds 90%
+    of the whole genome (TaxVAMB's "HQ genomes" against "HQ assemblies").
+- **Coverage can be read from contig lengths.** On gold-standard assemblies
+  the mean contig is F(e^a − 1)/a long at fragment coverage a (Lander and
+  Waterman). It needs no mapping, and marine's reference positions confirm
+  it. Depth misleads here, because near-identical strains share reads.
+- **Short contigs of one sample hold little signal, whatever reads them.** On
+  Oral, 17% of a 150–299 bp contig's nearest neighbours share its genome
+  (37% at 300–499 bp, 54% at 500–999 bp). With perfect labels on every
+  neighbour, 6 of 346 such genomes would become NC. No encoder of the same
+  inputs can change that.
+- **An oracle bounds only its own kind of method.** Perfect genome models
+  scored below plain neighbour votes (and below v0 itself at first), because
+  strains share reads locus by locus and one genome's contigs do not share
+  one depth profile. Check an "upper bound" against the method it should
+  bound.
+- **When a sample lacks the evidence, look for it in the other samples.** A
+  shallow genome breaks at different random places in each sample, so other
+  samples' contigs span its gaps. Exact, unambiguous overlaps link them: no
+  depth, no composition, no reference.
+  - Perfect linking raises marine's reachable genomes from 172 to 417.
+  - On Oral, pooled bins recover copies at 0.8–2.6x coverage at 90–99%
+    completeness and 98–100% purity.
+  - The same second pass without links gained nothing on GI.
+- **Ambiguity is the strain test.** An assembler would have merged two
+  overlapping contigs of one genome in one sample. So two contigs of one
+  sample that reach over the same end mean a strain or a repeat. Refusing
+  those ends keeps 92–96% of links within one genome, on strain-rich sites.
+- **A virtual co-assembly is also cheap.** Merging ten samples' contigs
+  shrinks Oral's graph from 542,000 nodes to 129,000. Alone, it beats
+  SemiBin2 on GI (170 against 153 NC) and Oral (211 against 156).
+  Per-sample graphs still separate strains better, so the two are joined per
+  sample by marker quality. Filling gaps only gains less.
+- **Run the cheap form of an arm first.** The first pooled pass on Oral put
+  every piece ≥ 1 kb in the graph and took 57 minutes. Leaving out short
+  single contigs, which carry no cross-sample evidence, took 10 and gained
+  the same.
+- **Check a job's inputs with the smallest site first.** Two arms failed after
+  10–40 VM minutes on plumbing (a marker folder, an edge case at exactly
+  500 bp) that GI alone would have shown in two. And the Mac is not for
+  all-against-all searches: one drove the owner's machine to a load of 220.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

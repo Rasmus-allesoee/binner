@@ -18,6 +18,8 @@ history: >
   47 new species and 13 genomes of a new genus, family or order, abundances drawn per
   sample (log-normal, sigma 2). Never downloaded or scored by dl_binner or this repo
   before E064. Every M3 mechanism was frozen before its first run here.
+  The decision suite's holdout since D044. E065 (2026-12-12) scored its frozen choice here
+  once (163 to 299 NC), after using marine's truth to diagnose fragmentation.
 files:
   contigs: contigs.fna.gz
   depth: depth-sam.tsv.gz

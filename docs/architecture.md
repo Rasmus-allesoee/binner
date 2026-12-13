@@ -70,6 +70,24 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     every cluster split by sample); E053 deleted it, because its extra
     genomes did not pay for its runtime.
 
+  - the pooled pass (`binner.link`, `binner.pooled`, E065; `pooled: joint`,
+    multi-split inputs only): a virtual co-assembly beside the per-sample
+    bins:
+    - *link:* contigs of all samples, of every length, are merged into
+      *pieces* along exact overlaps of at least `pooled_min_overlap` bp. An
+      overlap links two contigs only if it is unambiguous: all contigs that
+      reach beyond an end agree, and no two of them come from one sample;
+    - *bin:* the steps above run once more on the pieces as a single sample.
+      A piece's depth in a sample is the bases its contigs received over its
+      own length (per-assembly EM columns are averaged). Pieces of one
+      contig enter the graph only from `pooled_single_min_bp`;
+    - *join:* per sample, a pooled bin is added where the sample's own graph
+      found no bin, and replaces the bins it overlaps if its marker quality
+      (completeness − 5 x contamination) and its size are at least theirs.
+      A pooled bin's contigs in several samples share one bin id
+      (`pooled_<n>`), so a multi-split reader must split bins by sample, as
+      the harness does;
+
   It has no learned representation. Its one learned step is the learned
   recruiter, a linear classifier of the run's own bins: E063 found that a
   two-hidden-layer network gains nothing over it.
@@ -147,6 +165,13 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     recruitment. `run.json`'s `stats.recruit` holds the fitted noise model,
     the calibrated margins (or the learned recruiter's thresholds) per length
     band, the 4-mer limits when the gate is on, and the counts.
+  - with the pooled pass on, `selection.tsv`, `recruits.tsv` and
+    `candidates.npz` describe the per-sample bins *before* joining;
+    `bins.tsv` is the joined result. `pooled-selection.tsv` gives the pooled
+    bins' marker quality over pieces, and `pooled.tsv` one row per pooled bin
+    and sample: contigs, bp and the per-sample bins it replaced there.
+    `run.json`'s `stats.pooled` holds the linking counts and the pass's own
+    statistics.
 
 **Conventions:**
 - One `--threads` setting covers every stage: gene calls, kNN and Leiden

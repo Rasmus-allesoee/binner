@@ -165,7 +165,7 @@ def predict(w: np.ndarray, b: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np
 
 def _bank(u: R.Universe, seqs: Sequence[str], rows: np.ndarray, rng) -> dict:
     parents = np.repeat(rows, VIEWS)
-    lmax = np.minimum(2500, u.lengths[parents] - 1)
+    lmax = np.clip(u.lengths[parents] - 1, 500, 2500)  # a 500 bp member is its own fragment
     length = np.exp(rng.uniform(np.log(500), np.log(lmax))).astype(np.int64)
     start = (rng.uniform(0, 1, len(parents)) * (u.lengths[parents] - length + 1)).astype(np.int64)
     pieces = [seqs[q][s : s + n] for q, s, n in zip(parents, start, length, strict=True)]

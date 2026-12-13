@@ -425,17 +425,31 @@ first:**
    - *Infrastructure:* a C3D Spot VM, about 2.7 times cheaper per vCPU.
    - *The owner moved M3's milestone run back;* the work continues on NC
      recovery.
-9. **Fragmented genomes: bins from short contigs (E065, next).**
-   - *Diagnose first:* with truth labels, can depth (ten plain and ten EM
-     columns) and composition group contigs of 150–999 bp by genome?
-     Measure it per length band and per abundance, against the
-     recruitment ceilings E064 measured.
-   - *Then build, if the oracle says the signal is there:*
-     - v0's graph from 500 bp;
-     - a second graph over the short contigs that no bin explains;
-     - the learned recruiter below 500 bp.
-   - *Efficiency:* marine has 4.4 million contigs ≥ 500 bp and 18 million
-     in all, so kNN at that scale is a place for Rust.
+9. **Fragmented genomes: the virtual co-assembly (E065, D045: keep).**
+   - *Diagnosed first:* a genome that needs contigs under 500 bp was never
+     90% sequenced in any one sample (0 of 552 on the human sites, 9 of
+     marine's 544). It is a target only because AMBER sizes genomes by their
+     assembled bp. With perfect labels on every neighbour, such contigs would
+     add 22 NC on GI and Oral, 5 of them real.
+   - *The missing evidence is in the other samples.* Contigs of all samples
+     are merged into pieces along unambiguous exact overlaps, and v0 runs
+     once more on the pieces. Each sample keeps the better version of a
+     genome by marker quality.
+   - *Result:* 742 NC on the suite against 595 (GI 190, Oral 253, marine 299
+     against 163), purity within 0.0044 or better, no genome lost. It is the
+     default.
+   - *Measured and dropped:* v0's graph from 500 bp (+3 on GI, −5 on Oral, at
+     three to four times the graph time).
+10. **The virtual co-assembly on real assemblies (E066, next).**
+    - *Why:* gold-standard contigs have no errors. In simulation, one wrong
+      base per 10 kb cuts linked pieces from 316 kb to 8 kb, and one per kb
+      to about 1 kb. Marine's +136 is an upper estimate until real
+      assemblies confirm it.
+    - *How:* assemble marine's and one human site's mirrored reads per
+      sample with MEGAHIT, label the contigs against the gold standard, and
+      compare no linking, exact linking, error-tolerant linking, SemiBin2 and
+      a real co-assembly.
+    - *Then:* a real cohort with CheckM2.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

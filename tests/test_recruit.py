@@ -218,6 +218,22 @@ def test_learned_recruiter_takes_short_contigs_and_refuses_the_unbinned_genome()
         RecruitParams(recruiter="deep")
 
 
+def test_fragment_views_of_the_shortest_members():
+    # With the graph's floor at 500 bp, bins hold members as short as a fragment (E065).
+    from binner import recruit as R
+    from binner.learned import VIEWS, _bank
+
+    rng = np.random.default_rng(0)
+    lengths = np.array([500, 501, 900, 4000])
+    u = R.Universe(lengths, np.zeros(4, int), np.zeros((4, 136), np.float32), np.ones((4, 2)),
+                   np.zeros(4, int), 4)  # fmt: skip
+    bank = _bank(u, [_seq(rng, n, 0.5) for n in lengths], np.arange(4), rng)
+    assert len(bank["length"]) == 4 * VIEWS
+    assert (bank["length"] >= 499).all()  # exp(log 500) may round down by one
+    assert (bank["length"] <= np.minimum(2500, lengths[bank["parent"]])).all()
+    assert bank["kmer4"].sum(axis=1).tolist() == (bank["length"] - 3).tolist()
+
+
 def test_softmax_training_learns_separable_classes():
     from binner.learned import predict, train
 

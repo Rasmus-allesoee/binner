@@ -1,0 +1,40 @@
+{
+ "site": "cami2-oral",
+ "name": "pooled",
+ "base": {
+  "nc": 244,
+  "nc_2kb": 264,
+  "mq": 294,
+  "purity": 0.957,
+  "assigned": 0.5333,
+  "nc_real": 244,
+  "nc_copies": 565,
+  "nc_pooled": 244
+ },
+ "new": {
+  "nc": 250,
+  "nc_2kb": 270,
+  "mq": 303,
+  "purity": 0.9569,
+  "assigned": 0.5633,
+  "nc_real": 247,
+  "nc_copies": 599,
+  "nc_pooled": 249
+ },
+ "won": {
+  "genomes": 6,
+  "real": 3,
+  "pooled": 5,
+  "classes": {
+   "reachable from 1 kb": 2,
+   "sub-500 bp contigs": 3,
+   "reachable from 500 bp": 1
+  }
+ },
+ "lost": {
+  "genomes": 0,
+  "real": 0,
+  "pooled": 0,
+  "classes": {}
+ }
+}

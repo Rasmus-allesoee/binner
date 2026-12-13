@@ -4,6 +4,78 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D045 — 2026-12-12: the pooled pass over cross-sample pieces joins v0's default; contigs under 500 bp are dropped as a target (E065)
+
+**Decision.**
+- *E065 keeps under its pre-registered rule.* `configs/default.yaml` becomes
+  `configs/e065.yaml`: D043's configuration with `pooled: joint`.
+  - *The suite:* 742 NC against D043's 595 (+147): GI 190 (+2), Oral 253
+    (+9), marine 299 (+136). No genome is lost on any of the three.
+  - *Purity:* −0.0002 (GI), −0.0044 (Oral), +0.0091 (marine).
+  - *Marine was the holdout,* scored once after the choice was frozen. But its
+    truth had shown that perfect linking would help there, so it was a
+    holdout for the settings, not for the idea.
+  - *Skin, apart:* 219 against 217 (+2, none lost), purity −0.0038.
+  - *End-to-end runs confirm every count* on all four sites (E065's note).
+  - *Real NC genomes* (a copy 90% sequenced): 627 against 595 on the suite.
+- *What it does.* The contigs of all samples are merged into pieces along
+  unambiguous exact overlaps (`binner.link`), a virtual co-assembly. v0 runs
+  once more on the pieces. Per sample, a pooled bin is added where the
+  sample's own graph found nothing, and replaces the bins it overlaps if its
+  marker quality and size are at least theirs (`binner.pooled`).
+- *Contigs under 500 bp are no longer a target in their own right.* Genomes
+  that need them were never 90% sequenced in any one sample (0 of 552 on the
+  human sites, 9 of marine's 544). They count in the benchmark because AMBER
+  sizes a genome by its assembled bp. Only pooling the samples makes them
+  real.
+- *Every NC gain is reported with a "real" count:* genomes whose recovered
+  copy, or whose recovered copies together, hold 90% of the whole genome.
+- *The linker is numba, not Rust.* A Rust prototype came first, and the
+  compiled Python module gives the same pieces on GI's 2 Gbp. It links
+  marine's 18 million contigs in under 7 minutes, and the product keeps one
+  toolchain.
+
+**Why.**
+- *Inside one sample the signal is missing,* not badly used. With perfect
+  labels on every neighbour, contigs under 500 bp would add 10 NC on GI and
+  12 on Oral, 5 of them real.
+- *Other samples hold the missing evidence.* Coverage breaks a genome at
+  different random places in each sample. Perfect linking raises marine's
+  reachable genomes from 172 to 417.
+- *Overlaps are independent of depth and composition,* so they reach genomes
+  that no feature, learned or not, could group.
+- *Joining beats either side alone.* The virtual co-assembly alone gives 170
+  (GI) and 211 (Oral): above SemiBin2, below the per-sample graphs, which
+  separate strains better.
+
+**Alternatives considered.**
+- *v0's graph from 500 bp (G500):* +3 on GI (won 7, lost 4) but −5 on Oral
+  (won 2, lost 7). It was left out before Oral's result was in, on cost: it
+  multiplies the graph time by three to four, 9–10 hours on marine.
+- *A second per-sample pass over the contigs left unbinned, without links:*
+  nothing on GI.
+- *Filling gaps only:* 189 and 250, against 190 and 253 joined.
+- *A learned fragment encoder:* not run. Its inputs would be the same depth
+  and composition whose perfect use fails (and E059).
+- *Longer k-mers in the genome models:* no gain from 500 bp up.
+- *Co-assembling the reads:* the standard way to reach shallow genomes. It
+  costs far more than linking contigs, merges strains, and needs the reads.
+  It is the comparison to make on real data.
+
+**Caveats.**
+- *Marine's gain is a best case.* CAMI's gold-standard contigs have no errors,
+  every sample holds the same strains, and a contig exists from 1x. In
+  simulation, one wrong base per 10 kb still leaves 8 kb pieces, but one per
+  kb leaves almost no gain.
+- The pass needs several samples that share genomes. With one sample, or
+  samples that share nothing, it changes nothing and costs its run time.
+- Pooled bins lower purity slightly on Oral (−0.0044) and Skin (−0.0038): a
+  few mix strains.
+- The pass adds half to four fifths of the run time (marine: 73 minutes on
+  top of 132).
+
+**Revisit** with real assemblies: error-tolerant linking comes next (E066).
+
 ## D044 — 2026-12-11: CAMI II marine replaces Skin in the decision suite; the default stands; fragmented genomes come next (E064)
 
 **Decision.**
