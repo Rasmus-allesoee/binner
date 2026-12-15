@@ -12,6 +12,7 @@ scored by
   bp, and the share of that bp in pieces below `PURE`.
 
 Usage: python sweep.py NAME CONTIGS LABELS_DIR [--eps 0,0.005,...] [--hang 10] [--threads N]
+       [--no-sample-rules]
 Output: sweep-NAME.json beside this script, and one line per tolerance on stdout.
 """
 
@@ -31,6 +32,7 @@ sys.path.insert(0, str(HERE))
 
 import diagnose as D  # noqa: E402
 import tolerant as T  # noqa: E402
+
 from binner import link as L  # noqa: E402
 
 PURE = 0.95
@@ -77,12 +79,17 @@ def main() -> None:
     ap.add_argument("--eps", default="0,0.005,0.01,0.02,0.03,0.05")
     ap.add_argument("--hang", type=int, default=T.HANG)
     ap.add_argument("--threads", type=int, default=None)
+    ap.add_argument(
+        "--no-sample-rules",
+        action="store_true",
+        help="own-sample and same-sample contigs over an end only vote (tolerant.py)",
+    )
     args = ap.parse_args()
     contigs = L.read_contigs(args.contigs, "C")
     sample, length = contigs.sample, contigs.length
     genome, _, _ = D.read_labels(Path(args.labels), contigs.names)
     none = D.reachable(length.astype(np.int64), genome, sample, length)
-    out: dict = {"name": args.name, "contigs": len(length), "hang": args.hang, "none": none,
+    out: dict = {"name": args.name, "contigs": len(length), "hang": args.hang, "sample_rules": not args.no_sample_rules, "none": none,
                  "arms": {}}  # fmt: skip
     print(json.dumps({"none": none}), flush=True)
     for eps in (float(x) for x in args.eps.split(",")):
@@ -90,7 +97,13 @@ def main() -> None:
         if eps == 0:
             pieces = L.link(contigs, threads=args.threads)
         else:
-            pieces = T.link(contigs, eps, threads=args.threads, hang=args.hang)
+            pieces = T.link(
+                contigs,
+                eps,
+                threads=args.threads,
+                hang=args.hang,
+                sample_rules=not args.no_sample_rules,
+            )
         row = {"seconds": round(time.time() - t0, 1), "linker": pieces.stats}
         row.update(score(pieces, genome, sample, length))
         out["arms"][str(eps)] = row

@@ -351,7 +351,7 @@ def _differ(seq, start, j, joff, jrc, f, foff, frc, li, right, n, eps, hang):
 
 
 @njit(cache=True)
-def _is_ambiguous(i, right, seq, start, sample, first, near, eps, hang):
+def _is_ambiguous(i, right, seq, start, sample, first, near, eps, hang, rules):
     li = start[i + 1] - start[i]
     far, reach = -1, 0
     for a in range(first[i], first[i + 1]):
@@ -359,9 +359,9 @@ def _is_ambiguous(i, right, seq, start, sample, first, near, eps, hang):
         beyond = offset + start[j + 1] - start[j] - li if right else -offset
         if beyond <= hang:
             continue
-        if sample[j] == sample[i]:
+        if rules and sample[j] == sample[i]:
             return True
-        for b in range(first[i], a):
+        for b in range(first[i], a if rules else first[i]):
             o, off = near[b, 0], near[b, 1]
             e = off + start[o + 1] - start[o] - li if right else -off
             if e > hang and sample[o] == sample[j]:
@@ -383,13 +383,13 @@ def _is_ambiguous(i, right, seq, start, sample, first, near, eps, hang):
 
 
 @njit(parallel=True, cache=True)
-def _ambiguous(seq, start, sample, first, near, eps, hang):
+def _ambiguous(seq, start, sample, first, near, eps, hang, rules):
     n = len(start) - 1
     out = np.zeros((n, 2), dtype=np.bool_)
     for i in prange(n):
         if first[i + 1] > first[i]:
-            out[i, 0] = _is_ambiguous(i, False, seq, start, sample, first, near, eps, hang)
-            out[i, 1] = _is_ambiguous(i, True, seq, start, sample, first, near, eps, hang)
+            out[i, 0] = _is_ambiguous(i, False, seq, start, sample, first, near, eps, hang, rules)
+            out[i, 1] = _is_ambiguous(i, True, seq, start, sample, first, near, eps, hang, rules)
     return out
 
 
@@ -399,6 +399,7 @@ def link(
     min_overlap: int = K,
     threads: int | None = None,
     hang: int = HANG,
+    sample_rules: bool = True,
 ):
     """Pieces as `binner.link.link`, with overlaps and ends compared up to rate eps."""
     if threads:
@@ -427,8 +428,17 @@ def link(
         back[inner],
     )
     first, near = L._neighbours(pairs, start)
-    blocked = _ambiguous(seq, start, sample, first, near, float(eps), int(hang))
+    blocked = _ambiguous(seq, start, sample, first, near, float(eps), int(hang), bool(sample_rules))
     keep, inside = L._accept(pairs, start, sample, blocked)
+    if not sample_rules:  # same-sample overlaps only vote on ends; links stay across samples
+        keep &= sample[pairs[:, 0]] != sample[pairs[:, 1]]
+        inside = int(
+            (
+                keep
+                & (pairs[:, 2] >= 0)
+                & (pairs[:, 2] + contigs.length[pairs[:, 1]] <= contigs.length[pairs[:, 0]])
+            ).sum()
+        )
     links = pairs[keep]
     first, near = L._neighbours(links, start)
     length = contigs.length

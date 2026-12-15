@@ -20,8 +20,9 @@
 #                        binner/runs/E066/SITE/ava.paf.gz
 #   diag:SITE            diagnose.py (truth) -> binner/runs/E066/SITE/diagnose-SITE.json; on
 #                        marine with the reference positions of CAMI's mapping files
-#   sweep:SITE[:TAG]     sweep.py (truth): tolerant linking at several eps (SWEEP_EPS, comma
-#                        list), reach and piece purity -> binner/runs/E066/SITE/sweep-SITE.json
+#   sweep:SITE[:TAG[:nosr]]   sweep.py (truth): tolerant linking at several eps, reach and piece
+#                        purity -> binner/runs/E066/SITE[/TAG]/sweep-SITE[-TAG][-nosr].json; nosr:
+#                        own-sample contigs over an end only vote (--no-sample-rules)
 #   depth:SITE:S1,S2,..  D039's depth: each sample's reads (strobealign -M 200 SAM) through
 #                        `binner depth sample`, then `binner depth merge` ->
 #                        binner/datasets/cami2-SITE-megahit/depth-sam.tsv.gz
@@ -255,8 +256,9 @@ diag() {  # site [tag]
   put "$E/diagnose-$name.json" "$o/" || return 1
 }
 
-sweep() {  # site [tag]
-  local site=$1 ds="cami2-$1-megahit${2:+-$2}" o="$OUT/$1${2:+/$2}" name="$1${2:+-$2}"
+sweep() {  # site [tag [nosr]]
+  local site=$1 ds="cami2-$1-megahit${2:+-$2}" o="$OUT/$1${2:+/$2}" name="$1${2:+-$2}${3:+-$3}" extra=()
+  [ "${3:-}" = nosr ] && extra=(--no-sample-rules --eps 0.01,0.02,0.03,0.05,0.08)
   real "$site" "${2:-}" || return 1
   mkdir -p "$W/$site-labels"
   if [[ "$B" == gs://* ]]; then
@@ -265,7 +267,7 @@ sweep() {  # site [tag]
     cp "$OUT/$site/labels/"*.labels.tsv.gz "$W/$site-labels/" || return 1
   fi
   "$PY" "$E/sweep.py" "$name" "$D/$ds/contigs.fna.gz" "$W/$site-labels" --threads "$T" \
-    ${SWEEP_EPS:+--eps "$SWEEP_EPS"} || return 1
+    ${extra[@]+"${extra[@]}"} || return 1
   put "$E/sweep-$name.json" "$o/" || return 1
 }
 
@@ -458,7 +460,7 @@ for step in "$@"; do
     concat) concat "$a" "$b" "$c" ;;
     ava) ava "$a" "$b" ;;
     diag) diag "$a" "$b" ;;
-    sweep) sweep "$a" "$b" ;;
+    sweep) sweep "$a" "$b" "$c" ;;
     depth) depth "$a" "$b" ;;
     colabel) colabel "$a" "$b" ;;
     codepth) depth "$a" "$c" "cami2-$a-coasm" "" ;;
