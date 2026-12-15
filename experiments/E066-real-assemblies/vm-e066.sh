@@ -57,7 +57,9 @@ if [[ "$B" == gs://* ]]; then
 else
   exists() { [ -e "$1" ]; }
   get() { cp "$1" "$2"; }
-  put() { mkdir -p "$(dirname "$2/x")" && cp "$1" "$2"; }
+  put() {  # a destination ending in / is a folder, as in the bucket
+    if [[ "$2" == */ ]]; then mkdir -p "$2" && cp "$1" "$2"; else mkdir -p "$(dirname "$2")" && cp "$1" "$2"; fi
+  }
 fi
 T=$(nproc 2> /dev/null || sysctl -n hw.ncpu)
 MT="${MEGAHIT_THREADS:-$T}"  # MEGAHIT's osx-64 build crashes with several threads (local tests)
