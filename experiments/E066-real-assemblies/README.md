@@ -316,3 +316,37 @@ the agreement test, and links stay across samples (see below):
     reaching past an end each carry their own errors. 35% of same-genome
     overlaps are more than 3% divergent, out of reach of any ε that keeps
     genomes apart.
+
+### Plan after the diagnosis (written 2026-12-16, before any NC run on real assemblies)
+
+The decision rule above stands. What the diagnosis changed is the linker that the
+rule tests, and how its tolerance is set:
+
+- **Linker.** The prototype with the variant's end rule (`sample_rules=False`:
+  own-sample contigs over an end only vote in the agreement test; links stay
+  across samples) and `HANG` 10.
+- **ε calibrated per run, truth-free** (`tolerant.calibrate`). 20,000 random
+  contigs of at least 300 bp are scanned at 10% tolerance for contigs of other
+  samples of 300–3,000 bp lying inside them. ε = A × the 10th percentile of
+  those containments' divergence. A calibrated 0 runs the exact linker itself.
+  Why the 10th percentile: on gold-standard contigs the median is not 0 (Oral
+  S6–S7: 0.9%, because strains overlap at 0.5–4%), but the 10th percentile is
+  (Oral S6–S7 and GI S0–S1: 0; 15–39% of containments are exact). On Oral's real
+  S6–S7 it is 0.9% (fewer than 1% exact). So clean contigs keep D045 exactly,
+  noisy ones get a tolerance in proportion to their noise, and a fixed ε can
+  never merge the gold-standard sites' strains. Calibration takes 3–7 s on
+  Oral's real subset and 2–4 minutes on GI's gold standard (4 threads).
+- **Design site: Oral's real assembly (10 samples).** On D043's logged bins
+  (`pass66.py`): exact, and the calibrated linker at A = 2, 3, 5 and 8 (about
+  1.8–7% on Oral's subset); also A = 3 with the sample rules, to measure the
+  variant. **A is chosen** as the arm with the most NC on Oral among those
+  whose bp-weighted purity is at least exact linking's minus 0.01; ties go to
+  the smaller A. The grid reaches 8 because marine's reach kept rising to 8%
+  in the diagnosis (marine's truth thus shaped the grid, not the choice).
+- **Marine's real assembly is scored once**, with the frozen A, beside D043 and
+  exact linking.
+- **Gold-standard regression.** The calibration is computed on each suite
+  site's contigs. Where it is 0 the linker is D045's, and the suite's NC stays
+  at 742 by construction. Any site where it is not 0 gets the pass and the
+  regression condition as written.
+- SemiBin2 and the co-assembly as planned.

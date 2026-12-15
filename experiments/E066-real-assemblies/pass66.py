@@ -7,8 +7,10 @@ graphs. The base run is the last logged run of that label on that dataset; its c
 used, with `pooled: joint`.
 
 LINKER is `exact` (`binner.link`, D045) or `tolerant/EPS/HANG[/nosr]` (tolerant.py; `nosr`:
-own-sample contigs over an end only vote). For the tolerant linker `binner.link.link` is
-replaced for this process only, keeping its signature.
+own-sample contigs over an end only vote). EPS is a rate, or `autoA`: A times the 10th
+percentile of the divergence of cross-sample containments in a wide scan of 20,000 contigs
+(`tolerant.calibrate`, truth-free); a calibrated 0 runs the exact linker itself. For the
+tolerant linker `binner.link.link` is replaced for this process only, keeping its signature.
 
 Usage: python pass66.py DATASET BASE_LABEL LINKER OUT [--threads N] [KEY=VALUE ...]
 OUT gets `bins.tsv`, `pooled.tsv`, `pooled-selection.tsv` and `stats.json`.
@@ -52,11 +54,24 @@ def read_selection(path: Path) -> list:
             for r in rows]  # fmt: skip
 
 
-def tolerant_linker(eps: float, hang: int, sample_rules: bool):
+EXACT = link.link
+CALIBRATION: dict = {}
+
+
+def tolerant_linker(eps: float | str, hang: int, sample_rules: bool):
     """A stand-in for `binner.link.link(contigs, min_overlap, threads=None)`."""
 
     def run(contigs, min_overlap: int = link.K, threads: int | None = None):
-        return tolerant.link(contigs, eps, min_overlap=min_overlap, threads=threads, hang=hang,
+        rate = eps
+        if isinstance(eps, str):  # autoA
+            CALIBRATION.update(tolerant.calibrate(contigs, threads=threads))
+            q10 = CALIBRATION["q10"]
+            rate = float(eps[4:]) * q10 if q10 == q10 else 0.0  # no containments: exact
+            CALIBRATION["eps"] = rate
+            print("calibration", CALIBRATION, flush=True)
+        if rate == 0:
+            return EXACT(contigs, min_overlap, threads=threads)
+        return tolerant.link(contigs, rate, min_overlap=min_overlap, threads=threads, hang=hang,
                              sample_rules=sample_rules)  # fmt: skip
 
     return run
@@ -86,7 +101,8 @@ def main() -> None:
     cfg = replace(cfg, **({"pooled": "joint"} | changes))
     kind, *params = args.linker.split("/")
     if kind == "tolerant":
-        link.link = tolerant_linker(float(params[0]), int(params[1]), params[2:] != ["nosr"])
+        eps = params[0] if params[0].startswith("auto") else float(params[0])
+        link.link = tolerant_linker(eps, int(params[1]), params[2:] != ["nosr"])
     elif kind != "exact":
         raise SystemExit(f"unknown linker {args.linker}")
     folder = runs_dir() / run["run_id"] / "binner"
@@ -105,7 +121,8 @@ def main() -> None:
         fh.write("bin_id\tsample\tcontigs\tbp\treplaces\n")
         fh.writelines("\t".join(map(str, row)) + "\n" for row in artifacts["pooled"])
     record = {"dataset": args.dataset, "base": args.base, "base_run": run["run_id"],
-              "linker": args.linker, "config": cfg.as_dict(), "stats": stats,
+              "linker": args.linker, "calibration": CALIBRATION, "config": cfg.as_dict(),
+              "stats": stats,
               "seconds": {k: round(v, 1) for k, v in timings.items()},
               "total_seconds": round(time.perf_counter() - t0, 1)}  # fmt: skip
     (out / "stats.json").write_text(json.dumps(record, indent=1) + "\n")

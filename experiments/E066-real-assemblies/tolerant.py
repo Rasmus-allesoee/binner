@@ -192,6 +192,73 @@ def _overlaps(seq, start, keys, entry, forward, pos, words, bits, min_overlap, e
     return out
 
 
+@njit(parallel=True, cache=True)
+def _overlaps_of(queries, seq, start, keys, entry, forward, pos, words, bits, min_overlap, eps,
+                 hang):  # fmt: skip
+    """As `_overlaps` for the listed query contigs only, rows as `_scan` writes them."""
+    m = len(queries)
+    chunk = max(1, (m + TASKS - 1) // TASKS)
+    chunks = (m + chunk - 1) // chunk
+    count = np.zeros(m + 1, dtype=np.int64)
+    nothing = np.zeros((0, 6), dtype=np.int64)
+    for c in prange(chunks):
+        table = np.full(TABLE, -1, dtype=np.int64)
+        used = np.empty(TABLE // 2 + 1, dtype=np.int64)
+        for k in range(c * chunk, min(m, (c + 1) * chunk)):
+            count[k + 1] = _scan(queries[k], seq, start, keys, entry, forward, pos, words, bits,
+                                 min_overlap, eps, hang, table, used, nothing, -1)  # fmt: skip
+    at = np.cumsum(count)
+    out = np.empty((at[m], 6), dtype=np.int64)
+    for c in prange(chunks):
+        table = np.full(TABLE, -1, dtype=np.int64)
+        used = np.empty(TABLE // 2 + 1, dtype=np.int64)
+        for k in range(c * chunk, min(m, (c + 1) * chunk)):
+            if count[k + 1]:
+                _scan(queries[k], seq, start, keys, entry, forward, pos, words, bits, min_overlap,
+                      eps, hang, table, used, out, at[k])  # fmt: skip
+    return out
+
+
+def calibrate(contigs: L.Contigs, emax: float = 0.10, queries: int = 20_000, seed: int = 0,
+              min_length: int = 300, max_length: int = 3000, hang: int = HANG,
+              threads: int | None = None) -> dict:  # fmt: skip
+    """Truth-free: divergence of cross-sample containments found by a wide scan of a sample.
+
+    Up to `queries` random contigs of at least `min_length` bp are scanned at tolerance `emax`
+    for contigs of `min_length` to `max_length` bp (only theirs are indexed, which bounds each
+    verification). Those of other samples found inside them give the divergence (edits per
+    base) quantiles and the share without any edit.
+    """
+    if threads:
+        set_num_threads(min(threads, numba_config.NUMBA_NUM_THREADS))
+    seq, start, sample, length = contigs.seq, contigs.start, contigs.sample, contigs.length
+    key, forward, valid, pos = _seed_kmers(seq, start)
+    owner = length[np.arange(len(valid)) // (2 * SEEDS)]
+    entry = np.flatnonzero(valid & (owner >= min_length) & (owner <= max_length))
+    entry = entry[np.argsort(key[entry], kind="stable")]
+    keys = key[entry]
+    bits = int(np.clip(int(np.ceil(np.log2(max(len(keys), 1) * 128))), 10, 36))
+    words = L._build_filter(keys, bits)
+    pool = np.flatnonzero(length >= min_length)
+    rng = np.random.default_rng(seed)
+    chosen = np.sort(rng.choice(pool, size=min(queries, len(pool)), replace=False))
+    rows = _overlaps_of(chosen, seq, start, keys, entry, forward, pos, words, bits, K,
+                        float(emax), int(hang))  # fmt: skip
+    q, t, off, n, ed = rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 4], rows[:, 5]
+    m = (sample[q] != sample[t]) & (off >= 0) & (off + length[t] <= length[q]) & (n >= min_length)
+    d = ed[m] / n[m]
+    qs = np.quantile(d, [0.1, 0.25, 0.5, 0.75]) if m.any() else np.full(4, np.nan)
+    return {
+        "queries": len(chosen),
+        "containments": int(m.sum()),
+        "zero_share": round(float((ed[m] == 0).mean()), 4) if m.any() else float("nan"),
+        "q10": float(qs[0]),
+        "q25": float(qs[1]),
+        "median": float(qs[2]),
+        "q75": float(qs[3]),
+    }
+
+
 def _unique(rows: np.ndarray) -> np.ndarray:
     """One overlap per pair and strand within BAND bases of offset."""
     if not len(rows):
