@@ -171,4 +171,42 @@ If the timing job puts the plan above $10, the co-assemblies shrink first
 
 ## Results
 
-(none yet)
+### Timing, and what the reads are like (job `20261215t153849z-e066-time`)
+
+One sample per site, MEGAHIT on c3d-standard-16 (16 vCPUs), then labels:
+
+| | Marine S0 | Oral S7 |
+| --- | ---: | ---: |
+| MEGAHIT | 60 min | 38 min |
+| Peak memory | 7.5 GB | 7.5 GB |
+| Contigs; bp (gold standard's bp) | 402,045; 378 Mbp (910 Mbp) | 97,011; 97 Mbp |
+| N50 | 1,256 bp | 1,504 bp |
+| Labelled bp | 92.6% | 82.6% |
+| Chimeric; ambiguous; unaligned bp | 5.7%; 0.7%; 1.0% | 10.1%; 5.8%; 1.6% |
+| Differences from the own gold-standard contig, per kb aligned | 11.3 | 12.5 |
+| Contigs aligned end to end without a difference | 2.5% | 3.4% |
+
+- *Real contigs are far from error-free.* Only 2–3% of them match their
+  gold-standard contig exactly. The differences are substitutions (Oral's long
+  contigs: 766 substitutions against 16 indels over 253 kb), and they fall with
+  coverage: 17 per kb below 3x, 13 at 3–5x, 10 at 5–10x, 6.7 at 10–20x (Oral
+  S7, coverage from E065's estimate). Genomes alone in their species in the
+  sample are no cleaner (11.0 against 10.9 per kb on marine), so this is not
+  strain collapse.
+- *The cause is CAMI II's reads.* Mapped to their own gold-standard contigs,
+  Oral S7's reads differ at 3.2% of bases; 2% of reads are error-free. The
+  errors sit in low-quality bases: bases below Q10 (6.9% of all) are wrong
+  44.5% of the time, bases of Q30 and above 0.03%. Errors rise along the read,
+  from 0.7% in the first 30 cycles to 7.4% in the last 20.
+- *Quality trimming does not remove them.* fastp, cutting where a 4-base window
+  falls below Q20 and dropping reads under 50 bp, removed 29% of the bases and
+  still left 1.6% differences. It would cost coverage exactly where linking
+  matters. **The assemblies stay as planned: MEGAHIT on the untrimmed reads,
+  default settings.**
+- *So E066 tests the opposite extreme from E065.* Gold-standard contigs have no
+  errors; these have about 1% at low coverage, more than modern Illumina data
+  would give. A tolerant linker must therefore calibrate ε from the run's own
+  overlaps, not take a fixed value from this benchmark.
+- *Sizing.* The remaining 18 assemblies take about 15 hours on 16 vCPUs
+  (about $2.6 on c3d-standard-16). Memory allows smaller machines, but MEGAHIT
+  scales with threads, so the cost per sample is about the same.

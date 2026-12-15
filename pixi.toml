@@ -86,6 +86,7 @@ pytorch = { version = "2.13.*", build = "cpu_mkl*" }  # the build SemiBin2's env
 megahit = "1.2.9.*"
 minimap2 = "2.*"
 pigz = "*"
+fastp = "1.*"
 
 [environments]
 default = { features = ["dev"], solve-group = "main" }
