@@ -37,6 +37,8 @@
 #                        folder and its run-log line -> binner/runs/E066/runs/DATASET/LABEL/
 #   semibin2:DATASET     `binbench baseline --tool semibin2`, then `binbench eval` as
 #                        E066-semibin2 (and -prerecluster), as E064 ran it
+#   calib:DATASET        tolerant.calibrate on a dataset's contigs (truth-free) ->
+#                        binner/runs/E066/calib/DATASET.json
 #   pass:DATASET:BASE:NAME:LINKER   pass66.py: the pooled pass of src/binner with LINKER
 #                        (exact, or tolerant/EPS/HANG) on the logged run BASE's bins, scored
 #                        and logged with `binbench eval` as E066-NAME
@@ -434,6 +436,22 @@ semibin2() {  # dataset
   echo done > "$out/done"; put "$out/done" "$dest/"
 }
 
+calib() {  # dataset
+  local ds=$1
+  exists "$OUT/calib/$ds.json" && { echo "[$(stamp)] calib $ds: in the bucket"; return 0; }
+  dataset "$ds" contigs.fna.gz || return 1
+  "$PY" -c 'import json, sys, time
+sys.path.insert(0, sys.argv[3]); sys.path.insert(0, "src")
+import tolerant
+from binner import link
+t0 = time.time(); c = link.read_contigs(sys.argv[1], "C"); t1 = time.time()
+r = tolerant.calibrate(c, threads=int(sys.argv[4]))
+r |= {"dataset": sys.argv[2], "read_seconds": round(t1 - t0, 1), "seconds": round(time.time() - t1, 1)}
+print(json.dumps(r)); open(sys.argv[5], "w").write(json.dumps(r) + "\n")' \
+    "$D/$ds/contigs.fna.gz" "$ds" "$E" "$T" "$W/calib-$ds.json" || return 1
+  put "$W/calib-$ds.json" "$OUT/calib/$ds.json" || return 1
+}
+
 pass66() {  # dataset base-label name linker
   local ds=$1 base=$2 name=$3 linker=$4 dest="$OUT/runs/$1/E066-$3" out="$D/out/pass-$1-$3"
   if fetch_run "$ds" "E066-$name"; then return 0; fi
@@ -468,6 +486,7 @@ for step in "$@"; do
     run) run_v0 "$a" "$b" "$c" ;;
     semibin2) semibin2 "$a" ;;
     pass) IFS=: read -r _ a b c d <<< "$step"; pass66 "$a" "$b" "$c" "$d" ;;
+    calib) calib "$a" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
