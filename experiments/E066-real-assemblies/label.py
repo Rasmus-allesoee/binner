@@ -22,7 +22,8 @@ Usage: python label.py PAF CONTIGS_FASTA SITE_TRUTH SAMPLE OUT_PREFIX
 - PAF: minimap2 output (gzip allowed) of the real contigs against the sample's GSA contigs;
 - CONTIGS_FASTA: the real contigs (gzip allowed), ids `S<n>C<m>`;
 - SITE_TRUTH: the gold-standard site's truth.tsv (contig_id, genome_id, length);
-- SAMPLE: the sample prefix, e.g. S7.
+- SAMPLE: the sample prefix, e.g. S7, or `all` for a co-assembly (labelled against every
+  sample's gold-standard contigs).
 Writes OUT_PREFIX.truth.tsv (contig_id, genome_id, length), OUT_PREFIX.labels.tsv.gz (per
 contig: status, genome, covered, edits, second genome and its edits) and OUT_PREFIX.json.
 """
@@ -62,7 +63,8 @@ def lengths(path: str) -> dict[str, int]:
 
 
 def gsa_genomes(path: str, sample: str) -> dict[str, str]:
-    prefix = sample + "C"
+    """Gold-standard contig -> genome, for one sample's contigs, or all with sample `all`."""
+    prefix = "" if sample == "all" else sample + "C"
     out = {}
     with _open(path) as fh:
         next(fh)

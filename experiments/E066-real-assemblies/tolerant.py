@@ -7,9 +7,10 @@ decisions and changes how sequences are compared:
 
 1. *Seeds.* Up to `SEEDS` canonical 31-mers per contig end, every `STEP` bases from the end,
    are indexed, so an error near the end does not hide an overlap.
-2. *Candidates.* Every k-mer of every contig is looked up (one filter lookup per k-mer, as in
-   `binner.link`); a hit places the seed's contig on the scanned one. Placements of one pair
-   within `BAND` bases are one candidate.
+2. *Placements.* Every k-mer of every contig is looked up (one filter lookup per k-mer, as in
+   `binner.link`); a hit places the seed's contig on the scanned one. Each placement is
+   verified once per scanned contig (a hash set of placements within 2 x `BAND` bases), as
+   it is found, with no cap: repeats and strains give long contigs tens of thousands.
 3. *Verification.* A greedy banded alignment along the placement: on a mismatch the next
    `LOOK` bases decide between a substitution and an indel of up to `BAND` bases. It stops at
    the first contig end. The overlap is kept if it runs from an end of one contig to an end
@@ -43,8 +44,8 @@ SEEDS, STEP = 8, 16  # seeds per contig end, every STEP bases from it
 BAND, LOOK = 8, 12  # longest indel; bases looked ahead to choose a substitution or an indel
 HANG = 10  # bases at a contig end whose edits are not counted
 COMPARE = L.COMPARE
-CAP = 1 << 14  # placements kept per scanned contig
-CHUNK = 256  # contigs per parallel task
+TABLE = 1 << 16  # hash set of placements per parallel task
+TASKS = 4096  # parallel tasks over the contigs
 
 
 @njit(cache=True)
@@ -85,12 +86,21 @@ def _seed_kmers(seq, start):
 
 
 @njit(cache=True)
-def _hits(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap, tb, rb, ob):
-    """Placements (t, strand, offset of t in q) of indexed seeds found in q, de-duplicated."""
+def _scan(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap, eps, hang, table,
+          used, out, at):  # fmt: skip
+    """Verified overlaps of q with the contigs whose seeds it holds; written from row `at` of
+    `out` (q, t, offset of t in q at the overlap's start, strand, length, edits) if at >= 0.
+
+    Each placement (contig, strand, offset bucket of 2 x BAND bases) is verified once per q:
+    `table` is a hash set of placements and `used` lists its filled slots, so that both are
+    emptied after q. If half the table fills, it is emptied early and a placement may be
+    verified twice; duplicates are removed later.
+    """
     s0, s1 = start[q], start[q + 1]
     lq = s1 - s0
     shift = np.uint64(64 - bits)
-    f, r, run, n = np.uint64(0), np.uint64(0), 0, 0
+    size = len(table)
+    f, r, run, found, filled = np.uint64(0), np.uint64(0), 0, 0, 0
     for p in range(lq):
         b = seq[s0 + p]
         if b > 3:
@@ -106,7 +116,7 @@ def _hits(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap, tb
         if not (words[h >> SIX] >> (h & LOW6)) & ONE:
             continue
         j = np.searchsorted(keys, key)
-        while j < len(keys) and keys[j] == key and n < CAP:
+        while j < len(keys) and keys[j] == key:
             x = entry[j]
             j += 1
             t = x // (2 * SEEDS)
@@ -118,69 +128,76 @@ def _hits(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap, tb
             offset = p + 1 - K - seed_at
             if min(offset + lt, lq) - max(offset, 0) < min_overlap:
                 continue
-            tb[n], rb[n], ob[n] = t, rc, offset
-            n += 1
-    if n == 0:
-        return 0
-    order = np.argsort((tb[:n] * 2 + rb[:n]) * (1 << 40) + (ob[:n] + (1 << 39)))
-    keep = 0
-    last_t, last_r, last_o = -1, -1, 0
-    for k in order:
-        t, rc, o = tb[k], rb[k], ob[k]
-        if t == last_t and rc == last_r and abs(o - last_o) <= BAND:
-            continue
-        last_t, last_r, last_o = t, rc, o
-        tb[n + keep], rb[n + keep], ob[n + keep] = t, rc, o
-        keep += 1
-    for k in range(keep):
-        tb[k], rb[k], ob[k] = tb[n + k], rb[n + k], ob[n + k]
-    return keep
+            packed = (t << 27) | (np.int64(rc) << 26) | ((offset // (2 * BAND)) + (1 << 25))
+            slot = np.int64(L._mix(np.uint64(packed)) % np.uint64(size))
+            while table[slot] != -1 and table[slot] != packed:
+                slot = (slot + 1) % size
+            if table[slot] == packed:
+                continue
+            if 2 * filled >= size:  # empty the set early
+                for u in range(filled):
+                    table[used[u]] = -1
+                filled = 0
+                slot = np.int64(L._mix(np.uint64(packed)) % np.uint64(size))
+            table[slot] = packed
+            used[filled] = slot
+            filled += 1
+            ia, ib = (offset, 0) if offset >= 0 else (0, -offset)
+            span = min(lq - ia, lt - ib)
+            i_, j_, edits, _, _, _ = _walk(seq, start, q, t, rc, ia, ib, lq, lt, budget(eps, span),
+                                           hang)  # fmt: skip
+            n = i_ - ia
+            if (i_ < lq and j_ < lt) or n < min_overlap or edits > budget(eps, n):
+                continue
+            if at >= 0:
+                row = at + found
+                out[row, 0], out[row, 1], out[row, 2], out[row, 3] = q, t, offset, rc
+                out[row, 4], out[row, 5] = n, edits
+            found += 1
+    for u in range(filled):
+        table[used[u]] = -1
+    return found
 
 
 @njit(parallel=True, cache=True)
-def _candidates(seq, start, keys, entry, forward, pos, words, bits, min_overlap):
-    """(a, b, offset of b in a, strand) per candidate pair, a < b, before de-duplication."""
+def _overlaps(seq, start, keys, entry, forward, pos, words, bits, min_overlap, eps, hang):
+    """Verified overlaps (a, b, offset of b in a, strand, length, edits), a < b, both scans."""
     n = len(start) - 1
-    chunks = (n + CHUNK - 1) // CHUNK
+    chunk = max(1, (n + TASKS - 1) // TASKS)
+    chunks = (n + chunk - 1) // chunk
     count = np.zeros(n + 1, dtype=np.int64)
+    nothing = np.zeros((0, 6), dtype=np.int64)
     for c in prange(chunks):
-        tb = np.empty(2 * CAP, dtype=np.int64)
-        rb = np.empty(2 * CAP, dtype=np.int64)
-        ob = np.empty(2 * CAP, dtype=np.int64)
-        for q in range(c * CHUNK, min(n, (c + 1) * CHUNK)):
-            m = _hits(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap,
-                      tb, rb, ob)  # fmt: skip
-            count[q + 1] = m
+        table = np.full(TABLE, -1, dtype=np.int64)
+        used = np.empty(TABLE // 2 + 1, dtype=np.int64)
+        for q in range(c * chunk, min(n, (c + 1) * chunk)):
+            count[q + 1] = _scan(q, seq, start, keys, entry, forward, pos, words, bits,
+                                 min_overlap, eps, hang, table, used, nothing, -1)  # fmt: skip
     at = np.cumsum(count)
-    out = np.empty((at[n], 4), dtype=np.int64)
+    out = np.empty((at[n], 6), dtype=np.int64)
     for c in prange(chunks):
-        tb = np.empty(2 * CAP, dtype=np.int64)
-        rb = np.empty(2 * CAP, dtype=np.int64)
-        ob = np.empty(2 * CAP, dtype=np.int64)
-        for q in range(c * CHUNK, min(n, (c + 1) * CHUNK)):
-            if count[q + 1] == 0:
-                continue
-            m = _hits(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap,
-                      tb, rb, ob)  # fmt: skip
-            lq = start[q + 1] - start[q]
-            for k in range(m):
-                t, rc, o = tb[k], rb[k], ob[k]
-                lt = start[t + 1] - start[t]
-                row = at[q] + k
-                if q < t:
-                    out[row, 0], out[row, 1], out[row, 2], out[row, 3] = q, t, o, rc
-                else:  # the placement of q in t
-                    back = o + lt - lq if rc else -o
-                    out[row, 0], out[row, 1], out[row, 2], out[row, 3] = t, q, back, rc
+        table = np.full(TABLE, -1, dtype=np.int64)
+        used = np.empty(TABLE // 2 + 1, dtype=np.int64)
+        for q in range(c * chunk, min(n, (c + 1) * chunk)):
+            if count[q + 1]:
+                _scan(q, seq, start, keys, entry, forward, pos, words, bits, min_overlap, eps,
+                      hang, table, used, out, at[q])  # fmt: skip
+    for k in prange(len(out)):  # as (a, b) with a < b
+        q, t = out[k, 0], out[k, 1]
+        if q > t:
+            lq, lt = start[q + 1] - start[q], start[t + 1] - start[t]
+            o = out[k, 2]
+            out[k, 0], out[k, 1] = t, q
+            out[k, 2] = o + lt - lq if out[k, 3] else -o
     return out
 
 
-def _unique(cand: np.ndarray) -> np.ndarray:
-    """One candidate per pair and strand within BAND bases of offset."""
-    if not len(cand):
-        return cand
-    order = np.lexsort((cand[:, 2], cand[:, 3], cand[:, 1], cand[:, 0]))
-    c = cand[order]
+def _unique(rows: np.ndarray) -> np.ndarray:
+    """One overlap per pair and strand within BAND bases of offset."""
+    if not len(rows):
+        return rows
+    order = np.lexsort((rows[:, 2], rows[:, 3], rows[:, 1], rows[:, 0]))
+    c = rows[order]
     same = (c[1:, 0] == c[:-1, 0]) & (c[1:, 1] == c[:-1, 1]) & (c[1:, 3] == c[:-1, 3])
     near = same & (np.abs(c[1:, 2] - c[:-1, 2]) <= BAND)
     return c[np.concatenate([[True], ~near])]
@@ -238,31 +255,6 @@ def _walk(seq, start, a, b, rc, ia, ib, stop_a, stop_b, limit, hang):
             else:
                 j += best_d
     return i, j, edits, end_edits, subs, indels
-
-
-@njit(parallel=True, cache=True)
-def _verify(cand, seq, start, eps, min_overlap, hang):
-    """Per candidate: kept, offset at the overlap's start, overlap length, edits, subs, indels."""
-    m = len(cand)
-    ok = np.zeros(m, dtype=np.bool_)
-    info = np.zeros((m, 5), dtype=np.int64)
-    for k in prange(m):
-        a, b, off, rc = cand[k, 0], cand[k, 1], cand[k, 2], cand[k, 3] == 1
-        la, lb = start[a + 1] - start[a], start[b + 1] - start[b]
-        ia, ib = (off, 0) if off >= 0 else (0, -off)
-        if ia >= la or ib >= lb:
-            continue
-        span = min(la - ia, lb - ib)
-        i, j, edits, _, subs, indels = _walk(seq, start, a, b, rc, ia, ib, la, lb,
-                                             budget(eps, span), hang)  # fmt: skip
-        n = i - ia
-        if (i < la and j < lb) or n < min_overlap:
-            continue  # stopped inside both contigs: not an overlap
-        if edits > budget(eps, n):
-            continue
-        ok[k] = True
-        info[k, 0], info[k, 1], info[k, 2], info[k, 3], info[k, 4] = off, n, edits, subs, indels
-    return ok, info
 
 
 @njit(cache=True)
@@ -417,10 +409,19 @@ def link(
     keys = key[entry]
     bits = int(np.clip(int(np.ceil(np.log2(max(len(keys), 1) * 128))), 10, 36))
     words = L._build_filter(keys, bits)
-    cand = _unique(_candidates(seq, start, keys, entry, forward, pos, words, bits, min_overlap))
+    rows = _unique(_overlaps(seq, start, keys, entry, forward, pos, words, bits, min_overlap,
+                             float(eps), int(hang)))  # fmt: skip
     del key, keys, entry, words
-    ok, info = _verify(cand, seq, start, float(eps), min_overlap, int(hang))
-    pairs = np.column_stack([cand[ok, 0], cand[ok, 1], info[ok, 0], cand[ok, 3]])
+    pairs = rows[:, :4].copy()
+    # binner.link's decisions expect a containment as (container, contained)
+    la, lb = contigs.length[pairs[:, 0]], contigs.length[pairs[:, 1]]
+    inner = (pairs[:, 2] <= 0) & (pairs[:, 2] + lb >= la) & ~((pairs[:, 2] == 0) & (la == lb))
+    back = np.where(pairs[:, 3] == 1, pairs[:, 2] + lb - la, -pairs[:, 2])
+    pairs[inner, 0], pairs[inner, 1], pairs[inner, 2] = (
+        pairs[inner, 1].copy(),
+        pairs[inner, 0].copy(),
+        back[inner],
+    )
     first, near = L._neighbours(pairs, start)
     blocked = _ambiguous(seq, start, sample, first, near, float(eps), int(hang))
     keep, inside = L._accept(pairs, start, sample, blocked)
@@ -433,12 +434,10 @@ def link(
     number = np.empty(len(span), dtype=np.int64)
     number[rank] = np.arange(len(span))
     piece = number[piece]
-    edited = info[ok]
     stats = {
         "contigs": n,
-        "candidates": len(cand),
         "overlaps": len(pairs),
-        "overlaps_with_edits": int((edited[:, 2] > 0).sum()),
+        "overlaps_with_edits": int((rows[:, 5] > 0).sum()),
         "ambiguous_ends": int(blocked.sum()),
         "links": len(links),
         "containments": int(inside),

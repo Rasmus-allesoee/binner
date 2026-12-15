@@ -21,6 +21,10 @@
 #   depth:SITE:S1,S2,..  D039's depth: each sample's reads (strobealign -M 200 SAM) through
 #                        `binner depth sample`, then `binner depth merge` ->
 #                        binner/datasets/cami2-SITE-megahit/depth-sam.tsv.gz
+#   colabel:SITE:NAME    label.py for a co-assembly, against all samples' gold-standard contigs
+#                        -> binner/datasets/cami2-SITE-coasm/{contigs.fna.gz,truth.tsv}
+#   codepth:SITE:NAME:S1,S2,..   D039's depth of every sample against the co-assembly
+#                        (no separator: one assembly) -> .../cami2-SITE-coasm/depth-sam.tsv.gz
 # SITE is the gold-standard site's short name (marine, oral, ...).
 #
 # Locally (a plumbing test): BINNER_BUCKET may be a folder instead of gs://..., and
@@ -234,38 +238,61 @@ diag() {  # site
   put "$E/diagnose-$site.json" "$OUT/$site/" || return 1
 }
 
-depth() {  # site samples(comma): D039's `sam` depth of every sample against the concatenation
-  local site=$1 ds="cami2-$1-megahit" dsb="$B/binner/datasets/cami2-$1-megahit" s t0 files=""
-  local sb rg bd
+depth() {  # site samples(comma) [dataset separator]: D039's `sam` depth of every sample
+  local site=$1 ds="${3:-cami2-$1-megahit}" sep="${4-C}" s t0 files=""
+  local dsb="$B/binner/datasets/$ds" sb rg bd
   if exists "$dsb/depth-sam.tsv.gz"; then echo "[$(stamp)] depth $site: in the bucket"; return 0; fi
   pixi install --frozen -e prep > /dev/null && pixi install --frozen -e metabuli > /dev/null || return 1
   sb="$PWD/.pixi/envs/prep/bin/strobealign"; rg="$PWD/.pixi/envs/metabuli/bin/rapidgzip"
   bd="$PWD/.pixi/envs/default/bin/binner"
-  real "$site" || return 1
+  if [ ! -s "$D/$ds/contigs.fna.gz" ]; then
+    mkdir -p "$D/$ds"; get "$dsb/contigs.fna.gz" "$D/$ds/" || return 1
+  fi
   gzip -dc "$D/$ds/contigs.fna.gz" > "$W/ref.fa" || return 1
   t0=$(date +%s)
   "$sb" -t "$T" -i -r 150 "$W/ref.fa" > "$D/logs/index-$site.log" 2>&1 || return 1
   echo "index $site: $(( $(date +%s) - t0 )) s"
   for s in ${2//,/ }; do
-    if exists "$OUT/$site/depth/$s.json"; then
-      get "$OUT/$site/depth/$s.depth.tsv.gz" "$W/" || return 1
+    if exists "$OUT/$site/depth-$ds/$s.json"; then
+      get "$OUT/$site/depth-$ds/$s.depth.tsv.gz" "$W/" || return 1
     else
       t0=$(date +%s)
       gcloud storage cat "$B/binner/reads/$site/$s.fq.gz" 2> "$W/$s.cat.log" \
         | "$rg" -d -c -P 4 2> "$W/$s.rg.log" \
         | "$sb" -t "$T" --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 "$W/ref.fa" - 2> "$W/$s.map.log" \
-        | "$bd" depth sample --name "$s" --separator C --out-prefix "$W/$s" --threads 4 \
+        | "$bd" depth sample --name "$s" ${sep:+--separator "$sep"} --out-prefix "$W/$s" --threads 4 \
             > "$W/$s.depth.log" 2>&1
       local rc=("${PIPESTATUS[@]}")
       echo "[$(stamp)] depth $site $s: pipe ${rc[*]} after $(( $(date +%s) - t0 )) s"
       [ "${rc[*]}" = "0 0 0 0" ] || return 1
-      for f in depth.tsv.gz map.log depth.log json; do put "$W/$s.$f" "$OUT/$site/depth/" || return 1; done
+      for f in depth.tsv.gz map.log depth.log json; do put "$W/$s.$f" "$OUT/$site/depth-$ds/" || return 1; done
     fi
     files="$files $W/$s.depth.tsv.gz"
   done
   "$bd" depth merge --out "$D/$ds/depth-sam.tsv.gz" $files || return 1
   put "$D/$ds/depth-sam.tsv.gz" "$dsb/" || return 1
   rm -f "$W/ref.fa" "$W"/ref.fa.*
+}
+
+colabel() {  # site name: a co-assembly labelled against all samples' gold-standard contigs
+  local site=$1 name=$2 ds="cami2-$1-coasm" dsb="$B/binner/datasets/cami2-$1-coasm" t0
+  if exists "$dsb/truth.tsv"; then echo "[$(stamp)] colabel $site: in the bucket"; return 0; fi
+  [ -s "$W/$name.contigs.fa.gz" ] || get "$OUT/$site/coasm/$name.contigs.fa.gz" "$W/" || return 1
+  local gds="cami2-$site" f
+  mkdir -p "$D/$gds" "$D/$ds"
+  for f in contigs.fna.gz truth.tsv; do
+    [ -s "$D/$gds/$f" ] || get "$B/binner/datasets/$gds/$f" "$D/$gds/" || return 1
+  done
+  t0=$(date +%s)
+  "$BIN/minimap2" -t "$T" -c -x asm20 -s 100 --secondary=yes -N 10 -I 400g "$D/$gds/contigs.fna.gz" \
+      "$W/$name.contigs.fa.gz" 2> "$D/logs/colabel-$site.log" | "$BIN/pigz" -p 4 > "$W/$name.paf.gz" \
+    || return 1
+  echo "minimap2 $site $name: $(( $(date +%s) - t0 )) s"
+  "$PY" "$E/label.py" "$W/$name.paf.gz" "$W/$name.contigs.fa.gz" "$D/$gds/truth.tsv" all "$W/$name" \
+    || return 1
+  cp "$W/$name.truth.tsv" "$D/$ds/truth.tsv"; cp "$W/$name.contigs.fa.gz" "$D/$ds/contigs.fna.gz"
+  put "$W/$name.labels.tsv.gz" "$OUT/$site/coasm/" && put "$W/$name.json" "$OUT/$site/coasm/$name.label.json" \
+    && put "$D/$ds/contigs.fna.gz" "$dsb/" && put "$D/$ds/truth.tsv" "$dsb/" || return 1
 }
 
 status=0
@@ -281,6 +308,8 @@ for step in "$@"; do
     ava) ava "$a" ;;
     diag) diag "$a" ;;
     depth) depth "$a" "$b" ;;
+    colabel) colabel "$a" "$b" ;;
+    codepth) depth "$a" "$c" "cami2-$a-coasm" "" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
