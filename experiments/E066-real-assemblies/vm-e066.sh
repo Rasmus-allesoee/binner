@@ -20,6 +20,8 @@
 #                        binner/runs/E066/SITE/ava.paf.gz
 #   diag:SITE            diagnose.py (truth) -> binner/runs/E066/SITE/diagnose-SITE.json; on
 #                        marine with the reference positions of CAMI's mapping files
+#   sweep:SITE[:TAG]     sweep.py (truth): tolerant linking at several eps (SWEEP_EPS, comma
+#                        list), reach and piece purity -> binner/runs/E066/SITE/sweep-SITE.json
 #   depth:SITE:S1,S2,..  D039's depth: each sample's reads (strobealign -M 200 SAM) through
 #                        `binner depth sample`, then `binner depth merge` ->
 #                        binner/datasets/cami2-SITE-megahit/depth-sam.tsv.gz
@@ -253,6 +255,20 @@ diag() {  # site [tag]
   put "$E/diagnose-$name.json" "$o/" || return 1
 }
 
+sweep() {  # site [tag]
+  local site=$1 ds="cami2-$1-megahit${2:+-$2}" o="$OUT/$1${2:+/$2}" name="$1${2:+-$2}"
+  real "$site" "${2:-}" || return 1
+  mkdir -p "$W/$site-labels"
+  if [[ "$B" == gs://* ]]; then
+    gcloud storage cp "$OUT/$site/labels/*.labels.tsv.gz" "$W/$site-labels/" > /dev/null 2>&1 || return 1
+  else
+    cp "$OUT/$site/labels/"*.labels.tsv.gz "$W/$site-labels/" || return 1
+  fi
+  "$PY" "$E/sweep.py" "$name" "$D/$ds/contigs.fna.gz" "$W/$site-labels" --threads "$T" \
+    ${SWEEP_EPS:+--eps "$SWEEP_EPS"} || return 1
+  put "$E/sweep-$name.json" "$o/" || return 1
+}
+
 depth() {  # site samples(comma) [dataset separator]: D039's `sam` depth of every sample
   local site=$1 ds="${3:-cami2-$1-megahit}" sep="${4-C}" s t0 files=""
   local dsb="$B/binner/datasets/$ds" sb rg bd
@@ -442,6 +458,7 @@ for step in "$@"; do
     concat) concat "$a" "$b" "$c" ;;
     ava) ava "$a" "$b" ;;
     diag) diag "$a" "$b" ;;
+    sweep) sweep "$a" "$b" ;;
     depth) depth "$a" "$b" ;;
     colabel) colabel "$a" "$b" ;;
     codepth) depth "$a" "$c" "cami2-$a-coasm" "" ;;
