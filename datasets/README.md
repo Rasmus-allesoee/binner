@@ -34,6 +34,25 @@ $BINNER_DATA/<id>/          (default: data/<id>/, ignored by Git)
   genome_sizes.tsv          optional: genome_id, reference size
 ```
 
+## Kinds of card
+
+- **Gold-standard multi-split** (`cami2-<site>`): CAMI's per-sample gold-standard
+  assemblies, concatenated. Truth comes from the simulation. A contig exists
+  wherever one read pair landed, and contigs have no errors: the best case for
+  any method.
+- **MAM target** (`cami2-<site>-mam-s<n>`): one sample's gold-standard assembly
+  with all samples mapped to it.
+- **Real-assembly multi-split** (`cami2-<site>-megahit`, E066): the same reads
+  assembled per sample by a real assembler (MEGAHIT, default settings), with
+  contig ids `S<n>C<m>` as on the gold-standard sites. Truth is made by aligning
+  each contig to its own sample's gold-standard contigs
+  (`experiments/E066-real-assemblies/label.py`): a genome where one genome
+  explains at least 90% of the contig clearly best, otherwise unknown (chimeric,
+  ambiguous or unaligned). Unknown bp count against a bin's purity. Genome sizes
+  are the labelled assembled bp (AMBER's rule), so NC here and on the
+  gold-standard site are not the same quantity; compare *real* counts (a
+  recovered copy holding 90% of the genome's length) across kinds.
+
 ## Rules
 
 - A test set used for any design decision becomes dev data. Change its role and

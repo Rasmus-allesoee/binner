@@ -11,6 +11,16 @@
 #                        label.py (truth) -> binner/runs/E066/SITE/labels/SAMPLE.*
 #   coasm:SITE:S1,S2,..:NAME   MEGAHIT on the listed samples' reads pooled (a co-assembly);
 #                        contigs renamed NAME_<n> -> binner/runs/E066/SITE/coasm/NAME.*
+#   concat:SITE:S1,S2,..   the samples' contigs and truth concatenated into the real-assembly
+#                        dataset -> binner/datasets/cami2-SITE-megahit/{contigs.fna.gz,truth.tsv}
+#   ava:SITE             minimap2 of that dataset's contigs to each other (-X: each pair once;
+#                        cs tags; scores from 60, so overlaps from about 60 bp) ->
+#                        binner/runs/E066/SITE/ava.paf.gz
+#   diag:SITE            diagnose.py (truth) -> binner/runs/E066/SITE/diagnose-SITE.json; on
+#                        marine with the reference positions of CAMI's mapping files
+#   depth:SITE:S1,S2,..  D039's depth: each sample's reads (strobealign -M 200 SAM) through
+#                        `binner depth sample`, then `binner depth merge` ->
+#                        binner/datasets/cami2-SITE-megahit/depth-sam.tsv.gz
 # SITE is the gold-standard site's short name (marine, oral, ...).
 #
 # Locally (a plumbing test): BINNER_BUCKET may be a folder instead of gs://..., and
@@ -145,6 +155,119 @@ coasm() {  # site samples(comma) name
   rm -rf "$W/$site-$name.megahit"
 }
 
+real() {  # site -> the real-assembly dataset folder, fetched from the bucket if needed
+  local ds="cami2-$1-megahit" f
+  mkdir -p "$D/$ds"
+  for f in contigs.fna.gz truth.tsv; do
+    [ -s "$D/$ds/$f" ] || get "$B/binner/datasets/$ds/$f" "$D/$ds/" || return 1
+  done
+}
+
+concat() {  # site samples(comma)
+  local site=$1 ds="cami2-$1-megahit" dsb="$B/binner/datasets/cami2-$1-megahit" s first=1
+  if exists "$dsb/concat.json"; then echo "[$(stamp)] concat $site: in the bucket"; return 0; fi
+  mkdir -p "$D/$ds"
+  : > "$W/concat.fa"; : > "$D/$ds/truth.tsv"
+  for s in ${2//,/ }; do
+    [ -s "$W/$s.contigs.fa.gz" ] || get "$OUT/$site/asm/$s.contigs.fa.gz" "$W/" || return 1
+    [ -s "$W/$s.truth.tsv" ] || get "$OUT/$site/labels/$s.truth.tsv" "$W/" || return 1
+    gzip -dc "$W/$s.contigs.fa.gz" >> "$W/concat.fa" || return 1
+    if [ "$first" = 1 ]; then cat "$W/$s.truth.tsv"; else tail -n +2 "$W/$s.truth.tsv"; fi \
+      >> "$D/$ds/truth.tsv"
+    first=0
+  done
+  "$BIN/pigz" -p "$T" -c "$W/concat.fa" > "$D/$ds/contigs.fna.gz" || return 1
+  "$PY" - "$W/concat.fa" "$D/$ds/truth.tsv" "$D/$ds/contigs.fna.gz" "$2" > "$W/concat.json" <<'PY' || return 1
+import hashlib, json, sys
+ids = [l[1:].split()[0] for l in open(sys.argv[1]) if l.startswith(">")]
+rows = [l.split("\t")[0] for l in open(sys.argv[2])][1:]
+if ids != rows:
+    raise SystemExit("contigs and truth are not in the same order")
+labelled = sum(1 for l in open(sys.argv[2]) if l.split("\t")[1])
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+print(json.dumps({"samples": sys.argv[4].split(","), "contigs": len(ids), "labelled": labelled - 1,
+                  "sha256": {"contigs.fna.gz": sha(sys.argv[3]), "truth.tsv": sha(sys.argv[2])}}))
+PY
+  echo "concat $site: $(cat "$W/concat.json")"
+  put "$D/$ds/contigs.fna.gz" "$dsb/" && put "$D/$ds/truth.tsv" "$dsb/" && put "$W/concat.json" "$dsb/" \
+    || return 1
+  rm -f "$W/concat.fa"
+}
+
+ava() {  # site
+  local site=$1 ds="cami2-$1-megahit" t0
+  if exists "$OUT/$site/ava.json"; then echo "[$(stamp)] ava $site: in the bucket"; return 0; fi
+  real "$site" || return 1
+  t0=$(date +%s)
+  "$BIN/minimap2" -t "$T" -c --cs -x asm20 -s 60 -m 30 -X -N 50 -p 0.1 -I 400g "$D/$ds/contigs.fna.gz" \
+      "$D/$ds/contigs.fna.gz" 2> "$D/logs/ava-$site.log" | "$BIN/pigz" -p 4 > "$W/$site.ava.paf.gz" \
+    || return 1
+  echo "{\"seconds\": $(( $(date +%s) - t0 )), \"bytes\": $(wc -c < "$W/$site.ava.paf.gz")}" > "$W/ava.json"
+  echo "ava $site: $(cat "$W/ava.json"); peak memory $(peak) MB"
+  put "$W/$site.ava.paf.gz" "$OUT/$site/ava.paf.gz" && put "$W/ava.json" "$OUT/$site/" || return 1
+}
+
+diag() {  # site
+  local site=$1 ds="cami2-$1-megahit" extra=()
+  real "$site" || return 1
+  [ -s "$W/$site.ava.paf.gz" ] || get "$OUT/$site/ava.paf.gz" "$W/$site.ava.paf.gz" || return 1
+  mkdir -p "$W/$site-labels"
+  if [[ "$B" == gs://* ]]; then
+    gcloud storage cp "$OUT/$site/labels/*.labels.tsv.gz" "$W/$site-labels/" > /dev/null 2>&1 || return 1
+  else
+    cp "$OUT/$site/labels/"*.labels.tsv.gz "$W/$site-labels/" || return 1
+  fi
+  if [ "$site" = marine ]; then
+    mkdir -p "$W/marine-mappings" "$W/marine-pafs"
+    gcloud storage cp "$B/binner/datasets/cami2-marine/mappings/*" "$W/marine-mappings/" > /dev/null 2>&1 \
+      || return 1
+    gcloud storage cp "$OUT/marine/labels/*.paf.gz" "$W/marine-pafs/" > /dev/null 2>&1 || return 1
+    extra=(--mappings "$W/marine-mappings" --label-pafs "$W/marine-pafs")
+  fi
+  "$PY" "$E/diagnose.py" "$site" "$D/$ds/contigs.fna.gz" "$W/$site-labels" "$W/$site.ava.paf.gz" \
+    --threads "$T" ${extra[@]+"${extra[@]}"} || return 1
+  put "$E/diagnose-$site.json" "$OUT/$site/" || return 1
+}
+
+depth() {  # site samples(comma): D039's `sam` depth of every sample against the concatenation
+  local site=$1 ds="cami2-$1-megahit" dsb="$B/binner/datasets/cami2-$1-megahit" s t0 files=""
+  local sb rg bd
+  if exists "$dsb/depth-sam.tsv.gz"; then echo "[$(stamp)] depth $site: in the bucket"; return 0; fi
+  pixi install --frozen -e prep > /dev/null && pixi install --frozen -e metabuli > /dev/null || return 1
+  sb="$PWD/.pixi/envs/prep/bin/strobealign"; rg="$PWD/.pixi/envs/metabuli/bin/rapidgzip"
+  bd="$PWD/.pixi/envs/default/bin/binner"
+  real "$site" || return 1
+  gzip -dc "$D/$ds/contigs.fna.gz" > "$W/ref.fa" || return 1
+  t0=$(date +%s)
+  "$sb" -t "$T" -i -r 150 "$W/ref.fa" > "$D/logs/index-$site.log" 2>&1 || return 1
+  echo "index $site: $(( $(date +%s) - t0 )) s"
+  for s in ${2//,/ }; do
+    if exists "$OUT/$site/depth/$s.json"; then
+      get "$OUT/$site/depth/$s.depth.tsv.gz" "$W/" || return 1
+    else
+      t0=$(date +%s)
+      gcloud storage cat "$B/binner/reads/$site/$s.fq.gz" 2> "$W/$s.cat.log" \
+        | "$rg" -d -c -P 4 2> "$W/$s.rg.log" \
+        | "$sb" -t "$T" --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 "$W/ref.fa" - 2> "$W/$s.map.log" \
+        | "$bd" depth sample --name "$s" --separator C --out-prefix "$W/$s" --threads 4 \
+            > "$W/$s.depth.log" 2>&1
+      local rc=("${PIPESTATUS[@]}")
+      echo "[$(stamp)] depth $site $s: pipe ${rc[*]} after $(( $(date +%s) - t0 )) s"
+      [ "${rc[*]}" = "0 0 0 0" ] || return 1
+      for f in depth.tsv.gz map.log depth.log json; do put "$W/$s.$f" "$OUT/$site/depth/" || return 1; done
+    fi
+    files="$files $W/$s.depth.tsv.gz"
+  done
+  "$bd" depth merge --out "$D/$ds/depth-sam.tsv.gz" $files || return 1
+  put "$D/$ds/depth-sam.tsv.gz" "$dsb/" || return 1
+  rm -f "$W/ref.fa" "$W"/ref.fa.*
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c <<< "$step"
@@ -154,6 +277,10 @@ for step in "$@"; do
     asm) asm "$a" "$b" ;;
     label) label "$a" "$b" ;;
     coasm) coasm "$a" "$b" "$c" ;;
+    concat) concat "$a" "$b" ;;
+    ava) ava "$a" ;;
+    diag) diag "$a" ;;
+    depth) depth "$a" "$b" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?

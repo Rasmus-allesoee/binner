@@ -92,7 +92,7 @@ KINDS = ("contained", "dovetail", "local")
 
 def overlaps(paf: Path, where: dict, sample: np.ndarray) -> dict[str, np.ndarray]:
     """Arrays q, t, kind (index into KINDS), length, subs, events, bases, hang of the
-    cross-sample alignments."""
+    cross-sample alignments, the longest one per pair."""
     cols = {k: [] for k in ("q", "t", "kind", "length", "subs", "events", "bases", "hang")}
     with _open(paf) as fh:
         for line in fh:
@@ -121,7 +121,14 @@ def overlaps(paf: Path, where: dict, sample: np.ndarray) -> dict[str, np.ndarray
             subs, events, bases = cs_edits(cs.rstrip("\n"))
             for k, v in zip(cols, (q, t, kind, qe - qs, subs, events, bases, hang), strict=True):
                 cols[k].append(v)
-    return {k: np.array(v, dtype=np.int64) for k, v in cols.items()}
+    o = {k: np.array(v, dtype=np.int64) for k, v in cols.items()}
+    # one alignment per pair, the longest: the others are repeats within a genome
+    a, b = np.minimum(o["q"], o["t"]), np.maximum(o["q"], o["t"])
+    order = np.lexsort((-o["length"], b, a))
+    first = np.concatenate(
+        [[True], (a[order][1:] != a[order][:-1]) | (b[order][1:] != b[order][:-1])]
+    )
+    return {k: v[order][first] for k, v in o.items()}
 
 
 def summarise(o: dict, genome: np.ndarray) -> dict:
