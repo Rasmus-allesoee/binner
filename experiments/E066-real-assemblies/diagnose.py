@@ -77,16 +77,31 @@ def read_labels(folder: Path, names: list[str]) -> tuple[np.ndarray, list[str], 
     return genome, list(codes), edits
 
 
-def cs_edits(cs: str) -> tuple[int, int, int]:
-    """(substitutions, indel events, indel bases) of a cs string."""
-    subs = events = bases = 0
+CLUSTER = 20  # differences closer than this many bases are one cluster
+
+
+def cs_edits(cs: str) -> tuple[int, int, int, int]:
+    """(substitutions, indel events, indel bases, clusters) of a cs string.
+
+    Clusters: differences merged where fewer than CLUSTER bases (of the query) separate them.
+    """
+    subs = events = bases = clusters = 0
+    pos, last = 0, -(10**9)
     for op, arg in CS.findall(cs):
+        if op == ":":
+            pos += int(arg)
+            continue
+        if pos - last >= CLUSTER:
+            clusters += 1
+        last = pos
         if op == "*":
             subs += 1
-        elif op in "+-":
+            pos += 1
+        else:
             events += 1
             bases += len(arg)
-    return subs, events, bases
+            pos += len(arg) if op == "+" else 0
+    return subs, events, bases, clusters
 
 
 KINDS = ("contained", "dovetail", "local")
@@ -95,7 +110,8 @@ KINDS = ("contained", "dovetail", "local")
 def overlaps(paf: Path, where: dict, sample: np.ndarray) -> dict[str, np.ndarray]:
     """Arrays q, t, kind (index into KINDS), length, subs, events, bases, hang of the
     cross-sample alignments, the longest one per pair."""
-    cols = {k: [] for k in ("q", "t", "kind", "length", "subs", "events", "bases", "hang")}
+    cols = {k: [] for k in ("q", "t", "kind", "length", "subs", "events", "bases", "clusters",
+                            "hang")}  # fmt: skip
     with _open(paf) as fh:
         for line in fh:
             f = line.split("\t")
@@ -120,8 +136,9 @@ def overlaps(paf: Path, where: dict, sample: np.ndarray) -> dict[str, np.ndarray
             cs = next((x[5:] for x in f[12:] if x.startswith("cs:Z:")), None)
             if cs is None:
                 raise SystemExit("PAF without cs tags: run minimap2 with --cs")
-            subs, events, bases = cs_edits(cs.rstrip("\n"))
-            for k, v in zip(cols, (q, t, kind, qe - qs, subs, events, bases, hang), strict=True):
+            subs, events, bases, clusters = cs_edits(cs.rstrip("\n"))
+            row = (q, t, kind, qe - qs, subs, events, bases, clusters, hang)
+            for k, v in zip(cols, row, strict=True):
                 cols[k].append(v)
     o = {k: np.array(v, dtype=np.int64) for k, v in cols.items()}
     # one alignment per pair, the longest: the others are repeats within a genome
@@ -166,12 +183,61 @@ def summarise(o: dict, genome: np.ndarray) -> dict:
                 "subs_per_kb": round(float(subs.sum() / n.sum() * 1000), 3),
                 "indels_per_kb": round(float(events.sum() / n.sum() * 1000), 3),
                 "indel_bp_per_event": round(float(o["bases"][m0].sum() / max(events.sum(), 1)), 2),
+                "clusters_per_kb": round(float(o["clusters"][m0].sum() / n.sum() * 1000), 3),
                 "hang_share_nonzero": round(float((hang > 0).mean()), 4),
                 "hang_quantiles": [float(x) for x in np.quantile(hang, [0.5, 0.9, 0.99])],
                 "divergence_quantiles": [round(float(x), 5) for x in
                                          np.quantile(div, [0.5, 0.75, 0.9, 0.95, 0.99])],
                 "by_length": band,
             }  # fmt: skip
+    return out
+
+
+def auc(low: np.ndarray, high: np.ndarray) -> float:
+    """P(a random value of `low` < a random value of `high`), ties counting half."""
+    if not len(low) or not len(high):
+        return float("nan")
+    allv = np.concatenate([low, high])
+    ranks = np.empty(len(allv))
+    order = np.argsort(allv, kind="mergesort")
+    sorted_v = allv[order]
+    # average ranks of ties
+    first = np.concatenate([[True], sorted_v[1:] != sorted_v[:-1]])
+    group = np.cumsum(first) - 1
+    starts = np.flatnonzero(first)
+    ends = np.concatenate([starts[1:], [len(allv)]])
+    ranks[order] = ((starts + ends - 1) / 2.0)[group] + 1
+    r = ranks[len(low) :].sum()
+    n1, n2 = len(high), len(low)
+    return float((r - n1 * (n1 + 1) / 2) / (n1 * n2))
+
+
+def separation(o: dict, genome: np.ndarray, length: np.ndarray, edits: np.ndarray) -> dict:
+    """How well an overlap's differences tell one genome from two, and whether errors repeat.
+
+    For contained and dovetail overlaps of at least 300 bp between labelled contigs: the AUC
+    of divergence (differences per base) and of clusters per base, same genome against other
+    genomes, by overlap length. Shared errors: for same-genome overlaps, the observed
+    differences against those expected if the two contigs' errors (label.py's edits per base
+    against their own gold-standard contigs) were independent.
+    """
+    gq, gt = genome[o["q"]], genome[o["t"]]
+    ok = (o["kind"] < 2) & (gq >= 0) & (gt >= 0) & (o["length"] >= 300)
+    same, other = ok & (gq == gt), ok & (gq != gt)
+    n = o["length"].astype(np.float64)
+    div = (o["subs"] + o["events"]) / n
+    clu = o["clusters"] / n
+    out: dict = {"pairs_same": int(same.sum()), "pairs_other": int(other.sum())}
+    for lo, hi in ((300, 1000), (1000, 3000), (3000, 10**9)):
+        m = (n >= lo) & (n < hi)
+        out[f"auc_divergence_{lo}"] = round(auc(div[same & m], div[other & m]), 3)
+        out[f"auc_clusters_{lo}"] = round(auc(clu[same & m], clu[other & m]), 3)
+    rate = edits / np.maximum(length, 1)
+    expected = (rate[o["q"]] + rate[o["t"]]) * n
+    observed = o["subs"] + o["events"]
+    out["shared_errors_observed_over_expected"] = round(
+        float(observed[same].sum() / max(expected[same].sum(), 1e-9)), 3
+    )
     return out
 
 
@@ -295,6 +361,7 @@ def main() -> None:
     }
     o = overlaps(Path(args.paf), where, sample)
     report["overlaps"] = summarise(o, genome)
+    report["separation"] = separation(o, genome, length, edits)
     exact = L.link(contigs, threads=args.threads)
     report["exact_link"] = exact.stats
     spans = {"none": length.astype(np.int64), "exact": exact.span[exact.piece]}
@@ -306,10 +373,11 @@ def main() -> None:
     out = HERE / f"diagnose-{args.site}.json"
     out.write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps({k: report[k] for k in ("site", "labelled_bp_share", "edits_per_kb_vs_own_gsa",
-                                             "reachable")}))  # fmt: skip
+                                             "reachable", "separation")}))  # fmt: skip
     for k, v in report["overlaps"].items():
         print(k, {x: v[x] for x in ("pairs", "median_length", "exact_share", "subs_per_kb",
-                                     "indels_per_kb", "hang_share_nonzero")})  # fmt: skip
+                                     "indels_per_kb", "clusters_per_kb", "hang_share_nonzero",
+                                     "divergence_quantiles")})  # fmt: skip
 
 
 if __name__ == "__main__":
