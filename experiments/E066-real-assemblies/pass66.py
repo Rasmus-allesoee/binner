@@ -6,8 +6,9 @@ a full run with `pooled: joint`, so a linker can be tried without repeating the 
 graphs. The base run is the last logged run of that label on that dataset; its config is
 used, with `pooled: joint`.
 
-LINKER is `exact` (`binner.link`, D045) or `tolerant/EPS/HANG` (tolerant.py). For the
-tolerant linker `binner.link.link` is replaced for this process only.
+LINKER is `exact` (`binner.link`, D045) or `tolerant/EPS/HANG[/nosr]` (tolerant.py; `nosr`:
+own-sample contigs over an end only vote). For the tolerant linker `binner.link.link` is
+replaced for this process only, keeping its signature.
 
 Usage: python pass66.py DATASET BASE_LABEL LINKER OUT [--threads N] [KEY=VALUE ...]
 OUT gets `bins.tsv`, `pooled.tsv`, `pooled-selection.tsv` and `stats.json`.
@@ -20,7 +21,6 @@ import json
 import sys
 import time
 from dataclasses import replace
-from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -52,6 +52,16 @@ def read_selection(path: Path) -> list:
             for r in rows]  # fmt: skip
 
 
+def tolerant_linker(eps: float, hang: int, sample_rules: bool):
+    """A stand-in for `binner.link.link(contigs, min_overlap, threads=None)`."""
+
+    def run(contigs, min_overlap: int = link.K, threads: int | None = None):
+        return tolerant.link(contigs, eps, min_overlap=min_overlap, threads=threads, hang=hang,
+                             sample_rules=sample_rules)  # fmt: skip
+
+    return run
+
+
 def logged(dataset: str, label: str) -> dict:
     rows = [json.loads(x) for x in (results_dir() / "runs.jsonl").read_text().splitlines()]
     rows = [r for r in rows if r.get("dataset") == dataset and r.get("label") == label]
@@ -76,8 +86,7 @@ def main() -> None:
     cfg = replace(cfg, **({"pooled": "joint"} | changes))
     kind, *params = args.linker.split("/")
     if kind == "tolerant":
-        eps, hang = float(params[0]), int(params[1])
-        link.link = partial(tolerant.link, eps=eps, hang=hang)
+        link.link = tolerant_linker(float(params[0]), int(params[1]), params[2:] != ["nosr"])
     elif kind != "exact":
         raise SystemExit(f"unknown linker {args.linker}")
     folder = runs_dir() / run["run_id"] / "binner"

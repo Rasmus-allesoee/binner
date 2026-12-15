@@ -1,0 +1,163 @@
+{
+ "name": "marine-t4-nosr",
+ "contigs": 1960228,
+ "hang": 10,
+ "sample_rules": false,
+ "none": {
+  "copies": 113,
+  "genomes": 53,
+  "copies_total": 896
+ },
+ "arms": {
+  "0.01": {
+   "seconds": 99.7,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 555472,
+    "overlaps_with_edits": 338218,
+    "ambiguous_ends": 129281,
+    "links": 213045,
+    "containments": 100189,
+    "layout_conflicts": 2590,
+    "pieces": 1768601,
+    "pieces_of_several_contigs": 117246
+   },
+   "pieces_of_several_contigs": 117246,
+   "labelled_bp_in_them": 554519074,
+   "purity": 0.9815,
+   "bp_share_in_impure": 0.0611,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 1557589,
+   "raw": {
+    "copies": 125,
+    "genomes": 58,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 124,
+    "genomes": 57,
+    "copies_total": 896
+   }
+  },
+  "0.02": {
+   "seconds": 98.5,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 1250086,
+    "overlaps_with_edits": 1032928,
+    "ambiguous_ends": 263906,
+    "links": 555209,
+    "containments": 295151,
+    "layout_conflicts": 4976,
+    "pieces": 1510718,
+    "pieces_of_several_contigs": 180315
+   },
+   "pieces_of_several_contigs": 180315,
+   "labelled_bp_in_them": 849481300,
+   "purity": 0.974,
+   "bp_share_in_impure": 0.0839,
+   "largest_piece_genomes": 7,
+   "longest_piece_bp": 1557959,
+   "raw": {
+    "copies": 140,
+    "genomes": 62,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 135,
+    "genomes": 59,
+    "copies_total": 896
+   }
+  },
+  "0.03": {
+   "seconds": 119.0,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 1879606,
+    "overlaps_with_edits": 1662476,
+    "ambiguous_ends": 322077,
+    "links": 952510,
+    "containments": 486264,
+    "layout_conflicts": 8130,
+    "pieces": 1261602,
+    "pieces_of_several_contigs": 212965
+   },
+   "pieces_of_several_contigs": 212965,
+   "labelled_bp_in_them": 1042786399,
+   "purity": 0.9644,
+   "bp_share_in_impure": 0.1125,
+   "largest_piece_genomes": 7,
+   "longest_piece_bp": 1557649,
+   "raw": {
+    "copies": 168,
+    "genomes": 70,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 155,
+    "genomes": 64,
+    "copies_total": 896
+   }
+  },
+  "0.05": {
+   "seconds": 153.8,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 2651726,
+    "overlaps_with_edits": 2434623,
+    "ambiguous_ends": 296129,
+    "links": 1549870,
+    "containments": 719699,
+    "layout_conflicts": 17286,
+    "pieces": 968472,
+    "pieces_of_several_contigs": 221137
+   },
+   "pieces_of_several_contigs": 221137,
+   "labelled_bp_in_them": 1210190697,
+   "purity": 0.9557,
+   "bp_share_in_impure": 0.1443,
+   "largest_piece_genomes": 10,
+   "longest_piece_bp": 1557589,
+   "raw": {
+    "copies": 243,
+    "genomes": 89,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 211,
+    "genomes": 76,
+    "copies_total": 896
+   }
+  },
+  "0.08": {
+   "seconds": 194.5,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 3128323,
+    "overlaps_with_edits": 2911243,
+    "ambiguous_ends": 240474,
+    "links": 1906467,
+    "containments": 853472,
+    "layout_conflicts": 30238,
+    "pieces": 841532,
+    "pieces_of_several_contigs": 208069
+   },
+   "pieces_of_several_contigs": 208069,
+   "labelled_bp_in_them": 1265712845,
+   "purity": 0.9459,
+   "bp_share_in_impure": 0.1822,
+   "largest_piece_genomes": 16,
+   "longest_piece_bp": 1613195,
+   "raw": {
+    "copies": 338,
+    "genomes": 106,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 271,
+    "genomes": 84,
+    "copies_total": 896
+   }
+  }
+ }
+}

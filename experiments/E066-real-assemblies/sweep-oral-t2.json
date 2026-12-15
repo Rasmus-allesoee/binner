@@ -1,0 +1,191 @@
+{
+ "name": "oral-t2",
+ "contigs": 165382,
+ "hang": 10,
+ "none": {
+  "copies": 29,
+  "genomes": 23,
+  "copies_total": 144
+ },
+ "arms": {
+  "0.0": {
+   "seconds": 4.2,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 41068,
+    "ambiguous_ends": 31202,
+    "links": 748,
+    "containments": 187,
+    "layout_conflicts": 0,
+    "pieces": 164634,
+    "pieces_of_several_contigs": 730
+   },
+   "pieces_of_several_contigs": 730,
+   "labelled_bp_in_them": 4480592,
+   "purity": 0.9796,
+   "bp_share_in_impure": 0.0685,
+   "largest_piece_genomes": 2,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 30,
+    "genomes": 23,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 30,
+    "genomes": 23,
+    "copies_total": 144
+   }
+  },
+  "0.005": {
+   "seconds": 12.7,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 56465,
+    "overlaps_with_edits": 4698,
+    "ambiguous_ends": 34901,
+    "links": 3130,
+    "containments": 2085,
+    "layout_conflicts": 4,
+    "pieces": 162254,
+    "pieces_of_several_contigs": 2097
+   },
+   "pieces_of_several_contigs": 2097,
+   "labelled_bp_in_them": 28390784,
+   "purity": 0.962,
+   "bp_share_in_impure": 0.1494,
+   "largest_piece_genomes": 4,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 31,
+    "genomes": 24,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 31,
+    "genomes": 24,
+    "copies_total": 144
+   }
+  },
+  "0.01": {
+   "seconds": 14.7,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 71335,
+    "overlaps_with_edits": 19569,
+    "ambiguous_ends": 37771,
+    "links": 7967,
+    "containments": 5952,
+    "layout_conflicts": 4,
+    "pieces": 157417,
+    "pieces_of_several_contigs": 3946
+   },
+   "pieces_of_several_contigs": 3946,
+   "labelled_bp_in_them": 47602463,
+   "purity": 0.9395,
+   "bp_share_in_impure": 0.2069,
+   "largest_piece_genomes": 4,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 32,
+    "genomes": 24,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 32,
+    "genomes": 24,
+    "copies_total": 144
+   }
+  },
+  "0.02": {
+   "seconds": 17.8,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 113067,
+    "overlaps_with_edits": 61316,
+    "ambiguous_ends": 50238,
+    "links": 16360,
+    "containments": 12309,
+    "layout_conflicts": 8,
+    "pieces": 149026,
+    "pieces_of_several_contigs": 6250
+   },
+   "pieces_of_several_contigs": 6250,
+   "labelled_bp_in_them": 61990526,
+   "purity": 0.9292,
+   "bp_share_in_impure": 0.2862,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 38,
+    "genomes": 27,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 36,
+    "genomes": 25,
+    "copies_total": 144
+   }
+  },
+  "0.03": {
+   "seconds": 25.4,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 154846,
+    "overlaps_with_edits": 103103,
+    "ambiguous_ends": 67730,
+    "links": 20291,
+    "containments": 15272,
+    "layout_conflicts": 10,
+    "pieces": 145096,
+    "pieces_of_several_contigs": 6956
+   },
+   "pieces_of_several_contigs": 6956,
+   "labelled_bp_in_them": 65058239,
+   "purity": 0.9227,
+   "bp_share_in_impure": 0.2954,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 40,
+    "genomes": 29,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 38,
+    "genomes": 27,
+    "copies_total": 144
+   }
+  },
+  "0.05": {
+   "seconds": 53.1,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 241213,
+    "overlaps_with_edits": 189478,
+    "ambiguous_ends": 105946,
+    "links": 19835,
+    "containments": 14877,
+    "layout_conflicts": 8,
+    "pieces": 145551,
+    "pieces_of_several_contigs": 6612
+   },
+   "pieces_of_several_contigs": 6612,
+   "labelled_bp_in_them": 57241827,
+   "purity": 0.9194,
+   "bp_share_in_impure": 0.3146,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 40,
+    "genomes": 29,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 38,
+    "genomes": 27,
+    "copies_total": 144
+   }
+  }
+ }
+}

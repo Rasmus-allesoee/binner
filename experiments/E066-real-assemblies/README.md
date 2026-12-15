@@ -221,3 +221,98 @@ One sample per site, MEGAHIT on c3d-standard-16 (16 vCPUs), then labels:
 - *Sizing.* The remaining 18 assemblies take about 15 hours on 16 vCPUs
   (about $2.6 on c3d-standard-16). Memory allows smaller machines, but MEGAHIT
   scales with threads, so the cost per sample is about the same.
+
+### Diagnosis on early subsets (jobs `20261215t190816z-e066-diag-oral2`, `20261215t214908z-e066-diag-marine4`, `20261215t221650z-e066-sweep-marine4`)
+
+Run on the first assemblies, so that the bulk job could be stopped before Oral
+if linking could not work on real contigs: Oral S6–S7 (`cami2-oral-megahit-t2`)
+and marine S0–S3 (`cami2-marine-megahit-t4`), every contig whatever its length.
+Pairs are minimap2 `asm20` alignments between contigs of different samples
+(`diagnose.py`); tolerant linking is the prototype itself (`sweep.py`).
+
+| | Oral, 2 samples | Marine, 4 samples |
+| --- | ---: | ---: |
+| Contigs; bp | 165,382; 217 Mbp | 1,960,228; 1,720 Mbp |
+| Labelled bp | 87.2% | 91.1% |
+| Same-genome overlaps (contained, dovetail) | 20,013; 15,788 | 831,967; 943,637 |
+| … differences per kb (contained) | 12.3 | 14.9 |
+| … median divergence, contained / dovetail | 1.8% / 2.6% | 1.9% / 2.4% |
+| … 90th percentile, contained / dovetail | 5.4% / 6.7% | 4.0% / 5.2% |
+| … share without any difference | 2–7% | 1–4% |
+| Other-genome overlaps: median divergence, contained / dovetail | 4.9% / 5.4% | 6.1% / 4.8% |
+| AUC, divergence separating same from other genome (overlaps 0.3–1, 1–3, ≥ 3 kb) | 0.76, 0.76, 0.73 | 0.83, 0.78, 0.78 |
+| Indels per kb (same genome) | 0.08–0.14 | 0.03–0.04 |
+
+- **Two contigs of one genome from two samples differ at about 2% of their
+  bases**, almost all substitutions. Fewer than one overlap in ten is exact.
+- **Errors are mostly independent across samples.** On Oral, same-genome pairs
+  differ at 83–89% of the rate that their own errors against the gold standard
+  (alignment edits only) predict if independent. So contigs of one genome do not
+  agree with each other more than with the truth. (`diagnose.py`'s built-in
+  ratio, 0.63 and 0.66, divides by edits that include unaligned contig bases and
+  overstates the expectation.)
+- **Divergence separates one genome from two only moderately** (AUC 0.73–0.83),
+  and worse for long overlaps: two genomes overlap over kilobases only when they
+  are close relatives. Clusters of differences per kb separate no better.
+- **Ends.** A third of same-genome overlaps leave a few unaligned bases at an
+  end (median 0, 90th percentile 9–10 bp): real contigs' ends are their least
+  reliable bases.
+
+**Reachable genome copies** (E065's definition) under each linking. *Clean*
+counts a contig's piece only if at least 95% of the piece's labelled bp is one
+genome:
+
+| Linking | Oral: copies (genomes) of 144 | Marine: copies (genomes) of 896 |
+| --- | ---: | ---: |
+| None (D043) | 29 (23) | 113 (53) |
+| Exact (D045) | 30 (23) | 115 (54) |
+| Oracle: every same-genome overlap | 54 (33) | 347 (99) |
+| Perfect positional | — | 393 (114) |
+
+- **Exact linking reaches almost nothing on real contigs**: one copy more on
+  Oral, two on marine. This is the step 1 answer for D045: its gain needs
+  error-free contigs.
+- **The gate passes.** The oracle makes 10 (Oral) and 45 (marine) more genomes
+  reachable than exact linking, 55 together against the 10 required.
+
+**Tolerant linking** (the prototype, `HANG` 10; job
+`20261215t222958z-e066-sweep-marine4-nosr` for marine's variant). Clean
+reachable copies, and the bp-weighted purity of pieces of several contigs. *Rules*
+is the prototype as designed. In the *variant* (`sample_rules=False`), contigs
+of the end's own sample, and two contigs of one sample over an end, only vote in
+the agreement test, and links stay across samples (see below):
+
+| ε | Oral, rules | Oral, variant | Marine, rules | Marine, variant |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 (exact) | 30 (0.980) | — | 114 (0.984) | — |
+| 0.005 | 31 (0.962) | 31 (0.965) | 116 (0.987) | — |
+| 0.01 | 32 (0.940) | 34 (0.940) | 123 (0.982) | 124 (0.982) |
+| 0.02 | 36 (0.929) | 39 (0.929) | 134 (0.976) | 135 (0.974) |
+| 0.03 | 38 (0.923) | 41 (0.919) | 150 (0.973) | 155 (0.964) |
+| 0.05 | 38 (0.919) | — | 173 (0.969) | 211 (0.956) |
+| 0.08 | — | — | — | 271 (0.946) |
+| Oracle | 54 | | 347 | |
+
+- **On marine, tolerance pays as ε rises.** The variant at ε = 0.08 reaches 271
+  copies, two thirds of the way from exact linking (114) to the oracle (347),
+  with pieces 95% pure.
+- **On Oral it stops at 3%,** with 8 copies more than exact linking and pieces
+  only 92% pure. 21–27% of Oral's accepted links join two genomes
+  (at ε = 0.01: 1,466 of 6,949 labelled links; at 0.03: 4,693 of 17,308), with
+  the same divergence and overlap length as the correct ones (median 0.6% at
+  ε = 0.01). These are strains whose differences are no larger than two contigs'
+  errors. Sequence alone cannot separate them on these contigs; that needs
+  another signal, such as abundance across samples, or cleaner contigs.
+- **What blocks the rest.**
+  - On Oral at ε = 0.03, 88% of the blocked contig ends (59,846 of 67,730) are
+    blocked by a contig of the end's own sample. MEGAHIT's contigs overlap their
+    graph neighbours (same-sample overlaps: median 121 bp), so on real
+    assemblies the own-sample rule fires at most branch points of the graph,
+    not only at strains and repeats. A variant in which own-sample contigs only
+    vote in the agreement test (`sample_rules=False`; links stay across
+    samples) reaches 39 and 41 copies at ε = 0.02 and 0.03, with the same purity.
+  - Of the oracle's overlaps within ε (ε = 0.03), the prototype finds 99% and
+    links 68%. The agreement test rejects the others, because two contigs
+    reaching past an end each carry their own errors. 35% of same-genome
+    overlaps are more than 3% divergent, out of reach of any ε that keeps
+    genomes apart.

@@ -89,8 +89,14 @@ def main() -> None:
     sample, length = contigs.sample, contigs.length
     genome, _, _ = D.read_labels(Path(args.labels), contigs.names)
     none = D.reachable(length.astype(np.int64), genome, sample, length)
-    out: dict = {"name": args.name, "contigs": len(length), "hang": args.hang, "sample_rules": not args.no_sample_rules, "none": none,
-                 "arms": {}}  # fmt: skip
+    out: dict = {
+        "name": args.name,
+        "contigs": len(length),
+        "hang": args.hang,
+        "sample_rules": not args.no_sample_rules,
+        "none": none,
+        "arms": {},
+    }
     print(json.dumps({"none": none}), flush=True)
     for eps in (float(x) for x in args.eps.split(",")):
         t0 = time.time()
