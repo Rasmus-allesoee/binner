@@ -13,6 +13,8 @@
 #                        contigs renamed NAME_<n> -> binner/runs/E066/SITE/coasm/NAME.*
 #   concat:SITE:S1,S2,..   the samples' contigs and truth concatenated into the real-assembly
 #                        dataset -> binner/datasets/cami2-SITE-megahit/{contigs.fna.gz,truth.tsv}
+#   (concat, ava and diag take an optional last field TAG: a subset dataset
+#   cami2-SITE-megahit-TAG, with ava and diag outputs in binner/runs/E066/SITE/TAG/)
 #   ava:SITE             minimap2 of that dataset's contigs to each other (-X: each pair once;
 #                        cs tags; scores from 60, so overlaps from about 60 bp) ->
 #                        binner/runs/E066/SITE/ava.paf.gz
@@ -169,16 +171,17 @@ coasm() {  # site samples(comma) name
   rm -rf "$W/$site-$name.megahit"
 }
 
-real() {  # site -> the real-assembly dataset folder, fetched from the bucket if needed
-  local ds="cami2-$1-megahit" f
+real() {  # site [tag] -> the real-assembly dataset folder, fetched from the bucket if needed
+  local ds="cami2-$1-megahit${2:+-$2}" f
   mkdir -p "$D/$ds"
   for f in contigs.fna.gz truth.tsv; do
     [ -s "$D/$ds/$f" ] || get "$B/binner/datasets/$ds/$f" "$D/$ds/" || return 1
   done
 }
 
-concat() {  # site samples(comma)
-  local site=$1 ds="cami2-$1-megahit" dsb="$B/binner/datasets/cami2-$1-megahit" s first=1
+concat() {  # site samples(comma) [tag: a subset dataset cami2-SITE-megahit-TAG]
+  local site=$1 ds="cami2-$1-megahit${3:+-$3}" s first=1
+  local dsb="$B/binner/datasets/$ds"
   if exists "$dsb/concat.json"; then echo "[$(stamp)] concat $site: in the bucket"; return 0; fi
   mkdir -p "$D/$ds"
   : > "$W/concat.fa"; : > "$D/$ds/truth.tsv"
@@ -213,23 +216,23 @@ PY
   rm -f "$W/concat.fa"
 }
 
-ava() {  # site
-  local site=$1 ds="cami2-$1-megahit" t0
-  if exists "$OUT/$site/ava.json"; then echo "[$(stamp)] ava $site: in the bucket"; return 0; fi
-  real "$site" || return 1
+ava() {  # site [tag]
+  local site=$1 ds="cami2-$1-megahit${2:+-$2}" o="$OUT/$1${2:+/$2}" t0
+  if exists "$o/ava.json"; then echo "[$(stamp)] ava $site ${2:-}: in the bucket"; return 0; fi
+  real "$site" "${2:-}" || return 1
   t0=$(date +%s)
   "$BIN/minimap2" -t "$T" -c --cs -x asm20 -s 60 -m 30 -X -N 50 -p 0.1 -I 400g "$D/$ds/contigs.fna.gz" \
       "$D/$ds/contigs.fna.gz" 2> "$D/logs/ava-$site.log" | "$BIN/pigz" -p 4 > "$W/$site.ava.paf.gz" \
     || return 1
   echo "{\"seconds\": $(( $(date +%s) - t0 )), \"bytes\": $(wc -c < "$W/$site.ava.paf.gz")}" > "$W/ava.json"
   echo "ava $site: $(cat "$W/ava.json"); peak memory $(peak) MB"
-  put "$W/$site.ava.paf.gz" "$OUT/$site/ava.paf.gz" && put "$W/ava.json" "$OUT/$site/" || return 1
+  put "$W/$site.ava.paf.gz" "$o/ava.paf.gz" && put "$W/ava.json" "$o/" || return 1
 }
 
-diag() {  # site
-  local site=$1 ds="cami2-$1-megahit" extra=()
-  real "$site" || return 1
-  [ -s "$W/$site.ava.paf.gz" ] || get "$OUT/$site/ava.paf.gz" "$W/$site.ava.paf.gz" || return 1
+diag() {  # site [tag]
+  local site=$1 ds="cami2-$1-megahit${2:+-$2}" o="$OUT/$1${2:+/$2}" name="$1${2:+-$2}" extra=()
+  real "$site" "${2:-}" || return 1
+  [ -s "$W/$site.ava.paf.gz" ] || get "$o/ava.paf.gz" "$W/$site.ava.paf.gz" || return 1
   mkdir -p "$W/$site-labels"
   if [[ "$B" == gs://* ]]; then
     gcloud storage cp "$OUT/$site/labels/*.labels.tsv.gz" "$W/$site-labels/" > /dev/null 2>&1 || return 1
@@ -243,9 +246,9 @@ diag() {  # site
     gcloud storage cp "$OUT/marine/labels/*.paf.gz" "$W/marine-pafs/" > /dev/null 2>&1 || return 1
     extra=(--mappings "$W/marine-mappings" --label-pafs "$W/marine-pafs")
   fi
-  "$PY" "$E/diagnose.py" "$site" "$D/$ds/contigs.fna.gz" "$W/$site-labels" "$W/$site.ava.paf.gz" \
+  "$PY" "$E/diagnose.py" "$name" "$D/$ds/contigs.fna.gz" "$W/$site-labels" "$W/$site.ava.paf.gz" \
     --threads "$T" ${extra[@]+"${extra[@]}"} || return 1
-  put "$E/diagnose-$site.json" "$OUT/$site/" || return 1
+  put "$E/diagnose-$name.json" "$o/" || return 1
 }
 
 depth() {  # site samples(comma) [dataset separator]: D039's `sam` depth of every sample
@@ -434,9 +437,9 @@ for step in "$@"; do
     asm) asm "$a" "$b" ;;
     label) label "$a" "$b" ;;
     coasm) coasm "$a" "$b" "$c" ;;
-    concat) concat "$a" "$b" ;;
-    ava) ava "$a" ;;
-    diag) diag "$a" ;;
+    concat) concat "$a" "$b" "$c" ;;
+    ava) ava "$a" "$b" ;;
+    diag) diag "$a" "$b" ;;
     depth) depth "$a" "$b" ;;
     colabel) colabel "$a" "$b" ;;
     codepth) depth "$a" "$c" "cami2-$a-coasm" "" ;;

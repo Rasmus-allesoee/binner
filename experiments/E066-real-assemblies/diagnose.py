@@ -68,7 +68,9 @@ def read_labels(folder: Path, names: list[str]) -> tuple[np.ndarray, list[str], 
             next(fh)
             for line in fh:
                 f = line.rstrip("\n").split("\t")
-                i = where[f[0]]
+                i = where.get(f[0])
+                if i is None:  # a sample outside this dataset
+                    continue
                 edits[i] = int(f[5])
                 if f[2] == "labelled":
                     genome[i] = codes.setdefault(f[3], len(codes))
