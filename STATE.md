@@ -3,7 +3,26 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-Nothing is in flight. E065 is finished and merged into `main`.
+**In flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
+(branch `exp/E066-real-assemblies`; note `experiments/E066-real-assemblies/README.md`,
+whose "Plan after the diagnosis" fixes the arms before any NC run).
+- Running: bulk job `20261215t182015z-e066-bulk` (c3d, self-stopping, 24 h cap):
+  MEGAHIT and labels for marine S0–S9, marine's concat, ava and diag, then Oral
+  S8 and S13–S19 (S6, S7 done), concat, ava and diag. Ends about 11:30 UTC.
+- Queued: when `cami2-marine-megahit/concat.json` appears, a cpu-VM job (e2-highmem-8,
+  12 h cap) runs `depth:marine:S0..S9 split:cami2-marine-megahit`.
+- Next, by hand: write the cards (`card.py oral|marine BULK_JOB [DEPTH_JOB]`),
+  then Oral's arms on c3d (`depth`, `split`, `run:cami2-oral-megahit:e063:E066-d043`,
+  `pass` exact and `tolerant/autoA/10/nosr` for A = 2, 3, 5, 8, plus `auto3` with
+  sample rules, `semibin2`); freeze A; marine's D043, exact, frozen A and SemiBin2;
+  `calib` on the gold-standard suite; the marine co-assembly. Budget: $10
+  approved, about $4 spent or committed by the bulk job.
+- Found so far: exact linking reaches 1–2 more genome copies on real contigs
+  (oracle: +25 Oral, +232 marine, subsets); a tolerant linker with own-sample
+  contigs voting reaches part of it (marine 4 samples: 114 → 271 at ε 0.08; Oral
+  2 samples: 30 → 41, capped by strains).
+
+E065 is finished and merged into `main`.
 
 ## Where we are
 
