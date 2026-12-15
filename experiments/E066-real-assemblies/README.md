@@ -203,6 +203,17 @@ One sample per site, MEGAHIT on c3d-standard-16 (16 vCPUs), then labels:
   still left 1.6% differences. It would cost coverage exactly where linking
   matters. **The assemblies stay as planned: MEGAHIT on the untrimmed reads,
   default settings.**
+- *The contig errors come in clusters.* On Oral S7's contigs of at least 1 kb
+  aligned end to end (4.6 differences per kb): half of the gaps between
+  consecutive differences are under 20 bp; a typical cluster is 4–8
+  substitutions within 50 bp, mostly transitions; 30% of the differences lie
+  within 150 bp of a contig end. Merged within 20 bp, they make 2.3 clusters per
+  kb. Random SNPs make 2.8 such clusters per kb at 0.3% divergence, 5.3 at 0.6%
+  and 8.2 at 1%. So two contigs of one genome, with independent errors, would
+  differ about as often as two strains 0.6% apart, which is how close Oral's
+  missed twins are (E057). Whether errors repeat at the same places across
+  samples, which would make contigs of one genome agree with each other more
+  than with the truth, is the diagnosis's first question.
 - *So E066 tests the opposite extreme from E065.* Gold-standard contigs have no
   errors; these have about 1% at low coverage, more than modern Illumina data
   would give. A tolerant linker must therefore calibrate ε from the run's own

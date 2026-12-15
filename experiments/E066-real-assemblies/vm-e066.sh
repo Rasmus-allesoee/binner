@@ -25,7 +25,17 @@
 #                        -> binner/datasets/cami2-SITE-coasm/{contigs.fna.gz,truth.tsv}
 #   codepth:SITE:NAME:S1,S2,..   D039's depth of every sample against the co-assembly
 #                        (no separator: one assembly) -> .../cami2-SITE-coasm/depth-sam.tsv.gz
-# SITE is the gold-standard site's short name (marine, oral, ...).
+#   split:DATASET        SemiBin2's split-contig depth (E047): contigs cut in halves, each
+#                        sample's reads mapped with strobealign --aemb -R 6 ->
+#                        binner/datasets/DATASET/split_depth/S<n>.tsv.gz
+#   run:DATASET:CONFIG:LABEL   `binbench run` with the dataset's depth-sam.tsv.gz; the run
+#                        folder and its run-log line -> binner/runs/E066/runs/DATASET/LABEL/
+#   semibin2:DATASET     `binbench baseline --tool semibin2`, then `binbench eval` as
+#                        E066-semibin2 (and -prerecluster), as E064 ran it
+#   pass:DATASET:BASE:NAME:LINKER   pass66.py: the pooled pass of src/binner with LINKER
+#                        (exact, or tolerant/EPS/HANG) on the logged run BASE's bins, scored
+#                        and logged with `binbench eval` as E066-NAME
+# SITE is the gold-standard site's short name (marine, oral, ...); DATASET a dataset id.
 #
 # Locally (a plumbing test): BINNER_BUCKET may be a folder instead of gs://..., and
 # BINNER_DATA a scratch folder; tools come from the pixi `assembly` environment.
@@ -295,6 +305,126 @@ colabel() {  # site name: a co-assembly labelled against all samples' gold-stand
     && put "$D/$ds/contigs.fna.gz" "$dsb/" && put "$D/$ds/truth.tsv" "$dsb/" || return 1
 }
 
+RES="$D/results"; RUNS="$D/runs"
+mkdir -p "$RES" "$RUNS/cache"
+export BINNER_RESULTS="$RES" BINNER_RUNS="$RUNS" NUMBA_CACHE_DIR="$D/numba"
+[ -s "$RES/runs.jsonl" ] || cp results/runs.jsonl "$RES/runs.jsonl"
+
+dataset() {  # dataset id, files...: fetch a dataset's files into $D/<id>/
+  local ds=$1 f; shift
+  mkdir -p "$D/$ds"
+  for f in "$@"; do
+    [ -s "$D/$ds/$f" ] || get "$B/binner/datasets/$ds/$f" "$D/$ds/" || return 1
+  done
+}
+
+refs() {
+  [ -s "$D/refs.done" ] && return 0
+  get "$B/binner/refs/semibin2-marker.hmm" "$D/" && pixi run binbench refs --from "$D/semibin2-marker.hmm" \
+    > /dev/null && touch "$D/refs.done"
+}
+
+log_run() {  # dataset label dest: the label's last run-log line, its run folder, uploaded
+  local ds=$1 label=$2 dest=$3 line="$D/logs/$2-$1.jsonl" run_id
+  "$PY" -c '
+import json, sys
+rows = [json.loads(x) for x in open(sys.argv[1])]
+rows = [r for r in rows if r.get("label") == sys.argv[2] and r.get("dataset") == sys.argv[3]]
+print(json.dumps(rows[-1], sort_keys=True))' "$RES/runs.jsonl" "$label" "$ds" > "$line" || return 1
+  run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$line")
+  if [ -d "$RUNS/$run_id" ]; then
+    if [[ "$B" == gs://* ]]; then gcloud storage cp -r "$RUNS/$run_id" "$dest/" > /dev/null 2>&1 || return 1
+    else mkdir -p "$dest" && cp -r "$RUNS/$run_id" "$dest/" || return 1; fi
+  fi
+  put "$line" "$dest/run.jsonl" || return 1
+  echo "$label on $ds: $run_id $(grep -o '"nc": [0-9]*' "$line" | head -2 | tr '\n' ' ')"
+}
+
+fetch_run() {  # dataset label: a logged run from the bucket, into the run log and runs folder
+  local ds=$1 label=$2 dest="$OUT/runs/$1/$2" run_id
+  exists "$dest/run.jsonl" || return 1
+  get "$dest/run.jsonl" "$D/logs/$label-$ds.jsonl" || return 1
+  run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label-$ds.jsonl")
+  if [ ! -d "$RUNS/$run_id" ]; then
+    if [[ "$B" == gs://* ]]; then gcloud storage cp -r "$dest/$run_id" "$RUNS/" > /dev/null 2>&1
+    else cp -r "$dest/$run_id" "$RUNS/"; fi
+  fi
+  grep -q "$run_id" "$RES/runs.jsonl" || cat "$D/logs/$label-$ds.jsonl" >> "$RES/runs.jsonl"
+  echo "fetched $label on $ds ($run_id)"
+}
+
+split_depth() {  # dataset: SemiBin2's split-contig depth
+  local ds=$1 dsb="$B/binner/datasets/$1" s t0 samples sb rg
+  if exists "$dsb/split_depth/done"; then echo "[$(stamp)] split $ds: in the bucket"; return 0; fi
+  pixi install --frozen -e prep > /dev/null && pixi install --frozen -e metabuli > /dev/null || return 1
+  sb="$PWD/.pixi/envs/prep/bin/strobealign"; rg="$PWD/.pixi/envs/metabuli/bin/rapidgzip"
+  dataset "$ds" contigs.fna.gz || return 1
+  "$PY" -c 'import sys; from pathlib import Path; from binbench.prepare import split_contigs
+split_contigs(Path(sys.argv[1]), Path(sys.argv[2]))' "$D/$ds/contigs.fna.gz" "$W/split.fa" || return 1
+  "$sb" -t "$T" -i -r 150 "$W/split.fa" > "$D/logs/split-index.log" 2>&1 || return 1
+  samples=$(gzip -dc "$D/$ds/contigs.fna.gz" | awk -F'C' '/^>/ {sub(/^>/, "", $1); if (!seen[$1]++) printf "%s ", $1}')
+  local site="${ds#cami2-}"; site="${site%%-*}"
+  mkdir -p "$W/split_depth"
+  for s in $samples; do
+    t0=$(date +%s)
+    gcloud storage cat "$B/binner/reads/$site/$s.fq.gz" 2> /dev/null | "$rg" -d -c -P 4 2> /dev/null \
+      | "$sb" -t "$T" --use-index -r 150 -R 6 -p --aemb "$W/split.fa" - 2> "$D/logs/split-$s.log" \
+      | gzip > "$W/split_depth/$s.tsv.gz"
+    local rc=("${PIPESTATUS[@]}")
+    echo "[$(stamp)] split depth $ds $s: ${rc[*]} after $(( $(date +%s) - t0 )) s"
+    [ "${rc[*]}" = "0 0 0 0" ] || return 1
+    put "$W/split_depth/$s.tsv.gz" "$dsb/split_depth/" || return 1
+  done
+  echo done > "$W/split_depth/done"; put "$W/split_depth/done" "$dsb/split_depth/" || return 1
+  rm -f "$W/split.fa" "$W"/split.fa.*
+}
+
+run_v0() {  # dataset config label
+  local ds=$1 config=$2 label=$3 dest="$OUT/runs/$1/$3" before
+  if fetch_run "$ds" "$label"; then return 0; fi
+  dataset "$ds" contigs.fna.gz truth.tsv depth-sam.tsv.gz && refs || return 1
+  before=$(wc -l < "$RES/runs.jsonl")
+  timeout "$(( $(left) - 10 ))m" pixi run binbench run --dataset "$ds" --config "configs/$config.yaml" \
+    --depth "$D/$ds/depth-sam.tsv.gz" --label "$label" --threads "$T" > "$D/logs/run-$label-$ds.log" 2>&1 \
+    || { tail -n 20 "$D/logs/run-$label-$ds.log"; return 1; }
+  [ "$(wc -l < "$RES/runs.jsonl")" -gt "$before" ] || return 1
+  log_run "$ds" "$label" "$dest"
+}
+
+semibin2() {  # dataset
+  local ds=$1 out="$D/out/semibin2-$1" dest="$OUT/runs/$1/semibin2" kind
+  if exists "$dest/done"; then fetch_run "$ds" E066-semibin2; return 0; fi
+  dataset "$ds" contigs.fna.gz truth.tsv depth-sam.tsv.gz && refs || return 1
+  mkdir -p "$D/$ds/split_depth"
+  if [[ "$B" == gs://* ]]; then
+    gcloud storage cp "$B/binner/datasets/$ds/split_depth/*.tsv.gz" "$D/$ds/split_depth/" > /dev/null 2>&1 || return 1
+  fi
+  pixi install --frozen -e semibin2 > /dev/null || return 1
+  timeout "$(( $(left) - 20 ))m" pixi run binbench baseline --tool semibin2 --dataset "$ds" --out "$out" \
+    --threads "$T" > "$D/logs/semibin2-$ds.log" 2>&1 || { tail -n 20 "$D/logs/semibin2-$ds.log"; return 1; }
+  for kind in "" _prerecluster; do
+    pixi run binbench eval --dataset "$ds" --bins "$out/bins$kind.tsv" --tool-meta "$out/baseline.json" \
+      --label "E066-semibin2${kind//_/-}" > "$D/logs/eval-semibin2$kind-$ds.log" 2>&1 || return 1
+    log_run "$ds" "E066-semibin2${kind//_/-}" "$OUT/runs/$ds/E066-semibin2${kind//_/-}" || return 1
+  done
+  for f in bins.tsv bins_prerecluster.tsv baseline.json; do put "$out/$f" "$dest/" || return 1; done
+  echo done > "$out/done"; put "$out/done" "$dest/"
+}
+
+pass66() {  # dataset base-label name linker
+  local ds=$1 base=$2 name=$3 linker=$4 dest="$OUT/runs/$1/E066-$3" out="$D/out/pass-$1-$3"
+  if fetch_run "$ds" "E066-$name"; then return 0; fi
+  fetch_run "$ds" "$base" > /dev/null || { echo "no logged $base on $ds"; return 1; }
+  dataset "$ds" contigs.fna.gz truth.tsv depth-sam.tsv.gz && refs || return 1
+  timeout "$(( $(left) - 10 ))m" "$PY" "$E/pass66.py" "$ds" "$base" "$linker" "$out" --threads "$T" \
+    > "$D/logs/pass-$name-$ds.log" 2>&1 || { tail -n 20 "$D/logs/pass-$name-$ds.log"; return 1; }
+  tail -n 3 "$D/logs/pass-$name-$ds.log"
+  pixi run binbench eval --dataset "$ds" --bins "$out/bins.tsv" --label "E066-$name" \
+    > "$D/logs/eval-$name-$ds.log" 2>&1 || return 1
+  for f in bins.tsv pooled.tsv stats.json; do put "$out/$f" "$dest/" || return 1; done
+  log_run "$ds" "E066-$name" "$dest"
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c <<< "$step"
@@ -310,6 +440,10 @@ for step in "$@"; do
     depth) depth "$a" "$b" ;;
     colabel) colabel "$a" "$b" ;;
     codepth) depth "$a" "$c" "cami2-$a-coasm" "" ;;
+    split) split_depth "$a" ;;
+    run) run_v0 "$a" "$b" "$c" ;;
+    semibin2) semibin2 "$a" ;;
+    pass) IFS=: read -r _ a b c d <<< "$step"; pass66 "$a" "$b" "$c" "$d" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?

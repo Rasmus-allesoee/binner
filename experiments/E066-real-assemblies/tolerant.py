@@ -196,7 +196,9 @@ def _unique(rows: np.ndarray) -> np.ndarray:
     """One overlap per pair and strand within BAND bases of offset."""
     if not len(rows):
         return rows
-    order = np.lexsort((rows[:, 2], rows[:, 3], rows[:, 1], rows[:, 0]))
+    pair = (rows[:, 0] << 27) ^ (rows[:, 1] << 1) ^ rows[:, 3]  # a, b < 2**26 assumed below
+    order = np.argsort(rows[:, 2], kind="stable")
+    order = order[np.argsort(pair[order], kind="stable")]
     c = rows[order]
     same = (c[1:, 0] == c[:-1, 0]) & (c[1:, 1] == c[:-1, 1]) & (c[1:, 3] == c[:-1, 3])
     near = same & (np.abs(c[1:, 2] - c[:-1, 2]) <= BAND)
@@ -409,6 +411,8 @@ def link(
     keys = key[entry]
     bits = int(np.clip(int(np.ceil(np.log2(max(len(keys), 1) * 128))), 10, 36))
     words = L._build_filter(keys, bits)
+    if n >= 1 << 26:
+        raise ValueError("more than 2**26 contigs")
     rows = _unique(_overlaps(seq, start, keys, entry, forward, pos, words, bits, min_overlap,
                              float(eps), int(hang)))  # fmt: skip
     del key, keys, entry, words
