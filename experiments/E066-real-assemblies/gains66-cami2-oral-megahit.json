@@ -120,6 +120,24 @@
    "lost_real": 1,
    "won_seq": 1,
    "lost_seq": 1
+  },
+  "semibin2": {
+   "nc": 41,
+   "nc_2kb": 52,
+   "mq": 73,
+   "purity": 0.8415,
+   "assigned": 0.4276,
+   "nc_real": 41,
+   "nc_seq": 41,
+   "nc_pooled": 41,
+   "nc_copies": 76,
+   "vs": "d043",
+   "won_nc": 1,
+   "lost_nc": 20,
+   "won_real": 1,
+   "lost_real": 19,
+   "won_seq": 1,
+   "lost_seq": 20
   }
  }
 }

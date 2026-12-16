@@ -3,7 +3,18 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-**In flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
+**E066 status (2026-12-16, end of session — usage limit):** every run is done and logged;
+the rule says **keep** (Oral real 60 → 73 NC, marine real 55 → 88, none lost, purity equal
+or up, suite 742 by construction; SemiBin2 on Oral real 41, run `20261216T223434Z-2b970d`).
+`configs/default.yaml` = `configs/e066.yaml` (`pooled_tolerance: 8`) on the branch.
+**Left to do:** E066's verdict section, D046 in docs/decisions.md, the INDEX line, this
+file's rewrite with the next prompt (a modern-read check on 3–4 marine samples, then a
+real cohort with CheckM2; a learned linker using abundance as the DL candidate), then
+`pixi run check`, merge into `main`, push. Optional: binbench's SemiBin2 runs 2 samples
+at once on 16 vCPUs (`threads // 6`); memory allows 4 with staggered starts (~1.5 h saved).
+All VMs are TERMINATED with no job disks. Spend about $11 of the $12 cap.
+
+**Earlier in flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
 (branch `exp/E066-real-assemblies`; note `experiments/E066-real-assemblies/README.md`,
 whose "Plan after the diagnosis" fixes the arms before any NC run).
 - Both real assemblies are done, with cards: `cami2-marine-megahit` and

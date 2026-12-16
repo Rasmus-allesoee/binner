@@ -1,6 +1,6 @@
 # E066 — The virtual co-assembly on real assemblies
 
-Status: running (2026-12-15) · Verdict: —
+Status: results in, write-up pending (2026-12-16) · Verdict: keep (rule met; D046 to write)
 Branch: `exp/E066-real-assemblies` · Datasets: new `cami2-oral-megahit` (design) and
 `cami2-marine-megahit` (holdout); the gold-standard suite (`cami2-gastrointestinal`,
 `cami2-oral`, `cami2-marine`) as a regression check
@@ -537,3 +537,24 @@ rules) and its calibration, behind the config key `pooled_tolerance`. Run with
 the key, so only the product's code links), it gives **bins byte-identical to
 E066-a8's**: 73 NC, ε = 7.9%, 329,273 pieces, 200 new pooled versions
 (run `20261216T182808Z-4a88ff`, 1,007 s on c2d-standard-16).
+
+### SemiBin2 on Oral's real assembly (job `20261216t182535z-e066-oral-semibin2`)
+
+Multi-sample, split-contig depth (E047's protocol), c3d-standard-16, 14,817 s wall
+(10 per-sample models of about 50 minutes; the harness ran 2 at a time, and the last
+4 were started side by side by hand on the VM, which memory allowed: 23.5 GB load
+peak, about 10 GB steady per training).
+
+| Arm | NC | NC ≥ 2 kb | MQ | Purity | Assigned | Real NC | Run id |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| SemiBin2 | 41 | 52 | 73 | 0.8415 | 0.428 | 41 | `20261216T223434Z-2b970d` |
+| SemiBin2, pre-reclustering | 41 | 52 | 73 | 0.8415 | 0.428 | — | `20261216T223440Z-4dc345` |
+| D043 | 60 | 74 | 79 | 0.8349 | 0.457 | 59 | `20261216T135518Z-f5a127` |
+| A = 8 (the new default) | 73 | 81 | 113 | 0.8484 | 0.637 | 66 | `20261216T162333Z-d9048a` |
+
+- **v0's lead over SemiBin2 survives real contigs and grows with the tolerant pass:**
+  73 against 41 NC (+78%); D043 alone 60 (+46%; on the gold standard 244 against
+  156, +56%). Against D043, SemiBin2 wins 1 genome and loses 20 (gains66).
+- Reclustering split no bin here: every pre-reclustering bin maps to one final bin,
+  and the final file adds only small bins the evaluator's floor drops, so both rows
+  score the same.
