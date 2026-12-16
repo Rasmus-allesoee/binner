@@ -418,3 +418,54 @@ instead of 8 cores with two threads each, at $0.41/h against $0.18/h.
   - the assemblies are already made;
   - the pooled pass links across samples, so a subset of samples would
     understate its gain.
+
+### Diagnosis on the full sites (jobs `20261216t080634z-e066-marine-prep`, `20261216t060547z-e066-oral-prep`)
+
+`ava` and `diag` on all ten samples of each site (`diagnose-<site>.json` in the
+bucket under `runs/E066/<site>/`):
+
+| | Oral, 10 samples | Marine, 10 samples |
+| --- | ---: | ---: |
+| Contigs; bp | 1,247,322; 1.40 Gbp | 4,568,793; 4.10 Gbp |
+| Labelled bp | 87.8% | 91.4% |
+| Differences from the own gold-standard contig, per kb | 14.9 | 16.3 |
+| Same-genome overlaps, contained; dovetail | 959,345; 610,783 | 5,689,868; 5,874,728 |
+| … substitutions; indels per kb (contained) | 11.9; 0.05 | 13.6; 0.03 |
+| … median divergence, contained / dovetail | 1.7% / 2.4% | 1.9% / 2.5% |
+| … 90th percentile, contained / dovetail | 4.2% / 5.7% | 3.9% / 5.1% |
+| … share without any difference, contained / dovetail | 1.7% / 5.4% | 0.9% / 3.4% |
+| Other-genome overlaps: median divergence, contained / dovetail | 5.1% / 4.9% | 5.4% / 4.5% |
+| AUC, divergence separating same from other genome (0.3, 1, 3 kb) | 0.81, 0.81, 0.80 | 0.82, 0.77, 0.79 |
+| Exact linker: overlaps; links; pieces of several contigs | 817,912; 29,577; 27,810 | 906,237; 224,157; 205,458 |
+
+**Reachable genome copies** (E065's definition), copies (genomes):
+
+| Linking | Oral, of 862 copies | Marine, of 2,106 copies |
+| --- | ---: | ---: |
+| None (D043) | 205 (99) | 287 (77) |
+| Exact (D045) | 209 (100) | 294 (80) |
+| Oracle: every same-genome overlap | 499 (143) | 1,218 (153) |
+| Perfect positional | — | 1,257 (166) |
+
+- **The full sites confirm the subsets.** Exact linking reaches 4 and 7 more
+  copies (1 and 3 genomes); the oracle reaches 290 and 924 more (43 and 73
+  genomes). The gate passes on the full sites too.
+- **Finding overlaps is not the problem.** On marine the oracle, which uses only
+  the overlaps minimap2 found, reaches 97% of what perfect positional linking
+  does (1,218 of 1,257 copies). What is lost is lost when deciding which overlaps
+  to trust.
+- **Errors do not repeat across samples** (observed over expected shared
+  differences 0.61–0.65 by `diagnose.py`'s ratio, which overstates the
+  expectation, as on the subsets).
+
+### Where the arms run (2026-12-16, before any NC result)
+
+- Marine's D043 run and exact pass: C3D (job `20261216t124058z-e066-marine-arms`,
+  c3d-standard-16 in us-central1-f). A c3d-highmem-16 try
+  (`20261216t113107z-e066-marine-arms`) was reclaimed after an hour, and the shape
+  then had no Spot capacity in the zone. 64 GB is enough: v0 used 13 GB on marine.
+- Oral's arms: the cpu VM as c2d-standard-16 (job
+  `20261216t135256z-e066-oral-arms`), in parallel instead of after marine's. Per
+  vCPU, C3D Spot is about half the price of C2D, N2D, E2 or T2D (billing catalog,
+  2026-12-16: $0.0074 against $0.013–0.017 per vCPU-hour), so this costs about $0.5
+  more and saves about 3 hours.

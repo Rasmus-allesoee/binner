@@ -6,33 +6,29 @@ never drop useful, valid information to meet it (AGENTS.md).
 **In flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
 (branch `exp/E066-real-assemblies`; note `experiments/E066-real-assemblies/README.md`,
 whose "Plan after the diagnosis" fixes the arms before any NC run).
-- Marine S0–S7 and Oral S6–S7 are assembled and labelled in the bucket
-  (`vm-e066.sh` skips finished steps). The bulk job was preempted at marine S8.
+- Both real assemblies are done, with cards: `cami2-marine-megahit` and
+  `cami2-oral-megahit` (dev; truth by alignment; `sam` depth; Oral also split depth).
+  Full-site diagnosis is in the note: exact linking reaches 4 (Oral) and 7 (marine)
+  more genome copies than none, the oracle 290 and 924 more.
 - C3D Spot in us-central1-a was reclaimed nine times from 02:43 to 06:57 UTC on
   2026-12-16, every 25–30 minutes (shorter than one assembly). `dl-binner-c3d` was
   copied to **us-central1-f** (machine image `dl-binner-c3d-image`; `gcp.sh` and the
   ssh alias point there; docs/cloud.md). The old VM is stopped in us-central1-a;
   delete it and the image once the copy has finished jobs (ask the owner).
-- Running: `20261216t060547z-e066-oral-prep` on the cpu VM as t2d-standard-16 Spot
-  (Oral S8, S13–S15 done by 09:17 UTC, about 50 min per assembly on T2D; then concat, depth,
-  split, ava, diag; done about 14:30 UTC), and `20261216t080634z-e066-marine-prep`
-  on C3D in us-central1-f (c3d-highmem-16: marine S8, S9 asm and label, concat,
-  depth, ava, diag; no `split`, as SemiBin2 on marine is dropped). A scratch loop
-  relaunches each after a preemption (`scratchpad/retry.sh`, not committed).
-- Order from here (all on C3D, one job after another; E066's "Scope and budget"):
-  marine card (`card.py marine "<asm jobs>" MARINE_PREP_JOB`), then marine's
-  `run:cami2-marine-megahit:e063:E066-d043` and `pass` exact as soon as marine's
-  prep ends; Oral card, then Oral's arms on c3d-standard-16 (`run` D043, `pass`
-  exact, `tolerant/autoA/10/nosr` for A = 2, 3, 5, 8, `auto3` with sample rules);
-  freeze A by the rule; marine's tolerant pass; Oral's `semibin2` last.
-- Budget: the owner left the cap to Claude (2026-12-16); it is **$12**. About
-  $3.5 spent before the preps, about $4.8 for the preps (T2D costs about 2.5
-  times C3D per assembly), about $2.3 for the arms. Dropped: SemiBin2 on marine
+- Running (a scratch loop relaunches each after a preemption, `scratchpad/retry.sh`):
+  - `20261216t124058z-e066-marine-arms` on C3D (c3d-standard-16, us-central1-f; a
+    c3d-highmem-16 try was reclaimed after an hour and the shape then stocked out):
+    marine `run` D043 (`E066-d043`), then `pass` exact (`E066-exact`).
+  - `20261216t135256z-e066-oral-arms` on the cpu VM (c2d-standard-16, in parallel to
+    save about 3 hours; C3D is half the price per vCPU, billing catalog 2026-12-16):
+    Oral `run` D043, `pass` exact, `tolerant/autoA/10/nosr` for A = 3, 5, 2, 8
+    (`E066-a3` ...), and `auto3` with sample rules (`E066-a3sr`).
+- Next: freeze A by the rule (most NC on Oral with purity ≥ exact − 0.01; ties to
+  the smaller A); marine's tolerant pass (`pass:cami2-marine-megahit:E066-d043:aA:
+  tolerant/autoA/10/nosr`); Oral's `semibin2`; gains66 on both sites; verdict.
+- Budget: the owner left the cap to Claude (2026-12-16); it is **$12**. About $8.6
+  spent when both preps ended; the arms add about $2.5. Dropped: SemiBin2 on marine
   and the co-assembly (reasons in the note).
-- Found so far: exact linking reaches 1–2 more genome copies on real contigs
-  (oracle: +25 Oral, +232 marine, subsets); a tolerant linker with own-sample
-  contigs voting reaches part of it (marine 4 samples: 114 → 271 at ε 0.08; Oral
-  2 samples: 30 → 41, capped by strains).
 
 E065 is finished and merged into `main`.
 
