@@ -56,6 +56,10 @@ The loop is: question → quick test on dev data → note → decision.
 - **State the decision rule first.** Before an expensive run (more than about 2
   VM-hours or $5), write in the experiment note which result means keep, change
   or drop. You may revise it, but say why, and never quietly after seeing results.
+- **Spend in proportion to the decision.** Prove a point on the smallest subset
+  of samples or sites that can show it, and pay for full sites only when the
+  decision needs them. Prefer runs of a few hours. Weigh what a run teaches
+  against its cost and the time left (credits end 2027-01-12).
 - **Report everything.** Negative and null results get the same note as wins.
 
 ## Hard rules

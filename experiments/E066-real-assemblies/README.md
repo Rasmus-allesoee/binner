@@ -381,3 +381,40 @@ automatic relaunches of the Oral prep (`20261216t034022z` to
 prep moved to the cpu VM as **t2d-standard-16 Spot** (job
 `20261216t060547z-e066-oral-prep`): another capacity pool, 16 full cores
 instead of 8 cores with two threads each, at $0.41/h against $0.18/h.
+
+### Scope and budget (2026-12-16, before any NC run on real assemblies)
+
+- **Spend.** About $3.5 before the two prep jobs, about $0.8 of it lost to
+  reclaims and the VM move. The preps add about $4.8: Oral on T2D about $3.4,
+  because T2D costs about 2.5 times C3D per assembly (50 against 38–41 minutes,
+  at $0.41 against $0.18 an hour), and marine on c3d-highmem-16 about $1.4. That
+  is about $8.6 when both preps end.
+- **The arms the rule needs, plus Oral's SemiBin2, add about $2.3** on C3D, so
+  about $11 in all. The owner left the cap to me (2026-12-16). I set it at
+  **$12**, for these arms only.
+- **Kept.**
+  - Oral: D043, exact, the calibrated linker at A = 2, 3, 5 and 8 without
+    sample rules, A = 3 with them, and SemiBin2.
+  - Marine: D043, exact, and the frozen A.
+- **Dropped: SemiBin2 on marine.** It would cost $1.5–2: split depth over
+  4.3 Gbp of contigs, and ten models. The rule does not use it. Oral's real
+  assembly already tests whether v0's lead over SemiBin2 survives real contigs,
+  and the next experiment, on a real cohort, runs SemiBin2 anyway.
+- **Dropped: the co-assembly.** It would cost about $1.5–2.5 per site plus
+  binning. It compares assembly strategies, not binners. Our protocol, like
+  SemiBin2's, VAMB's and COMEBin's papers, is per-sample assembly with
+  multi-sample binning. Yazhini et al. (2025) already compared co-assembly with
+  per-sample assembly on CAMI II. It comes back only if the pooled pass is kept
+  and a comparison with the standard workaround is needed.
+- **Order, all on C3D, one job after another** (the cheapest per vCPU):
+  1. Marine's D043 and exact pass, as soon as marine's prep ends. They do not
+     depend on A.
+  2. Oral's arms (c3d-standard-16), then freeze A.
+  3. Marine's tolerant pass.
+  4. Oral's SemiBin2 last, since nothing waits for it.
+- **Subsets from here on (owner, 2026-12-16).** Prove a point on the smallest
+  subset that can show it before paying for full sites. E066 keeps full sites
+  for two reasons:
+  - the assemblies are already made;
+  - the pooled pass links across samples, so a subset of samples would
+    understate its gain.

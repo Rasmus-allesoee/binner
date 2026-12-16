@@ -14,21 +14,21 @@ whose "Plan after the diagnosis" fixes the arms before any NC run).
   ssh alias point there; docs/cloud.md). The old VM is stopped in us-central1-a;
   delete it and the image once the copy has finished jobs (ask the owner).
 - Running: `20261216t060547z-e066-oral-prep` on the cpu VM as t2d-standard-16 Spot
-  (Oral S8 and S13 done, about 50 min per assembly on T2D; then concat, depth,
+  (Oral S8, S13–S15 done by 09:17 UTC, about 50 min per assembly on T2D; then concat, depth,
   split, ava, diag; done about 14:30 UTC), and `20261216t080634z-e066-marine-prep`
   on C3D in us-central1-f (c3d-highmem-16: marine S8, S9 asm and label, concat,
-  depth, ava, diag; no `split` until SemiBin2 on marine is funded). A scratch loop
+  depth, ava, diag; no `split`, as SemiBin2 on marine is dropped). A scratch loop
   relaunches each after a preemption (`scratchpad/retry.sh`, not committed).
-- Order from here: Oral card (`card.py oral "<asm jobs>" ORAL_PREP_JOB`), then
-  Oral's arms on C3D (`run:cami2-oral-megahit:e063:E066-d043`, `pass` exact and
-  `tolerant/autoA/10/nosr` for a few A, `auto3` with sample rules, `semibin2`);
-  freeze A; marine card; marine's D043, exact and frozen A (and `split` plus
-  SemiBin2 if funded).
-- Budget: $10 approved, about $3.7 spent (about $0.8 of it lost to reclaims and
-  the VM move), about $6 planned. Trim first: fewer A values on Oral, then
-  SemiBin2 on marine. The owner was asked to raise the cap to $15 for SemiBin2 on
-  marine (no answer yet). The co-assembly does not fit; ask if the result calls
-  for it.
+- Order from here (all on C3D, one job after another; E066's "Scope and budget"):
+  marine card (`card.py marine "<asm jobs>" MARINE_PREP_JOB`), then marine's
+  `run:cami2-marine-megahit:e063:E066-d043` and `pass` exact as soon as marine's
+  prep ends; Oral card, then Oral's arms on c3d-standard-16 (`run` D043, `pass`
+  exact, `tolerant/autoA/10/nosr` for A = 2, 3, 5, 8, `auto3` with sample rules);
+  freeze A by the rule; marine's tolerant pass; Oral's `semibin2` last.
+- Budget: the owner left the cap to Claude (2026-12-16); it is **$12**. About
+  $3.5 spent before the preps, about $4.8 for the preps (T2D costs about 2.5
+  times C3D per assembly), about $2.3 for the arms. Dropped: SemiBin2 on marine
+  and the co-assembly (reasons in the note).
 - Found so far: exact linking reaches 1–2 more genome copies on real contigs
   (oracle: +25 Oral, +232 marine, subsets); a tolerant linker with own-sample
   contigs voting reaches part of it (marine 4 samples: 114 → 271 at ε 0.08; Oral
