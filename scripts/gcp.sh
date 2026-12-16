@@ -50,7 +50,11 @@ case "${BINNER_VM:-cpu}" in
   cpu) VM="dl-binner-cpu"; SSH_ALIAS="dl-binner-gcp"; DEFAULT_MACHINE="e2-highmem-8"
        DEFAULT_DISK="pd-standard"; MACHINES="n1-* n2-* n2d-* e2-* c2d-* t2d-*" ;;
   c3d) VM="dl-binner-c3d"; SSH_ALIAS="dl-binner-c3d"; DEFAULT_MACHINE="c3d-standard-4"
-       DEFAULT_DISK="pd-balanced"; MACHINES="c3d-*" ;;
+       DEFAULT_DISK="pd-balanced"; MACHINES="c3d-*"
+       # Moved from us-central1-a on 2026-12-16: Spot C3D there was reclaimed every 25-30 min
+       # (E066). The copy was made from machine image dl-binner-c3d-image; the old VM is
+       # stopped in us-central1-a. The ssh alias's IAP tunnel names the same zone.
+       ZONE="${BINNER_C3D_ZONE:-us-central1-f}" ;;
   *) echo "error: BINNER_VM must be cpu or c3d" >&2; exit 1 ;;
 esac
 DATA_DEVICE="binner-data"
