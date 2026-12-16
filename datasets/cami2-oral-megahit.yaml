@@ -1,0 +1,38 @@
+id: cami2-oral-megahit
+title: CAMI II oral, per-sample MEGAHIT assemblies of the simulated reads (10 samples, multi-split, truth by alignment)
+role: dev
+status: ready
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/toy-human-microbiome-project/
+  reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/oral/
+  prepared_by: experiments/E066-real-assemblies/vm-e066.sh asm, label and concat (MEGAHIT 1.2.9 default settings, minimap2 2.31 -x asm20, label.py), job 20261215t153849z-e066-time (S7), 20261215t182015z-e066-bulk (S6), 20261216t060547z-e066-oral-prep (S8, S13-S19)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-oral-megahit/
+history: >
+  New in E066 (2026-12): the virtual co-assembly on contigs a real assembler makes.
+  Same reads, genomes and samples as cami2-oral; dev data like it.
+files:
+  contigs: contigs.fna.gz
+  truth: truth.tsv
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+  split_depth: split_depth
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
+notes: >
+  Samples S6, S7, S8, S13, S14, S15, S16, S17, S18, S19, each assembled alone from its untrimmed
+  reads (MEGAHIT --12, default k list 21-141), 1,247,322
+  contigs, 1,399,595,579 bp (461 min of MEGAHIT on 16 vCPUs in all). Contig ids
+  S<n>C<m> in MEGAHIT's order. Truth: each contig aligned to its own sample's
+  gold-standard contigs; a genome where one genome covers at least 90% of it with at
+  least 2 edits fewer than any other, otherwise unknown. Labelled bp
+  87.8%; chimeric 4.3%, ambiguous
+  6.8%, unaligned 1.1% (unknown bp count
+  against purity). Genome sizes are labelled assembled bp. CAMI II's reads differ from
+  their source at 3.2% of bases (E066), so contigs of genomes below about 10x carry
+  about 1% errors, in clusters. sha256: contigs.fna.gz
+  2495d2443e540df3e4446d91bf9c34b76200e24bf34a0e37b561f26aa0047970, truth.tsv cb87691d3e7b5c3e5ff7913aa15c4806bc6826a2a581d9133f37db577b22d85c.
+  Depth: D039's sam route for every sample (job 20261216t060547z-e066-oral-prep). split_depth: each contig cut in halves and every sample mapped with strobealign --aemb -R 6 (E047).
