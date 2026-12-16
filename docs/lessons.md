@@ -785,6 +785,44 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   500 bp) that GI alone would have shown in two. And the Mac is not for
   all-against-all searches: one drove the owner's machine to a load of 220.
 
+## The virtual co-assembly on real assemblies (E066, 2026-12-16)
+
+- **Gold-standard contigs overstate what binning can reach, by three to four
+  times.** The same reads, genomes and samples, assembled per sample by MEGAHIT,
+  give D043 60 NC on Oral (244 on the gold standard) and 55 on marine (163).
+  Most of the loss is in assembly: half of a sample's assembled bp is in contigs
+  under 1 kb. A mechanism can win on gold-standard contigs and do nothing on real
+  ones: exact linking gained 136 NC on marine's gold standard and none on its
+  real assembly. Check every design on a real-assembly site too.
+- **CAMI II's reads are noisy, and contigs inherit it.** The reads differ from
+  their source at 3.2% of bases (errors in low-quality bases and late cycles).
+  MEGAHIT's contigs carry about 1% errors below 10x, in clusters. Two contigs of
+  one genome from two samples differ at about 2%, almost all substitutions, and
+  their errors are independent. Fewer than one overlap in ten is exact. Modern
+  Illumina data would be cleaner, so never fix a tolerance from this benchmark.
+- **Calibrate a tolerance from the run's own data.** The 10th percentile of the
+  divergence of cross-sample containments is 0 on error-free contigs (25–35% of
+  them exact) and 0.7–1.0% on CAMI II's real assemblies. A tolerance of A times
+  that percentile fits both, and leaves the gold-standard sites' bins unchanged.
+- **On real assemblies the own-sample rule fires at graph branch points.**
+  MEGAHIT's contigs overlap their graph neighbours (median 121 bp), so 88% of
+  Oral's blocked ends were blocked by their own sample, not by strains. Letting
+  own-sample contigs only vote, with links across samples only, gained 3 NC.
+- **Sequence alone cannot tell two copies of a genome from two strains on noisy
+  contigs** (AUC 0.73–0.83). On Oral, 21–27% of accepted links at 1–3% joined
+  two genomes. Yet bins got purer, because a pooled version replaces a sample's
+  bin only when its marker quality is at least as good: selection absorbs the
+  linker's mistakes. Judge a linker by its bins, not its pieces; the subsets'
+  piece purity looked worse than the bins turned out.
+- **More tolerance made the pass faster.** Fewer, longer pieces shrink the
+  graph: Oral's pass took 18 minutes at A = 8 and 46 with exact linking. On
+  marine, exact linking left about 4.3 million short pieces, and Leiden had not
+  finished after 4.4 hours.
+- **A diagnosis on a few samples predicted the full sites.** Two Oral and four
+  marine samples already showed that exact linking reaches almost nothing and
+  that an oracle has room. They cost under $1 and decided whether to finish the
+  other 16 assemblies.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
@@ -979,6 +1017,14 @@ do not prove an idea is bad in general.
   CPU route, or for a zone with GPUs, and don't hold a milestone on one
   (E048, D027). gcloud cannot set zero accelerators; removing a GPU needs the
   Compute API's `setMachineResources` with an empty list.
+- **Spot capacity can vanish from one zone for hours** (E066, 2026-12-16).
+  C3D Spot in us-central1-a was reclaimed every 25–30 minutes for four hours,
+  shorter than one assembly, and later a c3d-highmem-16 had no capacity at all
+  in us-central1-f. Keep jobs restartable step by step, relaunch automatically
+  after a preemption, and keep a second VM in another zone (a machine-image copy
+  works; re-pin its SSH host keys after its first boot). Check prices in the
+  billing catalog before switching families: per vCPU C3D Spot is about half the
+  price of C2D, N2D, E2 or T2D, and T2D cost 2.5 times as much per assembly.
 - **Pin NVIDIA driver parts to one version.** `ubuntu-drivers install
   --gpgpu` picked version 595 one hour and 620 the next. It can also install
   the open kernel-module variant (`...-server-open`). Derive the kernel

@@ -503,3 +503,37 @@ median 3.5%), so ε = A × 0.99%.
 - *Marine's exact pass was still running after 3 hours* (Leiden on about 4.3
   million pieces), so marine's tolerant pass runs at the same time on the cpu VM
   (c2d-standard-16).
+
+### Marine, scored once with A = 8 (jobs `20261216t124058z-e066-marine-arms`, `20261216t165820z-e066-marine-a8`)
+
+Calibration on marine's ten samples: 33,623 containments, 0.7% exact, q10 = 0.73%
+(q25 1.3%, median 2.2%), so ε = 5.8%.
+
+| Arm | NC | MQ | Purity | Assigned | Time | Run id |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| D043, no pass | 55 | 77 | 0.9046 | 0.308 | run 4,114 s (c3d-standard-16) | `20261216T124255Z-54617f` |
+| Exact (D045) | — | — | — | — | pass not finished after 4.4 h | — |
+| **A = 8** | **88** | 113 | 0.9048 | 0.603 | pass 3,250 s (c2d-standard-16) | `20261216T175520Z-8e3913` |
+
+- **+33 NC over D043, none lost**; real NC 55 → 77 (+22, none lost), sequenced
+  NC 55 → 88, pooled NC 55 → 84. Purity is unchanged and the assigned fraction
+  doubles.
+- The pass read 823,208 pieces, made 612 new pooled versions (1.19 Gbp) and
+  replaced 91 per-sample bins. Linking took 354 s with the calibration, Leiden
+  1,949 s.
+- **Exact linking's pass did not finish.** After 4.4 hours on c3d-standard-16 it
+  was still in Leiden clustering of about 4.3 million pieces (three workers at
+  100% for 2.4 hours), and the job's time budget stopped it. I did not rerun it.
+  On Oral exact linking gave D043's bins genome for genome (0 won, 0 lost), and on
+  marine the diagnosis gives it 7 more reachable copies (3 genomes) than none. So
+  D043 stands in for it on marine. Even if exact linking won all three, A = 8
+  would lead by 30.
+
+### The product reproduces the arm (job `20261216t180911z-e066-oral-src8`)
+
+`src/binner/link.py` now holds the tolerant linker (the variant without sample
+rules) and its calibration, behind the config key `pooled_tolerance`. Run with
+`pooled_tolerance: 8` on Oral's D043 bins (`pass66.py`'s `exact` stand-in plus
+the key, so only the product's code links), it gives **bins byte-identical to
+E066-a8's**: 73 NC, ε = 7.9%, 329,273 pieces, 200 new pooled versions
+(run `20261216T182808Z-4a88ff`, 1,007 s on c2d-standard-16).

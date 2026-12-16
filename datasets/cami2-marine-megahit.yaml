@@ -11,6 +11,7 @@ source:
 history: >
   New in E066 (2026-12): the virtual co-assembly on contigs a real assembler makes.
   Same reads, genomes and samples as cami2-marine; dev data like it.
+  D046 (2026-12-16): the decision suite's real-assembly tier (holdout).
 files:
   contigs: contigs.fna.gz
   truth: truth.tsv
