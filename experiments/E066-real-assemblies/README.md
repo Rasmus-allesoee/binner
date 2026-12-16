@@ -469,3 +469,37 @@ bucket under `runs/E066/<site>/`):
   vCPU, C3D Spot is about half the price of C2D, N2D, E2 or T2D (billing catalog,
   2026-12-16: $0.0074 against $0.013–0.017 per vCPU-hour), so this costs about $0.5
   more and saves about 3 hours.
+
+### Oral's arms: A is frozen at 8 (job `20261216t135256z-e066-oral-arms`)
+
+Pooled passes on D043's logged bins (`pass66.py`), c2d-standard-16. Calibration on
+Oral's ten samples: 51,556 containments, 0.9% exact, q10 = 0.99% (q25 1.9%,
+median 3.5%), so ε = A × 0.99%.
+
+| Arm | ε | NC | MQ | Purity | Assigned | Pass (s) | Pieces | New pooled versions; replacing | Run id |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| D043, no pass | — | 60 | 79 | 0.8349 | 0.457 | — | — | — | `20261216T135518Z-f5a127` |
+| Exact (D045) | 0 | 60 | 80 | 0.8354 | 0.460 | 2,776 | 669,437 | 4; 6 | `20261216T145727Z-3c22c9` |
+| A = 2 | 2.0% | 61 | 82 | 0.8505 | 0.537 | 1,565 | 515,980 | 129; 14 | `20261216T160527Z-38ff76` |
+| A = 3 | 3.0% | 63 | 92 | 0.8529 | 0.576 | 1,303 | 446,787 | 157; 30 | `20261216T151932Z-bb33c5` |
+| A = 5 | 4.9% | 70 | 102 | 0.8542 | 0.620 | 1,142 | 373,939 | 187; 41 | `20261216T153858Z-f494e1` |
+| **A = 8** | 7.9% | **73** | 113 | 0.8484 | 0.637 | 1,057 | 329,273 | 200; 44 | `20261216T162333Z-d9048a` |
+| A = 3, sample rules | 3.0% | 60 | 93 | 0.8536 | 0.567 | 1,479 | 472,419 | 153; 17 | `20261216T164842Z-65ce23` |
+
+- **A = 8 is frozen by the rule**: the most NC among arms whose purity is at
+  least exact's minus 0.01 (all are). It is the edge of the grid, so a larger A
+  might gain more on Oral. The rule fixed the grid beforehand, and marine is
+  scored with A = 8.
+- **Exact linking changes nothing on Oral's real contigs**: 60 NC, as D043. Its
+  pass makes 4 new pooled versions (3.3 Mbp). At A = 8 it makes 200 (248 Mbp)
+  and replaces 45 per-sample bins.
+- **Tolerance raises purity** (0.835 → 0.848–0.854) as well as NC (+13) and the
+  assigned fraction (0.46 → 0.64): pooled versions replace per-sample bins only
+  when their marker quality is at least as good.
+- **The variant matters**: with the sample rules A = 3 gives 60 NC, without them
+  63.
+- **Tolerance makes the pass faster**, not slower: longer pieces, fewer of them,
+  so Leiden and recruitment do less (Leiden 1,515 s exact against 354 s at A = 8).
+- *Marine's exact pass was still running after 3 hours* (Leiden on about 4.3
+  million pieces), so marine's tolerant pass runs at the same time on the cpu VM
+  (c2d-standard-16).
