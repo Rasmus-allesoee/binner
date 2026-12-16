@@ -1,0 +1,1 @@
+{"queries": 20000, "containments": 146967, "zero_share": 0.3541, "q10": 0.0, "q25": 0.0, "median": 0.009280742459396751, "q75": 0.04899135446685879, "dataset": "cami2-marine", "read_seconds": 216.6, "seconds": 51.6}

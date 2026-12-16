@@ -350,3 +350,25 @@ rule tests, and how its tolerance is set:
   at 742 by construction. Any site where it is not 0 gets the pass and the
   regression condition as written.
 - SemiBin2 and the co-assembly as planned.
+
+### Gold-standard regression: the calibration (job `20261216t025313z-e066-calib-gsa`)
+
+`calib` on each gold-standard site's full contigs (20,000 random query contigs,
+e2-highmem-8, records in `calib/`):
+
+| Site | Containments | Exact | q10 | q25 | Median | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gastrointestinal | 716,242 | 35.5% | 0 | 0 | 0.25% | 185 |
+| Oral | 344,092 | 27.6% | 0 | 0 | 0.91% | 33 |
+| Marine | 146,967 | 35.4% | 0 | 0 | 0.93% | 52 |
+| Skin (reported apart) | 636,991 | 26.8% | 0 | 0 | 0.54% | 35 |
+
+The calibrated tolerance is 0 on every gold-standard site, for any A, so the
+calibrated linker runs `binner.link` itself there. **The suite's 742 NC (and
+Skin's 219) stand by construction**, as the plan says; no gold-standard pass is
+needed. Even the 25th percentile is 0: a quarter or more of cross-sample
+containments are exact on error-free contigs, against under 1% on real ones.
+
+The bulk job `20261215t182015z-e066-bulk` was preempted (Spot) at 02:43 UTC on
+2026-12-16 while assembling marine S8, after 8.4 hours. Finished steps are in
+the bucket and are skipped on a rerun.
