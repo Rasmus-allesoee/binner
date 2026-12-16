@@ -1,0 +1,37 @@
+id: cami2-marine-megahit
+title: CAMI II marine, per-sample MEGAHIT assemblies of the simulated reads (10 samples, multi-split, truth by alignment)
+role: dev
+status: ready
+kind: simulated
+source:
+  page: https://cami-challenge.org/datasets/Marine/
+  reads_mirror: gs://dl-binner-archive-167650584170/binner/reads/marine/
+  prepared_by: experiments/E066-real-assemblies/vm-e066.sh asm, label and concat (MEGAHIT 1.2.9 default settings, minimap2 2.31 -x asm20, label.py), job 20261215t153849z-e066-time (S0), 20261215t182015z-e066-bulk (S1-S7), 20261216t080634z-e066-marine-prep (S8-S9)
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/cami2-marine-megahit/
+history: >
+  New in E066 (2026-12): the virtual co-assembly on contigs a real assembler makes.
+  Same reads, genomes and samples as cami2-marine; dev data like it.
+files:
+  contigs: contigs.fna.gz
+  truth: truth.tsv
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  secondary_min_contig_bp: 2000
+  split_separator: C
+notes: >
+  Samples S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, each assembled alone from its untrimmed
+  reads (MEGAHIT --12, default k list 21-141), 4,568,793
+  contigs, 4,095,793,975 bp (618 min of MEGAHIT on 16 vCPUs in all). Contig ids
+  S<n>C<m> in MEGAHIT's order. Truth: each contig aligned to its own sample's
+  gold-standard contigs; a genome where one genome covers at least 90% of it with at
+  least 2 edits fewer than any other, otherwise unknown. Labelled bp
+  91.4%; chimeric 6.7%, ambiguous
+  0.7%, unaligned 1.3% (unknown bp count
+  against purity). Genome sizes are labelled assembled bp. CAMI II's reads differ from
+  their source at 3.2% of bases (E066), so contigs of genomes below about 10x carry
+  about 1% errors, in clusters. sha256: contigs.fna.gz
+  1db7d4cfe66dd7c29cee37501fd2dbc73ba09a1ca9a07f75e6fcf43ec99b141b, truth.tsv b9781d7a12e0b317603ccf63ca965464239e9125f29d13258316a307b8aa3d00.
+  Depth: D039's sam route for every sample (job 20261216t080634z-e066-marine-prep). No split depth (no SemiBin2 run).

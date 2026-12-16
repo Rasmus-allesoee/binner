@@ -4,7 +4,9 @@ Reads binner/datasets/cami2-SITE-megahit/concat.json (checksums, samples), each 
 asm/S*.json and labels/S*.json, and, if present, the depth record, and writes
 datasets/cami2-SITE-megahit.yaml. Numbers in the card come only from those records.
 
-Usage: python card.py SITE JOB_ID [DEPTH_JOB_ID]
+Usage: python card.py SITE JOB_IDS [DEPTH_JOB_ID]
+
+split_depth is listed only if the bucket holds a finished split_depth/.
 """
 
 from __future__ import annotations
@@ -41,9 +43,12 @@ def main(site: str, job: str, depth_job: str = "") -> None:
     minutes = sum(a["seconds"] for a in asm.values()) / 60
     contigs = sum(a["contigs"] for a in asm.values())
     files = {"contigs": "contigs.fna.gz", "truth": "truth.tsv"}
+    split = subprocess.run(["gcloud", "storage", "ls", f"{base}/split_depth/done"],
+                           capture_output=True).returncode == 0  # fmt: skip
     if depth_job:
-        files |= {"depth": "depth-sam.tsv.gz", "depth_sam": "depth-sam.tsv.gz",
-                  "split_depth": "split_depth"}  # fmt: skip
+        files |= {"depth": "depth-sam.tsv.gz", "depth_sam": "depth-sam.tsv.gz"}
+    if depth_job and split:
+        files["split_depth"] = "split_depth"
     sha = concat["sha256"]
     lines = [
         f"id: {ds}",
@@ -84,8 +89,9 @@ def main(site: str, job: str, depth_job: str = "") -> None:
     ]
     if depth_job:
         lines += [
-            f"  Depth: D039's sam route for every sample (job {depth_job}); split_depth: each",
-            "  contig cut in halves and every sample mapped with strobealign --aemb -R 6 (E047).",
+            f"  Depth: D039's sam route for every sample (job {depth_job})."
+            + (" split_depth: each contig cut in halves and every sample mapped with"
+               " strobealign --aemb -R 6 (E047)." if split else " No split depth (no SemiBin2 run)."),
         ]
     path = ROOT / "datasets" / f"{ds}.yaml"
     path.write_text("\n".join(lines) + "\n")
