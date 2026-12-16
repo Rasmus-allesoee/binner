@@ -39,9 +39,10 @@
 #                        E066-semibin2 (and -prerecluster), as E064 ran it
 #   calib:DATASET        tolerant.calibrate on a dataset's contigs (truth-free) ->
 #                        binner/runs/E066/calib/DATASET.json
-#   pass:DATASET:BASE:NAME:LINKER   pass66.py: the pooled pass of src/binner with LINKER
-#                        (exact, or tolerant/EPS/HANG) on the logged run BASE's bins, scored
-#                        and logged with `binbench eval` as E066-NAME
+#   pass:DATASET:BASE:NAME:LINKER[:KEY=VALUE]   pass66.py: the pooled pass of src/binner with
+#                        LINKER (exact, or tolerant/EPS/HANG) and an optional config change on
+#                        the logged run BASE's bins, scored and logged with `binbench eval` as
+#                        E066-NAME
 # SITE is the gold-standard site's short name (marine, oral, ...); DATASET a dataset id.
 #
 # Locally (a plumbing test): BINNER_BUCKET may be a folder instead of gs://..., and
@@ -452,13 +453,13 @@ print(json.dumps(r)); open(sys.argv[5], "w").write(json.dumps(r) + "\n")' \
   put "$W/calib-$ds.json" "$OUT/calib/$ds.json" || return 1
 }
 
-pass66() {  # dataset base-label name linker
-  local ds=$1 base=$2 name=$3 linker=$4 dest="$OUT/runs/$1/E066-$3" out="$D/out/pass-$1-$3"
+pass66() {  # dataset base-label name linker [KEY=VALUE]
+  local ds=$1 base=$2 name=$3 linker=$4 key=${5:-} dest="$OUT/runs/$1/E066-$3" out="$D/out/pass-$1-$3"
   if fetch_run "$ds" "E066-$name"; then return 0; fi
   fetch_run "$ds" "$base" > /dev/null || { echo "no logged $base on $ds"; return 1; }
   dataset "$ds" contigs.fna.gz truth.tsv depth-sam.tsv.gz && refs || return 1
   timeout "$(( $(left) - 10 ))m" "$PY" "$E/pass66.py" "$ds" "$base" "$linker" "$out" --threads "$T" \
-    > "$D/logs/pass-$name-$ds.log" 2>&1 || { tail -n 20 "$D/logs/pass-$name-$ds.log"; return 1; }
+    ${key:+"$key"} > "$D/logs/pass-$name-$ds.log" 2>&1 || { tail -n 20 "$D/logs/pass-$name-$ds.log"; return 1; }
   tail -n 3 "$D/logs/pass-$name-$ds.log"
   pixi run binbench eval --dataset "$ds" --bins "$out/bins.tsv" --label "E066-$name" \
     > "$D/logs/eval-$name-$ds.log" 2>&1 || return 1
@@ -485,7 +486,7 @@ for step in "$@"; do
     split) split_depth "$a" ;;
     run) run_v0 "$a" "$b" "$c" ;;
     semibin2) semibin2 "$a" ;;
-    pass) IFS=: read -r _ a b c d <<< "$step"; pass66 "$a" "$b" "$c" "$d" ;;
+    pass) IFS=: read -r _ a b c d e <<< "$step"; pass66 "$a" "$b" "$c" "$d" "$e" ;;
     calib) calib "$a" ;;
     *) echo "unknown step $step"; false ;;
   esac

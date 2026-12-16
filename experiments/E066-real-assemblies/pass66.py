@@ -12,6 +12,9 @@ percentile of the divergence of cross-sample containments in a wide scan of 20,0
 (`tolerant.calibrate`, truth-free); a calibrated 0 runs the exact linker itself. For the
 tolerant linker `binner.link.link` is replaced for this process only, keeping its signature.
 
+After E066 kept the tolerant linker, `src/binner` has it too: `exact` with
+`pooled_tolerance=A` runs the product's own calibrated linker (the stand-in ignores `eps`).
+
 Usage: python pass66.py DATASET BASE_LABEL LINKER OUT [--threads N] [KEY=VALUE ...]
 OUT gets `bins.tsv`, `pooled.tsv`, `pooled-selection.tsv` and `stats.json`.
 """
@@ -61,7 +64,7 @@ CALIBRATION: dict = {}
 def tolerant_linker(eps: float | str, hang: int, sample_rules: bool):
     """A stand-in for `binner.link.link(contigs, min_overlap, threads=None)`."""
 
-    def run(contigs, min_overlap: int = link.K, threads: int | None = None):
+    def run(contigs, min_overlap: int = link.K, threads: int | None = None, **_):
         rate = eps
         if isinstance(eps, str):  # autoA
             CALIBRATION.update(tolerant.calibrate(contigs, threads=threads))
