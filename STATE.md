@@ -6,21 +6,25 @@ never drop useful, valid information to meet it (AGENTS.md).
 **In flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
 (branch `exp/E066-real-assemblies`; note `experiments/E066-real-assemblies/README.md`,
 whose "Plan after the diagnosis" fixes the arms before any NC run).
-- The bulk job `20261215t182015z-e066-bulk` was preempted (Spot) at 02:43 UTC on
-  2026-12-16 while assembling marine S8. Marine S0–S7 and Oral S6–S7 are assembled
-  and labelled in the bucket; `vm-e066.sh` skips finished steps, so nothing is lost.
-- Running (2026-12-16 02:51 UTC): `20261216t025141z-e066-oral-prep` (c3d-standard-16,
-  10 h cap): Oral S8, S13–S19 asm and label, concat, depth, split, ava, diag.
-  `20261216t025313z-e066-calib-gsa` (cpu, e2-highmem-8): `calib` on the four
-  gold-standard sites (the 742's regression check).
-- Order from here, all heavy work on c3d (about half e2's cost per unit of work):
-  Oral card (`card.py oral "<asm jobs>" ORAL_PREP_JOB`), then Oral's arms on
-  c3d-highmem-16 (`run:cami2-oral-megahit:e063:E066-d043`, `pass` exact and
-  `tolerant/autoA/10/nosr` for A = 2, 3, 5, 8, plus `auto3` with sample rules,
-  `semibin2`); freeze A; marine prep (asm and label S8, S9, concat, depth, split,
-  ava, diag); marine card; marine's D043, exact, frozen A and SemiBin2. The
-  co-assembly does not fit in the $10; ask the owner if the result calls for it.
-  Budget: $10 approved, about $2.5 spent, about $6 planned.
+- Marine S0–S7 and Oral S6–S7 are assembled and labelled in the bucket
+  (`vm-e066.sh` skips finished steps). The bulk job was preempted at marine S8.
+- C3D Spot capacity in us-central1-a dried up on 2026-12-16: Google reclaimed
+  `dl-binner-c3d` seven times from 02:43 to 05:55 UTC, every 25–30 minutes,
+  shorter than one Oral assembly (38 minutes). Five relaunches gave nothing
+  (about $0.47).
+- Running (since 06:05 UTC): `20261216t060547z-e066-oral-prep` on the cpu VM as
+  **t2d-standard-16 Spot** (16 full cores, $0.41/h, 9 h cap): Oral S8, S13–S19
+  asm and label, concat, depth, split, ava, diag. A scratch loop relaunches it
+  after a preemption (`scratchpad/retry.sh`, not committed).
+- Order from here: Oral card (`card.py oral "<asm jobs>" ORAL_PREP_JOB`), then
+  Oral's arms (`run:cami2-oral-megahit:e063:E066-d043`, `pass` exact and
+  `tolerant/autoA/10/nosr` for a few A, `auto3` with sample rules, `semibin2`);
+  freeze A; marine prep (asm and label S8, S9, concat, depth, split, ava, diag);
+  marine card; marine's D043, exact, frozen A and SemiBin2. Use C3D again when
+  its Spot capacity is back (check with a short job), else T2D.
+- Budget: $10 approved, about $3.1 spent, about $7 planned at T2D prices. Trim
+  first: fewer A values on Oral, then SemiBin2 on marine. The co-assembly does
+  not fit; ask the owner if the result calls for it.
 - Found so far: exact linking reaches 1–2 more genome copies on real contigs
   (oracle: +25 Oral, +232 marine, subsets); a tolerant linker with own-sample
   contigs voting reaches part of it (marine 4 samples: 114 → 271 at ε 0.08; Oral

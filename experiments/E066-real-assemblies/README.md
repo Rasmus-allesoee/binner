@@ -372,3 +372,12 @@ containments are exact on error-free contigs, against under 1% on real ones.
 The bulk job `20261215t182015z-e066-bulk` was preempted (Spot) at 02:43 UTC on
 2026-12-16 while assembling marine S8, after 8.4 hours. Finished steps are in
 the bucket and are skipped on a rerun.
+
+C3D Spot capacity in us-central1-a then dried up: Google reclaimed
+`dl-binner-c3d` seven times from 02:43 to 05:55 UTC, every 25–30 minutes, which
+is shorter than one Oral assembly (38 minutes on c3d-standard-16). Five
+automatic relaunches of the Oral prep (`20261216t034022z` to
+`20261216t053038z-e066-oral-prep`) finished no step and cost about $0.47. The
+prep moved to the cpu VM as **t2d-standard-16 Spot** (job
+`20261216t060547z-e066-oral-prep`): another capacity pool, 16 full cores
+instead of 8 cores with two threads each, at $0.41/h against $0.18/h.
