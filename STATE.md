@@ -6,17 +6,21 @@ never drop useful, valid information to meet it (AGENTS.md).
 **In flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
 (branch `exp/E066-real-assemblies`; note `experiments/E066-real-assemblies/README.md`,
 whose "Plan after the diagnosis" fixes the arms before any NC run).
-- Running: bulk job `20261215t182015z-e066-bulk` (c3d, self-stopping, 24 h cap):
-  MEGAHIT and labels for marine S0–S9, marine's concat, ava and diag, then Oral
-  S8 and S13–S19 (S6, S7 done), concat, ava and diag. Ends about 11:30 UTC.
-- Queued: when `cami2-marine-megahit/concat.json` appears, a cpu-VM job (e2-highmem-8,
-  12 h cap) runs `depth:marine:S0..S9 split:cami2-marine-megahit`.
-- Next, by hand: write the cards (`card.py oral|marine BULK_JOB [DEPTH_JOB]`),
-  then Oral's arms on c3d (`depth`, `split`, `run:cami2-oral-megahit:e063:E066-d043`,
-  `pass` exact and `tolerant/autoA/10/nosr` for A = 2, 3, 5, 8, plus `auto3` with
-  sample rules, `semibin2`); freeze A; marine's D043, exact, frozen A and SemiBin2;
-  `calib` on the gold-standard suite; the marine co-assembly. Budget: $10
-  approved, about $4 spent or committed by the bulk job.
+- The bulk job `20261215t182015z-e066-bulk` was preempted (Spot) at 02:43 UTC on
+  2026-12-16 while assembling marine S8. Marine S0–S7 and Oral S6–S7 are assembled
+  and labelled in the bucket; `vm-e066.sh` skips finished steps, so nothing is lost.
+- Running (2026-12-16 02:51 UTC): `20261216t025141z-e066-oral-prep` (c3d-standard-16,
+  10 h cap): Oral S8, S13–S19 asm and label, concat, depth, split, ava, diag.
+  `20261216t025313z-e066-calib-gsa` (cpu, e2-highmem-8): `calib` on the four
+  gold-standard sites (the 742's regression check).
+- Order from here, all heavy work on c3d (about half e2's cost per unit of work):
+  Oral card (`card.py oral "<asm jobs>" ORAL_PREP_JOB`), then Oral's arms on
+  c3d-highmem-16 (`run:cami2-oral-megahit:e063:E066-d043`, `pass` exact and
+  `tolerant/autoA/10/nosr` for A = 2, 3, 5, 8, plus `auto3` with sample rules,
+  `semibin2`); freeze A; marine prep (asm and label S8, S9, concat, depth, split,
+  ava, diag); marine card; marine's D043, exact, frozen A and SemiBin2. The
+  co-assembly does not fit in the $10; ask the owner if the result calls for it.
+  Budget: $10 approved, about $2.5 spent, about $6 planned.
 - Found so far: exact linking reaches 1–2 more genome copies on real contigs
   (oracle: +25 Oral, +232 marine, subsets); a tolerant linker with own-sample
   contigs voting reaches part of it (marine 4 samples: 114 → 271 at ε 0.08; Oral
