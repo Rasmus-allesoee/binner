@@ -90,8 +90,12 @@ def main(site: str, job: str, depth_job: str = "") -> None:
     if depth_job:
         lines += [
             f"  Depth: D039's sam route for every sample (job {depth_job})."
-            + (" split_depth: each contig cut in halves and every sample mapped with"
-               " strobealign --aemb -R 6 (E047)." if split else " No split depth (no SemiBin2 run)."),
+            + (
+                " split_depth: each contig cut in halves and every sample mapped with"
+                " strobealign --aemb -R 6 (E047)."
+                if split
+                else " No split depth (no SemiBin2 run)."
+            ),
         ]
     path = ROOT / "datasets" / f"{ds}.yaml"
     path.write_text("\n".join(lines) + "\n")
