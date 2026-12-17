@@ -58,9 +58,11 @@ A mechanism that raises MQ or Q without losing NC counts as a gain.
    taxonomy part stops and is reported.
 2. **Real labels:** Metabuli 1.2.0 + GTDB R226 (`gtdb226`, 378 GB) on every contig of Oral's and
    marine's real assemblies, one self-stopping n2-highmem-32 Spot job with one database fetch
-   (E056's script; about $5). On Oral, also `hrom` (Human Reference Oral Microbiome, 42 GB):
-   whether a small habitat database gives the same, which decides how affordable the mode is.
-   Report label consistency (majority-mapped, as E055) and the reference's overlap (median
+   (E056's script; about $5). *Not run:* `hrom` (Human Reference Oral Microbiome, 42 GB). The
+   owner (2026-12-17): the binner is for every kind of sample, so a habitat database answers
+   the wrong question. The binner takes a taxa file from any classifier and database; if the
+   mode wins, affordability is a separate question for a smaller general database (e.g.
+   Metabuli's GTDB R220 build, 117 GB) or a cheaper classifier. Report label consistency (majority-mapped, as E055) and the reference's overlap (median
    species score).
 3. **Decision with real labels, on the arm the oracle and Oral's real labels pick:**
    - **keep** if on Oral's real assembly NC ≥ 78, or NC ≥ 73 with MQ ≥ 118 or Q +4; and real
