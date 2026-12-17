@@ -94,6 +94,14 @@ A mechanism that raises MQ or Q without losing NC counts as a gain.
 **Cost estimate:** Metabuli job about $5; product runs on C3D about $1–2; the DNABERT-S probe
 under $1 (CPU). Within the $10 approval.
 
+**Rule restated against the product's own baseline (2026-12-17, before any real-label run).**
+A from-scratch run of the default with E069's code (`E069-default`, run
+`20261217T175137Z-4ff6a9`) gives 73 NC like E066's logged pass, but its bins differ in detail:
+real NC 67 (66), MQ 107 (113), Q 89.3 (93.2), purity 0.8478 (0.8484). Every arm that needs a
+product run is compared with it, so step 3's thresholds become: NC ≥ 78, or NC ≥ 73 with
+MQ ≥ 112 or Q ≥ 93.3; real NC ≥ 67; purity ≥ 0.8428. The gold-standard and marine thresholds
+are unchanged. Offline arms on E066's bins keep E066's numbers as their base.
+
 ## Research (2026-12-17)
 
 - **Çelikkanat et al. (NeurIPS 2024), "k-mer profiles match genome foundation models":** the
@@ -132,7 +140,26 @@ Sources: [Çelikkanat et al.](https://arxiv.org/html/2411.02125v1),
 
 ## Results
 
-(pending)
+### Oracle: perfect labels split the default's finished bins (`split69.py`, `score69-*.json`)
+
+Oral's real assembly; truth labels on 1.03 M contigs (236 species, 102 genera for its 799
+genomes: many genomes share a species). Splitting is offline on finished bins; real NC = a
+copy holding ≥ 90% of the genome (gains66).
+
+| Bins | NC | Real NC | MQ | Q | Purity | Won / lost |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Default, from scratch (`E069-default`) | 73 | 67 | 107 | 89.3 | 0.848 | |
+| … split by species | **83** | **77** | 116 | 101.2 | 0.868 | 10 / 0 |
+| … split by genus | 79 | 73 | 112 | 95.6 | 0.855 | 6 / 0 |
+| E066's logged default bins | 73 | 66 | 113 | 93.2 | 0.848 | |
+| … split by species (clean: the same NC) | 83 | 76 | 122 | 105.3 | 0.869 | 10 / 0 |
+| … split by genus | 79 | 72 | 117 | 99.2 | 0.855 | 6 / 0 |
+
+- **The gate passes** (+10 NC, + 12 Q). Species labels find foreign contigs in 295 of 462 bins
+  (per sample); the split makes 17 new bins and removes 10.6 Mbp.
+- **The product's split (`taxonomy_split`) reproduces these bins exactly** at both ranks.
+
+(further results pending)
 
 ## Verdict and next
 
