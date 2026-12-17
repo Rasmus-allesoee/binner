@@ -4,6 +4,52 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D048 — 2026-12-17: the per-overlap learned linker is dropped; reference-assisted mechanisms may enter the default (E068; owner)
+
+**Decision.**
+- *E068 fails its pre-registered gate, so the learned linker is dropped and D046's linker
+  stays.* On Oral's real assembly, gradient boosting fitted on true labels (out of fold by
+  genome) separates one genome from two at AUC 0.849 (divergence 0.737; depth across
+  samples carries the signal), but its link decisions make at most 117 genomes reachable
+  with clean pieces, against the gate's 130 and the default's 116. Perfect decisions on the
+  same candidates reach 147. Truth-free labels from v0's own bins were 65% right and gave a
+  model at AUC 0.633, below divergence. Steps 4–5 (the pooled pass, marine) were not run.
+- *Reference-assisted is no longer a reason to rank an upgrade lower* (the owner,
+  2026-12-17: the tool is for researchers' real samples, so what counts is recovering the
+  most genomes at the highest quality). This changes D033–D035 and D047's deferral:
+  - a mechanism that uses a declared reference (GTDB taxonomy, a model pretrained on
+    reference genomes) may become `configs/default.yaml` if it wins on the decision suite;
+  - every such number names its reference and the reference's overlap with the
+    benchmark's genomes as a limitation: on CAMI II a reference gain overstates what novel
+    genomes get (E054: perfect taxids add 43% NC);
+  - the reference-free configuration stays a named config, is reported beside the default,
+    and is what is compared with reference-free tools (SemiBin2, COMEBin); the default is
+    also compared with reference-assisted ones (TaxVAMB);
+  - a real cohort scored with CheckM2 is where a reference-assisted gain is finally judged.
+
+**Why.**
+- Clean pieces need about 99% right links: perfect decisions plus 1% of the wrong
+  candidates already fall from 139 to 129 genomes, and pieces are connected components, so
+  a wrong link merges two genomes. The linker's wrong candidates are 76% strains of one
+  species, which only depth separates, and a short contig's depth is a few reads.
+- The default's lost genomes on real assemblies sit in bins mixed mostly with other species
+  and genera (E067: 40 of 49 partners). Species labels separate exactly those, and v0's
+  taxonomy mode already exists (D034: +60 NC over three gold-standard sites).
+
+**Alternatives considered.**
+- *A linker that decides over pieces, not overlaps* (agglomerative merging with evidence
+  pooled over all overlaps between two pieces and the pieces' own depth): plausible, since
+  pooled evidence is far less noisy, but a multi-day build for at most about +15 NC on
+  Oral's real assembly, and it still has to separate strains by depth.
+- *A graph neural network over the overlap graph* (GNNome's design): its input would be the
+  same per-overlap evidence, and the bottleneck is strains that this evidence cannot
+  separate, not how the evidence is combined.
+- *Keeping reference-assisted results apart for good* (D033): honest on CAMI II, but it
+  would keep from users the mechanism most likely to help them on real samples.
+
+**Revisit when** a real cohort shows the reference-assisted gain does not hold on novel
+genomes, or a piece-level linker becomes the cheapest remaining gain.
+
 ## D047 — 2026-12-17: the next upgrade is a learned linker; representation, graph propagation and chimera splitting are dropped on real assemblies (E067)
 
 **Decision.**

@@ -461,12 +461,17 @@ first:**
     default keeps 66 of 117 real genomes. The losses are bins mixed with other genomes and
     incomplete; chimeras, selection, graph propagation and a self-supervised encoder are
     measured and dropped. The next upgrade is chosen from the measured headroom.
-12. **A learned linker (E068, next).** Score each cross-sample overlap from its edit pattern,
-    contig ends, depth profiles and composition instead of a divergence threshold. Oracle
-    first: a classifier fitted on truth labels must bring clean reachable genomes on Oral's
-    real assembly from 115 towards the oracle's 143 before truth-free labels are built.
-    Then: cleaning and completing mixed bins (+40 real as a ceiling), and a real cohort with
-    CheckM2.
+12. **A learned linker (E068, D048: drop).** A classifier fitted on true labels separates one
+    genome from two far better than divergence (AUC 0.85 against 0.74, from depth across
+    samples), but its links make no more genomes reachable with clean pieces (117 against
+    116; perfect decisions 147): pieces need about 99% right links, and the wrong
+    candidates are strains. Truth-free labels from v0's bins were worse than divergence.
+13. **Reference-assisted separation of mixed bins (E069, next).** The owner allows
+    reference-assisted upgrades in the default (D048). On real assemblies the lost genomes
+    sit in bins mixed mostly with other species and genera (E067), which species labels
+    separate: v0's taxonomy mode (D034, Metabuli + GTDB R226) and pretrained composition
+    models, bounded first with an oracle on Oral's real assembly. Then: completing the
+    cleaned bins, and a real cohort with CheckM2.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

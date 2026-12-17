@@ -71,8 +71,10 @@ The loop is: question → quick test on dev data → note → decision.
    decision becomes dev data: change its card and record why.
 2. **Truth never enters the product.** `src/binner` must not import `binbench`
    (a test enforces this) or read benchmark truth or labels. Declared reference
-   databases (for example marker HMMs or GTDB) are allowed. Record their overlap
-   with benchmark genomes as a limitation.
+   databases (for example marker HMMs, GTDB or models pretrained on reference
+   genomes) are allowed, and may enter the default when they win (D048). Record
+   their overlap with benchmark genomes as a limitation, and keep a reference-free
+   configuration to report beside them.
 3. **Numbers come from the harness.** Every number we report has a run id in
    `results/runs.jsonl`. Label numbers from papers as published, with their source.
 4. **Compare fairly.** Use the same datasets, protocol and evaluator for every

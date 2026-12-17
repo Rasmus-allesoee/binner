@@ -1,0 +1,38 @@
+{
+ "wrong_within_default": 1484592,
+ "right_within_default": 1823942,
+ "same species": {
+  "pairs": 1125340,
+  "share": 0.758,
+  "hub_share": 0.8191,
+  "auc_gbm_31": 0.7531,
+  "auc_div_31": 0.5817,
+  "auc_gbm_300": 0.801,
+  "auc_div_300": 0.6975,
+  "auc_gbm_1000": 0.8434,
+  "auc_div_1000": 0.7182
+ },
+ "same genus": {
+  "pairs": 300560,
+  "share": 0.2025,
+  "hub_share": 0.8356,
+  "auc_gbm_31": 0.8534,
+  "auc_div_31": 0.6472,
+  "auc_gbm_300": 0.9357,
+  "auc_div_300": 0.8801,
+  "auc_gbm_1000": 0.9702,
+  "auc_div_1000": 0.9358
+ },
+ "other genus": {
+  "pairs": 58692,
+  "share": 0.0395,
+  "hub_share": 0.9768,
+  "auc_gbm_31": 0.8919,
+  "auc_div_31": 0.6161,
+  "auc_gbm_300": 0.9002,
+  "auc_div_300": 0.8911,
+  "auc_gbm_1000": 0.8859,
+  "auc_div_1000": 0.842
+ },
+ "right_hub_share": 0.71
+}
