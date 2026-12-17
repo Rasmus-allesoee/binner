@@ -154,7 +154,7 @@ def cmd_run(args) -> int:
     separator = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
     taxonomy = None  # v0's reference-assisted taxonomy mode (E055) reads the card's taxa file
     taxonomy_override = None
-    if config.method == "v0" and config.taxonomy_candidates:
+    if config.uses_taxonomy():
         if args.taxonomy:  # another taxa file (a classifier or an oracle, E069), logged
             from binner.pipeline import sha256_file
 
@@ -165,7 +165,7 @@ def cmd_run(args) -> int:
         else:
             taxonomy = ds.path("taxonomy")
     elif args.taxonomy:
-        raise SystemExit("--taxonomy needs a v0 config with taxonomy_candidates on")
+        raise SystemExit("--taxonomy needs a v0 config that uses taxonomy")
     result = run(
         ds.path("contigs"), depth, config, out,
         refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,

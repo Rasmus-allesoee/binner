@@ -13,7 +13,14 @@ from binbench.metrics import evaluate
 from binbench.truth import load_truth
 from binner.cli import main as binner_main
 from binner.pipeline import Config, run
-from binner.taxonomy import metabuli_taxa, piece_labels, read_taxa, taxon_candidates, write_taxa
+from binner.taxonomy import (
+    metabuli_taxa,
+    piece_labels,
+    read_taxa,
+    split_bins,
+    taxon_candidates,
+    write_taxa,
+)
 
 HEADER = (
     "#is_classified\tname\ttaxID\tquery_length\tscore\te_value\trank\tlineage\ttaxID:match_count\n"
@@ -155,8 +162,63 @@ def test_v0_taxonomy_needs_its_file_and_refuses_an_unused_one(
     with pytest.raises(ValueError, match="give a taxa file"):
         run(*args, small(taxonomy_candidates=True), tmp_path / "a",
             refs_dir=marker_community["root"])  # fmt: skip
-    with pytest.raises(ValueError, match="taxonomy_candidates is off"):
+    with pytest.raises(ValueError, match="uses no taxonomy"):
         run(*args, small(), tmp_path / "b", refs_dir=marker_community["root"], taxonomy_path=taxa)
+    with pytest.raises(ValueError, match="give a taxa file"):  # the split alone needs it too
+        run(*args, small(taxonomy_split="genus"), tmp_path / "c",
+            refs_dir=marker_community["root"])  # fmt: skip
+
+
+def test_split_bins_divides_a_bin_by_label_per_sample():
+    names = ["a", "b", "c", "d", "e", "f", "g"]
+    bins = ["B1", "B1", "B1", "B1", "B1", "B2", "B2"]
+    labels = np.array([0, 0, 1, 2, -1, 0, 0])
+    lengths = np.array([300, 300, 250, 50, 10, 100, 100])
+    samples = ["S1", "S1", "S1", "S1", "S1", "S1", "S2"]
+    got, stats = split_bins(names, bins, labels, lengths, samples, min_bin_bp=200, tag="g")
+    # B1: label 0 (600 bp) keeps the bin and the unlabelled contig e; label 1 (250 bp >= 200)
+    # becomes a bin; label 2 (50 bp) leaves. B2 has one label per sample: unchanged.
+    assert got == {"a": "B1", "b": "B1", "e": "B1", "c": "B1~g1", "f": "B2", "g": "B2"}
+    assert stats == {"groups": 3, "mixed": 1, "new_bins": 1, "bp_new_bins": 250, "bp_removed": 50}
+    # Without samples a bin is one group; ties go to the lower label.
+    got, _ = split_bins(["x", "y"], ["B", "B"], np.array([3, 1]), np.array([5, 5]), None, 100)
+    assert got == {"y": "B"}
+
+
+def test_taxonomy_split_key_is_off_by_default_and_checked():
+    default = Config.from_yaml("configs/default.yaml")
+    assert default.taxonomy_split == "off" and not default.uses_taxonomy()
+    split = Config(**{**default.__dict__, "taxonomy_split": "genus"})
+    assert split.uses_taxonomy() and split.digest() != default.digest()
+    with pytest.raises(ValueError, match="taxonomy_split"):
+        small(taxonomy_split="strain")
+
+
+def test_taxonomy_split_divides_a_bin_whose_contigs_carry_two_labels(
+    marker_community, test_panel, tmp_path
+):
+    # Genome g1's contigs alternate between two species: its bin becomes two bins, one per
+    # label (min_bin_bp 0 keeps both); the other genomes' bins are unchanged.
+    with open(marker_community["truth"]) as fh:
+        origin = {r["contig_id"]: r["genome_id"] for r in csv.DictReader(fh, delimiter="\t")}
+    first = sorted(set(origin.values()))[0]
+    rows, k = {}, 0
+    for c, g in origin.items():
+        if g == first:
+            k += 1
+        rows[c] = {"species": f"{g}-{k % 2}" if g == first else g}
+    taxa = tmp_path / "two.tsv"
+    write_taxa(taxa, rows)
+    args = (marker_community["contigs"], marker_community["depth"])
+    kw = dict(refs_dir=marker_community["root"])
+    plain = run(*args, small(min_bin_bp=0), tmp_path / "plain", **kw)
+    split = run(*args, small(min_bin_bp=0, taxonomy_split="species"), tmp_path / "split",
+                taxonomy_path=taxa, **kw)  # fmt: skip
+    assert split.stats["taxonomy_split"]["mixed"] == 1
+    assert len(set(split.binning.values())) == len(set(plain.binning.values())) + 1
+    assert set(split.binning) == set(plain.binning)
+    for b in set(split.binning.values()):
+        assert len({rows[c]["species"] for c, x in split.binning.items() if x == b}) == 1
 
 
 def test_binner_taxa_cli_writes_a_taxa_file(tmp_path, capsys):

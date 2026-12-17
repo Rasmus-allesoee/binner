@@ -26,6 +26,11 @@ compared as text within a rank. Contigs missing from the file have no taxa.
   and `TG<sample>.<label>` for genus (`taxonomy_ranks`, E069).
 - `piece_labels(labels, piece, length, n)`: a label per piece of the pooled pass (E069), the
   one holding most of the piece's labelled bp (ties: the lower label number; -1: none).
+- `split_bins(...)` (E069, `taxonomy_split`): each finished bin, per sample, is divided by
+  label at one rank. The label with most of the bin's labelled bp keeps the bin and every
+  unlabelled contig; each other label becomes a bin `<bin>~<tag><label>` if its contigs hold
+  at least the minimum bin size, and otherwise leaves the bin. Labels never move a contig
+  into another bin. Markers miss this mixing on real assemblies (E067); labels see it.
 """
 
 from __future__ import annotations
@@ -154,3 +159,46 @@ def piece_labels(labels: np.ndarray, piece: np.ndarray, length: np.ndarray, n: i
     first[1:] = of_piece[order][1:] != of_piece[order][:-1]
     out[of_piece[order][first]] = label[order][first]
     return out
+
+
+def split_bins(
+    names: Sequence[str],
+    bins: Sequence[str],
+    labels: np.ndarray,
+    lengths: np.ndarray,
+    samples: Sequence[str] | None,
+    min_bin_bp: int,
+    tag: str = "",
+) -> tuple[dict[str, str], dict]:
+    """{contig: bin} after dividing each bin (per sample, if `samples`) by label; and counts.
+
+    `names`, `bins`, `labels` (-1: none) and `lengths` align per binned contig.
+    """
+    group: dict[tuple[str, str], list[int]] = {}
+    for i, b in enumerate(bins):
+        group.setdefault((b, samples[i] if samples is not None else ""), []).append(i)
+    out: dict[str, str] = {}
+    stats = {"groups": len(group), "mixed": 0, "new_bins": 0, "bp_new_bins": 0, "bp_removed": 0}
+    for (b, _), members in group.items():
+        m = np.array(members)
+        lab = labels[m]
+        taxa = np.unique(lab[lab >= 0])
+        main = -1
+        if len(taxa) > 1:
+            stats["mixed"] += 1
+            bp = np.array([lengths[m][lab == x].sum() for x in taxa])
+            main = int(taxa[int(np.argmax(bp))])  # ties: the lower label number
+            for x, total in zip(taxa.tolist(), bp.tolist(), strict=True):
+                if x == main:
+                    continue
+                if total >= min_bin_bp:
+                    for i in m[lab == x]:
+                        out[names[i]] = f"{b}~{tag}{x}"
+                    stats["new_bins"] += 1
+                    stats["bp_new_bins"] += int(total)
+                else:
+                    stats["bp_removed"] += int(total)
+        for i in m:
+            if len(taxa) <= 1 or labels[i] < 0 or labels[i] == main:
+                out[names[i]] = b
+    return out, stats

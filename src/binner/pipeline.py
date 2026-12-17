@@ -42,8 +42,9 @@ Two methods:
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
   (`binner.taxonomy`); `taxonomy_ranks` (E069) may add genus candidates, and the
-  pooled pass labels each piece with its contigs' majority label. Off by default;
-  its results are reported apart from v0's reference-free ones.
+  pooled pass labels each piece with its contigs' majority label. `taxonomy_split`
+  (E069) divides each finished bin by label (`binner.taxonomy.split_bins`). Off by
+  default; its results are reported apart from v0's reference-free ones.
 
   Multi-split inputs (E051): with a sample separator and `multisplit` on,
   candidates never mix samples and each sample is selected on its own
@@ -136,6 +137,7 @@ METHOD_KEYS = {
         "multisplit",
         "taxonomy_candidates",
         "taxonomy_ranks",
+        "taxonomy_split",
         *RECRUIT_KEYS,
         *POOLED_KEYS,
     ),
@@ -153,6 +155,7 @@ ADDED_KEYS = {
         "long_groups_tolerances",
         "taxonomy_candidates",
         "taxonomy_ranks",
+        "taxonomy_split",
         *RECRUIT_KEYS,
         *POOLED_KEYS,
     ),
@@ -199,6 +202,7 @@ class Config:
     multisplit: str = "off"  # off: the input is one sample, even with a separator
     taxonomy_candidates: bool = False  # E055: species candidates from a taxa file; off: no refs
     taxonomy_ranks: tuple[str, ...] = ("species",)  # E069: ranks that give candidates
+    taxonomy_split: str = "off"  # E069: off | species | genus: split finished bins by label
     recruit: str = "off"  # E062: off | likelihood | learned (E063; fusion, then recruitment)
     recruit_min_contig_length: int = 500
     recruit_alpha: float = 0.02  # leave-one-bin-out false-accept rate per length band
@@ -259,6 +263,8 @@ class Config:
         ranks = self.taxonomy_ranks
         if not ranks or len(set(ranks)) != len(ranks) or set(ranks) - set(CANDIDATE_RANKS):
             raise ValueError(f"taxonomy_ranks must be distinct ranks of {CANDIDATE_RANKS}")
+        if self.taxonomy_split not in ("off", *CANDIDATE_RANKS):
+            raise ValueError(f"taxonomy_split must be off or one of {CANDIDATE_RANKS}")
         from binner.multisplit import MODES
 
         if self.multisplit not in MODES:
@@ -278,6 +284,10 @@ class Config:
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
+
+    def uses_taxonomy(self) -> bool:
+        """Whether the config reads a taxa file (candidates or the split, E055 and E069)."""
+        return self.method == "v0" and (self.taxonomy_candidates or self.taxonomy_split != "off")
 
     def leiden_runs(self):
         from binner.graph import LeidenRun
@@ -521,8 +531,6 @@ def _v0(
                     "the config sets taxonomy_candidates; give a taxa file (--taxonomy)"
                 )
             taxa = {rank: read_taxa(taxonomy_path, ids, rank) for rank in config.taxonomy_ranks}
-    elif taxonomy_path is not None or taxa is not None:
-        raise ValueError("a taxa file was given, but the config's taxonomy_candidates is off")
 
     t0 = time.perf_counter()
     panel = PANELS[config.markers]
@@ -829,8 +837,13 @@ def bin_contigs(
 
     `separator` marks a multi-split input (contig ids `<sample><separator><name>`);
     v0 uses it when `config.multisplit` is on, and the floor ignores it.
-    `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_candidates`).
+    `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_candidates`,
+    `taxonomy_split`): required when the config uses it, refused when it does not.
     """
+    if config.uses_taxonomy() and taxonomy_path is None:
+        raise ValueError("the config uses taxonomy; give a taxa file (--taxonomy)")
+    if taxonomy_path is not None and not config.uses_taxonomy():
+        raise ValueError("a taxa file was given, but the config uses no taxonomy")
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
     ids, seqs, total, total_bp = _read_contigs(contigs_path, config.read_floor())
@@ -873,6 +886,22 @@ def bin_contigs(
             taxonomy_path=taxonomy_path,
         )  # fmt: skip
         artifacts.update(pooled_artifacts)
+    if config.method == "v0" and config.taxonomy_split != "off":
+        from binner.taxonomy import read_taxa, split_bins
+
+        t0 = time.perf_counter()
+        names = list(binning)
+        by_sample = separator is not None and config.multisplit != "off"
+        binning, method_stats["taxonomy_split"] = split_bins(
+            names,
+            [binning[c] for c in names],
+            read_taxa(taxonomy_path, names, config.taxonomy_split),
+            np.array([length_of[c] for c in names], dtype=np.int64),
+            [c.split(separator, 1)[0] for c in names] if by_sample else None,
+            config.min_bin_bp,
+            tag=config.taxonomy_split[0],
+        )
+        timings["taxonomy_split"] = time.perf_counter() - t0
     artifacts.update(ids=ids, lengths=lengths)
     stats = {
         "contigs_total": total,
