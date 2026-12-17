@@ -1,0 +1,1 @@
+{"queries": 20000, "containments": 636991, "zero_share": 0.2676, "q10": 0.0, "q25": 0.0, "median": 0.005369127516778523, "q75": 0.01616096321978675, "dataset": "cami2-skin", "read_seconds": 45.1, "seconds": 34.5}

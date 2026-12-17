@@ -4,6 +4,59 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D046 — 2026-12-17: the pooled pass links with a calibrated tolerance; real assemblies join the decision suite (E066)
+
+**Decision.**
+- *E066 keeps under its pre-registered rule.* `configs/default.yaml` becomes
+  `configs/e066.yaml`: D045's configuration with `pooled_tolerance: 8`.
+  - *Oral's real assembly (design):* 73 NC against exact linking's 60 (D043 60),
+    won 13, lost 0; purity 0.8354 → 0.8484; real NC 59 → 66.
+  - *Marine's real assembly (holdout, scored once):* 88 against D043's 55, won 33,
+    lost 0; purity 0.9046 → 0.9048; real NC 55 → 77. Exact linking's pass did not
+    finish in 4.4 hours, and D043 stands in for it.
+  - *The gold-standard suite stays at 742 by construction:* the calibrated
+    tolerance is 0 on every gold-standard site, so the linker is D045's there.
+  - *The pass gets faster:* 18 minutes against exact linking's 46 on Oral.
+  - *SemiBin2 on Oral's real assembly:* 41 NC, against 73.
+- *What it does.* Overlaps between contigs of different samples are found from
+  several 31-mer seeds near each contig end and verified by banded alignment,
+  allowing a mismatch rate up to ε and forgiving 10 bases at each end. Contigs of
+  the end's own sample only vote in the ambiguity test, and links are made across
+  samples only. ε = A × the 10th percentile of the divergence of cross-sample
+  containments among 20,000 random contigs, so it is computed from each run's own
+  data (0 on error-free contigs, 0.7–1.0% on CAMI II's real assemblies).
+- *D045's gain needs error-free contigs.* On real contigs exact linking gains 0 NC
+  on Oral and reaches 4 (Oral) and 7 (marine) more genome copies than no linking.
+- *The decision suite gains a real-assembly tier.* `cami2-oral-megahit` (design)
+  and `cami2-marine-megahit` (holdout), MEGAHIT per sample with truth by alignment
+  to the gold standard. A config is promoted only if it wins on both tiers: the
+  gold-standard sites (GI, Oral, marine) and the real-assembly sites.
+
+**Why.**
+- Gold-standard contigs overstate reachable genomes three- to fourfold: the same
+  reads and genomes give D043 60 NC on Oral's real assembly against 244, and a
+  mechanism can win on one tier and do nothing on the other.
+- Two contigs of one genome from two samples differ at about 2% of their bases on
+  CAMI II, and their errors are independent, so exact overlaps are rare (under one
+  in ten) and a linker must tolerate errors to work at all.
+- A fixed tolerance would merge the gold-standard sites' strains and would not
+  transfer to cleaner reads; the per-run percentile fits both.
+
+**Alternatives considered.**
+- *Exact linking (D045) on real contigs:* 0 NC on Oral.
+- *The own-sample rule as designed (sample rules):* 60 NC against 63 at A = 3. On
+  real assemblies it fires at graph branch points (88% of blocked ends).
+- *Quality-trimming the reads:* removed 29% of the bases and still left 1.6%
+  differences.
+- *A real co-assembly and SemiBin2 on marine:* dropped on cost; they compare
+  assembly strategies, or repeat what Oral shows.
+
+**Revisit when** a real cohort or cleaner reads are tested (the tolerance may fall
+back to exact linking where 10% of containments are exact), or when a linker uses
+abundance as well as sequence: an oracle that trusts every same-genome overlap would
+make 143 and 153 genomes reachable on the two real sites, against 99 and 77 without
+linking.
+
 ## D045 — 2026-12-12: the pooled pass over cross-sample pieces joins v0's default; contigs under 500 bp are dropped as a target (E065)
 
 **Decision.**

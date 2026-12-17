@@ -211,7 +211,12 @@ Decided in D023. Headline and promotion numbers stay on multi-split.
 The cards in `datasets/` are authoritative. **The decision suite** (D044,
 2026-12-11) is `cami2-gastrointestinal` and `cami2-oral` (design) and
 `cami2-marine` (holdout). AGENTS.md's promotion rule ("wins NC on the dev
-suite overall") reads it so; Skin is reported apart.
+suite overall") reads it so; Skin is reported apart. **From D046 (2026-12-16)
+it has a second tier of real assemblies:** `cami2-oral-megahit` (design) and
+`cami2-marine-megahit` (holdout). The same reads assembled per sample by MEGAHIT
+give three to four times fewer NC than the gold-standard contigs, and a mechanism
+can win on one tier and do nothing on the other (E066). A config is promoted
+only if it wins NC overall on both tiers and loses no large amount on any site.
 
 | Dataset | Kind | Role | Note |
 | --- | --- | --- | --- |
@@ -219,6 +224,8 @@ suite overall") reads it so; Skin is reported apart.
 | `cami2-gastrointestinal`, multi-split | simulated, 10 per-sample GSAs | dev (ready) | low complexity (24–82 genomes per sample) |
 | `cami2-skin`, multi-split | simulated, 10 per-sample GSAs | dev (ready; outside the decision suite from D044) | shares 313 of 610 genomes with Oral; confirms strain-related mechanisms on demand |
 | `cami2-marine`: CAMI II marine, multi-split | simulated, 10 per-sample GSAs | dev (ready, E064; the suite's holdout, D044) | the first non-human site: 777 genomes and 200 circular elements, 18 million contigs (10.4 Gbp), half the bp under 1 kb; `sam` depth only; 2–7% species overlap with the human sites |
+| `cami2-oral-megahit`: CAMI II Oral, per-sample MEGAHIT | simulated reads, own assemblies (10 samples), truth by alignment to the gold standard | dev (ready, E066; real-assembly tier, design) | 1.25 million contigs (1.40 Gbp); labelled bp 87.8%; `sam` and split depth; contigs carry about 1% errors below 10x (CAMI II's noisy reads) |
+| `cami2-marine-megahit`: CAMI II marine, per-sample MEGAHIT | simulated reads, own assemblies (10 samples), truth by alignment | dev (ready, E066; real-assembly tier, holdout) | 4.57 million contigs (4.10 Gbp); labelled bp 91.4%; `sam` depth only |
 | MAM targets `cami2-oral-mam-s6`, `cami2-gastrointestinal-mam-s0`, `cami2-skin-mam-s1` | simulated, 1 GSA + site depth | dev (ready, fast loop; on the Mac) | see above |
 | `cami2-airways`, multi-split | simulated, 10 per-sample GSAs | **test** (sealed; opened once at E052, M2) | VAMB tuned hyperparameters on it (`vamb_paper.md:112`) |
 | `cami2-urogenital`, multi-split | simulated, 9 per-sample GSAs | **test** (sealed; opened once at E052, M2) | VAMB tuned on it too |

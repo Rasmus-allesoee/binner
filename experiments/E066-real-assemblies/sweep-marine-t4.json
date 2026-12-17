@@ -1,0 +1,191 @@
+{
+ "name": "marine-t4",
+ "contigs": 1960228,
+ "hang": 10,
+ "none": {
+  "copies": 113,
+  "genomes": 53,
+  "copies_total": 896
+ },
+ "arms": {
+  "0.0": {
+   "seconds": 33.6,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 168243,
+    "ambiguous_ends": 86533,
+    "links": 50515,
+    "containments": 3510,
+    "layout_conflicts": 858,
+    "pieces": 1910536,
+    "pieces_of_several_contigs": 47286
+   },
+   "pieces_of_several_contigs": 47286,
+   "labelled_bp_in_them": 99491601,
+   "purity": 0.9835,
+   "bp_share_in_impure": 0.0561,
+   "largest_piece_genomes": 3,
+   "longest_piece_bp": 1384305,
+   "raw": {
+    "copies": 115,
+    "genomes": 54,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 114,
+    "genomes": 53,
+    "copies_total": 896
+   }
+  },
+  "0.005": {
+   "seconds": 67.2,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 306362,
+    "overlaps_with_edits": 89094,
+    "ambiguous_ends": 129116,
+    "links": 101784,
+    "containments": 30311,
+    "layout_conflicts": 1248,
+    "pieces": 1863192,
+    "pieces_of_several_contigs": 78595
+   },
+   "pieces_of_several_contigs": 78595,
+   "labelled_bp_in_them": 345960562,
+   "purity": 0.9871,
+   "bp_share_in_impure": 0.0437,
+   "largest_piece_genomes": 4,
+   "longest_piece_bp": 1542546,
+   "raw": {
+    "copies": 117,
+    "genomes": 56,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 116,
+    "genomes": 55,
+    "copies_total": 896
+   }
+  },
+  "0.01": {
+   "seconds": 65.0,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 555472,
+    "overlaps_with_edits": 338218,
+    "ambiguous_ends": 192899,
+    "links": 206415,
+    "containments": 96379,
+    "layout_conflicts": 1784,
+    "pieces": 1772667,
+    "pieces_of_several_contigs": 116614
+   },
+   "pieces_of_several_contigs": 116614,
+   "labelled_bp_in_them": 534997360,
+   "purity": 0.982,
+   "bp_share_in_impure": 0.0599,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 1542546,
+   "raw": {
+    "copies": 124,
+    "genomes": 58,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 123,
+    "genomes": 57,
+    "copies_total": 896
+   }
+  },
+  "0.02": {
+   "seconds": 89.1,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 1250086,
+    "overlaps_with_edits": 1032928,
+    "ambiguous_ends": 352214,
+    "links": 518008,
+    "containments": 274738,
+    "layout_conflicts": 3244,
+    "pieces": 1530856,
+    "pieces_of_several_contigs": 179811
+   },
+   "pieces_of_several_contigs": 179811,
+   "labelled_bp_in_them": 812796402,
+   "purity": 0.9762,
+   "bp_share_in_impure": 0.0779,
+   "largest_piece_genomes": 7,
+   "longest_piece_bp": 1542546,
+   "raw": {
+    "copies": 138,
+    "genomes": 61,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 134,
+    "genomes": 59,
+    "copies_total": 896
+   }
+  },
+  "0.03": {
+   "seconds": 108.3,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 1879606,
+    "overlaps_with_edits": 1662476,
+    "ambiguous_ends": 459186,
+    "links": 845724,
+    "containments": 431117,
+    "layout_conflicts": 4550,
+    "pieces": 1311210,
+    "pieces_of_several_contigs": 215007
+   },
+   "pieces_of_several_contigs": 215007,
+   "labelled_bp_in_them": 978260916,
+   "purity": 0.9725,
+   "bp_share_in_impure": 0.0917,
+   "largest_piece_genomes": 7,
+   "longest_piece_bp": 1557589,
+   "raw": {
+    "copies": 157,
+    "genomes": 69,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 150,
+    "genomes": 64,
+    "copies_total": 896
+   }
+  },
+  "0.05": {
+   "seconds": 136.3,
+   "linker": {
+    "contigs": 1960228,
+    "overlaps": 2651726,
+    "overlaps_with_edits": 2434623,
+    "ambiguous_ends": 589334,
+    "links": 1215170,
+    "containments": 560500,
+    "layout_conflicts": 6030,
+    "pieces": 1099426,
+    "pieces_of_several_contigs": 233540
+   },
+   "pieces_of_several_contigs": 233540,
+   "labelled_bp_in_them": 1074008742,
+   "purity": 0.9694,
+   "bp_share_in_impure": 0.102,
+   "largest_piece_genomes": 7,
+   "longest_piece_bp": 1384305,
+   "raw": {
+    "copies": 183,
+    "genomes": 76,
+    "copies_total": 896
+   },
+   "clean": {
+    "copies": 173,
+    "genomes": 70,
+    "copies_total": 896
+   }
+  }
+ }
+}

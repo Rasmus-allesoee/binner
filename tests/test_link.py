@@ -149,6 +149,103 @@ def test_piece_depth_adds_up_over_a_locus():
         L.link(c, 20)
 
 
+# --- tolerant linking (E066) --------------------------------------------------------------
+
+
+def noisy_samples(rng, genomes, samples, subs, coverage=(2, 5), fragment=270):
+    """Contigs as arrays: read-covered stretches (two fragments deep) of each genome per sample,
+    each copy with its own substitutions, on either strand. `genomes[k]` lists the samples
+    genome k is in (all if None). Returns Contigs and each contig's genome."""
+    seqs, sample, label = [], [], []
+    for s in range(samples):
+        for k, (g, where) in enumerate(genomes):
+            if where is not None and s not in where:
+                continue
+            start = rng.integers(0, len(g) - fragment, int(rng.uniform(*coverage) * len(g) / 270))
+            depth = np.zeros(len(g) + 1, dtype=np.int64)
+            np.add.at(depth, start, 1)
+            np.add.at(depth, start + fragment, -1)
+            ok = np.concatenate([[False], np.cumsum(depth)[:-1] >= 2, [False]])
+            for a, b in zip(np.flatnonzero(~ok[:-1] & ok[1:]), np.flatnonzero(ok[:-1] & ~ok[1:]),
+                            strict=True):  # fmt: skip
+                if b - a < 200:
+                    continue
+                x = g[a:b].copy()
+                w = np.flatnonzero(rng.random(len(x)) < subs)
+                x[w] = (x[w] + rng.integers(1, 4, len(w))) % 4
+                seqs.append((3 - x)[::-1] if rng.random() < 0.5 else x)
+                sample.append(s)
+                label.append(k)
+    start = np.concatenate([[0], np.cumsum([len(x) for x in seqs])]).astype(np.int64)
+    names = [f"S{s}C{i}" for i, s in enumerate(sample)]
+    c = L.Contigs(names, np.array(sample, np.int32), start, np.concatenate(seqs).astype(np.uint8))
+    return c, np.array(label)
+
+
+def bp_n50(pieces, contigs):
+    span = pieces.span[pieces.piece].astype(float)
+    order = np.argsort(-span)
+    cum = np.cumsum(contigs.length[order].astype(float))
+    return span[order][np.searchsorted(cum, cum[-1] / 2)]
+
+
+def mixed(pieces, label):
+    many = np.flatnonzero(np.bincount(pieces.piece) > 1)
+    return sum(len(set(label[pieces.piece == k].tolist())) > 1 for k in many), len(many)
+
+
+@pytest.fixture(scope="module")
+def genome_200k():
+    return np.random.default_rng(7).integers(0, 4, 200_000).astype(np.uint8)
+
+
+def test_tolerant_linking_without_tolerance_is_exact_linking(genome_200k):
+    c, _ = noisy_samples(np.random.default_rng(1), [(genome_200k, None)], 8, 0.0)
+    exact, tol = L.link(c), L.link(c, eps=1e-9, hang=0)
+    assert exact.stats["links"] > 100 and tol.stats["links"] == exact.stats["links"]
+    pairs = set(zip(exact.piece.tolist(), tol.piece.tolist(), strict=True))
+    assert len(pairs) == len(exact.span) == len(tol.span)
+    assert np.array_equal(exact.span, tol.span) and tol.stats["layout_conflicts"] == 0
+    with pytest.raises(ValueError, match="eps"):
+        L.link(c, eps=1.0)
+
+
+def test_tolerant_linking_joins_contigs_that_carry_errors(genome_200k):
+    c, _ = noisy_samples(np.random.default_rng(2), [(genome_200k, None)], 8, 1e-3)
+    exact, tol = L.link(c), L.link(c, eps=0.01)
+    contigs = L.Pieces(np.arange(len(c.names)), np.zeros(len(c.names), int),
+                       np.zeros(len(c.names), bool), c.length.copy())  # fmt: skip
+    assert bp_n50(exact, c) < 2 * bp_n50(contigs, c)  # one error per kb hides most overlaps
+    assert bp_n50(tol, c) > 10 * bp_n50(exact, c)
+    assert tol.stats["overlaps_with_edits"] > tol.stats["overlaps"] / 4
+    text = L.sequences(c, tol, np.arange(3))  # laid out within a few bases
+    assert [len(t) for t in text] == tol.span[:3].tolist()
+
+
+def test_tolerant_linking_keeps_strains_of_different_samples_apart(genome_200k):
+    rng = np.random.default_rng(3)
+    other = genome_200k.copy()
+    w = np.flatnonzero(rng.random(len(other)) < 0.03)
+    other[w] = (other[w] + rng.integers(1, 4, len(w))) % 4
+    c, label = noisy_samples(rng, [(genome_200k, range(4)), (other, range(4, 8))], 8, 1e-3)
+    bad, many = mixed(L.link(c, eps=0.01), label)
+    assert many > 50 and bad == 0
+
+
+def test_calibration_is_zero_on_error_free_contigs_and_follows_their_errors(genome_200k):
+    clean, _ = noisy_samples(np.random.default_rng(4), [(genome_200k, None)], 8, 0.0)
+    eps, record = L.tolerance(clean, 8)
+    assert record["containments"] > 50 and record["q10"] == 0 and eps == 0
+    assert record["zero_share"] > 0.9
+    noisy, _ = noisy_samples(np.random.default_rng(4), [(genome_200k, None)], 8, 5e-3)
+    eps, record = L.tolerance(noisy, 8)
+    # two copies with 0.5% errors each differ at about 1%
+    assert 0.004 < record["median"] < 0.02 and eps == pytest.approx(8 * record["q10"])
+    assert L.calibrate(noisy, queries=50) != L.calibrate(noisy)  # a sample of the contigs
+    assert L.calibrate(noisy) == L.calibrate(noisy, threads=1)  # and a fixed one
+    assert L.tolerance(noisy, 0) == (0.0, {})
+
+
 # --- v0's pooled pass ---------------------------------------------------------------------
 
 
@@ -241,6 +338,12 @@ def test_pooled_pass_bins_a_genome_no_sample_holds(shallow_community, monkeypatc
     selected = (tmp_path / "on" / "pooled-selection.tsv").read_text().splitlines()
     assert len(selected) == stats["bins"] + 1
     assert not (tmp_path / "off" / "pooled.tsv").exists()
+    # error-free contigs: the calibrated tolerance is 0, so the pass links exactly as D045
+    tol = run(*args, Config(**POOLED, pooled="joint", pooled_tolerance=8), tmp_path / "tol", **kw)
+    assert tol.binning == on.binning
+    calibration = tol.stats["pooled"]["calibration"]
+    assert calibration["containments"] > 0 and calibration["q10"] == 0 == calibration["eps"]
+    assert "calibration" not in stats and "eps" not in tol.stats["pooled"]["link"]
 
 
 def test_pooled_is_a_config_key_that_keeps_old_digests():
@@ -248,7 +351,10 @@ def test_pooled_is_a_config_key_that_keeps_old_digests():
     assert base.pooled == "off"
     assert Config(**POOLED, pooled_min_overlap=31).digest() == base.digest()
     assert Config(**POOLED, pooled="joint").digest() != base.digest()
-    for bad in (dict(pooled="yes"), dict(pooled_min_overlap=20), dict(pooled_single_min_bp=-1)):
+    assert Config(**POOLED, pooled_tolerance=0).digest() == base.digest()
+    assert Config(**POOLED, pooled_tolerance=8).digest() != base.digest()
+    for bad in (dict(pooled="yes"), dict(pooled_min_overlap=20), dict(pooled_single_min_bp=-1),
+                dict(pooled_tolerance=-1), dict(pooled_tolerance=51)):  # fmt: skip
         with pytest.raises(ValueError, match="pooled"):
             Config(**POOLED, **bad)
     with pytest.raises(ValueError, match="multisplit"):

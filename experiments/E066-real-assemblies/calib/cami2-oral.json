@@ -1,0 +1,1 @@
+{"queries": 20000, "containments": 344092, "zero_share": 0.2755, "q10": 0.0, "q25": 0.0, "median": 0.009146341463414634, "q75": 0.029462738301559793, "dataset": "cami2-oral", "read_seconds": 65.9, "seconds": 32.6}

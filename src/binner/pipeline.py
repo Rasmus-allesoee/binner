@@ -34,7 +34,10 @@ Two methods:
      steps 1-7 run once more on the pieces, as one virtual co-assembly. A genome too
      shallow in every single sample can be whole across them. A pooled bin holds the
      contigs of its pieces, of any length and any sample. `binner.pooled` then decides per
-     sample whether a genome keeps its per-sample bin or takes its pooled one.
+     sample whether a genome keeps its per-sample bin or takes its pooled one. With
+     `pooled_tolerance` A > 0 (E066), overlaps may differ at up to A times the run's own
+     calibrated divergence between samples (`binner.link.tolerance`): real assemblies'
+     contigs carry errors, so exact overlaps rarely join them.
 
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
@@ -101,7 +104,7 @@ RECRUIT_KEYS = (
     "recruit_learned_alpha",
 )
 RECRUIT_MODES = ("off", "likelihood", "learned")
-POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_single_min_bp")
+POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_single_min_bp", "pooled_tolerance")
 POOLED_MODES = ("off", "joint")
 METHOD_KEYS = {
     "baseline-hdbscan": (
@@ -208,6 +211,7 @@ class Config:
     pooled: str = "off"  # E065: off | joint (a pass over cross-sample pieces, multi-split)
     pooled_min_overlap: int = 31  # bp of exact overlap that can link two contigs
     pooled_single_min_bp: int = 0  # a piece of one contig enters the graph from this length
+    pooled_tolerance: float = 0.0  # E066: link up to this x the calibrated divergence; 0 exact
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -259,6 +263,8 @@ class Config:
             raise ValueError("pooled links the samples of a multi-split input; set multisplit")
         if self.pooled_min_overlap < 31 or self.pooled_single_min_bp < 0:
             raise ValueError("pooled_min_overlap >= 31 and pooled_single_min_bp >= 0")
+        if not 0 <= self.pooled_tolerance <= 50:
+            raise ValueError("pooled_tolerance must be in [0, 50]")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -697,9 +703,12 @@ def _pooled(contigs_path, depth_path, binning, selection, config: Config, timing
 
     t0 = time.perf_counter()
     contigs = link.read_contigs(contigs_path, separator)
-    pieces = link.link(contigs, config.pooled_min_overlap, threads=threads)
+    eps, calibration = link.tolerance(contigs, config.pooled_tolerance, threads=threads)
+    pieces = link.link(contigs, config.pooled_min_overlap, threads=threads, eps=eps)
     chosen = np.flatnonzero(pieces.span >= config.read_floor())
     stats = {"link": pieces.stats, "pieces_read": len(chosen)}
+    if calibration:
+        stats["calibration"] = calibration
     timings["pooled_link"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()

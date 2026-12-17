@@ -1,10 +1,11 @@
-# Current best (D045, 2026-12-12): E065's configuration, identical to configs/e065.yaml:
+# Current best (D046, 2026-12-16): E066's configuration, identical to configs/e066.yaml:
 # v0 as in D043 (groups of long contigs, per-sample split-and-cluster, tolerant long-contig
 # groups, E061's S4 tie-break, strain-aware fusion and the learned recruiter from 500 bp),
 # with the pooled pass (E065): the contigs of all samples are merged into pieces along
-# unambiguous exact overlaps, v0 runs once more on the pieces, and each sample keeps the
-# better of its own and the pooled version of a genome. The pass needs a multi-split input
-# (a sample separator); without one it is skipped.
+# unambiguous overlaps, v0 runs once more on the pieces, and each sample keeps the better of
+# its own and the pooled version of a genome. Overlaps may differ by up to 8 x the run's
+# calibrated cross-sample divergence (E066); on error-free contigs that is 0, exact linking.
+# The pass needs a multi-split input (a sample separator); without one it is skipped.
 # The e0NN configs stay as the record of their runs; this file follows the best.
 method: v0
 min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
@@ -44,3 +45,4 @@ recruit_learned_alpha: 0.02      # E063: held-out bins' false-accept rate per le
 pooled: joint                    # E065: the pooled pass over cross-sample pieces, joined per sample
 pooled_min_overlap: 31           # bp of exact overlap that can link two contigs
 pooled_single_min_bp: 2500       # pieces of one contig enter the pooled graph from this length
+pooled_tolerance: 8              # E066: link overlaps up to 8 x the run's calibrated cross-sample divergence

@@ -1,0 +1,133 @@
+{
+ "name": "oral-t2-nosr",
+ "contigs": 165382,
+ "hang": 10,
+ "sample_rules": false,
+ "none": {
+  "copies": 29,
+  "genomes": 23,
+  "copies_total": 144
+ },
+ "arms": {
+  "0.005": {
+   "seconds": 31.8,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 56465,
+    "overlaps_with_edits": 4698,
+    "ambiguous_ends": 17072,
+    "links": 3431,
+    "containments": 2272,
+    "layout_conflicts": 8,
+    "pieces": 161955,
+    "pieces_of_several_contigs": 2281
+   },
+   "pieces_of_several_contigs": 2281,
+   "labelled_bp_in_them": 33197337,
+   "purity": 0.9646,
+   "bp_share_in_impure": 0.136,
+   "largest_piece_genomes": 4,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 31,
+    "genomes": 24,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 31,
+    "genomes": 24,
+    "copies_total": 144
+   }
+  },
+  "0.01": {
+   "seconds": 13.6,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 71335,
+    "overlaps_with_edits": 19569,
+    "ambiguous_ends": 18776,
+    "links": 8889,
+    "containments": 6545,
+    "layout_conflicts": 16,
+    "pieces": 156501,
+    "pieces_of_several_contigs": 4359
+   },
+   "pieces_of_several_contigs": 4359,
+   "labelled_bp_in_them": 54811186,
+   "purity": 0.9402,
+   "bp_share_in_impure": 0.2113,
+   "largest_piece_genomes": 4,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 34,
+    "genomes": 25,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 34,
+    "genomes": 25,
+    "copies_total": 144
+   }
+  },
+  "0.02": {
+   "seconds": 18.4,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 113067,
+    "overlaps_with_edits": 61316,
+    "ambiguous_ends": 23537,
+    "links": 19750,
+    "containments": 14668,
+    "layout_conflicts": 46,
+    "pieces": 145659,
+    "pieces_of_several_contigs": 7058
+   },
+   "pieces_of_several_contigs": 7058,
+   "labelled_bp_in_them": 76027614,
+   "purity": 0.9288,
+   "bp_share_in_impure": 0.2816,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 42,
+    "genomes": 29,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 39,
+    "genomes": 26,
+    "copies_total": 144
+   }
+  },
+  "0.03": {
+   "seconds": 21.2,
+   "linker": {
+    "contigs": 165382,
+    "overlaps": 154846,
+    "overlaps_with_edits": 103103,
+    "ambiguous_ends": 28083,
+    "links": 27878,
+    "containments": 20750,
+    "layout_conflicts": 60,
+    "pieces": 137563,
+    "pieces_of_several_contigs": 8044
+   },
+   "pieces_of_several_contigs": 8044,
+   "labelled_bp_in_them": 85736359,
+   "purity": 0.9188,
+   "bp_share_in_impure": 0.2991,
+   "largest_piece_genomes": 5,
+   "longest_piece_bp": 385854,
+   "raw": {
+    "copies": 45,
+    "genomes": 29,
+    "copies_total": 144
+   },
+   "clean": {
+    "copies": 41,
+    "genomes": 27,
+    "copies_total": 144
+   }
+  }
+ }
+}

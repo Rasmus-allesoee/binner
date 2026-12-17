@@ -3,7 +3,39 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-Nothing is in flight. E065 is finished and merged into `main`.
+**E066 is done and merged into `main` (2026-12-17, D046: keep).** The default is
+`configs/e066.yaml` (`pooled_tolerance: 8`): Oral's real assembly 73 NC (SemiBin2 41),
+marine's 88, the gold-standard suite 742 unchanged. The next upgrade is being researched
+in this session (docs/plan.md, M3 target 11); this file is rewritten at its end.
+
+**Earlier in flight (2026-12-16): E066, the virtual co-assembly on real assemblies**
+(branch `exp/E066-real-assemblies`; note `experiments/E066-real-assemblies/README.md`,
+whose "Plan after the diagnosis" fixes the arms before any NC run).
+- Both real assemblies are done, with cards: `cami2-marine-megahit` and
+  `cami2-oral-megahit` (dev; truth by alignment; `sam` depth; Oral also split depth).
+  Full-site diagnosis is in the note: exact linking reaches 4 (Oral) and 7 (marine)
+  more genome copies than none, the oracle 290 and 924 more.
+- C3D Spot in us-central1-a was reclaimed nine times from 02:43 to 06:57 UTC on
+  2026-12-16, every 25–30 minutes (shorter than one assembly). `dl-binner-c3d` was
+  copied to **us-central1-f** (machine image `dl-binner-c3d-image`; `gcp.sh` and the
+  ssh alias point there; docs/cloud.md). The old VM is stopped in us-central1-a;
+  delete it and the image once the copy has finished jobs (ask the owner).
+- Running (a scratch loop relaunches each after a preemption, `scratchpad/retry.sh`):
+  - `20261216t124058z-e066-marine-arms` on C3D (c3d-standard-16, us-central1-f; a
+    c3d-highmem-16 try was reclaimed after an hour and the shape then stocked out):
+    marine `run` D043 (`E066-d043`), then `pass` exact (`E066-exact`).
+  - `20261216t135256z-e066-oral-arms` on the cpu VM (c2d-standard-16, in parallel to
+    save about 3 hours; C3D is half the price per vCPU, billing catalog 2026-12-16):
+    Oral `run` D043, `pass` exact, `tolerant/autoA/10/nosr` for A = 3, 5, 2, 8
+    (`E066-a3` ...), and `auto3` with sample rules (`E066-a3sr`).
+- Next: freeze A by the rule (most NC on Oral with purity ≥ exact − 0.01; ties to
+  the smaller A); marine's tolerant pass (`pass:cami2-marine-megahit:E066-d043:aA:
+  tolerant/autoA/10/nosr`); Oral's `semibin2`; gains66 on both sites; verdict.
+- Budget: the owner left the cap to Claude (2026-12-16); it is **$12**. About $8.6
+  spent when both preps ended; the arms add about $2.5. Dropped: SemiBin2 on marine
+  and the co-assembly (reasons in the note).
+
+E065 is finished and merged into `main`.
 
 ## Where we are
 
