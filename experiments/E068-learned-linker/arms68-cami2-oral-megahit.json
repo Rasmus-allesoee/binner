@@ -1,0 +1,968 @@
+{
+ "none": {
+  "copies": 205,
+  "genomes": 99,
+  "copies_total": 862
+ },
+ "default": {
+  "seconds": 151.3,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 9850550,
+   "allowed": 8346066,
+   "ambiguous_ends": 624719,
+   "links": 1590856,
+   "containments": 1034168,
+   "layout_conflicts": 180740,
+   "pieces": 655307,
+   "pieces_of_several_contigs": 65321
+  },
+  "pieces_of_several_contigs": 65321,
+  "labelled_bp_in_them": 902803380,
+  "purity": 0.7961,
+  "bp_share_in_impure": 0.5237,
+  "largest_piece_genomes": 63,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 379,
+   "genomes": 147,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 306,
+   "genomes": 116,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.5513
+ },
+ "perfect": {
+  "seconds": 56.8,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3509678,
+   "allowed": 2005194,
+   "ambiguous_ends": 277615,
+   "links": 1129656,
+   "containments": 709582,
+   "layout_conflicts": 43534,
+   "pieces": 780159,
+   "pieces_of_several_contigs": 65285
+  },
+  "pieces_of_several_contigs": 65285,
+  "labelled_bp_in_them": 808009118,
+  "purity": 1.0,
+  "bp_share_in_impure": 0.0,
+  "largest_piece_genomes": 1,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 426,
+   "genomes": 133,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 426,
+   "genomes": 133,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "perfect-noamb": {
+  "seconds": 4.3,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3509678,
+   "allowed": 2005194,
+   "ambiguous_ends": 0,
+   "links": 2005194,
+   "containments": 1023024,
+   "layout_conflicts": 824708,
+   "pieces": 695973,
+   "pieces_of_several_contigs": 57807
+  },
+  "pieces_of_several_contigs": 57807,
+  "labelled_bp_in_them": 872896650,
+  "purity": 1.0,
+  "bp_share_in_impure": 0.0,
+  "largest_piece_genomes": 1,
+  "longest_piece_bp": 968166,
+  "raw": {
+   "copies": 513,
+   "genomes": 147,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 513,
+   "genomes": 147,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "perfect8": {
+  "seconds": 41.6,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3328426,
+   "allowed": 1823942,
+   "ambiguous_ends": 264869,
+   "links": 1137585,
+   "containments": 716705,
+   "layout_conflicts": 43414,
+   "pieces": 778524,
+   "pieces_of_several_contigs": 65698
+  },
+  "pieces_of_several_contigs": 65698,
+  "labelled_bp_in_them": 810044286,
+  "purity": 1.0,
+  "bp_share_in_impure": 0.0,
+  "largest_piece_genomes": 1,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 426,
+   "genomes": 132,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 426,
+   "genomes": 132,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "compat": {
+  "seconds": 69.6,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 4388000,
+   "allowed": 2883516,
+   "ambiguous_ends": 313103,
+   "links": 1274065,
+   "containments": 798775,
+   "layout_conflicts": 62988,
+   "pieces": 714751,
+   "pieces_of_several_contigs": 71035
+  },
+  "pieces_of_several_contigs": 71035,
+  "labelled_bp_in_them": 834475689,
+  "purity": 0.9619,
+  "bp_share_in_impure": 0.1662,
+  "largest_piece_genomes": 16,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 432,
+   "genomes": 135,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 372,
+   "genomes": 129,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "compat-noamb": {
+  "seconds": 11.1,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 4388000,
+   "allowed": 2883516,
+   "ambiguous_ends": 0,
+   "links": 2883516,
+   "containments": 1357002,
+   "layout_conflicts": 1511986,
+   "pieces": 569587,
+   "pieces_of_several_contigs": 58369
+  },
+  "pieces_of_several_contigs": 58369,
+  "labelled_bp_in_them": 896125233,
+  "purity": 0.6191,
+  "bp_share_in_impure": 0.4915,
+  "largest_piece_genomes": 124,
+  "longest_piece_bp": 1082090,
+  "raw": {
+   "copies": 532,
+   "genomes": 154,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 340,
+   "genomes": 131,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "perfect-xs": {
+  "seconds": 30.9,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 2005194,
+   "allowed": 2005194,
+   "ambiguous_ends": 90383,
+   "links": 1233469,
+   "containments": 762811,
+   "layout_conflicts": 56780,
+   "pieces": 748505,
+   "pieces_of_several_contigs": 65429
+  },
+  "pieces_of_several_contigs": 65429,
+  "labelled_bp_in_them": 837389618,
+  "purity": 1.0,
+  "bp_share_in_impure": 0.0,
+  "largest_piece_genomes": 1,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 472,
+   "genomes": 139,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 472,
+   "genomes": 139,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "gbm-noamb@0.9": {
+  "seconds": 1.8,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 2052784,
+   "allowed": 548300,
+   "ambiguous_ends": 0,
+   "links": 548300,
+   "containments": 329150,
+   "layout_conflicts": 186306,
+   "pieces": 990204,
+   "pieces_of_several_contigs": 45783
+  },
+  "pieces_of_several_contigs": 45783,
+  "labelled_bp_in_them": 574990626,
+  "purity": 0.6146,
+  "bp_share_in_impure": 0.5288,
+  "largest_piece_genomes": 348,
+  "longest_piece_bp": 1410459,
+  "raw": {
+   "copies": 265,
+   "genomes": 111,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 228,
+   "genomes": 108,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.9153
+ },
+ "gbm-noamb@0.7": {
+  "seconds": 2.3,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3469600,
+   "allowed": 1965116,
+   "ambiguous_ends": 0,
+   "links": 1965116,
+   "containments": 1020225,
+   "layout_conflicts": 1028944,
+   "pieces": 595062,
+   "pieces_of_several_contigs": 66227
+  },
+  "pieces_of_several_contigs": 66227,
+  "labelled_bp_in_them": 899216588,
+  "purity": 0.3701,
+  "bp_share_in_impure": 0.7581,
+  "largest_piece_genomes": 611,
+  "longest_piece_bp": 1790476,
+  "raw": {
+   "copies": 401,
+   "genomes": 145,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 238,
+   "genomes": 112,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.8347
+ },
+ "gbm-noamb@0.5": {
+  "seconds": 7.8,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 4926890,
+   "allowed": 3422406,
+   "ambiguous_ends": 0,
+   "links": 3422406,
+   "containments": 1621133,
+   "layout_conflicts": 2277494,
+   "pieces": 419317,
+   "pieces_of_several_contigs": 53621
+  },
+  "pieces_of_several_contigs": 53621,
+  "labelled_bp_in_them": 985669340,
+  "purity": 0.2656,
+  "bp_share_in_impure": 0.8379,
+  "largest_piece_genomes": 686,
+  "longest_piece_bp": 1546013,
+  "raw": {
+   "copies": 567,
+   "genomes": 189,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 240,
+   "genomes": 112,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7811
+ },
+ "gbm@0.5": {
+  "seconds": 46.8,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 4926890,
+   "allowed": 3422406,
+   "ambiguous_ends": 370419,
+   "links": 1363395,
+   "containments": 844751,
+   "layout_conflicts": 93694,
+   "pieces": 634803,
+   "pieces_of_several_contigs": 71898
+  },
+  "pieces_of_several_contigs": 71898,
+  "labelled_bp_in_them": 904532102,
+  "purity": 0.7724,
+  "bp_share_in_impure": 0.5147,
+  "largest_piece_genomes": 99,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 404,
+   "genomes": 149,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 304,
+   "genomes": 116,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7811
+ },
+ "gbm@0.7": {
+  "seconds": 41.3,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3469600,
+   "allowed": 1965116,
+   "ambiguous_ends": 277398,
+   "links": 972715,
+   "containments": 632741,
+   "layout_conflicts": 49042,
+   "pieces": 736732,
+   "pieces_of_several_contigs": 74961
+  },
+  "pieces_of_several_contigs": 74961,
+  "labelled_bp_in_them": 835160418,
+  "purity": 0.8297,
+  "bp_share_in_impure": 0.4545,
+  "largest_piece_genomes": 74,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 337,
+   "genomes": 130,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 272,
+   "genomes": 113,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.8347
+ },
+ "gbm@0.9": {
+  "seconds": 12.4,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 2052784,
+   "allowed": 548300,
+   "ambiguous_ends": 209931,
+   "links": 319295,
+   "containments": 238519,
+   "layout_conflicts": 8692,
+   "pieces": 1040969,
+   "pieces_of_several_contigs": 46520
+  },
+  "pieces_of_several_contigs": 46520,
+  "labelled_bp_in_them": 531018112,
+  "purity": 0.9284,
+  "bp_share_in_impure": 0.2705,
+  "largest_piece_genomes": 15,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 247,
+   "genomes": 109,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 235,
+   "genomes": 107,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.9153
+ },
+ "gbm@0.3": {
+  "seconds": 58.0,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 6590102,
+   "allowed": 5085618,
+   "ambiguous_ends": 478867,
+   "links": 1510609,
+   "containments": 931247,
+   "layout_conflicts": 128650,
+   "pieces": 620883,
+   "pieces_of_several_contigs": 69056
+  },
+  "pieces_of_several_contigs": 69056,
+  "labelled_bp_in_them": 917134160,
+  "purity": 0.7798,
+  "bp_share_in_impure": 0.5343,
+  "largest_piece_genomes": 85,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 404,
+   "genomes": 154,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 307,
+   "genomes": 116,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7194
+ },
+ "gbm-xs@0.7": {
+  "seconds": 16.8,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 1965116,
+   "allowed": 1965116,
+   "ambiguous_ends": 113995,
+   "links": 1084041,
+   "containments": 699791,
+   "layout_conflicts": 70600,
+   "pieces": 685946,
+   "pieces_of_several_contigs": 77124
+  },
+  "pieces_of_several_contigs": 77124,
+  "labelled_bp_in_them": 863778413,
+  "purity": 0.7743,
+  "bp_share_in_impure": 0.4863,
+  "largest_piece_genomes": 152,
+  "longest_piece_bp": 833639,
+  "raw": {
+   "copies": 360,
+   "genomes": 134,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 275,
+   "genomes": 115,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.8347
+ },
+ "gbm-xs@0.5": {
+  "seconds": 30.0,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3422406,
+   "allowed": 3422406,
+   "ambiguous_ends": 229311,
+   "links": 1517099,
+   "containments": 931015,
+   "layout_conflicts": 133174,
+   "pieces": 576267,
+   "pieces_of_several_contigs": 72412
+  },
+  "pieces_of_several_contigs": 72412,
+  "labelled_bp_in_them": 933464876,
+  "purity": 0.7055,
+  "bp_share_in_impure": 0.5441,
+  "largest_piece_genomes": 184,
+  "longest_piece_bp": 996954,
+  "raw": {
+   "copies": 440,
+   "genomes": 157,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 306,
+   "genomes": 117,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7811
+ },
+ "best-gbm@0.5": {
+  "seconds": 6.4,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 970336,
+   "allowed": 970336,
+   "ambiguous_ends": 0,
+   "links": 970336,
+   "containments": 552639,
+   "layout_conflicts": 53524,
+   "pieces": 479595,
+   "pieces_of_several_contigs": 70071
+  },
+  "pieces_of_several_contigs": 70071,
+  "labelled_bp_in_them": 960725422,
+  "purity": 0.4213,
+  "bp_share_in_impure": 0.7275,
+  "largest_piece_genomes": 582,
+  "longest_piece_bp": 1449019,
+  "raw": {
+   "copies": 521,
+   "genomes": 173,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 262,
+   "genomes": 117,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7677
+ },
+ "best-gbm@0.3": {
+  "seconds": 10.7,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 1108360,
+   "allowed": 1108360,
+   "ambiguous_ends": 0,
+   "links": 1108360,
+   "containments": 635547,
+   "layout_conflicts": 93684,
+   "pieces": 400570,
+   "pieces_of_several_contigs": 60355
+  },
+  "pieces_of_several_contigs": 60355,
+  "labelled_bp_in_them": 997977439,
+  "purity": 0.3601,
+  "bp_share_in_impure": 0.7739,
+  "largest_piece_genomes": 646,
+  "longest_piece_bp": 1861894,
+  "raw": {
+   "copies": 592,
+   "genomes": 199,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 257,
+   "genomes": 114,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7338
+ },
+ "best-div": {
+  "seconds": 14.3,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 1202445,
+   "allowed": 1202445,
+   "ambiguous_ends": 0,
+   "links": 1202445,
+   "containments": 736638,
+   "layout_conflicts": 132602,
+   "pieces": 329194,
+   "pieces_of_several_contigs": 49807
+  },
+  "pieces_of_several_contigs": 49807,
+  "labelled_bp_in_them": 1042162169,
+  "purity": 0.2844,
+  "bp_share_in_impure": 0.8115,
+  "largest_piece_genomes": 684,
+  "longest_piece_bp": 1993099,
+  "raw": {
+   "copies": 643,
+   "genomes": 231,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 248,
+   "genomes": 111,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.6743
+ },
+ "lr-noamb@0.7": {
+  "seconds": 1.7,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3191430,
+   "allowed": 1686946,
+   "ambiguous_ends": 0,
+   "links": 1686946,
+   "containments": 735620,
+   "layout_conflicts": 1025494,
+   "pieces": 655684,
+   "pieces_of_several_contigs": 59874
+  },
+  "pieces_of_several_contigs": 59874,
+  "labelled_bp_in_them": 876153030,
+  "purity": 0.339,
+  "bp_share_in_impure": 0.7625,
+  "largest_piece_genomes": 651,
+  "longest_piece_bp": 1738474,
+  "raw": {
+   "copies": 373,
+   "genomes": 150,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 226,
+   "genomes": 108,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7613
+ },
+ "lr@0.5": {
+  "seconds": 37.9,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 5532385,
+   "allowed": 4027901,
+   "ambiguous_ends": 422469,
+   "links": 1366580,
+   "containments": 886045,
+   "layout_conflicts": 140752,
+   "pieces": 653977,
+   "pieces_of_several_contigs": 69595
+  },
+  "pieces_of_several_contigs": 69595,
+  "labelled_bp_in_them": 899849151,
+  "purity": 0.7878,
+  "bp_share_in_impure": 0.5101,
+  "largest_piece_genomes": 117,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 377,
+   "genomes": 148,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 296,
+   "genomes": 115,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.6813
+ },
+ "veto-perfect": {
+  "seconds": 92.9,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 9850550,
+   "allowed": 1823942,
+   "ambiguous_ends": 624719,
+   "links": 925356,
+   "containments": 587816,
+   "layout_conflicts": 23554,
+   "pieces": 852165,
+   "pieces_of_several_contigs": 59509
+  },
+  "pieces_of_several_contigs": 59509,
+  "labelled_bp_in_them": 722063067,
+  "purity": 1.0,
+  "bp_share_in_impure": 0.0,
+  "largest_piece_genomes": 1,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 340,
+   "genomes": 120,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 340,
+   "genomes": 120,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 1.0
+ },
+ "veto-gbm@0.3": {
+  "seconds": 64.3,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 9850550,
+   "allowed": 4457763,
+   "ambiguous_ends": 624719,
+   "links": 1327529,
+   "containments": 836097,
+   "layout_conflicts": 92538,
+   "pieces": 699357,
+   "pieces_of_several_contigs": 65663
+  },
+  "pieces_of_several_contigs": 65663,
+  "labelled_bp_in_them": 860989589,
+  "purity": 0.8238,
+  "bp_share_in_impure": 0.4714,
+  "largest_piece_genomes": 45,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 365,
+   "genomes": 137,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 308,
+   "genomes": 116,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7268
+ },
+ "veto-gbm@0.5": {
+  "seconds": 56.9,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 9850550,
+   "allowed": 3140600,
+   "ambiguous_ends": 624719,
+   "links": 1133084,
+   "containments": 714426,
+   "layout_conflicts": 55472,
+   "pieces": 738305,
+   "pieces_of_several_contigs": 66056
+  },
+  "pieces_of_several_contigs": 66056,
+  "labelled_bp_in_them": 826220079,
+  "purity": 0.8472,
+  "bp_share_in_impure": 0.4351,
+  "largest_piece_genomes": 37,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 347,
+   "genomes": 132,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 301,
+   "genomes": 116,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.7845
+ },
+ "veto-gbm@0.7": {
+  "seconds": 54.1,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 9850550,
+   "allowed": 1857622,
+   "ambiguous_ends": 624719,
+   "links": 790070,
+   "containments": 517297,
+   "layout_conflicts": 26698,
+   "pieces": 829323,
+   "pieces_of_several_contigs": 66753
+  },
+  "pieces_of_several_contigs": 66753,
+  "labelled_bp_in_them": 747075581,
+  "purity": 0.8799,
+  "bp_share_in_impure": 0.3799,
+  "largest_piece_genomes": 20,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 297,
+   "genomes": 122,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 268,
+   "genomes": 113,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.8365
+ },
+ "veto-gbm@0.85": {
+  "seconds": 47.4,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 9850550,
+   "allowed": 861897,
+   "ambiguous_ends": 624719,
+   "links": 413218,
+   "containments": 291622,
+   "layout_conflicts": 8746,
+   "pieces": 989837,
+   "pieces_of_several_contigs": 56001
+  },
+  "pieces_of_several_contigs": 56001,
+  "labelled_bp_in_them": 578695808,
+  "purity": 0.9246,
+  "bp_share_in_impure": 0.2708,
+  "largest_piece_genomes": 11,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 258,
+   "genomes": 113,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 243,
+   "genomes": 109,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.8896
+ },
+ "noisy-xs@0.01": {
+  "seconds": 16.9,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 2027768,
+   "allowed": 2027768,
+   "ambiguous_ends": 97270,
+   "links": 1231835,
+   "containments": 763403,
+   "layout_conflicts": 58796,
+   "pieces": 741248,
+   "pieces_of_several_contigs": 65576
+  },
+  "pieces_of_several_contigs": 65576,
+  "labelled_bp_in_them": 857407247,
+  "purity": 0.9387,
+  "bp_share_in_impure": 0.25,
+  "largest_piece_genomes": 27,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 471,
+   "genomes": 140,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 358,
+   "genomes": 129,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.9889
+ },
+ "noisy-xs@0.03": {
+  "seconds": 12.8,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 2072578,
+   "allowed": 2072578,
+   "ambiguous_ends": 110216,
+   "links": 1229885,
+   "containments": 764848,
+   "layout_conflicts": 61394,
+   "pieces": 729806,
+   "pieces_of_several_contigs": 65659
+  },
+  "pieces_of_several_contigs": 65659,
+  "labelled_bp_in_them": 880247010,
+  "purity": 0.8892,
+  "bp_share_in_impure": 0.3641,
+  "largest_piece_genomes": 48,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 468,
+   "genomes": 141,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 337,
+   "genomes": 125,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.9675
+ },
+ "noisy-xs@0.1": {
+  "seconds": 14.2,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 2230229,
+   "allowed": 2230229,
+   "ambiguous_ends": 151311,
+   "links": 1230332,
+   "containments": 771964,
+   "layout_conflicts": 72452,
+   "pieces": 706411,
+   "pieces_of_several_contigs": 65260
+  },
+  "pieces_of_several_contigs": 65260,
+  "labelled_bp_in_them": 915116799,
+  "purity": 0.8236,
+  "bp_share_in_impure": 0.4833,
+  "largest_piece_genomes": 65,
+  "longest_piece_bp": 828390,
+  "raw": {
+   "copies": 450,
+   "genomes": 146,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 319,
+   "genomes": 117,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.8991
+ },
+ "noisy-noamb@0.01": {
+  "seconds": 2.2,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3532252,
+   "allowed": 2027768,
+   "ambiguous_ends": 0,
+   "links": 2027768,
+   "containments": 1033696,
+   "layout_conflicts": 954054,
+   "pieces": 680254,
+   "pieces_of_several_contigs": 55266
+  },
+  "pieces_of_several_contigs": 55266,
+  "labelled_bp_in_them": 899218357,
+  "purity": 0.4037,
+  "bp_share_in_impure": 0.6701,
+  "largest_piece_genomes": 546,
+  "longest_piece_bp": 1456647,
+  "raw": {
+   "copies": 524,
+   "genomes": 152,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 272,
+   "genomes": 122,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.9889
+ },
+ "noisy-noamb@0.003": {
+  "seconds": 4.4,
+  "linker": {
+   "contigs": 1247322,
+   "voters": 3516398,
+   "allowed": 2011914,
+   "ambiguous_ends": 0,
+   "links": 2011914,
+   "containments": 1026168,
+   "layout_conflicts": 813186,
+   "pieces": 690691,
+   "pieces_of_several_contigs": 56754
+  },
+  "pieces_of_several_contigs": 56754,
+  "labelled_bp_in_them": 882688228,
+  "purity": 0.4767,
+  "bp_share_in_impure": 0.5952,
+  "largest_piece_genomes": 358,
+  "longest_piece_bp": 1602095,
+  "raw": {
+   "copies": 515,
+   "genomes": 148,
+   "copies_total": 862
+  },
+  "clean": {
+   "copies": 303,
+   "genomes": 131,
+   "copies_total": 862
+  },
+  "allowed_labelled_same_share": 0.9967
+ }
+}

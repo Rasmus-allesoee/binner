@@ -842,6 +842,35 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
 - **The tolerant linker is limited by precision.** More tolerance finds more overlaps but
   fewer clean pieces; better link decisions, not more links, are the lever.
 
+## A learned linker, measured (E068, 2026-12-17)
+
+- **A better classifier is not a better linker.** On Oral's real assembly, gradient boosting
+  on alignment, geometry, context, depth and composition separates one genome from two at
+  AUC 0.85 (divergence 0.74), yet its links make no more genomes reachable with clean pieces
+  (117 against 116). Pieces are connected components: they need about 99% right links (1%
+  of the wrong candidates added to perfect decisions costs 10 of 139 genomes). Before
+  building a classifier whose output is chained, measure the precision the chain needs.
+- **Bound the decision and the search separately.** Perfect decisions on the linker's own
+  candidates reach 147 genomes (132 within the default's tolerance), above the minimap2
+  oracle's 143: the search finds enough, and every loss is in deciding.
+- **The linker's wrong candidates are strains** (76% one species, 20% one genus). Same-genus
+  pairs are separable (AUC 0.94–0.97 above 300 bp); strains are not (0.75–0.84), because
+  only depth across samples tells them apart and a short contig's depth is a few reads.
+  Evidence pooled over a whole piece would be the way to more precision.
+- **Depth across samples is the strongest per-pair evidence; composition adds nothing to
+  it** (AUC 0.786 → 0.852 → 0.853 as depth and then 4-mers are added). The decision is
+  non-linear: logistic regression on the same features scores 0.748.
+- **Labels from v0's own bins are not truth for contigs outside them.** Overlaps between
+  contigs of bins matched across samples join one genome 65% of the time (bins hold strains
+  and contaminants), and their contigs are long (median 2.3 kb against 0.4 kb). A model
+  trained on them scored below divergence (AUC 0.63). E063's recruiter could learn from its
+  bins because it scored contigs against the bins themselves.
+- **The ambiguity test is both the guard and the cost.** It keeps the default's pieces as
+  clean as they are (vetoing every wrong link of the default reaches only 120), and with
+  perfect decisions it still blocks 8–14 genomes.
+- **A pre-registered gate saved days.** The offline oracle (about 3.5 hours of the Mac, no
+  cloud cost) stopped a truth-free model and two VM steps that would have failed.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

@@ -1,0 +1,18 @@
+{
+ "rows": 14580269,
+ "cross": 12232040,
+ "same": 2005194,
+ "other": 2247856,
+ "unknown": 7978990,
+ "default_eps": 0.07906558849955077,
+ "cross_within_default": 8346066,
+ "same_within_default": 1823942,
+ "other_within_default": 1484592,
+ "seconds": {
+  "read": 53.9,
+  "search": 1574.2,
+  "context_and_walks": 101.1,
+  "depth_tnf": 27.6,
+  "features": 29.5
+ }
+}
