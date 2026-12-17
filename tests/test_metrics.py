@@ -29,6 +29,13 @@ def test_counts_and_purity():
     assert best["g2"]["best_bin"] == "B"
 
 
+def test_quality_sum_takes_each_genomes_best_bin():
+    # g1: bin A, 1 - 5 x 0 = 1. g2: bin B scores 2/3 - 5 x 0.2 < 0, bin C 1/3 - 0 = 1/3.
+    r = evaluate(BINNING, toy_truth())
+    assert r["quality_sum"] == pytest.approx(1 + 1 / 3, abs=1e-3)
+    assert evaluate({"c4": "B", "c6": "B"}, toy_truth())["quality_sum"] == 0.0  # floored at 0
+
+
 def test_min_bin_size_discards_before_scoring():
     r = evaluate(BINNING, toy_truth(), min_bin_bp=150)
     assert r["bins_scored"] == 2 and r["bins_discarded_small"] == 1

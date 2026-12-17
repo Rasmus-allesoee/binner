@@ -5,6 +5,7 @@
     binbench eval --truth truth.tsv --bins bins.tsv     ad hoc scoring (not logged)
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
     binbench run ... --depth depth.tsv                  ... with another depth table (logged)
+    binbench run ... --taxonomy taxa.tsv.gz             ... with another taxa file (logged)
     binbench refs [--panel NAME] [--from marker.hmm]    install a declared reference file
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
@@ -152,10 +153,19 @@ def cmd_run(args) -> int:
         depth_override = {"path": str(depth), "sha256": sha256_file(depth)}
     separator = args.split_sep if args.split_sep is not None else ds.protocol.get("split_separator")
     taxonomy = None  # v0's reference-assisted taxonomy mode (E055) reads the card's taxa file
+    taxonomy_override = None
     if config.method == "v0" and config.taxonomy_candidates:
-        if "taxonomy" not in ds.files:
+        if args.taxonomy:  # another taxa file (a classifier or an oracle, E069), logged
+            from binner.pipeline import sha256_file
+
+            taxonomy = Path(args.taxonomy)
+            taxonomy_override = {"path": str(taxonomy), "sha256": sha256_file(taxonomy)}
+        elif "taxonomy" not in ds.files:
             raise SystemExit(f"{ds.id} has no taxonomy file, which the config's taxonomy needs")
-        taxonomy = ds.path("taxonomy")
+        else:
+            taxonomy = ds.path("taxonomy")
+    elif args.taxonomy:
+        raise SystemExit("--taxonomy needs a v0 config with taxonomy_candidates on")
     result = run(
         ds.path("contigs"), depth, config, out,
         refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,
@@ -166,6 +176,7 @@ def cmd_run(args) -> int:
         "config": {"path": args.config, "digest": config.digest()},
         "reference_assisted": taxonomy is not None,
         "depth_override": depth_override,
+        "taxonomy_override": taxonomy_override,
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
@@ -365,6 +376,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--threads", type=int, help="binner threads (default: all CPUs)")
     p_run.add_argument("--depth", help="a depth table instead of the card's (logged with its "
                        "sha256; experiments only)")  # fmt: skip
+    p_run.add_argument("--taxonomy", help="a taxa file instead of the card's (logged with its "
+                       "sha256; for v0's taxonomy mode)")  # fmt: skip
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
 

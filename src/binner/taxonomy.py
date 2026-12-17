@@ -21,8 +21,11 @@ compared as text within a rank. Contigs missing from the file have no taxa.
 - `write_taxa` / `read_taxa`: the file. `read_taxa` gives an int64 label per
   contig of `ids` at one rank (-1: no taxon), numbered in the order of `ids`, so
   the labels do not depend on the file's row order.
-- `taxon_candidates(labels, samples, has_marker)`: the extra candidates, one per
-  (sample, label) whose contigs carry a marker gene, named `T<sample>.<label>`.
+- `taxon_candidates(labels, samples, has_marker, rank)`: the extra candidates, one per
+  (sample, label) whose contigs carry a marker gene, named `T<sample>.<label>` for species
+  and `TG<sample>.<label>` for genus (`taxonomy_ranks`, E069).
+- `piece_labels(labels, piece, length, n)`: a label per piece of the pooled pass (E069), the
+  one holding most of the piece's labelled bp (ties: the lower label number; -1: none).
 """
 
 from __future__ import annotations
@@ -34,6 +37,8 @@ from pathlib import Path
 import numpy as np
 
 RANKS = ("family", "genus", "species")
+CANDIDATE_RANKS = ("species", "genus")  # ranks that may give candidates (`taxonomy_ranks`)
+_PREFIX = {"species": "T", "genus": "TG"}
 _RANK_CODES = {"d": "domain", "f": "family", "g": "genus", "s": "species"}
 _PROKARYOTES = ("Bacteria", "Archaea")
 METABULI_MIN_SCORE = 0.07
@@ -108,13 +113,14 @@ def read_taxa(path: str | Path, ids: Sequence[str], rank: str) -> np.ndarray:
 
 
 def taxon_candidates(
-    labels: np.ndarray, samples: np.ndarray, has_marker: np.ndarray
+    labels: np.ndarray, samples: np.ndarray, has_marker: np.ndarray, rank: str = "species"
 ) -> list[tuple[str, np.ndarray]]:
     """One candidate per (sample, label): the sample's contigs with that label.
 
     Kept only if a marker gene lies on one of its contigs (DAS Tool cannot score a
     candidate without one). Ordered by sample, then label.
     """
+    prefix = _PREFIX[rank]
     known = np.flatnonzero(labels >= 0)
     if not len(known):
         return []
@@ -125,5 +131,26 @@ def taxon_candidates(
     for part in np.split(order, bounds):
         members = known[part]
         if has_marker[members].any():
-            out.append((f"T{samples[members[0]]}.{labels[members[0]]}", members))
+            out.append((f"{prefix}{samples[members[0]]}.{labels[members[0]]}", members))
+    return out
+
+
+def piece_labels(labels: np.ndarray, piece: np.ndarray, length: np.ndarray, n: int) -> np.ndarray:
+    """Each of `n` pieces' label: the one holding most of its contigs' labelled bp (-1: none).
+
+    `labels`, `piece` and `length` align per contig; ties go to the lower label number.
+    """
+    out = np.full(n, -1, dtype=np.int64)
+    known = np.flatnonzero(labels >= 0)
+    if not len(known):
+        return out
+    width = int(labels.max()) + 1
+    key = piece[known].astype(np.int64) * width + labels[known]
+    keys, inv = np.unique(key, return_inverse=True)
+    bp = np.bincount(inv, weights=length[known].astype(np.float64))
+    of_piece, label = np.divmod(keys, width)
+    order = np.lexsort((label, -bp, of_piece))
+    first = np.ones(len(order), dtype=bool)
+    first[1:] = of_piece[order][1:] != of_piece[order][:-1]
+    out[of_piece[order][first]] = label[order][first]
     return out

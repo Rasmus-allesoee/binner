@@ -1,0 +1,133 @@
+# E069 — Reference-assisted separation of mixed bins on real assemblies
+
+Status: running (2026-12-17) · Verdict: —
+Branch: `exp/E069-taxonomy-real` · Datasets: `cami2-oral-megahit` (design; truth only to label
+the oracle and to score), then `cami2-marine-megahit` (holdout, once), with
+`cami2-gastrointestinal` and `cami2-oral` (gold standard) as the regression check
+
+## Question
+
+On Oral's real assembly the default (D046) keeps 66 of 117 real genomes. E067 found the lost
+ones in bins that are both mixed and incomplete, and the genome mixed in is mostly another
+species or genus (40 of 49 partners); v0's features and markers do not separate those (markers
+flag 3 of 21 mixed bins, because real assemblies lose marker genes). Species and genus labels
+do separate them. The owner now allows reference-assisted mechanisms (D048). How much do labels
+recover on real assemblies: first with perfect labels (the ceiling), then with a real
+classifier (Metabuli with GTDB R226)? And does a pretrained DNA model (DNABERT-S) add to v0's
+composition where TNF is weak?
+
+## What the labels can do
+
+v0's taxonomy mode (D034) adds one candidate per species and sample to the pool before
+selection; the pooled pass (D045) is newer than the mode and does not use it yet (a config with
+both fails today: the pass's inner run has no taxa file). E069 tests three uses:
+
+- **Candidates** (D034), in both passes. In the pooled pass a piece takes the label that holds
+  most of its labelled bp. Variants: species, genus, species + genus (E056: genus beside species
+  +12 NC over three gold sites).
+- **Split** (new): after the final join, each bin (per sample) is divided by label at one rank.
+  The label holding most of the bin's labelled bp keeps the bin and its unlabelled contigs;
+  every other label with at least 200 kb (the minimum bin) becomes a bin of its own, and
+  smaller foreign groups leave the bin. This targets E067's losses directly: markers do not see
+  the mixing, labels do. *Clean* is the same without new bins.
+- **Both:** candidates, then split.
+
+Split works on finished bins, so it is computed offline on the logged default bins; candidates
+change selection and need a product run.
+
+## Measures (written before any run; the owner's request, 2026-12-17)
+
+NC stays the headline. Every arm also reports, from `binbench eval` on the same protocol:
+- **MQ** (> 50%, < 10%) and the completeness/contamination grid (50/70/90 × 5/10);
+- **bp-weighted purity**;
+- **Q, a per-bin quality sum:** for each genome, the best bin's completeness − 5 × contamination
+  (as in CheckM's and the pooled join's ranking), floored at 0, summed over distinct genomes;
+  so Q is in genome units and has no cliff at 90%;
+- **real NC** (gains66: copies holding ≥ 90% of the genome's length) and run time.
+
+A mechanism that raises MQ or Q without losing NC counts as a gain.
+
+## Plan and rule
+
+1. **Oracle (Mac and one short C3D job; truth labels only):** a taxa file from truth (each
+   labelled contig gets its genome's species, genus and family from CAMI's taxonomy; chimeric,
+   ambiguous and unaligned contigs get none). Arms on Oral's real assembly: split and clean at
+   species and at genus on the default's bins (offline); candidates at species, genus and
+   species + genus (product runs); candidates + split.
+   **Gate:** the best oracle arm must add at least +8 NC (73 → 81) or +8 Q; otherwise E069's
+   taxonomy part stops and is reported.
+2. **Real labels:** Metabuli 1.2.0 + GTDB R226 (`gtdb226`, 378 GB) on every contig of Oral's and
+   marine's real assemblies, one self-stopping n2-highmem-32 Spot job with one database fetch
+   (E056's script; about $5). On Oral, also `hrom` (Human Reference Oral Microbiome, 42 GB):
+   whether a small habitat database gives the same, which decides how affordable the mode is.
+   Report label consistency (majority-mapped, as E055) and the reference's overlap (median
+   species score).
+3. **Decision with real labels, on the arm the oracle and Oral's real labels pick:**
+   - **keep** if on Oral's real assembly NC ≥ 78, or NC ≥ 73 with MQ ≥ 118 or Q +4; and real
+     NC ≥ 66 and purity ≥ 0.8434; *and* on marine's real assembly (holdout, scored once) NC ≥ 86
+     with NC, MQ or Q above the default's; *and* on the gold-standard GI and Oral NC ≥ 188 and
+     ≥ 251 (the default's 190 and 253, minus 2);
+   - **modify** if Oral's real assembly passes but marine or a gold site does not: keep only the
+     use that holds everywhere, or none;
+   - **drop** if Oral's real assembly does not pass.
+   **What keep means** (the owner, 2026-12-17: the default must stay affordable): the mechanism
+   becomes the default's behaviour *when the user gives a taxa file*; without one the default
+   stays reference-free and unchanged. Both are reported, and every reference-assisted number
+   names its database and its overlap with the benchmark (D048). Marine's gold standard has no
+   taxa file; it gets one (one more Metabuli run) only for a winner, after asking the owner if
+   it would pass the $10.
+4. **DNA-model arm (cheap probe first):** DNABERT-S embeddings for contigs of Oral-real samples
+   S6, S16, S18, scored with E067's kNN protocol (`rep67.py`: share of each labelled contig's 10
+   nearest labelled neighbours in its sample from its genome). **Gate:** v0's features +
+   DNABERT-S must reach ≥ 0.919 (v0's 0.899 + 0.02), or DNABERT-S must separate E067's merged
+   pairs (`sep67.py`) better than TNF by AUC 0.02 with TNF + depth + DNABERT-S above TNF + depth.
+   Otherwise the arm stops. Passing would need embeddings of all 1.25 M contigs, a GPU job, and
+   the owner's go before it.
+5. Verdict, docs, STATE; commit, push; recommend the next prompt.
+
+**Cost estimate:** Metabuli job about $5; product runs on C3D about $1–2; the DNABERT-S probe
+under $1 (CPU). Within the $10 approval.
+
+## Research (2026-12-17)
+
+- **Çelikkanat et al. (NeurIPS 2024), "k-mer profiles match genome foundation models":** the
+  setup is DNABERT-S's benchmark: sequences of 2.5–10 kb from CAMI II marine and plant genomes
+  and fungal/viral references, *composition only* (no coverage), clustered by a modified
+  k-medoid, counted as species with F1 > 0.9. Their small nonlinear 4-mer model (trained on
+  DNABERT-S's 22 M GenBank pairs) matches DNABERT-S there; the plain 4-mer profile beats
+  HyenaDNA and DNABERT-2 but not DNABERT-S. It says nothing about adding coverage, about
+  contigs of 1–2.5 kb (where v0's TNF is weakest, kNN share 0.52), or about strains (the authors
+  name strains as harder). E067's citation stretched it: it does not show that a pretrained
+  model cannot help v0. UncertainGen (same group, NeurIPS 2026) adds per-sequence uncertainty,
+  same setup; neither releases weights.
+- **Which DNA model to probe:** DNABERT-S (117 M parameters, contrastive species-aware training
+  on GenBank genomes, open weights) is the only one designed and evaluated for species
+  separation of sequences. GenomeOcean (100 M / 500 M / 4 B, generative, trained on metagenomic
+  assemblies) reaches ARI 0.32 at 4 B on a species-clustering benchmark without fine-tuning; its
+  embeddings are not trained for this. GenomeFace (composition network trained on 43,000
+  genomes) needs CUDA and has no public repository. TaxDistill (arXiv 2026) uses GenomeOcean as
+  a teacher to correct Metabuli/MMseqs2 contig labels (GI species F1 0.909 → 0.935): a way deep
+  learning can sharpen the reference-assisted path rather than composition.
+- **Reference-assisted state of the art:** TaxVAMB (bioRxiv 2024) reports about 40% more NC than
+  the next binner on CAMI II's human sites with labels from any classifier; Taxometer refines
+  labels with VAMB's features. Metabuli's prebuilt databases: `gtdb226` 378 GB, `gtdb232` 744 GB,
+  `refseq_standard` 111 GB (returns CAMI's own taxids, D033), and habitat databases `hrom`
+  (oral, 3,426 species, 42 GB) and `hrgm2` (gut, 4,824 species, 85 GB).
+
+Sources: [Çelikkanat et al.](https://arxiv.org/html/2411.02125v1),
+[UncertainGen](https://arxiv.org/html/2509.26116v1),
+[DNABERT-S](https://academic.oup.com/bioinformatics/article/41/Supplement_1/i255/8199363),
+[GenomeOcean](https://www.biorxiv.org/content/10.1101/2025.01.30.635558v1.full),
+[Genome-Factory](https://arxiv.org/pdf/2509.12266), [TaxDistill](https://arxiv.org/abs/2605.28868),
+[TaxVAMB](https://www.biorxiv.org/content/10.1101/2024.10.25.620172.full.pdf),
+[Taxometer](https://www.biorxiv.org/content/10.1101/2023.11.23.568413.full.pdf),
+[Metabuli databases](https://jaebeom-kim.github.io/metabuli-doc/databases/new-database/),
+[GenomeFace](https://www.biorxiv.org/content/10.1101/2024.02.07.579326.full.pdf).
+
+## Results
+
+(pending)
+
+## Verdict and next
+
+(pending)

@@ -38,6 +38,11 @@ between sample name and contig name (e.g. "C" for ids like "S1C123"). Then:
   count.
 
 Without a separator every genome is one copy and both readings coincide.
+
+`quality_sum` (E069) has no cliff: for each distinct genome, the best score
+completeness - 5 x contamination over the bins whose majority genome it is (any
+sample), floored at 0, summed over genomes. It is in genome units (a perfect bin
+adds 1), so a mechanism that raises bins from 85% to 89% shows here and not in NC.
 Contig-level details remain available in the report (per-bin and per-genome
 tables, with a `sample` column) for diagnostics, for example by length stratum.
 
@@ -162,6 +167,13 @@ def evaluate(
                     nc_multi_keys.add(key)
     recovered = {name: distinct(keys) for name, keys in recovered_keys.items()}
     nc_keys = recovered_keys[HEADLINE["nc"]]
+    best_quality: dict[str, float] = {}  # genome -> its best completeness - 5 x contamination
+    for b in per_bin:
+        key = majority_of.get(b["bin"])
+        if key is not None:
+            genome = origin[key][1]
+            q = b["completeness"] - 5 * (1.0 - b["purity"])
+            best_quality[genome] = max(best_quality.get(genome, 0.0), q)
     nc_multi = distinct(nc_multi_keys)
 
     # Per genome copy: can a single contig of it be NC at all?
@@ -233,6 +245,7 @@ def evaluate(
         "genomes_fragment_required": len(distinct(fragment_required)),
         "mq": counts[HEADLINE["mq"]],
         "mq_genome_sample_pairs": len(recovered_keys[HEADLINE["mq"]]) if split else None,
+        "quality_sum": round(sum(best_quality.values()), 3),
         "per_bin": per_bin,
         "per_genome": per_genome,
     }
@@ -270,6 +283,7 @@ def summary(report: dict) -> dict:
         "genomes_fragment_required",
         "mq",
         "mq_genome_sample_pairs",
+        "quality_sum",
         "recovered",
         "genomes_total",
         "genome_sample_pairs_total",

@@ -13,7 +13,7 @@ from binbench.metrics import evaluate
 from binbench.truth import load_truth
 from binner.cli import main as binner_main
 from binner.pipeline import Config, run
-from binner.taxonomy import metabuli_taxa, read_taxa, taxon_candidates, write_taxa
+from binner.taxonomy import metabuli_taxa, piece_labels, read_taxa, taxon_candidates, write_taxa
 
 HEADER = (
     "#is_classified\tname\ttaxID\tquery_length\tscore\te_value\trank\tlineage\ttaxID:match_count\n"
@@ -67,6 +67,18 @@ def test_taxon_candidates_are_per_sample_and_need_a_marker():
         ("T0.0", [0, 1]), ("T1.0", [4]), ("T1.1", [5, 6]),
     ]  # fmt: skip
     assert taxon_candidates(np.full(3, -1), np.zeros(3, int), np.ones(3, bool)) == []
+    genus = taxon_candidates(labels, samples, has_marker, "genus")  # E069: genus candidates
+    assert [name for name, _ in genus] == ["TG0.0", "TG1.0", "TG1.1"]
+
+
+def test_piece_labels_take_the_label_with_most_bp():
+    labels = np.array([0, 1, 1, -1, 2, -1, 3, 4])
+    piece = np.array([0, 0, 0, 0, 1, 2, 3, 3])
+    length = np.array([500, 200, 200, 9000, 100, 50, 300, 300])
+    # piece 0: label 0 holds 500 bp against label 1's 400 (the unlabelled contig does not
+    # count); piece 2 has no label; piece 3 ties, and the lower label wins; piece 4 is empty.
+    assert piece_labels(labels, piece, length, 5).tolist() == [0, 2, -1, 3, -1]
+    assert piece_labels(np.full(3, -1), np.zeros(3, int), np.ones(3), 1).tolist() == [-1]
 
 
 def test_taxonomy_candidates_key_is_off_by_default_and_checked():
@@ -79,6 +91,12 @@ def test_taxonomy_candidates_key_is_off_by_default_and_checked():
         small(taxonomy_candidates="yes")
     with pytest.raises(ValueError, match="do not apply"):
         Config(taxonomy_candidates=True)
+    # E069: candidate ranks; the default (species) keeps every digest
+    assert Config(**{**default.__dict__, "taxonomy_ranks": ["species"]}).digest() == "60372490793e"
+    assert Config(**{**on.__dict__, "taxonomy_ranks": ("species", "genus")}).digest() != on.digest()
+    for bad in ((), ("species", "species"), ("strain",)):
+        with pytest.raises(ValueError, match="taxonomy_ranks"):
+            small(taxonomy_ranks=bad)
 
 
 def _taxa(marker_community, tmp_path, lump: bool = False):
@@ -106,9 +124,9 @@ def test_species_candidates_rescue_genomes_the_graph_splits(marker_community, te
     config = small(leiden_resolutions=(50,), taxonomy_candidates=True)
     result = run(*args, config, out, refs_dir=marker_community["root"], taxonomy_path=taxa)
     assert evaluate(result.binning, truth)["nc"] == 3
-    stats = result.stats["taxonomy"]
-    assert stats["species"] == 3 and stats["candidates"] == 3
-    assert stats["contigs_with_species"] == result.stats["contigs_eligible"]
+    stats = result.stats["taxonomy"]["species"]
+    assert stats["taxa"] == 3 and stats["candidates"] == 3
+    assert stats["contigs"] == result.stats["contigs_eligible"]
     record = json.loads((out / "run.json").read_text())
     assert record["reference_assisted"] is True
     assert record["inputs"]["taxonomy"]["path"] == str(taxa)
@@ -125,7 +143,7 @@ def test_a_wrong_species_label_costs_little(marker_community, test_panel, tmp_pa
         small(taxonomy_candidates=True), tmp_path / "out",
         refs_dir=marker_community["root"], taxonomy_path=lumped,
     )  # fmt: skip
-    assert result.stats["taxonomy"]["candidates"] == 1
+    assert result.stats["taxonomy"]["species"]["candidates"] == 1
     assert evaluate(result.binning, load_truth(marker_community["truth"]))["nc"] == 3
 
 
