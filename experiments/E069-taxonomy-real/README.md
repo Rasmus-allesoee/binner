@@ -159,7 +159,28 @@ copy holding ≥ 90% of the genome (gains66).
   (per sample); the split makes 17 new bins and removes 10.6 Mbp.
 - **The product's split (`taxonomy_split`) reproduces these bins exactly** at both ranks.
 
-(further results pending)
+### Oracle: perfect labels as candidates (product runs), and candidates + split
+
+| Arm (Oral's real assembly) | Run | NC | Real NC | MQ | Q | Purity | Won / lost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Default, from scratch | `20261217T175137Z-4ff6a9` | 73 | 67 | 107 | 89.3 | 0.848 | |
+| Species candidates | `20261217T181950Z-9f0abe` | 81 | 74 | 111 | 95.0 | 0.854 | 9 / 1 |
+| Species + genus candidates | `20261217T184441Z-ab2eb4` | 81 | 74 | 111 | 95.0 | 0.853 | 9 / 1 |
+| Genus candidates | `20261217T190525Z-f46b4f` | 76 | 70 | 113 | 95.0 | 0.852 | 4 / 1 |
+| Split by species (offline) | `20261217T182441Z-4d90f5` | 83 | 77 | 116 | 101.2 | 0.868 | 10 / 0 |
+| Split by genus (offline) | `20261217T182449Z-da8316` | 79 | 73 | 112 | 95.6 | 0.855 | 6 / 0 |
+| Species candidates + species split | offline | **86** | **79** | **118** | **102.8** | **0.869** | 14 / 1 |
+| Species candidates + genus split | offline | 84 | 77 | 115 | 99.2 | 0.858 | 12 / 1 |
+
+- **Both uses add, and they add to each other:** candidates (+8) complete genomes that the
+  graph spread over several bins; the split (+10) cleans what selection kept mixed. Together
+  +13 NC, +12 real.
+- **Genus candidates add nothing beside species ones** with perfect labels; alone they give
+  half. With real labels genus may still matter where species labels are inconsistent.
+- The oracle candidate runs took 20–21 minutes each on a c3d-standard-16 Spot VM, like the
+  default (25 minutes).
+
+(real-label results pending)
 
 ## Verdict and next
 
