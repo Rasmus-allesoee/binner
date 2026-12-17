@@ -172,9 +172,18 @@ embed() {  # dataset, samples, name
   mkdir -p "$m"
   gcloud storage cp "$B/binner/models/dnabert-s/*" "$m/" > /dev/null 2>&1 || return 1
   sha256sum "$m/pytorch_model.bin"
+  mkdir -p "$W/$name.parts"  # finished chunks survive a preemption in the bucket
+  gcloud storage cp "$OUT/embed/$name.parts/*" "$W/$name.parts/" > /dev/null 2>&1 || true
+  echo "chunks from an earlier attempt: $(ls "$W/$name.parts" | wc -l)"
+  ( while sleep 300; do gcloud storage rsync "$W/$name.parts" "$OUT/embed/$name.parts" > /dev/null 2>&1; done ) &
+  local sync=$! rc
   timeout "$(( $(left) - 5 ))m" pixi run -e ml python -I experiments/E069-taxonomy-real/dnabert69.py "$m" \
     "$D/$ds/contigs.fna.gz" "$W/$name.npz" --samples "$samples" --window 2000 --max-windows 2 \
-    --threads "$T" --chunk 2000 > "$D/logs/embed-$name.log" 2>&1 || { tail -n 20 "$D/logs/embed-$name.log"; return 1; }
+    --threads "$T" --chunk 2000 --parts "$W/$name.parts" > "$D/logs/embed-$name.log" 2>&1
+  rc=$?
+  kill "$sync" 2> /dev/null
+  gcloud storage rsync "$W/$name.parts" "$OUT/embed/$name.parts" > /dev/null 2>&1
+  [ "$rc" = 0 ] || { tail -n 20 "$D/logs/embed-$name.log"; return 1; }
   tail -n 2 "$D/logs/embed-$name.log"
   put "$W/$name.npz" "$dest" || return 1
 }

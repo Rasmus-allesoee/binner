@@ -156,7 +156,8 @@ def main() -> None:
     p.add_argument("--max-windows", type=int, default=4)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--batch-tokens", type=int, default=16000)
-    p.add_argument("--chunk", type=int, default=2000, help="contigs per progress line")
+    p.add_argument("--chunk", type=int, default=2000, help="contigs per chunk")
+    p.add_argument("--parts", help="folder for one file per chunk; a rerun skips finished ones")
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     if a.ids:
@@ -172,10 +173,23 @@ def main() -> None:
     tok, enc = load(a.model_dir)
     vecs = np.zeros((len(wanted), HIDDEN), dtype=np.float32)
     t0 = time.time()
+    parts = Path(a.parts) if a.parts else None
+    if parts:
+        parts.mkdir(parents=True, exist_ok=True)
     for lo in range(0, len(wanted), a.chunk):
         part = wanted[lo : lo + a.chunk]
+        f = parts / f"part-{lo // a.chunk:05d}.npz" if parts else None
+        if f is not None and f.exists():
+            z = np.load(f)
+            if [str(x) for x in z["ids"]] != part:
+                raise SystemExit(f"{f} holds other contigs than this chunk")
+            vecs[lo : lo + len(part)] = z["emb"]
+            continue
         vecs[lo : lo + len(part)] = embed(tok, enc, [seq_of[c] for c in part], a.window,
                                           a.max_windows, a.batch_tokens)  # fmt: skip
+        if f is not None:
+            np.savez(f.with_suffix(".tmp.npz"), ids=np.array(part), emb=vecs[lo : lo + len(part)])
+            f.with_suffix(".tmp.npz").rename(f)  # whole files only
         print(f"{lo + len(part)} / {len(wanted)} contigs, {time.time() - t0:.0f} s", flush=True)
     np.savez(a.out, ids=np.array(wanted), emb=vecs, window=a.window, max_windows=a.max_windows)
 
