@@ -1,0 +1,10 @@
+{
+ "candidates_scored": 572949,
+ "pool_nc": 56,
+ "pool_real_nc": 55,
+ "selected_nc": 60,
+ "selected_real_nc": 59,
+ "in_pool_not_selected_nc": 3,
+ "in_pool_not_selected_real": 3,
+ "selected_not_in_pool_nc": 7
+}

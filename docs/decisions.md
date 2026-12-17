@@ -4,6 +4,37 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D047 — 2026-12-17: the next upgrade is a learned linker; representation, graph propagation and chimera splitting are dropped on real assemblies (E067)
+
+**Decision.**
+- *E068 builds a learned linker:* a model that scores each cross-sample overlap from more
+  evidence than its divergence (edit pattern, contig ends, depth profiles across samples,
+  composition), in place of D046's calibrated threshold. It starts offline on Oral's real
+  assembly with an oracle classifier that bounds what such features can reach, before any
+  truth-free training.
+- *Dropped, as measured on Oral's real assembly:* a self-supervised contrastive encoder
+  (kNN same-genome share 0.882 against v0's 0.899), assembly-graph propagation inside a sample
+  (40% of the added bp right), splitting chimeric contigs (2 real genomes at most) and better
+  selection (3 genomes in the pool unselected).
+- *Deferred:* pretrained composition models (DNABERT-S, GenomeFace, CompleteBin). They are
+  trained on reference genomes, so on CAMI II they would be reference-assisted; a real cohort
+  is where they can be judged.
+
+**Why.**
+- The default loses 51 of Oral's 117 real genomes, mostly in bins that are both mixed with
+  other genomes (mostly other species) and incomplete. Cleaning and completing them together
+  would add 40 real genomes, but v0's features separate the merged pairs only with true
+  labels, and v0's markers miss most of the mixing because real assemblies lose marker genes.
+- The linker is precision-limited: raising its tolerance (A = 8 → 12 → 16) adds raw reach but
+  lowers clean reach (115 → 112 → 111 genomes) against the oracle's 143. That gap, +28
+  reachable genomes, is the largest one a truth-free mechanism can plausibly close.
+
+**Alternatives considered.** The ranking table in E067's note.
+
+**Revisit when** E068's oracle classifier stays near 115 clean reachable genomes (then the
+features hold nothing more and cleaning mixed bins is next), or when a real cohort makes
+reference-assisted composition models comparable.
+
 ## D046 — 2026-12-17: the pooled pass links with a calibrated tolerance; real assemblies join the decision suite (E066)
 
 **Decision.**

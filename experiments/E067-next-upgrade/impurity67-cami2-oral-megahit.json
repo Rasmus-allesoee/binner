@@ -1,0 +1,103 @@
+{
+ "a8": {
+  "real_genomes": 117,
+  "real_nc": 66,
+  "lost": 51,
+  "lost_kinds": {
+   "complete, impure": 14,
+   "pure, incomplete": 9,
+   "impure and incomplete": 25,
+   "unbinned": 3
+  },
+  "lost_ceilings_added": {
+   "no_chimeric_5k": 2,
+   "no_chimeric": 2,
+   "shared_ambiguous_ok": 2,
+   "no_other_genomes": 11,
+   "clean": 14,
+   "clean+recruit_500": 40
+  },
+  "foreign_bp_of_lost_best_bins": {
+   "other_genome 5k+": 38342139,
+   "other_genome <5k": 30029948,
+   "chimeric <5k": 2006425,
+   "chimeric 5k+": 843423,
+   "unaligned <5k": 667815,
+   "ambiguous <5k": 336858,
+   "ambiguous_shared <5k": 165491,
+   "unaligned 5k+": 156020,
+   "ambiguous_shared 5k+": 96763,
+   "ambiguous 5k+": 78869
+  },
+  "lost_share_median": 0.777,
+  "lost_purity_median": 0.872,
+  "lost_unbinned_500_share_median": 0.158
+ },
+ "d043": {
+  "real_genomes": 117,
+  "real_nc": 59,
+  "lost": 58,
+  "lost_kinds": {
+   "complete, impure": 14,
+   "impure and incomplete": 30,
+   "pure, incomplete": 5,
+   "unbinned": 9
+  },
+  "lost_ceilings_added": {
+   "no_chimeric_5k": 2,
+   "no_chimeric": 3,
+   "shared_ambiguous_ok": 2,
+   "no_other_genomes": 11,
+   "clean": 14,
+   "clean+recruit_500": 49
+  },
+  "foreign_bp_of_lost_best_bins": {
+   "other_genome 5k+": 54981087,
+   "other_genome <5k": 43766464,
+   "chimeric <5k": 2469876,
+   "chimeric 5k+": 1030977,
+   "unaligned <5k": 786027,
+   "ambiguous <5k": 608148,
+   "unaligned 5k+": 199243,
+   "ambiguous_shared <5k": 149537,
+   "ambiguous_shared 5k+": 96763,
+   "ambiguous 5k+": 78869
+  },
+  "lost_share_median": 0.246,
+  "lost_purity_median": 0.297,
+  "lost_unbinned_500_share_median": 0.5619999999999999
+ },
+ "semibin2": {
+  "real_genomes": 117,
+  "real_nc": 41,
+  "lost": 76,
+  "lost_kinds": {
+   "pure, incomplete": 48,
+   "impure and incomplete": 24,
+   "complete, impure": 4
+  },
+  "lost_ceilings_added": {
+   "no_chimeric_5k": 2,
+   "no_chimeric": 2,
+   "shared_ambiguous_ok": 0,
+   "no_other_genomes": 2,
+   "clean": 4,
+   "clean+recruit_500": 58
+  },
+  "foreign_bp_of_lost_best_bins": {
+   "other_genome <5k": 1605218,
+   "other_genome 5k+": 1273328,
+   "chimeric 5k+": 837986,
+   "chimeric <5k": 712123,
+   "unaligned 5k+": 236024,
+   "unaligned <5k": 221595,
+   "ambiguous_shared 5k+": 82192,
+   "ambiguous 5k+": 78869,
+   "ambiguous <5k": 77406,
+   "ambiguous_shared <5k": 11974
+  },
+  "lost_share_median": 0.401,
+  "lost_purity_median": 0.969,
+  "lost_unbinned_500_share_median": 0.4815
+ }
+}

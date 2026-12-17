@@ -1,0 +1,203 @@
+{
+ "site": "cami2-oral-megahit",
+ "min_bin_bp": 200000,
+ "arms": {
+  "a8": {
+   "real_eligible_genomes": 117,
+   "real_nc_genomes": 66,
+   "real_ceilings_nc_genomes": {
+    "recruit_1k": 68,
+    "recruit_500": 75,
+    "recruit_all": 77,
+    "merge": 66,
+    "clean": 80,
+    "merge+recruit_500+clean": 106
+   },
+   "contaminated_copies_impurity_unlabelled_median": 0.405,
+   "contaminated_copies_purity_median": 0.833,
+   "genomes_with_a_copy": 405,
+   "copies": 862,
+   "nc_genomes": 73,
+   "nc_copies": 192,
+   "genome_classes": {
+    "nc": 73,
+    "contaminated": 31,
+    "split": 0,
+    "partial": 301
+   },
+   "copy_classes": {
+    "nc": 192,
+    "contaminated": 88,
+    "split": 0,
+    "partial": 582
+   },
+   "mean_unbinned_share_by_class (<500, 500-999, >=1k)": {
+    "nc": [
+     0.012,
+     0.01,
+     0.007
+    ],
+    "contaminated": [
+     0.019,
+     0.017,
+     0.013
+    ],
+    "split": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "partial": [
+     0.26,
+     0.265,
+     0.174
+    ]
+   },
+   "ceilings_nc_genomes": {
+    "recruit_1k": 76,
+    "recruit_500": 92,
+    "recruit_all": 179,
+    "merge": 73,
+    "clean": 104,
+    "merge+recruit_500+clean": 191
+   },
+   "near_misses_partial_share_0.7_0.9": 50
+  },
+  "d043": {
+   "real_eligible_genomes": 117,
+   "real_nc_genomes": 59,
+   "real_ceilings_nc_genomes": {
+    "recruit_1k": 61,
+    "recruit_500": 68,
+    "recruit_all": 70,
+    "merge": 59,
+    "clean": 73,
+    "merge+recruit_500+clean": 108
+   },
+   "contaminated_copies_impurity_unlabelled_median": 0.429,
+   "contaminated_copies_purity_median": 0.83,
+   "genomes_with_a_copy": 405,
+   "copies": 862,
+   "nc_genomes": 60,
+   "nc_copies": 117,
+   "genome_classes": {
+    "nc": 60,
+    "contaminated": 32,
+    "split": 0,
+    "partial": 313
+   },
+   "copy_classes": {
+    "nc": 117,
+    "contaminated": 74,
+    "split": 0,
+    "partial": 671
+   },
+   "mean_unbinned_share_by_class (<500, 500-999, >=1k)": {
+    "nc": [
+     0.013,
+     0.009,
+     0.008
+    ],
+    "contaminated": [
+     0.019,
+     0.015,
+     0.013
+    ],
+    "split": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "partial": [
+     0.291,
+     0.303,
+     0.209
+    ]
+   },
+   "ceilings_nc_genomes": {
+    "recruit_1k": 62,
+    "recruit_500": 77,
+    "recruit_all": 213,
+    "merge": 60,
+    "clean": 92,
+    "merge+recruit_500+clean": 181
+   },
+   "near_misses_partial_share_0.7_0.9": 37
+  },
+  "semibin2": {
+   "real_eligible_genomes": 117,
+   "real_nc_genomes": 41,
+   "real_ceilings_nc_genomes": {
+    "recruit_1k": 54,
+    "recruit_500": 92,
+    "recruit_all": 104,
+    "merge": 43,
+    "clean": 45,
+    "merge+recruit_500+clean": 101
+   },
+   "contaminated_copies_impurity_unlabelled_median": 0.446,
+   "contaminated_copies_purity_median": 0.81,
+   "genomes_with_a_copy": 405,
+   "copies": 862,
+   "nc_genomes": 41,
+   "nc_copies": 76,
+   "genome_classes": {
+    "nc": 41,
+    "contaminated": 17,
+    "split": 2,
+    "partial": 345
+   },
+   "copy_classes": {
+    "nc": 76,
+    "contaminated": 41,
+    "split": 6,
+    "partial": 739
+   },
+   "mean_unbinned_share_by_class (<500, 500-999, >=1k)": {
+    "nc": [
+     0.008,
+     0.006,
+     0.013
+    ],
+    "contaminated": [
+     0.012,
+     0.008,
+     0.016
+    ],
+    "split": [
+     0.008,
+     0.012,
+     0.057
+    ],
+    "partial": [
+     0.252,
+     0.285,
+     0.204
+    ]
+   },
+   "ceilings_nc_genomes": {
+    "recruit_1k": 55,
+    "recruit_500": 95,
+    "recruit_all": 268,
+    "merge": 43,
+    "clean": 58,
+    "merge+recruit_500+clean": 144
+   },
+   "near_misses_partial_share_0.7_0.9": 30
+  }
+ },
+ "pairs": {
+  "a8|d043": {
+   "only_a8": 13,
+   "only_d043": 0
+  },
+  "a8|semibin2": {
+   "only_a8": 33,
+   "only_semibin2": 1
+  },
+  "d043|semibin2": {
+   "only_d043": 20,
+   "only_semibin2": 1
+  }
+ }
+}

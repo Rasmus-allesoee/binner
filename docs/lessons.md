@@ -823,6 +823,25 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   that an oracle has room. They cost under $1 and decided whether to finish the
   other 16 assemblies.
 
+## Where real assemblies lose genomes (E067, 2026-12-17)
+
+- **On a real assembly the lost genomes sit in bins that are both mixed and incomplete.**
+  Cleaning alone recovers 14 of Oral's 51 lost real genomes, completing alone 9, both 40.
+  Merging split bins recovers none. Measure mechanisms in combination before dismissing one.
+- **The mixing is mostly other species, not strains.** 25 of 49 partners are another genus,
+  15 the same genus, 9 the same species: unlike the gold standard (E059). Chimeric contigs
+  add little (2.8 of 72 Mbp foreign).
+- **Real assemblies hide mixing from markers.** Copies that are 90% assembled score 52–72%
+  marker completeness, so a merged genome adds markers without duplicating them; v0's
+  estimate flags 3 of 21 mixed bins. Selection by markers can prefer the merged version.
+- **Graph neighbours inside one sample are not the same genome often enough** (66–84% of
+  exact end overlaps), so propagating bins along them adds mostly wrong bp.
+- **A self-supervised contrastive encoder does not beat v0's features on real contigs either**
+  (kNN same-genome share 0.882 against 0.899). With E059, two designs and two contig regimes
+  agree: a representation learned from TNF and depth reorganises what they hold.
+- **The tolerant linker is limited by precision.** More tolerance finds more overlaps but
+  fewer clean pieces; better link decisions, not more links, are the lever.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

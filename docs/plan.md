@@ -457,6 +457,17 @@ first:**
     - *Real-assembly sites join the decision suite* as a second tier
       (`cami2-oral-megahit` to design on, `cami2-marine-megahit` the holdout).
 
+11. **Where real assemblies lose genomes (E067, D047: done).** On Oral's real assembly the
+    default keeps 66 of 117 real genomes. The losses are bins mixed with other genomes and
+    incomplete; chimeras, selection, graph propagation and a self-supervised encoder are
+    measured and dropped. The next upgrade is chosen from the measured headroom.
+12. **A learned linker (E068, next).** Score each cross-sample overlap from its edit pattern,
+    contig ends, depth profiles and composition instead of a divergence threshold. Oracle
+    first: a classifier fitted on truth labels must bring clean reachable genomes on Oral's
+    real assembly from 115 towards the oracle's 143 before truth-free labels are built.
+    Then: cleaning and completing mixed bins (+40 real as a ceiling), and a real cohort with
+    CheckM2.
+
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
 promoted by AGENTS.md's rule. M3 ends with a milestone run on the test

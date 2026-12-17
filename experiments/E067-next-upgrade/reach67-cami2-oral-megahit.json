@@ -1,0 +1,105 @@
+{
+ "none": {
+  "copies": 205,
+  "genomes": 99,
+  "copies_total": 862
+ },
+ "arms": {
+  "8.0": {
+   "eps": 0.07906558849955077,
+   "seconds": 916.4,
+   "stats": {
+    "contigs": 1247322,
+    "eps": 0.07906558849955077,
+    "overlaps": 9896831,
+    "overlaps_with_edits": 8795175,
+    "ambiguous_ends": 624743,
+    "links": 1590581,
+    "containments": 1033870,
+    "layout_conflicts": 180492,
+    "pieces": 655344,
+    "pieces_of_several_contigs": 65348
+   },
+   "pieces_of_several_contigs": 65348,
+   "labelled_bp_in_them": 902816020,
+   "purity": 0.7961,
+   "bp_share_in_impure": 0.5237,
+   "largest_piece_genomes": 64,
+   "longest_piece_bp": 828390,
+   "raw": {
+    "copies": 379,
+    "genomes": 147,
+    "copies_total": 862
+   },
+   "clean": {
+    "copies": 305,
+    "genomes": 115,
+    "copies_total": 862
+   }
+  },
+  "12.0": {
+   "eps": 0.11859838274932616,
+   "seconds": 1364.5,
+   "stats": {
+    "contigs": 1247322,
+    "eps": 0.11859838274932616,
+    "overlaps": 12336244,
+    "overlaps_with_edits": 11234627,
+    "ambiguous_ends": 593641,
+    "links": 1978876,
+    "containments": 1264189,
+    "layout_conflicts": 289418,
+    "pieces": 597849,
+    "pieces_of_several_contigs": 60155
+   },
+   "pieces_of_several_contigs": 60155,
+   "labelled_bp_in_them": 935586227,
+   "purity": 0.757,
+   "bp_share_in_impure": 0.5671,
+   "largest_piece_genomes": 90,
+   "longest_piece_bp": 828390,
+   "raw": {
+    "copies": 398,
+    "genomes": 155,
+    "copies_total": 862
+   },
+   "clean": {
+    "copies": 302,
+    "genomes": 112,
+    "copies_total": 862
+   }
+  },
+  "16.0": {
+   "eps": 0.15813117699910154,
+   "seconds": 1713.5,
+   "stats": {
+    "contigs": 1247322,
+    "eps": 0.15813117699910154,
+    "overlaps": 14469117,
+    "overlaps_with_edits": 13367508,
+    "ambiguous_ends": 569064,
+    "links": 2232796,
+    "containments": 1416758,
+    "layout_conflicts": 380406,
+    "pieces": 559567,
+    "pieces_of_several_contigs": 56096
+   },
+   "pieces_of_several_contigs": 56096,
+   "labelled_bp_in_them": 957974082,
+   "purity": 0.7136,
+   "bp_share_in_impure": 0.5997,
+   "largest_piece_genomes": 157,
+   "longest_piece_bp": 918645,
+   "raw": {
+    "copies": 417,
+    "genomes": 164,
+    "copies_total": 862
+   },
+   "clean": {
+    "copies": 299,
+    "genomes": 111,
+    "copies_total": 862
+   }
+  }
+ }
+}
