@@ -182,7 +182,34 @@ copy holding ≥ 90% of the genome (gains66).
 - The oracle candidate runs took 20–21 minutes each on a c3d-standard-16 Spot VM, like the
   default (25 minutes).
 
-(real-label results pending)
+### Real labels: Metabuli 1.2.0 + GTDB R226 on Oral's real assembly (`labels69-*.json`)
+
+Every contig ≥ 500 bp (675,581 contigs, 1.18 Gbp) in about an hour on a c3d-highmem-16 Spot
+VM (job `20261217t204402z-e069-metabuli4`; three earlier attempts were reclaimed by Google).
+
+| Rank | bp labelled | Consistent (majority-mapped) | Genome copies split (< 90% one label) |
+| --- | ---: | ---: | ---: |
+| Genus | 98.2% | 98.3% | 30 of 861 |
+| Species | 92.0% | 97.8% | **292 of 829** |
+
+- **Reference overlap:** Metabuli's species score over species-labelled bp is 0.90 (median;
+  quartiles 0.81 and 0.96): the CAMI II genomes are in GTDB or close to it. Real samples with
+  novel genomes get fewer and less certain labels.
+- **Species labels divide strain-rich species:** *C. jejuni* (26 copies split), *S. suis*
+  (24), *N. meningitidis* (24), *S. agalactiae*, *S. pneumoniae* (20 each): GTDB splits these
+  NCBI species, and Metabuli spreads one genome's contigs over the GTDB species. Genus labels
+  rarely do.
+
+| Arm (real labels, offline split on the from-scratch default) | Run | NC | Real NC | MQ | Q | Purity | Won / lost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Default | `20261217T175137Z-4ff6a9` | 73 | 67 | 107 | 89.3 | 0.848 | |
+| Split by species | `20261217T220209Z-5bd83f` | 71 | 66 | 111 | 93.0 | 0.868 | 5 / 7 |
+| **Split by genus** | `20261217T220219Z-d065af` | **80** | **74** | 112 | 94.8 | 0.855 | 7 / 0 |
+
+- **The genus split keeps all of its oracle gain** (79 with perfect labels): genus labels are
+  as good as perfect for this use. The species split loses genomes the labels divide.
+
+(candidates with real labels pending)
 
 ## Verdict and next
 

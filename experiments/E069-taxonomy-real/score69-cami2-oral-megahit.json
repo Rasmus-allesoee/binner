@@ -355,6 +355,62 @@
    "lost_nc": 1,
    "won_real": 11,
    "lost_real": 1
+  },
+  "E069-default+mb-species-split": {
+   "nc": 71,
+   "nc_2kb": 76,
+   "mq": 111,
+   "purity": 0.8678,
+   "assigned": 0.6042,
+   "nc_real": 66,
+   "nc_seq": 70,
+   "nc_pooled": 67,
+   "nc_copies": 187,
+   "quality_sum": 92.996,
+   "grid": {
+    "comp90_cont05": 71,
+    "comp90_cont10": 77,
+    "comp70_cont05": 89,
+    "comp70_cont10": 99,
+    "comp50_cont05": 102,
+    "comp50_cont10": 111
+   },
+   "bins": 478,
+   "quality_sum_2kb": 86.209,
+   "mq_2kb": 100,
+   "vs": "E069-default",
+   "won_nc": 5,
+   "lost_nc": 7,
+   "won_real": 6,
+   "lost_real": 7
+  },
+  "E069-default+mb-genus-split": {
+   "nc": 80,
+   "nc_2kb": 84,
+   "mq": 112,
+   "purity": 0.8551,
+   "assigned": 0.6239,
+   "nc_real": 74,
+   "nc_seq": 78,
+   "nc_pooled": 75,
+   "nc_copies": 204,
+   "quality_sum": 94.822,
+   "grid": {
+    "comp90_cont05": 80,
+    "comp90_cont10": 82,
+    "comp70_cont05": 91,
+    "comp70_cont10": 99,
+    "comp50_cont05": 103,
+    "comp50_cont10": 112
+   },
+   "bins": 457,
+   "quality_sum_2kb": 88.778,
+   "mq_2kb": 98,
+   "vs": "E069-default",
+   "won_nc": 7,
+   "lost_nc": 0,
+   "won_real": 7,
+   "lost_real": 0
   }
  }
 }
