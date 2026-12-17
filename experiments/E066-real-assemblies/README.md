@@ -1,6 +1,6 @@
 # E066 — The virtual co-assembly on real assemblies
 
-Status: results in, write-up pending (2026-12-16) · Verdict: keep (rule met; D046 to write)
+Status: done (2026-12-17) · Verdict: **keep** (D046)
 Branch: `exp/E066-real-assemblies` · Datasets: new `cami2-oral-megahit` (design) and
 `cami2-marine-megahit` (holdout); the gold-standard suite (`cami2-gastrointestinal`,
 `cami2-oral`, `cami2-marine`) as a regression check
@@ -558,3 +558,58 @@ peak, about 10 GB steady per training).
 - Reclustering split no bin here: every pre-reclustering bin maps to one final bin,
   and the final file adds only small bins the evaluator's floor drops, so both rows
   score the same.
+
+## Verdict: keep (D046, 2026-12-17)
+
+The calibrated tolerant linker (A = 8, own-sample contigs only voting, links across
+samples only) against exact linking, condition by condition:
+
+| Condition (written 2026-12-15) | Result | |
+| --- | --- | --- |
+| ≥ +10 NC on the two real sites together | Oral 60 → 73 (+13), marine 55 → 88 (+33): **+46** | met |
+| No real site loses more than 2 | won 13 / lost 0 (Oral), 33 / 0 (marine) | met |
+| Purity falls by at most 0.01 | Oral 0.8354 → 0.8484, marine 0.9046 → 0.9048 | met |
+| Real NC does not fall | Oral 59 → 66, marine 55 → 77 | met |
+| Gold-standard suite ≥ 739, no site −2, purity −0.005 at most | calibration 0 on every site, so the bins are D045's: **742** | met by construction |
+| Marine's tolerant pass ≤ 1.5 × the exact pass's time | 3,250 s against exact unfinished after 16,025 s (Oral, same machine: 1,057 s against 2,776 s) | met |
+
+Marine's exact arm did not finish; D043 stands in for it (on Oral exact = D043 genome
+for genome; on marine the diagnosis gives exact 3 reachable genomes more than none).
+Even if exact had won all three, the tolerant linker would lead by 30.
+
+**D045 on real assemblies (the reported rule):** exact linking gains 0 NC on Oral's real
+assembly and reaches 4 and 7 more genome copies than none on the two sites. D045's +147
+on the suite is a property of error-free gold-standard contigs.
+
+**Beside the rule:**
+- *SemiBin2 on Oral's real assembly:* 41 NC against v0's 73 (D043 alone 60). The lead
+  over SemiBin2 grows on real contigs: +78% against +56% on the gold standard.
+- *Runtime on Oral's real assembly, depth precomputed:* v0 (D043) about 15 minutes
+  (909 s; Leiden 427 s) plus the tolerant pass 18 minutes (1,057 s), on
+  c2d-standard-16, against SemiBin2's 4.1 hours (14,817 s) on c3d-standard-16. On
+  marine v0 takes about 67 minutes plus the pass 54 minutes.
+- *Assembly bounds everything.* Under no linking only 205 of Oral's 862 genome copies
+  (99 genomes) and 287 of marine's 2,106 (77) are reachable from contigs of at least
+  1 kb; oracle linking would make 499 and 1,218 reachable (143 and 153 genomes).
+
+**Limits.**
+- A = 8 is the edge of the grid; a larger A might gain more on Oral.
+- Marine is a holdout for the binning result, not for the linker's design: its truth
+  shaped the diagnosis and the grid's upper end.
+- CAMI II's reads are noisier than modern Illumina data (3.2% of bases wrong). The
+  tolerance is calibrated per run, so cleaner data get a smaller one; if 10% or more
+  of cross-sample containments are exact, it falls back to exact linking, which is safe
+  but may forgo gains where low-coverage contigs still carry errors. Untested.
+- Truth on real assemblies comes from aligning contigs to the gold standard: 12–13% of
+  Oral's bp and 9% of marine's are chimeric, ambiguous or unaligned and count against
+  purity.
+- Dropped from the plan, with reasons above: SemiBin2 on marine and a real
+  co-assembly.
+
+**Cost:** about $11 of Spot time against the $12 cap (the owner left the cap to Claude
+on 2026-12-16): assemblies and labels about $8.6, of which about $0.8 was lost to
+reclaims and the move to T2D; arms, calibration and SemiBin2 about $2.4.
+
+**Next.** The real-assembly tier joins the decision suite (D046). The next upgrade is
+chosen in docs/plan.md's M3 target 11, from a loss diagnosis on Oral's real assembly
+under the new default.

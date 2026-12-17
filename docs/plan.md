@@ -440,16 +440,22 @@ first:**
      default.
    - *Measured and dropped:* v0's graph from 500 bp (+3 on GI, −5 on Oral, at
      three to four times the graph time).
-10. **The virtual co-assembly on real assemblies (E066, next).**
-    - *Why:* gold-standard contigs have no errors. In simulation, one wrong
-      base per 10 kb cuts linked pieces from 316 kb to 8 kb, and one per kb
-      to about 1 kb. Marine's +136 is an upper estimate until real
-      assemblies confirm it.
-    - *How:* assemble marine's and one human site's mirrored reads per
-      sample with MEGAHIT, label the contigs against the gold standard, and
-      compare no linking, exact linking, error-tolerant linking, SemiBin2 and
-      a real co-assembly.
-    - *Then:* a real cohort with CheckM2.
+10. **The virtual co-assembly on real assemblies (E066, D046: keep).**
+    - *Why:* gold-standard contigs have no errors, and in simulation one wrong
+      base per 10 kb cut linked pieces from 316 kb to 8 kb.
+    - *Diagnosed first:* MEGAHIT per sample on Oral's and marine's reads gives
+      contigs with about 1% errors at low coverage (CAMI II's reads carry 3.2%).
+      Two contigs of one genome from two samples differ at about 2%,
+      independently. Exact linking reaches almost nothing; an oracle that
+      trusts every same-genome overlap would make 143 and 153 genomes reachable
+      against 99 and 77 without linking.
+    - *Result:* a calibrated error-tolerant linker (ε = 8 × the run's 10th
+      percentile of cross-sample containment divergence) gives Oral's real
+      assembly 73 NC against 60 and marine's 88 against 55, none lost, purity
+      equal or up. The gold-standard suite stays at 742 (ε is 0 there).
+      SemiBin2 gets 41 on Oral's real assembly. It is the default.
+    - *Real-assembly sites join the decision suite* as a second tier
+      (`cami2-oral-megahit` to design on, `cami2-marine-megahit` the holdout).
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
