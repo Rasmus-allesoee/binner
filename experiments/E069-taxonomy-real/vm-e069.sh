@@ -14,6 +14,9 @@
 #                        per dataset, to binner/datasets/DS/taxonomy/: metabuli-DB-
 #                        classifications.tsv.gz, metabuli-DB-report.tsv and the taxa file
 #                        metabuli-DB-taxa.tsv.gz (`binner taxa --metabuli`).
+#   embed:DATASET:SAMPLES(S6,..):NAME   DNABERT-S embeddings (dnabert69.py, the model from
+#                        binner/models/dnabert-s/) of the samples' contigs >= 1 kb, at most two
+#                        2-kb windows each -> binner/runs/E069/embed/NAME.npz
 # No truth is read except by the harness's scoring. Logs to binner/runs/E069/jobs/JOB/.
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e069.sh BUDGET_MIN STEP [STEP ...]}"; shift
@@ -161,6 +164,21 @@ EOF
   rm -rf "$D/db-$db"
 }
 
+embed() {  # dataset, samples, name
+  local ds=$1 samples=$2 name=$3 dest="$OUT/embed/$3.npz" m="$D/model"
+  if exists "$dest"; then echo "[$(stamp)] embed $name: in the bucket"; return 0; fi
+  pixi install --frozen -e ml > /dev/null || return 1
+  dataset "$ds" contigs.fna.gz || return 1
+  mkdir -p "$m"
+  gcloud storage cp "$B/binner/models/dnabert-s/*" "$m/" > /dev/null 2>&1 || return 1
+  sha256sum "$m/pytorch_model.bin"
+  timeout "$(( $(left) - 5 ))m" pixi run -e ml python -I experiments/E069-taxonomy-real/dnabert69.py "$m" \
+    "$D/$ds/contigs.fna.gz" "$W/$name.npz" --samples "$samples" --window 2000 --max-windows 2 \
+    --threads "$T" --chunk 2000 > "$D/logs/embed-$name.log" 2>&1 || { tail -n 20 "$D/logs/embed-$name.log"; return 1; }
+  tail -n 2 "$D/logs/embed-$name.log"
+  put "$W/$name.npz" "$dest" || return 1
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c d <<< "$step"
@@ -169,6 +187,7 @@ for step in "$@"; do
   case "$kind" in
     run) run_v0 "$a" "$b" "$c" "$d" ;;
     metabuli) metabuli "$a" "$b" ;;
+    embed) embed "$a" "$b" "$c" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
