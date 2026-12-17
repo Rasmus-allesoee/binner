@@ -211,6 +211,33 @@ VM (job `20261217t204402z-e069-metabuli4`; three earlier attempts were reclaimed
 
 (candidates with real labels pending)
 
+### The DNA-model probe: DNABERT-S on sample S6 (`probe69-cami2-oral-megahit.json`)
+
+28,414 contigs ≥ 1 kb (two 2-kb windows at most each; 45 minutes of a t2d-standard-16 Spot VM
+for the last of four attempts, three reclaimed; the chunks saved along the way carried over).
+Share of each labelled contig's 10 nearest labelled neighbours in S6 from its genome:
+
+| Space | All | 1–2.5 kb | 2.5–5 kb | ≥ 5 kb |
+| --- | ---: | ---: | ---: | ---: |
+| v0's features (TNF + depth) | **0.925** | 0.929 | 0.945 | **0.857** |
+| TNF alone | 0.648 | 0.610 | 0.709 | 0.702 |
+| Depth alone | 0.818 | 0.813 | 0.838 | 0.798 |
+| DNABERT-S alone (cosine) | 0.657 | 0.630 | 0.743 | 0.599 |
+| DNABERT-S in place of TNF | 0.922 | 0.927 | 0.943 | 0.854 |
+| v0's features + DNABERT-S | 0.928 | **0.934** | **0.946** | 0.856 |
+
+**The gate fails** (+0.003 overall against +0.02; +0.004 on 1–2.5 kb against +0.03), so the arm
+stops: no full-site embedding and no GPU job.
+- **As composition, DNABERT-S is barely better than 4-mers** where both see the whole contig
+  (+0.02 at 1–2.5 kb, +0.03 at 2.5–5 kb), and worse on long contigs, of which it sees 4 kb.
+  This is Çelikkanat et al.'s result carried over to real contigs: a pretrained species-aware
+  model and a 4-mer profile hold nearly the same composition information.
+- **Beside depth, composition matters little either way:** depth alone reaches 0.818 and
+  v0's TNF + depth 0.925; the errors left are between genomes whose depth and composition
+  both agree (E059, E067), which a better composition model does not reach.
+- Cost: 117 M parameters, about 5 contigs per second on 16 CPU cores; a whole site (1.25 M
+  contigs) would take about 70 CPU-hours or a GPU.
+
 ## Verdict and next
 
 (pending)
