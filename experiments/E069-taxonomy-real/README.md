@@ -83,6 +83,12 @@ A mechanism that raises MQ or Q without losing NC counts as a gain.
    pairs (`sep67.py`) better than TNF by AUC 0.02 with TNF + depth + DNABERT-S above TNF + depth.
    Otherwise the arm stops. Passing would need embeddings of all 1.25 M contigs, a GPU job, and
    the owner's go before it.
+   *Sizing (2026-12-17, before any embedding):* DNABERT-S runs at about 0.7 windows of 2 kb per
+   second on the Mac's CPU, so the probe embeds one sample (S6: 28,414 contigs ≥ 1 kb, at most
+   two 2-kb windows each, about 43,000 windows) on a 16-core T2D Spot VM, and `probe69.py`
+   compares spaces fixed in advance on the same contigs: the gate is `raw` + 0.02 overall (raw
+   is recomputed on S6), or + 0.03 on the 1–2.5 kb contigs, which are embedded whole (longer
+   ones only in part, so the overall share understates DNABERT-S on them).
 5. Verdict, docs, STATE; commit, push; recommend the next prompt.
 
 **Cost estimate:** Metabuli job about $5; product runs on C3D about $1–2; the DNABERT-S probe
