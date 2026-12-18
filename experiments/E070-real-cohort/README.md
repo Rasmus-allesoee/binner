@@ -201,6 +201,17 @@ so only ratios between binners can be set beside theirs.
     real cohort would show it.
   - The information is there only with labels (E067: AUC 0.976 inside bins). The one
     truth-free label source that works is taxonomy (the genus split, D049).
+- **Label refinement (Taxometer, TaxVAMB; bioRxiv 2023.11.23.568413 and 2024.10.25.620172;
+  MIT, in the VAMB repository).** Taxometer trains a 4-layer network per dataset on TNF and
+  abundance, with a hierarchical loss over the classifier's own labels, and relabels every
+  contig (10–120 CPU minutes). On CAMI II human data it does not improve Metabuli (already
+  > 94.8% right; F1 change < 0.002); on less-known communities it removes wrong labels
+  (rhizosphere, Metabuli: wrong species labels 37.6% → 15.4%). For a deleted species it always
+  kept the genus right but often named a related species. TaxVAMB bins with the refined labels:
+  +40% NC on CAMI II (reference overlap) and +25% over SemiBin2 on real long-read human gut.
+  For our taxonomy mode, refinement could make a novel genome's scattered genus labels coherent
+  (the split's failure mode, E069) and species labels usable for candidates (perfect species
+  labels reach 86 on Oral's real assembly against the split's 80).
 - **Circularity:** a binner that selects by CheckM2 looks better when CheckM2 scores it. Such a
   mechanism can only be judged by truth (the CAMI tiers), never by a CheckM2-scored cohort.
 - **Benchmarks:** Han et al. 2025 and Yazhini et al. 2025 rank COMEBin and SemiBin2 top;
