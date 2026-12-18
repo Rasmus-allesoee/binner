@@ -190,10 +190,17 @@ so only ratios between binners can be set beside theirs.
     belongs to a genome with its own bin in the sample; moving it home rescues 1 genome. The
     partners are unbinned genomes, so a classifier of the sample's bins (E063's recruiter run
     backwards) has nowhere to move them.
-  - The information is there only with labels (E067: AUC 0.976 inside bins). Labels that are
-    truth-free: taxonomy (the genus split, D049) or gene-content conflicts (two contigs carrying
-    the same normally single-copy gene belong to different genomes: cannot-links from a gene
-    set far larger than the markers, seeding a supervised in-bin split).
+  - *gene-content conflicts* (`ko70.py`): CheckM2's KO annotation (pyrodigal, DIAMOND 2.1.11
+    with CheckM2's settings; 288,589 of 777,944 proteins hit) of the 75 mixed bins and the 196
+    NC bins; 482 KOs are single-copy in the NC bins (present in ≥ 30%, once in ≥ 90%). In the
+    mixed bins, contigs sharing such a KO touch only 15% of the foreign bp (7.3 of 48.2 Mbp),
+    and as much of the bins' own bp (15.0 Mbp); 542 of 1,036 conflicts join two contigs of the
+    same genome. Likely cause: MEGAHIT keeps both paths of a bubble, so a single-copy gene
+    appears twice in one genome (also why markers misjudge real assemblies). CAMI II's 3.2%
+    read errors may inflate those bubbles; a CheckM2-NC bin's duplicated single-copy KOs on the
+    real cohort would show it.
+  - The information is there only with labels (E067: AUC 0.976 inside bins). The one
+    truth-free label source that works is taxonomy (the genus split, D049).
 - **Circularity:** a binner that selects by CheckM2 looks better when CheckM2 scores it. Such a
   mechanism can only be judged by truth (the CAMI tiers), never by a CheckM2-scored cohort.
 - **Benchmarks:** Han et al. 2025 and Yazhini et al. 2025 rank COMEBin and SemiBin2 top;
