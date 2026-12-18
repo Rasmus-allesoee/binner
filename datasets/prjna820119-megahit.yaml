@@ -1,0 +1,25 @@
+id: prjna820119-megahit
+title: Human gut, 30 healthy volunteers (PRJNA820119; Han et al. 2025's Human gut II), per-sample MEGAHIT assemblies of a subset, no truth
+role: dev
+status: planned
+kind: real
+source:
+  bioproject: PRJNA820119
+  paper: Chen et al. 2022 (the cohort); Han et al. 2025, Nat Commun 16:2865 (the benchmark, Supplementary Table 5)
+  reads: https://www.ebi.ac.uk/ena/browser/view/PRJNA820119 (Illumina NovaSeq 6000 paired-end runs)
+  prepared_by: experiments/E070-real-cohort/vm-e070.sh
+history: >
+  New in E070 (2026-12): the first real cohort, scored with CheckM2 (no truth). Samples are the
+  first k of a seeded permutation of Han et al.'s 30 (E070's note).
+files:
+  contigs: contigs.fna.gz
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+  split_depth: split_depth
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  split_separator: C
+notes: >
+  Scored by CheckM2 (binbench.checkm2): NC bins (> 90% complete, < 5% contaminated) summed over
+  samples, as Han et al. count them. Not comparable with truth-scored NC.

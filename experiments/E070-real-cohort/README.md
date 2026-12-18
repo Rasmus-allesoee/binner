@@ -1,0 +1,141 @@
+# E070 — A real human-gut cohort scored with CheckM2
+
+Status: running (2026-12-18)
+Branch: `exp/E070-real-cohort` · Dataset: `prjna820119-megahit` (new dev card, real reads, no
+truth)
+
+## Question
+
+Every decision so far rests on CAMI II's simulated reads. They differ from their genomes at 3.2%
+of bases (E066), and CAMI II's genomes are in GTDB or close to it (median species score 0.90,
+E069). On real reads from a modern sequencer we do not know:
+
+1. **How far the default's lead over SemiBin2 holds.** On CAMI II it is 742 against 431 NC on the
+   gold standard and 73 against 41 on Oral's real assembly (D046).
+2. **What the genus split costs on novel genomes.** D049 kept it as the opt-in mode
+   (`configs/taxonomy.yaml`). On marine's real assembly its only losses were nearly pure bins of
+   genomes without a close reference, whose contigs scattered over 9–38 genera. Real samples
+   hold more such genomes.
+
+Two diagnostics ride along, because a real cohort is where they can be seen:
+
+3. **Does the pooled pass (D045–D046) help across individuals?** In CAMI II every sample holds
+   the same strains. In a cross-sectional cohort each person carries their own strains, which
+   the tolerant linker could merge.
+4. **Where do the default's bins fall short of NC?** Without truth, CheckM2's
+   completeness–contamination grid shows whether near misses are contaminated (cleaning) or
+   incomplete (completing). That points at the next upgrade.
+
+## Data
+
+- **Cohort:** Han et al. 2025 (Nat Commun 16:2865)'s Human gut II: stool of 30 healthy
+  volunteers (Chen et al. 2022, BioProject PRJNA820119), Illumina NovaSeq 6000 paired-end,
+  collected 2019-11. The paper's 30 runs are SRR18491179 … SRR18490967 (its Supplementary Table 5;
+  samples CD1–CD30, 5.9–11.7 Gbp each, 120 GB of fastq in all).
+- **Han et al.'s assemblies are not shared** (their Zenodo record 14535874 holds bins and CheckM2
+  tables only), so their bins cannot be scored on our contigs. We assemble the samples ourselves
+  and run every binner on the same contigs. Their numbers are quoted below as published context
+  only.
+- **Subset, chosen before any run:** the first k of a seeded permutation of the paper's 30
+  (`numpy.random.default_rng(70).permutation(30)` over Supplementary Table 5's order):
+  CD7, CD3, CD20, CD25, CD9, CD30, CD24, CD10, CD26, CD5, … Samples are named D<n> after CD<n>
+  (contig ids `D7C123`, separator `C`). The first two time the pipeline; then k = 8, or k = 6 if
+  eight would not fit the budget.
+- **Protocol** (Han et al.'s, Methods): fastp `-q 20 --length_required 100
+  --low_complexity_filter` (with adapter detection for pairs), MEGAHIT 1.2.9 per sample with
+  default settings. Differences, all applied equally to every arm:
+  - fastp 1.x, not 0.23.4;
+  - no host-read removal (it needs an hg38 index, not in this approval; human reads in stool
+    are a small share and barely assemble);
+  - the dataset keeps every MEGAHIT contig, as the CAMI real-assembly cards do; each binner
+    applies its own length rule (ours reads from 500 bp, SemiBin2 1,000 or 2,500 bp; Han et al.
+    gave every binner contigs ≥ 1 kb);
+  - depth is D039's `sam` route (strobealign), not Bowtie2; SemiBin2 gets its documented
+    split-contig depth (E047).
+
+## Arms
+
+| Arm | What | Cost |
+| --- | --- | --- |
+| A. Default | `configs/default.yaml` (D046), product run | binner run |
+| B. Taxonomy mode | `configs/taxonomy.yaml` (D049): the product's genus split on A's bins, with Metabuli 1.2.0 + GTDB R226 labels | Metabuli on the VM |
+| C. No pooled pass | `configs/e063.yaml` (D043): the default without the pooled pass (diagnostic) | binner run |
+| D. SemiBin2 | its multi-sample workflow (generate_sequence_features_multi, train_self and bin_short per sample), as E066 ran it | about 2 h |
+
+COMEBin is left out. This approval covers CPU time only, and on CPU COMEBin did not finish within
+two weeks on Han et al.'s short-read sludge data (their Supplementary Table 6; 670 minutes per
+sample on a GPU). MetaBAT2 is left out too: the harness gives it the card's depth table, whose
+per-assembly EM columns it would read as samples, and its own depth would need another mapping
+pass.
+
+## Measures (written before any scoring run)
+
+Scored by CheckM2 1.1.0 (the current release; Han et al. used 1.0.2, whose package pins Python
+3.8) with its own database, the same version and database for every arm. `binbench` gains a
+CheckM2 scorer for cards without truth. Bins under 200 kb are not scored (they count as neither
+NC nor MQ; no genome under 222 kb can be 90% complete in them).
+
+- **NC bins** (completeness > 90%, contamination < 5%), summed over samples: the headline, as in
+  Han et al. A genome found in two samples counts twice.
+- **MQ bins** (> 50%, < 10%).
+- **Q:** over MQ bins, completeness − 5 × contamination (as fractions), summed. Only MQ bins
+  count, so splitting a genome into fragments cannot raise it.
+- **The grid:** completeness (> 90, 70–90, 50–70) × contamination (< 5, 5–10, ≥ 10).
+- **Distinct species:** the NC bins of all arms together, clustered at 95% ANI (skani 0.4.0,
+  greedy by quality); each arm counts the clusters it reaches.
+- Bins, bp in scored bins, share of the assembly binned, wall time and peak memory.
+- For the split: per changed bin, its CheckM2 before and after, and its labels' novelty (share of
+  bp labelled at genus and species, Metabuli's scores, genera holding ≥ 5% of the labelled bp).
+
+## Rule (written before any scoring run)
+
+**Q1, the lead over SemiBin2** (A against D, NC bins):
+- *holds* if A ≥ 1.20 × D. For scale, COMEBin's lead over SemiBin2 in Han et al.'s Human gut II
+  is 1.21 (1,187 against 977), and ours on Oral's real assembly 1.78.
+- *narrows* if 1.00 ≤ A/D < 1.20;
+- *is lost* if A < D.
+
+If SemiBin2 gets fewer than 12 NC bins per sample (half of Han et al.'s single-sample SemiBin2,
+741 over 30 samples), our SemiBin2 run is suspect and is checked before Q1 is read.
+What follows: *holds*: the next upgrade targets the default, chosen from Q4 and E067. *Narrows*:
+the next experiment starts with the genomes SemiBin2 gets and we miss. *Lost*: the next
+experiment diagnoses why before any new mechanism.
+
+**Q2, the genus split** (B against A):
+- *keep* (D049 stands) if NC_B ≥ NC_A and Q_B ≥ Q_A.
+- Otherwise, look at the NC bins of A that the split costs (no part of them NC after it):
+  - *modify* if most of them are novel-genome scatter: no foreign genus holds 5% of the bin's
+    labelled bp. The mode stays opt-in with this caveat, and a label-coherence guard is its next
+    step.
+  - *drop* if most of them are not scatter. The split then removes real parts of genomes on real
+    data: `configs/taxonomy.yaml` loses the split (D049 revised).
+
+**Q3, the pooled pass** (A against C): no decision from one cohort. If C has at least as many NC
+bins as A, the pass's value on real cohorts becomes the next experiment's first question. The
+run's calibrated tolerance is reported (CAMI II's reads gave 0.7–1.0%; modern reads should give
+less).
+
+**Q4, near misses** (A and D): contaminated near misses (completeness > 90, contamination 5–10)
+against incomplete ones (completeness 70–90, contamination < 5). The larger class names the next
+default upgrade (cleaning or completing; E067's 40 real genomes need both).
+
+## Budget
+
+Approved: up to $10 of C3D Spot time (c3d-highmem-16, about $0.235 an hour), plus the cohort's
+reads, the CheckM2 database and GTDB R226 (on a temporary job disk). Estimate for eight samples:
+assembly about 10 hours, depth and split depth 3–4, the binners 4–5, Metabuli 3 with its
+780 GB disk, CheckM2 1–2: about $6–7. The two-sample timing decides between eight and six
+samples.
+
+## Published context (not comparable)
+
+Han et al.'s Human gut II, short reads, multi-sample binning of 30 samples, NC bins (their
+Supplementary Fig. 2k, CheckM2 1.0.2, their assemblies, contigs ≥ 1 kb, Bowtie2):
+COMEBin 1,187, Binny 1,119, MetaBinner 988, SemiBin2 977, VAMB 959, CLMB 885, MetaDecoder 872,
+MaxBin 2 840, MetaBAT2 703. Multi-sample binning gave 82% more NC bins than single-sample
+binning (median 968 against 531). Our counts come from 8 (or 6) samples on our own assemblies,
+so only ratios between binners can be set beside theirs.
+
+## Results
+
+(pending)

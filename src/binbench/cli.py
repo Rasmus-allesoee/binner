@@ -21,6 +21,9 @@ Every scored run covers the dataset's headline universe (`min_contig_bp`) and,
 when the card sets `secondary_min_contig_bp` (normally 2000), that floor too.
 Both summaries go into one run record (`metrics`, `metrics_secondary`), and the
 full reports to `runs/<run id>/metrics.json` and `metrics_secondary.json`.
+
+A card without a truth file (a real cohort, E070) is scored by CheckM2 instead
+(`binbench.checkm2`; its database from `$CHECKM2DB`), with no secondary universe.
 """
 
 from __future__ import annotations
@@ -50,14 +53,31 @@ def _dataset(registry: dict[str, Dataset], dataset_id: str) -> Dataset:
 
 def _score(ds: Dataset, bins_path: Path, args) -> tuple[dict, dict | None]:
     """Headline and secondary reports; command-line options override the card."""
-    from binner.io import read_bins  # the harness may use product I/O; never the reverse
+    import os
 
-    sizes = ds.path("genome_sizes") if "genome_sizes" in ds.files else None
-    truth = load_truth(ds.path("truth"), genome_sizes=sizes)
+    from binner.io import read_bins  # the harness may use product I/O; never the reverse
 
     def setting(name: str, protocol_key: str, default):
         value = getattr(args, name)
         return value if value is not None else ds.protocol.get(protocol_key, default)
+
+    if "truth" not in ds.files:  # a real cohort: CheckM2, per bin (E070)
+        from binbench import checkm2
+
+        if args.min_contig_bp or args.secondary_min_contig_bp:
+            raise SystemExit(f"{ds.id} has no truth: CheckM2 scores whole bins, no contig floor")
+        report = checkm2.score(
+            ds.path("contigs"),
+            read_bins(bins_path),
+            min_bin_bp=setting("min_bin_bp", "min_bin_bp", 0),
+            split_separator=setting("split_sep", "split_separator", None),
+            cache_dir=cache_dir(),
+            threads=getattr(args, "threads", None) or os.cpu_count() or 1,
+        )
+        return report, None
+
+    sizes = ds.path("genome_sizes") if "genome_sizes" in ds.files else None
+    truth = load_truth(ds.path("truth"), genome_sizes=sizes)
 
     return evaluate_universes(
         read_bins(bins_path),
@@ -71,6 +91,10 @@ def _score(ds: Dataset, bins_path: Path, args) -> tuple[dict, dict | None]:
 
 def _summaries(reports: tuple[dict, dict | None]) -> dict:
     headline, secondary = reports
+    if headline.get("protocol", {}).get("evaluator") == "checkm2":
+        from binbench import checkm2
+
+        return {"metrics": checkm2.summary(headline), "metrics_secondary": None}
     return {
         "metrics": summary(headline),
         "metrics_secondary": summary(secondary) if secondary else None,
@@ -227,6 +251,10 @@ def _secondary_nc(record: dict) -> str:
     return str(m["nc"]) if floor == 2000 else f"{m['nc']} (≥{floor} bp)"
 
 
+def _percent(value) -> str:
+    return "" if value is None else f"{value:.1%}"
+
+
 def cmd_table(args) -> int:
     rows = [r for r in read_runs() if not args.dataset or r["dataset"] == args.dataset]
     rows = rows[-args.last :]
@@ -246,6 +274,8 @@ def cmd_table(args) -> int:
         label = r.get("label") or ""
         if r.get("reference_assisted"):  # the taxonomy mode: never v0's reference-free headline
             label += " (reference-assisted)"
+        if m.get("evaluator") == "checkm2":  # no truth: CheckM2 bins, not genomes
+            label += " (CheckM2)"
         if r.get("depth_override"):  # not the card's depth
             label += f" (depth {Path(r['depth_override']['path']).name})"
         print(
@@ -253,7 +283,7 @@ def cmd_table(args) -> int:
             f"{_secondary_nc(r)} | {'' if pairs is None else pairs} | "
             f"{m.get('nc_multi_contig', '')} | {frag} | "
             f"{m['mq']} | {m['bins_scored']} | {m['assigned_fraction']:.1%} | "
-            f"{m['bp_weighted_purity']:.1%} |"
+            f"{_percent(m['bp_weighted_purity'])} |"
         )
     return 0
 
@@ -367,6 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     p_eval.add_argument(
         "--tool-meta", help="baseline.json from `binbench baseline`, kept in the run record"
     )
+    p_eval.add_argument("--threads", type=int, help="CheckM2 threads, for cards without truth")
     scoring_options(p_eval)
     p_eval.set_defaults(func=cmd_eval)
 
