@@ -41,6 +41,11 @@ Two diagnostics ride along, because a real cohort is where they can be seen:
   CD7, CD3, CD20, CD25, CD9, CD30, CD24, CD10, CD26, CD5, … Samples are named D<n> after CD<n>
   (contig ids `D7C123`, separator `C`). The first two time the pipeline; then k = 8, or k = 6 if
   eight would not fit the budget.
+- **Download:** from NCBI's SRA mirror on AWS (`sra-pub-run-odp`), converted by `fasterq-dump`;
+  each run's bases must equal ENA's base count (`runs70.tsv`). From the VM, EBI's hosts throttle
+  this cloud address: HTTPS was refused after a first request (`net70.sh`, job
+  `20261218t143735z-e070-net`), and over FTP one file arrived with the wrong md5 and the next
+  was refused (job `20261218t144230z-e070-time`).
 - **Protocol** (Han et al.'s, Methods): fastp `-q 20 --length_required 100
   --low_complexity_filter` (with adapter detection for pairs), MEGAHIT 1.2.9 per sample with
   default settings. Differences, all applied equally to every arm:
@@ -71,7 +76,11 @@ pass.
 ## Measures (written before any scoring run)
 
 Scored by CheckM2 1.1.0 (the current release; Han et al. used 1.0.2, whose package pins Python
-3.8) with its own database, the same version and database for every arm. `binbench` gains a
+3.8) with its own database, the same version and database for every arm: Zenodo record 14897628
+(version 3, 2025-02-20; `checkm2_database.tar.gz` md5 07c10655620843b517d0df0c160d911f;
+`uniref100.KO.1.dmnd`, 2.9 GB, md5 4db58455c51ff15804b6b8e19ff99f58), kept in the bucket at
+`binner/refs/checkm2/`. `checkm2 testrun` with it matches the README's values (job
+`20261218t144230z-e070-time`). `binbench` gains a
 CheckM2 scorer for cards without truth. Bins under 200 kb are not scored (they count as neither
 NC nor MQ; no genome under 222 kb can be 90% complete in them).
 

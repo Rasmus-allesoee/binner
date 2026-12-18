@@ -5,9 +5,10 @@
 # Usage: bash vm-e070.sh BUDGET_MIN STEP [STEP ...]
 # Steps run in order; a finished step (its result in the bucket) is fetched or skipped, not
 # repeated, and a failing step does not stop the others:
-#   fetch:RUN:NAME     both mates of an ENA run over FTP (URLs and md5s from runs70.tsv, ENA's
-#                      file report; EBI's HTTPS hosts refuse this VM, job 20261218t143735z), then
-#                      fastp (-q 20 --length_required 100 --low_complexity_filter, Han et al.
+#   fetch:RUN:NAME     the run from NCBI's SRA mirror on AWS (s3 sra-pub-run-odp; EBI's hosts
+#                      throttle this VM: HTTPS refused, FTP corrupt or refused, jobs
+#                      20261218t143735z and 20261218t144230z), fasterq-dump, a check that its
+#                      bases equal ENA's base count (runs70.tsv), then fastp (-q 20 --length_required 100 --low_complexity_filter, Han et al.
 #                      2025, with --detect_adapter_for_pe) -> binner/reads/prjna820119/
 #                      NAME_1.fq.gz, NAME_2.fq.gz, NAME.fastp.json; the raw files are not kept
 #   asm:NAME           MEGAHIT 1.2.9 (default settings) on NAME's trimmed pairs; contigs renamed
@@ -29,6 +30,8 @@
 #   tsplit:BASE:CONFIG:LABEL  the product's taxonomy split (binner.taxonomy.split_bins, as
 #                      `binner run` applies it) with CONFIG on the logged run BASE's bins, then
 #                      `binbench eval` as LABEL
+#   species:L1,L2,..   species70.py: the logged runs' NC bins clustered into species with skani
+#                      -> binner/runs/E070/species.json (the first label is the reference)
 # DS is prjna820119-megahit. There is no truth: CheckM2 scores every binning.
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e070.sh BUDGET_MIN STEP [STEP ...]}"; shift
@@ -93,35 +96,42 @@ reads() {  # sample -> the trimmed pair, fetched from the bucket if needed (prin
   echo "$W/${s}_1.fq.gz $W/${s}_2.fq.gz"
 }
 
-fetch() {  # ENA run, sample name
-  local run=$1 s=$2 dest="$B/binner/reads/$SITE" t0 urls md5s i url
+fetch() {  # SRA run, sample name
+  local run=$1 s=$2 dest="$B/binner/reads/$SITE" t0 want got
   if exists "$dest/$s.fastp.json"; then echo "[$(stamp)] fetch $s: in the bucket"; return 0; fi
-  urls=($(awk -F'\t' -v r="$run" '$1 == r {print $7}' "$E/runs70.tsv" | tr ';' ' '))
-  md5s=($(awk -F'\t' -v r="$run" '$1 == r {print $6}' "$E/runs70.tsv" | tr ';' ' '))
-  [ "${#urls[@]}" = 2 ] && [ "${#md5s[@]}" = 2 ] || { echo "runs70.tsv lists ${#urls[@]} files for $run"; return 1; }
+  want=$(awk -F'\t' -v r="$run" '$1 == r {print $4}' "$E/runs70.tsv")
+  [ -n "$want" ] || { echo "$run is not in runs70.tsv"; return 1; }
+  rm -rf "$W/sra"; mkdir -p "$W/sra/tmp"
   t0=$(date +%s)
-  for i in 1 2; do
-    url=${urls[$((i - 1))]}
-    # FTP only: EBI's HTTPS hosts reset or refuse this VM after a first request (net70.sh).
-    timeout 60m "$MB/aria2c" -x 4 -s 4 -k 64M --max-tries=20 --retry-wait=15 --console-log-level=warn \
-      --auto-file-renaming=false --allow-overwrite=true -d "$W" -o "$run.raw_$i.fq.gz" "ftp://$url" \
-      >> "$D/logs/fetch-$s.log" 2>&1 || { tail -n 5 "$D/logs/fetch-$s.log"; return 1; }
-    echo "${md5s[$((i - 1))]}  $W/$run.raw_$i.fq.gz" | md5sum -c --quiet - || { echo "md5 mismatch $url"; return 1; }
-  done
-  echo "[$(stamp)] fetch $s ($run): $(du -ch "$W/$run".raw_*.fq.gz | tail -1 | cut -f1) in $(( $(date +%s) - t0 )) s"
+  timeout 60m "$MB/aria2c" -x 8 -s 8 -k 64M --max-tries=20 --retry-wait=15 --console-log-level=warn \
+    --auto-file-renaming=false --allow-overwrite=true -d "$W/sra" -o "$run" \
+    "https://sra-pub-run-odp.s3.amazonaws.com/sra/$run/$run" > "$D/logs/fetch-$s.log" 2>&1 \
+    || { tail -n 5 "$D/logs/fetch-$s.log"; return 1; }
+  echo "[$(stamp)] fetch $s ($run): $(du -h "$W/sra/$run" | cut -f1) in $(( $(date +%s) - t0 )) s"
   t0=$(date +%s)
-  "$BIN/fastp" -i "$W/$run.raw_1.fq.gz" -I "$W/$run.raw_2.fq.gz" -o "$W/${s}_1.fq.gz" -O "$W/${s}_2.fq.gz" \
+  ( cd "$W/sra" && timeout 60m "$BIN/fasterq-dump" --split-3 --threads "$T" --temp "$W/sra/tmp" -O "$W/sra" \
+      "./$run" ) >> "$D/logs/fetch-$s.log" 2>&1 || { tail -n 10 "$D/logs/fetch-$s.log"; return 1; }
+  rm -f "$W/sra/$run"
+  [ -s "$W/sra/${run}_1.fastq" ] && [ -s "$W/sra/${run}_2.fastq" ] || { ls -l "$W/sra"; return 1; }
+  echo "fasterq-dump $s: $(( $(date +%s) - t0 )) s; $(ls "$W/sra" | tr '\n' ' ')"
+  t0=$(date +%s)
+  "$BIN/fastp" -i "$W/sra/${run}_1.fastq" -I "$W/sra/${run}_2.fastq" -o "$W/${s}_1.fq.gz" -O "$W/${s}_2.fq.gz" \
     -q 20 --length_required 100 --low_complexity_filter --detect_adapter_for_pe -w "$(( T < 16 ? T : 16 ))" \
     -j "$W/$s.fastp.json" -h "$W/$s.fastp.html" > "$D/logs/fastp-$s.log" 2>&1 \
     || { tail -n 20 "$D/logs/fastp-$s.log"; return 1; }
-  rm -f "$W/$run".raw_*.fq.gz
-  "$PY" - "$W/$s.fastp.json" <<'PY'
+  rm -rf "$W/sra"
+  got=$("$PY" - "$W/$s.fastp.json" <<'PY'
 import json, sys
 s = json.load(open(sys.argv[1]))["summary"]
 b, a = s["before_filtering"], s["after_filtering"]
 gb = "total_bases"
-print(f"fastp: {b[gb] / 1e9:.2f} -> {a[gb] / 1e9:.2f} Gbp, {b['total_reads']} -> {a['total_reads']} reads")
+print(b[gb])
+print(f"fastp: {b[gb] / 1e9:.2f} -> {a[gb] / 1e9:.2f} Gbp, {b['total_reads']} -> {a['total_reads']} reads",
+      file=sys.stderr)
 PY
+)
+  [ "$got" = "$want" ] || { echo "$run: $got bases from SRA, ENA lists $want"; return 1; }
+  echo "bases equal ENA's base count ($want)"
   echo "fastp $s: $(( $(date +%s) - t0 )) s"
   for f in "${s}_1.fq.gz" "${s}_2.fq.gz" "$s.fastp.html" "$s.fastp.json"; do  # the json last: the done mark
     put "$W/$f" "$dest/" || return 1
@@ -352,6 +362,29 @@ tsplit() {  # base label, config, label: the product's split on a logged run's b
   put "$W/$label-bins.tsv" "$OUT/runs/$label/bins.tsv" && put "$W/$label-bins.tsv.json" "$OUT/runs/$label/split.json"
 }
 
+bins_of() {  # label -> the bins.tsv a logged run scored (a binner run's own, or the bucket's)
+  local label=$1 run_id
+  run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
+  if [ -s "$RUNS/$run_id/binner/bins.tsv" ]; then echo "$RUNS/$run_id/binner/bins.tsv"; return 0; fi
+  get "$OUT/runs/$label/bins.tsv" "$W/$label-bins.tsv" && echo "$W/$label-bins.tsv"
+}
+
+species() {  # labels(comma)
+  local label arms=() run_id bins
+  dataset contigs.fna.gz || return 1
+  pixi install --frozen -e checkm2 > /dev/null || return 1
+  for label in ${1//,/ }; do
+    fetch_run "$label" > /dev/null || { echo "no logged $label"; return 1; }
+    run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
+    bins=$(bins_of "$label") || return 1
+    arms+=("$label=$bins=$RUNS/$run_id/metrics.json")
+  done
+  "$PY" "$E/species70.py" "$D/$DS/contigs.fna.gz" "$PWD/.pixi/envs/checkm2/bin/skani" "$T" "$W/species.json" \
+    "${arms[@]}" > "$D/logs/species.log" 2>&1 || { tail -n 20 "$D/logs/species.log"; return 1; }
+  tail -n 30 "$D/logs/species.log"
+  put "$W/species.json" "$OUT/species.json"
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c <<< "$step"
@@ -368,6 +401,7 @@ for step in "$@"; do
     baseline) baseline "$a" "$b" ;;
     metabuli) bash experiments/E069-taxonomy-real/vm-e069.sh "$(left)" "metabuli:gtdb226:$DS" ;;
     tsplit) tsplit "$a" "$b" "$c" ;;
+    species) species "$a" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?

@@ -88,6 +88,7 @@ megahit = "1.2.9.*"
 minimap2 = "2.*"
 pigz = "*"
 fastp = "1.*"
+sra-tools = "3.*"  # E070: fasterq-dump of SRA runs from NCBI's AWS open-data mirror
 
 # Scoring real cohorts without truth (E070): CheckM2 (its DIAMOND database is downloaded to
 # the VM, `$CHECKM2DB`) and skani (ANI, to cluster bins into species). Linux only: it runs on
