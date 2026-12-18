@@ -85,7 +85,9 @@ NC nor MQ; no genome under 222 kb can be 90% complete in them).
   greedy by quality); each arm counts the clusters it reaches.
 - Bins, bp in scored bins, share of the assembly binned, wall time and peak memory.
 - For the split: per changed bin, its CheckM2 before and after, and its labels' novelty (share of
-  bp labelled at genus and species, Metabuli's scores, genera holding ≥ 5% of the labelled bp).
+  bp labelled at genus and species, Metabuli's scores) and kind, by genus shares of its labelled
+  bp: a *mixture* if one foreign genus holds ≥ 5%; *scatter* if the foreign genera hold ≥ 5%
+  together but none alone does (E069's novel genomes); *trace* if they hold < 5% together.
 
 ## Rule (written before any scoring run)
 
@@ -104,11 +106,17 @@ experiment diagnoses why before any new mechanism.
 **Q2, the genus split** (B against A):
 - *keep* (D049 stands) if NC_B ≥ NC_A and Q_B ≥ Q_A.
 - Otherwise, look at the NC bins of A that the split costs (no part of them NC after it):
-  - *modify* if most of them are novel-genome scatter: no foreign genus holds 5% of the bin's
-    labelled bp. The mode stays opt-in with this caveat, and a label-coherence guard is its next
+  - *modify* if most of them are scatter or trace: their foreign labels form no coherent group,
+    so a label-coherence guard (act only on a foreign genus holding a real share of the bin)
+    would have left them. The mode stays opt-in with this caveat, and the guard is its next
     step.
-  - *drop* if most of them are not scatter. The split then removes real parts of genomes on real
-    data: `configs/taxonomy.yaml` loses the split (D049 revised).
+  - *drop* if most of them are mixtures. The split then removes coherent foreign groups that
+    CheckM2 counts as the genome's own on real data: `configs/taxonomy.yaml` loses the split
+    (D049 revised).
+  - *Revised before any run (2026-12-18):* the first version called a bin scatter when no foreign
+    genus held 5%. A smoke test of `diag70.py` on CAMI II's Oral bins (no E070 data) put 314 of
+    330 changed bins there, because nearly every bin carries a trace of foreign labels. The
+    three kinds split those bins 294 trace, 20 scatter, 16 mixture.
 
 **Q3, the pooled pass** (A against C): no decision from one cohort. If C has at least as many NC
 bins as A, the pass's value on real cohorts becomes the next experiment's first question. The
