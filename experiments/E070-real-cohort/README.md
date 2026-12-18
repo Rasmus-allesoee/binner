@@ -169,6 +169,16 @@ so only ratios between binners can be set beside theirs.
   (`binette/bin_quality.py`). Binette builds intersections, differences and unions of input
   bins and keeps the best by completeness − 2 × contamination; on CAMI II mouse gut it gave
   367 NC against DAS Tool's 334 (AMBER, truth).
+- **But candidate-level surgery has little room on real assemblies** (`ops70.py`, truth, Oral's
+  real assembly, the default's run `20261217T175137Z-4ff6a9`). For the 666 genome copies the
+  default does not make NC, a perfect selector over Binette-style candidates (every
+  intersection, difference and union of two overlapping candidates of one sample, pool or final
+  bins) adds at most +6 NC and +5 real NC (73 → 79; conflicts ignored, so an upper bound):
+  the pool +2 (+3 real), intersections nothing more, differences +5, unions +3. The lost
+  genomes need single contigs removed and added (E067: +40 real from cleaning and completing),
+  not whole candidates recombined. A gene-content estimator that only re-selects or recombines
+  candidates is therefore not the upgrade; one that decides contig-level eviction and
+  recruitment might be.
 - **Circularity:** a binner that selects by CheckM2 looks better when CheckM2 scores it. Such a
   mechanism can only be judged by truth (the CAMI tiers), never by a CheckM2-scored cohort.
 - **Benchmarks:** Han et al. 2025 and Yazhini et al. 2025 rank COMEBin and SemiBin2 top;

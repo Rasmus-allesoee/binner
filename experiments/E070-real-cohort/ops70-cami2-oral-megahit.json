@@ -1,0 +1,31 @@
+{
+ "dataset": "cami2-oral-megahit",
+ "lost_copies": 666,
+ "final_nc": 73,
+ "final_real_nc": 67,
+ "pool": {
+  "copies": 15,
+  "new_nc": 2,
+  "new_real_nc": 3
+ },
+ "intersection": {
+  "copies": 15,
+  "new_nc": 2,
+  "new_real_nc": 3
+ },
+ "difference": {
+  "copies": 23,
+  "new_nc": 5,
+  "new_real_nc": 5
+ },
+ "union": {
+  "copies": 27,
+  "new_nc": 3,
+  "new_real_nc": 3
+ },
+ "any": {
+  "copies": 33,
+  "new_nc": 6,
+  "new_real_nc": 5
+ }
+}
