@@ -32,6 +32,8 @@
 #                      `binbench eval` as LABEL
 #   species:L1,L2,..   species70.py: the logged runs' NC bins clustered into species with skani
 #                      -> binner/runs/E070/species.json (the first label is the reference)
+#   miss:REF,L1,..     miss70.py: where REF's bins put the genomes each other run recovers as NC
+#                      -> binner/runs/E070/miss.json
 # DS is prjna820119-megahit. There is no truth: CheckM2 scores every binning.
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e070.sh BUDGET_MIN STEP [STEP ...]}"; shift
@@ -385,6 +387,21 @@ species() {  # labels(comma)
   put "$W/species.json" "$OUT/species.json"
 }
 
+miss() {  # labels(comma): the first is the reference
+  local label arms=() run_id bins
+  dataset contigs.fna.gz || return 1
+  for label in ${1//,/ }; do
+    fetch_run "$label" > /dev/null || { echo "no logged $label"; return 1; }
+    run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
+    bins=$(bins_of "$label") || return 1
+    arms+=("$label=$bins=$RUNS/$run_id/metrics.json")
+  done
+  "$PY" "$E/miss70.py" "$D/$DS/contigs.fna.gz" "$W/miss.json" "${arms[@]}" > "$D/logs/miss.log" 2>&1 \
+    || { tail -n 20 "$D/logs/miss.log"; return 1; }
+  cat "$D/logs/miss.log"
+  put "$W/miss.json" "$OUT/miss.json"
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c <<< "$step"
@@ -402,6 +419,7 @@ for step in "$@"; do
     metabuli) bash experiments/E069-taxonomy-real/vm-e069.sh "$(left)" "metabuli:gtdb226:$DS" ;;
     tsplit) tsplit "$a" "$b" "$c" ;;
     species) species "$a" ;;
+    miss) miss "$a" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
