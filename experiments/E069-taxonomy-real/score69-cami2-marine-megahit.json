@@ -1,0 +1,57 @@
+{
+ "site": "cami2-marine-megahit",
+ "gold_standard": "cami2-marine",
+ "arms": {
+  "default": {
+   "nc": 90,
+   "nc_2kb": 99,
+   "mq": 109,
+   "purity": 0.9075,
+   "assigned": 0.5886,
+   "nc_real": 78,
+   "nc_seq": 90,
+   "nc_pooled": 84,
+   "nc_copies": 399,
+   "quality_sum": 93.493,
+   "grid": {
+    "comp90_cont05": 90,
+    "comp90_cont10": 96,
+    "comp70_cont05": 98,
+    "comp70_cont10": 108,
+    "comp50_cont05": 98,
+    "comp50_cont10": 109
+   },
+   "bins": 932,
+   "quality_sum_2kb": 97.942,
+   "mq_2kb": 109
+  },
+  "mb-gsplit": {
+   "nc": 89,
+   "nc_2kb": 100,
+   "mq": 112,
+   "purity": 0.9171,
+   "assigned": 0.5808,
+   "nc_real": 78,
+   "nc_seq": 89,
+   "nc_pooled": 83,
+   "nc_copies": 386,
+   "quality_sum": 97.608,
+   "grid": {
+    "comp90_cont05": 89,
+    "comp90_cont10": 94,
+    "comp70_cont05": 104,
+    "comp70_cont10": 111,
+    "comp50_cont05": 104,
+    "comp50_cont10": 112
+   },
+   "bins": 962,
+   "quality_sum_2kb": 99.201,
+   "mq_2kb": 110,
+   "vs": "default",
+   "won_nc": 2,
+   "lost_nc": 3,
+   "won_real": 3,
+   "lost_real": 3
+  }
+ }
+}

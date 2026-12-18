@@ -1,0 +1,54 @@
+{
+ "rank": "genus",
+ "lost": [
+  {
+   "genome": "Otu150.0",
+   "sample": "S8",
+   "bin": "bin_00305",
+   "copy_bp_in_bin": 3211471,
+   "bin_bp": 3289308,
+   "bin_labels": 48,
+   "genome_bp_by_fate": {
+    "kept": 2886449,
+    "unbinned": 325022
+   },
+   "genome_bp_main_label": 2710049,
+   "genome_bp_unlabelled": 176400,
+   "genome_bp_other_labels": 325022,
+   "genome_labels": 38
+  },
+  {
+   "genome": "Otu870",
+   "sample": "S0",
+   "bin": "pooled_00026",
+   "copy_bp_in_bin": 2583779,
+   "bin_bp": 2639873,
+   "bin_labels": 25,
+   "genome_bp_by_fate": {
+    "kept": 2252586,
+    "unbinned": 331193
+   },
+   "genome_bp_main_label": 2024607,
+   "genome_bp_unlabelled": 227979,
+   "genome_bp_other_labels": 331193,
+   "genome_labels": 21
+  },
+  {
+   "genome": "Otu76.0",
+   "sample": "S9",
+   "bin": "bin_00323",
+   "copy_bp_in_bin": 3087467,
+   "bin_bp": 3089346,
+   "bin_labels": 10,
+   "genome_bp_by_fate": {
+    "kept": 2680586,
+    "moved": 269236,
+    "unbinned": 137645
+   },
+   "genome_bp_main_label": 2395584,
+   "genome_bp_unlabelled": 285002,
+   "genome_bp_other_labels": 406881,
+   "genome_labels": 9
+  }
+ ]
+}
