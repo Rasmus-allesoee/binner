@@ -5,7 +5,8 @@
 # Usage: bash vm-e070.sh BUDGET_MIN STEP [STEP ...]
 # Steps run in order; a finished step (its result in the bucket) is fetched or skipped, not
 # repeated, and a failing step does not stop the others:
-#   fetch:RUN:NAME     both mates of an ENA run (URLs and md5s from ENA's file report), then
+#   fetch:RUN:NAME     both mates of an ENA run over FTP (URLs and md5s from runs70.tsv, ENA's
+#                      file report; EBI's HTTPS hosts refuse this VM, job 20261218t143735z), then
 #                      fastp (-q 20 --length_required 100 --low_complexity_filter, Han et al.
 #                      2025, with --detect_adapter_for_pe) -> binner/reads/prjna820119/
 #                      NAME_1.fq.gz, NAME_2.fq.gz, NAME.fastp.json; the raw files are not kept
@@ -17,7 +18,8 @@
 #   split:N1,N2,..     SemiBin2's split-contig depth (E047: contig halves, strobealign --aemb
 #                      -R 6) -> binner/datasets/DS/split_depth/
 #   checkm2db          the CheckM2 database (the bucket's copy in binner/refs/checkm2/, else
-#                      `checkm2 database --download`, then copied there), then `checkm2 testrun`
+#                      Zenodo record 14897628, md5 checked, then copied there), then
+#                      `checkm2 testrun` with it
 #   run:CONFIG:LABEL   `binbench run` (CheckM2-scored); the run folder and its run-log line ->
 #                      binner/runs/E070/runs/LABEL/
 #   baseline:TOOL:LABEL  `binbench baseline`, then `binbench eval` of its bins as LABEL (SemiBin2
@@ -94,21 +96,16 @@ reads() {  # sample -> the trimmed pair, fetched from the bucket if needed (prin
 fetch() {  # ENA run, sample name
   local run=$1 s=$2 dest="$B/binner/reads/$SITE" t0 urls md5s i url
   if exists "$dest/$s.fastp.json"; then echo "[$(stamp)] fetch $s: in the bucket"; return 0; fi
-  curl -fsS --retry 5 --max-time 60 \
-    "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=$run&result=read_run&fields=fastq_ftp,fastq_md5,fastq_bytes&format=tsv" \
-    > "$W/$run.ena.tsv" || return 1
-  urls=$(awk -F'\t' 'NR==2 {print $2}' "$W/$run.ena.tsv" | tr ';' ' ')
-  md5s=($(awk -F'\t' 'NR==2 {print $3}' "$W/$run.ena.tsv" | tr ';' ' '))
-  set -- $urls
-  [ "$#" = 2 ] && [ "${#md5s[@]}" = 2 ] || { echo "ENA lists $# files for $run"; cat "$W/$run.ena.tsv"; return 1; }
-  t0=$(date +%s); i=0
-  for url in $urls; do
-    i=$((i + 1))
-    # ENA serves the same file over HTTPS and FTP; aria2c takes both as mirrors and retries,
-    # since ENA sometimes refuses (403) or closes a connection mid-transfer.
-    timeout 60m "$MB/aria2c" -x 4 -s 8 -k 32M --max-tries=20 --retry-wait=15 --console-log-level=warn \
-      --auto-file-renaming=false --allow-overwrite=true -d "$W" -o "$run.raw_$i.fq.gz" \
-      "https://$url" "ftp://$url" >> "$D/logs/fetch-$s.log" 2>&1 || { tail -n 5 "$D/logs/fetch-$s.log"; return 1; }
+  urls=($(awk -F'\t' -v r="$run" '$1 == r {print $7}' "$E/runs70.tsv" | tr ';' ' '))
+  md5s=($(awk -F'\t' -v r="$run" '$1 == r {print $6}' "$E/runs70.tsv" | tr ';' ' '))
+  [ "${#urls[@]}" = 2 ] && [ "${#md5s[@]}" = 2 ] || { echo "runs70.tsv lists ${#urls[@]} files for $run"; return 1; }
+  t0=$(date +%s)
+  for i in 1 2; do
+    url=${urls[$((i - 1))]}
+    # FTP only: EBI's HTTPS hosts reset or refuse this VM after a first request (net70.sh).
+    timeout 60m "$MB/aria2c" -x 4 -s 4 -k 64M --max-tries=20 --retry-wait=15 --console-log-level=warn \
+      --auto-file-renaming=false --allow-overwrite=true -d "$W" -o "$run.raw_$i.fq.gz" "ftp://$url" \
+      >> "$D/logs/fetch-$s.log" 2>&1 || { tail -n 5 "$D/logs/fetch-$s.log"; return 1; }
     echo "${md5s[$((i - 1))]}  $W/$run.raw_$i.fq.gz" | md5sum -c --quiet - || { echo "md5 mismatch $url"; return 1; }
   done
   echo "[$(stamp)] fetch $s ($run): $(du -ch "$W/$run".raw_*.fq.gz | tail -1 | cut -f1) in $(( $(date +%s) - t0 )) s"
@@ -242,22 +239,30 @@ split_contigs(Path(sys.argv[1]), Path(sys.argv[2]))' "$D/$DS/contigs.fna.gz" "$W
 }
 
 checkm2db() {  # the CheckM2 database on the job disk ($CHECKM2DB), and CheckM2's own test
-  local dir="$D/checkm2db" f t0
+  local dir="$D/checkm2db" f t0 zurl md5
   pixi install --frozen -e checkm2 > /dev/null || return 1
   mkdir -p "$dir"
-  f=$(gcloud storage ls "$B/binner/refs/checkm2/*.dmnd" 2> /dev/null | head -1)
   t0=$(date +%s)
+  f=$(gcloud storage ls "$B/binner/refs/checkm2/*.dmnd" 2> /dev/null | head -1)
   if [ -n "$f" ]; then
     get "$f" "$dir/" || return 1
   else
-    pixi run --frozen -e checkm2 checkm2 database --download --path "$dir" > "$D/logs/checkm2-db.log" 2>&1 \
-      || { tail -n 20 "$D/logs/checkm2-db.log"; return 1; }
+    # CheckM2 1.1.0's database (its README: Zenodo record 14897628, version 3). `checkm2
+    # database --download` failed to resolve the DOI on this VM (job 20261218t143218z).
+    zurl=https://zenodo.org/api/records/14897628/files/checkm2_database.tar.gz/content
+    md5=07c10655620843b517d0df0c160d911f
+    timeout 30m "$MB/aria2c" -x 4 -s 4 --max-tries=10 --retry-wait=10 --console-log-level=warn \
+      --auto-file-renaming=false --allow-overwrite=true -d "$W" -o checkm2_database.tar.gz "$zurl" \
+      > "$D/logs/checkm2-db.log" 2>&1 || { tail -n 5 "$D/logs/checkm2-db.log"; return 1; }
+    echo "$md5  $W/checkm2_database.tar.gz" | md5sum -c --quiet - || { echo "md5 mismatch: CheckM2 database"; return 1; }
+    tar -xzf "$W/checkm2_database.tar.gz" -C "$dir" || return 1
+    rm -f "$W/checkm2_database.tar.gz"
     f=$(find "$dir" -name '*.dmnd' | head -1)
-    [ -n "$f" ] || { echo "no .dmnd after the download"; return 1; }
+    [ -n "$f" ] || { echo "no .dmnd in the CheckM2 archive"; return 1; }
     put "$f" "$B/binner/refs/checkm2/" || return 1
   fi
   CHECKM2DB=$(find "$dir" -name '*.dmnd' | head -1); export CHECKM2DB
-  echo "CheckM2 database: $CHECKM2DB, $(du -h "$CHECKM2DB" | cut -f1), $(md5sum "$CHECKM2DB" | cut -c1-32), $(( $(date +%s) - t0 )) s"
+  echo "CheckM2 database: $CHECKM2DB, $(du -h "$CHECKM2DB" | cut -f1), md5 $(md5sum "$CHECKM2DB" | cut -c1-32), $(( $(date +%s) - t0 )) s"
   pixi run --frozen -e checkm2 checkm2 --version
   pixi run --frozen -e checkm2 checkm2 testrun --threads "$T" --database_path "$CHECKM2DB" \
     > "$D/logs/checkm2-testrun.log" 2>&1 || { tail -n 20 "$D/logs/checkm2-testrun.log"; return 1; }
