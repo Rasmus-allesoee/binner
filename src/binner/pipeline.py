@@ -843,7 +843,10 @@ def bin_contigs(
     if config.uses_taxonomy() and taxonomy_path is None:
         raise ValueError("the config uses taxonomy; give a taxa file (--taxonomy)")
     if taxonomy_path is not None and not config.uses_taxonomy():
-        raise ValueError("a taxa file was given, but the config uses no taxonomy")
+        raise ValueError(
+            "a taxa file was given, but the config uses no taxonomy"
+            " (configs/taxonomy.yaml is the default with the taxonomy split)"
+        )
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
     ids, seqs, total, total_bp = _read_contigs(contigs_path, config.read_floor())

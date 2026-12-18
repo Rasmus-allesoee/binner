@@ -121,6 +121,8 @@ several smaller VMs), plus one GPU.
   cached `pixi exec` environment, so checks stay on and fast. Download through
   `scripts/gcp.sh gcloud storage ...`, not a bare `gcloud`. If the dialog
   appears, click **Done**, not Move to Bin.
+  A Homebrew `gcloud` on the PATH also hung mid-download and left a partial
+  file with a wrong MD5 (E069): check MD5s of large downloads.
 - **SSH:** `ssh dl-binner-gcp` (alias in `~/.ssh/config`). It runs through an
   IAP tunnel, so the VM needs no open SSH port, and its host key is pinned.
   The VM must be running.
@@ -262,6 +264,9 @@ attached, which costs nothing while it is stopped. The next job without
   `6F81-5844-456A`, Compute Engine). pd-ssd costs $0.17 per GiB-month, so an
   800 GB job disk costs about $0.19/hour. E056 got a Spot n2-highmem-32 at
   once and ran it 2.6 hours without a preemption.
+  Metabuli with GTDB R226 also fits a c3d-highmem-16 (128 GB; `--max-ram 108`,
+  74 GB used) with a 780 GB pd-ssd job disk, inside the C3D and SSD quotas;
+  the database download takes about 12 minutes (E069).
 
 - *Preemption:* Google may stop a Spot VM at any time. The VM then powers off
   like any job end, and `wait` prints `PREEMPTED` if Compute Engine recorded a

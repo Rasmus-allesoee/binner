@@ -194,6 +194,15 @@ def test_taxonomy_split_key_is_off_by_default_and_checked():
         small(taxonomy_split="strain")
 
 
+def test_taxonomy_config_is_the_default_plus_the_genus_split():
+    # D049: the reference-assisted mode must follow the default; only the split differs.
+    default = Config.from_yaml("configs/default.yaml")
+    mode = Config.from_yaml("configs/taxonomy.yaml")
+    assert mode.taxonomy_split == "genus" and mode.uses_taxonomy()
+    expected = Config(**{**default.__dict__, "taxonomy_split": "genus"})
+    assert mode == expected and mode.digest() == expected.digest()
+
+
 def test_taxonomy_split_divides_a_bin_whose_contigs_carry_two_labels(
     marker_community, test_panel, tmp_path
 ):

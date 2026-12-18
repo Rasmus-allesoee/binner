@@ -1,6 +1,6 @@
 # E069 — Reference-assisted separation of mixed bins on real assemblies
 
-Status: running (2026-12-17) · Verdict: —
+Status: done (2026-12-18) · Verdict: keep, as the opt-in reference-assisted mode (D049)
 Branch: `exp/E069-taxonomy-real` · Datasets: `cami2-oral-megahit` (design; truth only to label
 the oracle and to score), then `cami2-marine-megahit` (holdout, once), with
 `cami2-gastrointestinal` and `cami2-oral` (gold standard) as the regression check
@@ -310,6 +310,70 @@ same job runs the product end to end on Oral's real assembly (`configs/e069-gspl
 `--taxonomy` with Metabuli's labels), which should match the offline 80 NC up to the
 from-scratch run's own variation.
 
+### Marine's gold standard and the product run (job `20261218t022527z-e069-gold`)
+
+Metabuli + GTDB R226 on marine's gold-standard contigs ≥ 1 kb: 2 h 29 min of classification on
+a c3d-highmem-16 Spot VM (74 GB of memory used), after 12 minutes to download the database
+(298 GB) and 10 to unpack it. Then the genus split offline on E065's logged default bins.
+
+| Marine, gold standard | Run | NC | MQ | Q | Purity | Assigned |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Default (E065's bins, rescored) | `20261218T055017Z-5feafe` | 299 | 356 | 326.8 | 0.986 | 0.669 |
+| Genus split | `20261218T055210Z-2616b9` | **301** | **358** | **328.1** | **0.989** | 0.666 |
+
+- **It passes** (NC ≥ 297). More than one genus in 1,001 of 2,690 bins (per sample); 33 new
+  bins; 19.3 Mbp moved into them, 32.6 Mbp unbinned.
+- **The product end to end on Oral's real assembly** (`configs/e069-gsplit.yaml`,
+  `--taxonomy` with Metabuli's labels; run `20261218T022730Z-49be87`): 80 NC, MQ 112, Q 94.8,
+  purity 0.855, and its 293 bins are identical to the offline split of the from-scratch
+  default. The default is reproducible from scratch, and the product's split is `split69.py`'s.
+  The split takes 1.2 seconds of the 24-minute run.
+
 ## Verdict and next
 
-(pending: marine's gold standard and the product run)
+**Keep, as the opt-in reference-assisted mode (D049).** Every check of the rule written before
+the runs passes:
+
+| Check | Threshold | Result |
+| --- | --- | --- |
+| Oral, real assembly (design): NC; real NC; purity | ≥ 78; ≥ 67; ≥ 0.8428 | **80; 74; 0.855** |
+| Marine, real assembly (holdout, once) | NC ≥ 86, and NC, MQ or Q above the default | 89; MQ 112 > 109, Q 97.6 > 93.5 |
+| GI, gold standard | NC ≥ 188 | 194 |
+| Oral, gold standard | NC ≥ 251 | 256 |
+| Marine, gold standard | NC ≥ 297 | 301 |
+
+- **Over both tiers:** the gold-standard suite goes from 742 to 751 NC, the real-assembly tier
+  from 163 to 169. MQ, Q and purity rise on all five sites. The only loss is one NC on marine's
+  real assembly, where three genomes without a close reference lose their scattered contigs.
+- **What keep means** (the owner, 2026-12-17: the default must stay affordable).
+  `configs/taxonomy.yaml` (digest `8b19dd4b9682`, the same settings as `e069-gsplit.yaml`) is
+  the default plus the genus split. A test keeps it equal to the default apart from the split.
+  It needs a taxa file. `configs/default.yaml` is unchanged and reference-free.
+- **The taxonomy mode changes:** the genus split replaces D034's species candidates. With real
+  labels on a real assembly those candidates do not hold (72 against 73). `taxonomy_candidates`
+  stays in `src` off by default: with perfect labels it is the best use (+8; +13 with the
+  split), so better labels could revive it.
+- **Limits.**
+  - **Reference overlap.** CAMI II's genomes are in GTDB or close to it (median species score
+    0.90). Real samples hold more novel genomes, which is the split's failure mode (marine's
+    three losses). On real samples this gain is an upper bound until a real cohort measures it.
+  - **Cost of the labels.** Metabuli with GTDB R226 is a 378 GB database (298 GB to download).
+    Classifying a site of 10 samples took 1–2.5 hours on 16 vCPUs. The split itself is free.
+- **DNABERT-S** fails its probe gate: next to depth, a pretrained species-aware model holds
+  about what 4-mers hold.
+
+**Cost:** about $5 of the $10 approval, estimated from machine hours, reclaimed attempts included.
+
+**Next.**
+1. **A real cohort scored with CheckM2 (E070).** Every decision since E066 rests on CAMI II's
+   simulated reads, and the split's risk, novel genomes, can only be measured on real samples.
+   A candidate is Han et al. 2025's Human gut II (PRJNA820119). They benchmarked 13 binners on it
+   with CheckM2 and published the bins.
+2. **Follow-ups:**
+   - a label-coherence guard for the split, which acts only on a foreign genus that forms one
+     group; it needs a fresh holdout;
+   - completing the cleaned bins (E067: together they recover 40 of the 51 lost real genomes,
+     cleaning alone 14);
+   - better labels, so that species candidates work (the oracle's 86 against 80). This is the
+     deep-learning candidate: label refinement from depth and composition, as Taxometer does
+     and as TaxDistill does with a DNA language model.
