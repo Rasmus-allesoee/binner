@@ -466,12 +466,20 @@ first:**
     samples), but its links make no more genomes reachable with clean pieces (117 against
     116; perfect decisions 147): pieces need about 99% right links, and the wrong
     candidates are strains. Truth-free labels from v0's bins were worse than divergence.
-13. **Reference-assisted separation of mixed bins (E069, next).** The owner allows
-    reference-assisted upgrades in the default (D048). On real assemblies the lost genomes
-    sit in bins mixed mostly with other species and genera (E067), which species labels
-    separate: v0's taxonomy mode (D034, Metabuli + GTDB R226) and pretrained composition
-    models, bounded first with an oracle on Oral's real assembly. Then: completing the
-    cleaned bins, and a real cohort with CheckM2.
+13. **Reference-assisted separation of mixed bins (E069, D049: keep as an opt-in mode).**
+    With Metabuli + GTDB R226 labels, splitting each finished bin by genus gives Oral's real
+    assembly 80 NC against 73 (none lost) and the gold-standard suite 751 against 742. On
+    marine's real assembly (holdout) it gives 89 against 90 with MQ, Q and purity up.
+    `configs/taxonomy.yaml` is the default plus the split. The default stays reference-free,
+    because the reference is 378 GB. Species candidates (D034) and DNABERT-S as composition
+    did not hold on real assemblies.
+14. **A real cohort scored with CheckM2 (E070, next).** Every decision since E066 rests on
+    CAMI II's simulated reads, and the split's risk, novel genomes, shows only on real samples.
+    Assemble real samples per sample, then run the default, the taxonomy mode, SemiBin2 and
+    COMEBin. Score them with CheckM2, without truth. A candidate is Han et al. 2025's Human
+    gut II (PRJNA820119), whose 13-binner benchmark published its bins. Later: completing
+    the cleaned bins, a label-coherence guard for the split, and label refinement, the
+    deep-learning candidate, which would let species candidates work.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

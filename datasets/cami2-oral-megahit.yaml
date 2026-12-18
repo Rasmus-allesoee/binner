@@ -13,6 +13,7 @@ history: >
   Same reads, genomes and samples as cami2-oral; dev data like it.
   D046 (2026-12-16): the decision suite's real-assembly tier (design).
 files:
+  taxonomy: taxonomy/metabuli-gtdb226-taxa.tsv.gz
   contigs: contigs.fna.gz
   truth: truth.tsv
   depth: depth-sam.tsv.gz
@@ -37,3 +38,8 @@ notes: >
   about 1% errors, in clusters. sha256: contigs.fna.gz
   2495d2443e540df3e4446d91bf9c34b76200e24bf34a0e37b561f26aa0047970, truth.tsv cb87691d3e7b5c3e5ff7913aa15c4806bc6826a2a581d9133f37db577b22d85c.
   Depth: D039's sam route for every sample (job 20261216t060547z-e066-oral-prep). split_depth: each contig cut in halves and every sample mapped with strobealign --aemb -R 6 (E047).
+  Taxa for v0's reference-assisted taxonomy mode (E069, D049): Metabuli 1.2.0 with GTDB R226
+  classified every contig >= 500 bp (675,581 contigs) (experiments/E069-taxonomy-real/vm-e069.sh, job 20261217t204402z-e069-metabuli4); `binner
+  taxa --metabuli` made taxonomy/metabuli-gtdb226-taxa.tsv.gz (660,813 contigs, 3,330,730 bytes,
+  sha256 3351cf03f6429bf282b7496743fce0b92eb0adde05ee3272c3d3115b2dc0310d). Limitation: GTDB holds these genomes or close relatives (median
+  species score 0.90), so reference-assisted results overstate novel genomes.

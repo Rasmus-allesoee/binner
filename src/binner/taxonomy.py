@@ -21,8 +21,16 @@ compared as text within a rank. Contigs missing from the file have no taxa.
 - `write_taxa` / `read_taxa`: the file. `read_taxa` gives an int64 label per
   contig of `ids` at one rank (-1: no taxon), numbered in the order of `ids`, so
   the labels do not depend on the file's row order.
-- `taxon_candidates(labels, samples, has_marker)`: the extra candidates, one per
-  (sample, label) whose contigs carry a marker gene, named `T<sample>.<label>`.
+- `taxon_candidates(labels, samples, has_marker, rank)`: the extra candidates, one per
+  (sample, label) whose contigs carry a marker gene, named `T<sample>.<label>` for species
+  and `TG<sample>.<label>` for genus (`taxonomy_ranks`, E069).
+- `piece_labels(labels, piece, length, n)`: a label per piece of the pooled pass (E069), the
+  one holding most of the piece's labelled bp (ties: the lower label number; -1: none).
+- `split_bins(...)` (E069, `taxonomy_split`): each finished bin, per sample, is divided by
+  label at one rank. The label with most of the bin's labelled bp keeps the bin and every
+  unlabelled contig; each other label becomes a bin `<bin>~<tag><label>` if its contigs hold
+  at least the minimum bin size, and otherwise leaves the bin. Labels never move a contig
+  into another bin. Markers miss this mixing on real assemblies (E067); labels see it.
 """
 
 from __future__ import annotations
@@ -34,6 +42,8 @@ from pathlib import Path
 import numpy as np
 
 RANKS = ("family", "genus", "species")
+CANDIDATE_RANKS = ("species", "genus")  # ranks that may give candidates (`taxonomy_ranks`)
+_PREFIX = {"species": "T", "genus": "TG"}
 _RANK_CODES = {"d": "domain", "f": "family", "g": "genus", "s": "species"}
 _PROKARYOTES = ("Bacteria", "Archaea")
 METABULI_MIN_SCORE = 0.07
@@ -108,13 +118,14 @@ def read_taxa(path: str | Path, ids: Sequence[str], rank: str) -> np.ndarray:
 
 
 def taxon_candidates(
-    labels: np.ndarray, samples: np.ndarray, has_marker: np.ndarray
+    labels: np.ndarray, samples: np.ndarray, has_marker: np.ndarray, rank: str = "species"
 ) -> list[tuple[str, np.ndarray]]:
     """One candidate per (sample, label): the sample's contigs with that label.
 
     Kept only if a marker gene lies on one of its contigs (DAS Tool cannot score a
     candidate without one). Ordered by sample, then label.
     """
+    prefix = _PREFIX[rank]
     known = np.flatnonzero(labels >= 0)
     if not len(known):
         return []
@@ -125,5 +136,69 @@ def taxon_candidates(
     for part in np.split(order, bounds):
         members = known[part]
         if has_marker[members].any():
-            out.append((f"T{samples[members[0]]}.{labels[members[0]]}", members))
+            out.append((f"{prefix}{samples[members[0]]}.{labels[members[0]]}", members))
     return out
+
+
+def piece_labels(labels: np.ndarray, piece: np.ndarray, length: np.ndarray, n: int) -> np.ndarray:
+    """Each of `n` pieces' label: the one holding most of its contigs' labelled bp (-1: none).
+
+    `labels`, `piece` and `length` align per contig; ties go to the lower label number.
+    """
+    out = np.full(n, -1, dtype=np.int64)
+    known = np.flatnonzero(labels >= 0)
+    if not len(known):
+        return out
+    width = int(labels.max()) + 1
+    key = piece[known].astype(np.int64) * width + labels[known]
+    keys, inv = np.unique(key, return_inverse=True)
+    bp = np.bincount(inv, weights=length[known].astype(np.float64))
+    of_piece, label = np.divmod(keys, width)
+    order = np.lexsort((label, -bp, of_piece))
+    first = np.ones(len(order), dtype=bool)
+    first[1:] = of_piece[order][1:] != of_piece[order][:-1]
+    out[of_piece[order][first]] = label[order][first]
+    return out
+
+
+def split_bins(
+    names: Sequence[str],
+    bins: Sequence[str],
+    labels: np.ndarray,
+    lengths: np.ndarray,
+    samples: Sequence[str] | None,
+    min_bin_bp: int,
+    tag: str = "",
+) -> tuple[dict[str, str], dict]:
+    """{contig: bin} after dividing each bin (per sample, if `samples`) by label; and counts.
+
+    `names`, `bins`, `labels` (-1: none) and `lengths` align per binned contig.
+    """
+    group: dict[tuple[str, str], list[int]] = {}
+    for i, b in enumerate(bins):
+        group.setdefault((b, samples[i] if samples is not None else ""), []).append(i)
+    out: dict[str, str] = {}
+    stats = {"groups": len(group), "mixed": 0, "new_bins": 0, "bp_new_bins": 0, "bp_removed": 0}
+    for (b, _), members in group.items():
+        m = np.array(members)
+        lab = labels[m]
+        taxa = np.unique(lab[lab >= 0])
+        main = -1
+        if len(taxa) > 1:
+            stats["mixed"] += 1
+            bp = np.array([lengths[m][lab == x].sum() for x in taxa])
+            main = int(taxa[int(np.argmax(bp))])  # ties: the lower label number
+            for x, total in zip(taxa.tolist(), bp.tolist(), strict=True):
+                if x == main:
+                    continue
+                if total >= min_bin_bp:
+                    for i in m[lab == x]:
+                        out[names[i]] = f"{b}~{tag}{x}"
+                    stats["new_bins"] += 1
+                    stats["bp_new_bins"] += int(total)
+                else:
+                    stats["bp_removed"] += int(total)
+        for i in m:
+            if len(taxa) <= 1 or labels[i] < 0 or labels[i] == main:
+                out[names[i]] = b
+    return out, stats

@@ -34,8 +34,8 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     tolerance in `long_groups_tolerances` (E053: how many marker families
     may sit on two or more contigs of a group; 0, the default, is E050's
     strict rule), plus optionally (`taxonomy_candidates`, E055,
-    `binner.taxonomy`) one candidate per species and sample from a taxa
-    file: the reference-assisted taxonomy mode, off by default;
+    `binner.taxonomy`, off by default) one candidate per species (and, with
+    `taxonomy_ranks`, genus) and sample from a taxa file;
   - selection (`binner.select`): DAS Tool's `cherry_pick` with its defaults,
     or with exact score ties ranked by size before N50, or by misfit in the
     kNN graph, then size (`dastool_tie_break`: `size`, or `misfit`, E061's S4,
@@ -128,6 +128,14 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   (`inputs.taxonomy` with its SHA-256, `reference_assisted: true`), and
   `binbench table` marks it "(reference-assisted)": its numbers are never v0's
   reference-free headline.
+- **The taxonomy mode** (D049) is `configs/taxonomy.yaml`: the default plus
+  `taxonomy_split: genus` (`binner.taxonomy.split_bins`, E069). After the final
+  join (and the pooled pass), each bin, per sample, keeps the genus holding most
+  of its labelled bp, with its unlabelled contigs. Every other genus with at
+  least `min_bin_bp` becomes a bin of its own, and smaller foreign groups leave
+  the bin. Species candidates (`taxonomy_candidates`) are off in the mode; when
+  set, the pooled pass gives each piece the label that holds most of its
+  labelled bp (`piece_labels`).
 - **Declared references:** files the binner may read that are not inputs, such
   as marker HMMs. They live in a refs folder: `binner run --refs`, or
   `$BINNER_REFS`, or for the harness `<data root>/refs`. Each is checked

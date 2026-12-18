@@ -21,6 +21,7 @@ history: >
   The decision suite's holdout since D044. E065 (2026-12-12) scored its frozen choice here
   once (163 to 299 NC), after using marine's truth to diagnose fragmentation.
 files:
+  taxonomy: taxonomy/metabuli-gtdb226-taxa.tsv.gz
   contigs: contigs.fna.gz
   depth: depth-sam.tsv.gz
   depth_sam: depth-sam.tsv.gz
@@ -55,3 +56,7 @@ notes: >
   concatenation, streamed into `binner depth sample --separator C`), then `binner
   depth merge`. sha256 22450dc40872b84ee9a8aab5062459eac1c088384db487e5f8caea6ea626014f.
   Mapping took 9.2-9.8 minutes per sample on c3d-highmem-16.
+  Taxa for v0's reference-assisted taxonomy mode (E069, D049): Metabuli 1.2.0 with GTDB R226
+  classified every contig >= 1 kb (experiments/E069-taxonomy-real/vm-e069.sh, job 20261218t022527z-e069-gold); `binner
+  taxa --metabuli` made taxonomy/metabuli-gtdb226-taxa.tsv.gz (1,356,407 contigs, 9,221,585 bytes,
+  sha256 64259063fc9cc63fc27623e74548126a7e657fa8daa3eb24938049f589ca0f5d). Limitation: GTDB holds these genomes or close relatives, so reference-assisted results overstate novel genomes.

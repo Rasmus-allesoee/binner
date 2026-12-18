@@ -232,7 +232,7 @@ only if it wins NC overall on both tiers and loses no large amount on any site.
 | CAMI III toy human gut, subjects 2–10 | simulated reads, own assemblies | **test** (realism), later | untouched |
 | CAMI III toy human gut, subject 1 | simulated, MEGAHIT | dev | dl_binner E009; assembly-limited |
 | `dlbinner-oral-pooled` | pooled GSA, 10-sample depth | dev (ready) | the co-assembly protocol COMEBin used; heavily inspected |
-| Real human gut (to choose) | real, CheckM2 | later | real-data check |
+| Real human gut: candidate Han et al. 2025's Human gut II (PRJNA820119; 200 Illumina NovaSeq runs of 5–12 Gbp, of which the paper used 30) | real, CheckM2 | dev (E070, next) | real-data check; the paper's 13 binners' bins are on Zenodo |
 
 VAMB's tuning on Airways and Urogenital may favour VAMB on our test sites; we
 record that as a limitation and keep the split.

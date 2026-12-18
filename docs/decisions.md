@@ -4,6 +4,63 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D049 — 2026-12-18: the taxonomy mode becomes the genus split, an opt-in config beside the reference-free default (E069)
+
+**Decision.**
+- *E069 passes every check of its pre-registered rule, so the genus split is kept.* After the
+  final join, each bin keeps, per sample, its majority genus and its unlabelled contigs.
+  Contigs of other genera leave the bin, or become a bin of their own from 200 kb. The config
+  key is `taxonomy_split` (`off` by default; `genus` or `species`).
+- *`configs/taxonomy.yaml` is the reference-assisted mode:* the default plus
+  `taxonomy_split: genus` (digest `8b19dd4b9682`). A test keeps it equal to the default apart
+  from the split. It needs a taxa file, for example from Metabuli 1.2.0 with GTDB R226.
+- *`configs/default.yaml` does not change.* It stays reference-free and affordable. This
+  follows the owner's rule for E069 (2026-12-17): a method that needs a very large database
+  is an opt-in switch, and its numbers are still reported. It narrows D048's "may become the
+  default" for this mechanism, because its reference is 378 GB.
+- *The genus split replaces D034's species candidates in the mode* (`configs/e055-taxonomy.yaml`
+  stays as the record). `taxonomy_candidates` stays in `src`, off by default. It loses with real
+  labels on a real assembly, but it is the best use with perfect labels, so better labels
+  could bring it back.
+- At M3's milestone, `configs/taxonomy.yaml` runs on the test sites beside the default
+  (D035), reported apart and compared with reference-assisted tools.
+
+**Why.**
+- *Real assemblies:*
+  - Oral (design): 73 → 80 NC, real NC 67 → 74, MQ 107 → 112, purity 0.848 → 0.855; it wins 7
+    genomes and loses none.
+  - Marine (holdout, scored once): 90 → 89 NC, MQ 109 → 112, Q 93.5 → 97.6, purity
+    0.907 → 0.917.
+- *Gold standard:* GI 190 → 194, Oral 253 → 256, marine 299 → 301 (the suite 742 → 751).
+- *Genus labels are as good as perfect for this use:* the genus split gives 80 NC with
+  Metabuli's labels and 79 with perfect ones. Species labels divide strain-rich species,
+  because GTDB splits NCBI species, so the species split loses genomes (71).
+- *The product reproduces the offline split exactly* (run `20261218T022730Z-49be87`: the same
+  293 bins). The split takes about a second.
+
+**Alternatives considered.**
+- *Species candidates (D034) on real assemblies:* 72 against 73. Metabuli names 1,652 species
+  for Oral's 236, so each genome's candidate is fragmented. With genus candidates beside
+  them, 75 with 5 genomes lost.
+- *Candidates and the split together:* 78 with 5 lost. The split alone has no losses.
+- *DNABERT-S as composition beside TNF:* it fails its probe gate (kNN share +0.003 against
+  +0.02).
+- *Making the split the default:* it wins on both tiers, but labelling needs a 378 GB
+  reference and hours of classification, so it stays an opt-in (the owner's rule above).
+- *A habitat database* (Metabuli's 42 GB oral `hrom`): not run. The binner is for every kind of
+  sample, so a habitat database answers the wrong question (the owner, 2026-12-17).
+
+**Limits.**
+- CAMI II's genomes are in GTDB or close to it (median species score 0.90).
+- The split's failure mode is the novel genome. On marine's real assembly it lost three nearly
+  pure bins whose contigs scatter over 9–38 genera.
+- Real samples hold more novel genomes, so on real samples this gain is an upper bound until a
+  real cohort measures it.
+
+**Revisit when** a real cohort scored with CheckM2 shows the split costing genomes without a
+close reference (then add a label-coherence guard), or a smaller general reference or a label
+refiner makes labelling cheap enough for the default.
+
 ## D048 — 2026-12-17: the per-overlap learned linker is dropped; reference-assisted mechanisms may enter the default (E068; owner)
 
 **Decision.**

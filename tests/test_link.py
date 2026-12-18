@@ -346,6 +346,28 @@ def test_pooled_pass_bins_a_genome_no_sample_holds(shallow_community, monkeypatc
     assert "calibration" not in stats and "eps" not in tol.stats["pooled"]["link"]
 
 
+def test_taxonomy_mode_runs_in_the_pooled_pass(shallow_community, monkeypatch, tmp_path):
+    # E069: the pass's pieces take their contigs' labels; before, this config failed.
+    from types import MappingProxyType
+
+    from binner import markers
+    from binner.taxonomy import write_taxa
+
+    c = shallow_community
+    monkeypatch.setattr(markers, "PANELS", MappingProxyType({"test-panel": c["panel"]}))
+    taxa = tmp_path / "taxa.tsv"
+    write_taxa(taxa, {name: {"genus": "G", "species": g} for name, g in c["origin"].items()})
+    args = (c["root"] / "contigs.fna", c["root"] / "depth.tsv")
+    config = Config(**POOLED, pooled="joint", taxonomy_candidates=True,
+                    taxonomy_ranks=("species", "genus"))  # fmt: skip
+    got = run(*args, config, tmp_path / "taxa", refs_dir=c["root"], separator="C",
+              taxonomy_path=taxa)  # fmt: skip
+    assert share(got.binning, c, "gD") > 0.9 and share(got.binning, c, "gA") > 0.99
+    inner = got.stats["pooled"]["pass"]["taxonomy"]
+    assert inner["species"]["taxa"] == 2 and inner["genus"]["taxa"] == 1
+    assert got.stats["taxonomy"]["species"]["candidates"] >= 1
+
+
 def test_pooled_is_a_config_key_that_keeps_old_digests():
     base = Config(**POOLED)
     assert base.pooled == "off"

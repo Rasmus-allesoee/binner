@@ -1,0 +1,77 @@
+{
+ "dataset": "cami2-oral-megahit",
+ "taxa": "data/cami2-oral-megahit/taxonomy/metabuli-gtdb226-taxa.tsv.gz",
+ "contigs": 675581,
+ "bp": 1177794048,
+ "coverage_bp": {
+  "genus": {
+   "all": 0.9818,
+   "500-1000": 0.9731,
+   "1000-2500": 0.9761,
+   "2500-10000": 0.9814,
+   "10000-10000000000": 0.9938
+  },
+  "species": {
+   "all": 0.9197,
+   "500-1000": 0.8876,
+   "1000-2500": 0.906,
+   "2500-10000": 0.9153,
+   "10000-10000000000": 0.96
+  }
+ },
+ "consistency_bp": {
+  "genus": {
+   "all": 0.9831,
+   "500-1000": 0.9814,
+   "1000-2500": 0.9744,
+   "2500-10000": 0.9744,
+   "10000-10000000000": 0.9973
+  },
+  "species": {
+   "all": 0.9777,
+   "500-1000": 0.9552,
+   "1000-2500": 0.9716,
+   "2500-10000": 0.982,
+   "10000-10000000000": 0.9949
+  }
+ },
+ "splits": {
+  "genus": {
+   "copies": 861,
+   "split": 30,
+   "by_truth_species": {
+    "Streptococcus agalactiae": 5,
+    "Porphyromonas gingivalis": 4,
+    "Haemophilus influenzae": 3,
+    "Clostridioides difficile": 3,
+    "Pasteurella multocida": 2,
+    "Campylobacter fetus": 2,
+    "Lactococcus lactis": 2,
+    "Burkholderia pseudomallei": 2,
+    "Streptococcus pyogenes": 1,
+    "Lachnoclostridium sp. YL32": 1
+   }
+  },
+  "species": {
+   "copies": 829,
+   "split": 292,
+   "by_truth_species": {
+    "Campylobacter jejuni": 26,
+    "Streptococcus suis": 24,
+    "Neisseria meningitidis": 24,
+    "Streptococcus agalactiae": 20,
+    "Streptococcus pneumoniae": 20,
+    "Streptococcus anginosus": 13,
+    "Haemophilus influenzae": 12,
+    "Streptococcus thermophilus": 9,
+    "Fusobacterium nucleatum": 9,
+    "Streptococcus gallolyticus": 8
+   }
+  }
+ },
+ "species_score_bp": {
+  "q25": 0.805,
+  "median": 0.902,
+  "q75": 0.956
+ }
+}

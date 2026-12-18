@@ -78,6 +78,7 @@ rapidgzip = "0.16.*"
 # scripts only. Its own solve group, so the default environment does not change.
 [feature.ml.dependencies]
 pytorch = { version = "2.13.*", build = "cpu_mkl*" }  # the build SemiBin2's environment uses
+tokenizers = ">=0.21,<1"
 
 # Real assemblies of the simulated reads (E066): MEGAHIT per sample and pooled, minimap2 to
 # label contigs against the gold-standard contigs. Its own environment, so the default one

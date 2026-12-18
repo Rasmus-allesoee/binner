@@ -871,6 +871,33 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
 - **A pre-registered gate saved days.** The offline oracle (about 3.5 hours of the Mac, no
   cloud cost) stopped a truth-free model and two VM steps that would have failed.
 
+## Reference-assisted separation of mixed bins (E069, 2026-12-18)
+
+- **Use noisy labels after selection, not before.** Splitting finished bins by label needs
+  only each bin's majority label to be right. Candidates built from labels need every
+  genome's label to be coherent. With Metabuli's labels on Oral's real assembly the split
+  gave +7 NC and lost none, while species candidates gave −1 (+8 with perfect labels).
+- **On real data, act at genus, not species.** Metabuli spreads one genome's contigs over
+  the GTDB species that split an NCBI species (1,652 species names for 236 true species), so
+  a species split cuts genomes (71 NC against 73). Genus labels cover 98% of bp and are
+  98–99% consistent, and genus splits match the perfect-label ceiling (80 against 79).
+- **The gold standard favoured the mechanism that fails on real assemblies.** Species
+  candidates won on all three gold sites (D034–D035) and lost on the real assembly. The
+  real-assembly tier (D046) caught it.
+- **A label split fails on novel genomes, not mixtures.** Every genome it lost on marine's real
+  assembly sat in a nearly pure bin; its contigs scattered over 9–38 genera, and the split
+  took away 10–13% of the genome. A mixture's partner carries one label; a novel genome's
+  scatter carries dozens. Real samples hold more novel genomes than CAMI II.
+- **A pretrained species-aware DNA model holds about what 4-mers hold.** Next to depth,
+  DNABERT-S raised the kNN same-genome share by 0.003 (0.004 on 1–2.5 kb contigs) and costs
+  about 70 CPU-hours per site. Çelikkanat et al.'s result carries over to real contigs. Deep
+  learning on DNA is more promising for refining labels than for composition.
+- **Write the threshold for an unplanned check before its result.** Marine's gold standard
+  was not in E069's rule. Its threshold went into the note before the job ran.
+- **Use only `scripts/gcp.sh gcloud` on the Mac.** A Homebrew `gcloud` on the PATH hung
+  mid-download and left a partial file whose MD5 was wrong. In zsh, `$VAR:x` applies a
+  modifier, so write `${VAR}:` in step strings.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the
