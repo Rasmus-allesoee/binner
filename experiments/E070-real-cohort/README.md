@@ -179,6 +179,21 @@ so only ratios between binners can be set beside theirs.
   not whole candidates recombined. A gene-content estimator that only re-selects or recombines
   candidates is therefore not the upgrade; one that decides contig-level eviction and
   recruitment might be.
+- **Reference-free cleaning from TNF and depth has no route on real assemblies** (truth, the
+  same run; 83 lost copies whose best bin holds > 90% of them; perfect cleaning +31 NC, +14
+  real):
+  - *unsupervised splits* (`split70.py`): weighted k-means (k = 2–4) on v0's features inside
+    each bin, with a perfect choice of clusters, rescues 3 NC (3 real). A truth-free rule (keep
+    the larger half when the silhouette ≥ t) always loses on net: t = 0.25 wins 1 and breaks 9;
+    t = 0.4 wins 0 and breaks 2. E061 found the same on the gold standard.
+  - *reassignment* (`home70.py`): only 1.5% of those bins' foreign bp (0.86 of 56.7 Mbp)
+    belongs to a genome with its own bin in the sample; moving it home rescues 1 genome. The
+    partners are unbinned genomes, so a classifier of the sample's bins (E063's recruiter run
+    backwards) has nowhere to move them.
+  - The information is there only with labels (E067: AUC 0.976 inside bins). Labels that are
+    truth-free: taxonomy (the genus split, D049) or gene-content conflicts (two contigs carrying
+    the same normally single-copy gene belong to different genomes: cannot-links from a gene
+    set far larger than the markers, seeding a supervised in-bin split).
 - **Circularity:** a binner that selects by CheckM2 looks better when CheckM2 scores it. Such a
   mechanism can only be judged by truth (the CAMI tiers), never by a CheckM2-scored cohort.
 - **Benchmarks:** Han et al. 2025 and Yazhini et al. 2025 rank COMEBin and SemiBin2 top;
