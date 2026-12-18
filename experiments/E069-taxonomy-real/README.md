@@ -209,7 +209,37 @@ VM (job `20261217t204402z-e069-metabuli4`; three earlier attempts were reclaimed
 - **The genus split keeps all of its oracle gain** (79 with perfect labels): genus labels are
   as good as perfect for this use. The species split loses genomes the labels divide.
 
-(candidates with real labels pending)
+### Real labels as candidates (product runs), and the choice of arm on Oral
+
+| Arm (Metabuli + GTDB R226 labels) | Run | NC | Real NC | MQ | Q | Purity | Won / lost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Default | `20261217T175137Z-4ff6a9` | 73 | 67 | 107 | 89.3 | 0.848 | |
+| Species candidates | `20261217T233605Z-51a5f2` | 72 | 65 | 110 | 91.7 | 0.849 | 5 / 6 |
+| Species + genus candidates | `20261218T000039Z-f03b39` | 75 | 70 | 111 | 92.1 | 0.846 | 7 / 5 |
+| Species candidates + genus split | offline | 75 | 70 | 114 | 95.8 | 0.854 | 8 / 6 |
+| Species + genus candidates + genus split | offline | 78 | 73 | 114 | 96.3 | 0.850 | 10 / 5 |
+| **Genus split alone** | `20261217T220219Z-d065af` | **80** | **74** | 112 | 94.8 | **0.855** | **7 / 0** |
+
+- **The taxonomy mode as built in D034 (species candidates) does not hold on a real assembly
+  with real labels:** 72 against 73, five genomes won and six lost. Metabuli gives these
+  contigs 1,652 species names (the truth has 236 species), so each genome's species candidate
+  is fragmented, and selection by markers, which misses real assemblies' mixing (E067), takes
+  some that lose genomes. With perfect labels the same candidates gave +8.
+- **The genus split alone is the arm:** most NC and real NC, none lost, and the best purity.
+  It passes step 3's design bar on Oral (NC ≥ 78; real NC ≥ 67; purity ≥ 0.8428). Config
+  `configs/e069-gsplit.yaml`.
+
+### Regression check on the gold standard (offline on E065's logged default bins)
+
+| Site | Run | NC | NC ≥ 2 kb | MQ | Q | Purity |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Gastrointestinal, default | `20261218T002839Z-6039d5` | 190 | 196 | 211 | 203.9 | 0.981 |
+| … genus split | `20261218T002847Z-f756e6` | **194** | 201 | 216 | 209.5 | 0.984 |
+| Oral, default | `20261218T003140Z-6e0e85` | 253 | 269 | 307 | 284.5 | 0.953 |
+| … genus split | `20261218T003234Z-f4d9ac` | **256** | 276 | 312 | 291.9 | 0.957 |
+
+Labels from E056's Metabuli runs (contigs ≥ 1 kb). Both sites gain on every measure, against
+the rule's floor of 188 and 251.
 
 ### The DNA-model probe: DNABERT-S on sample S6 (`probe69-cami2-oral-megahit.json`)
 
