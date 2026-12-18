@@ -153,6 +153,28 @@ MaxBin 2 840, MetaBAT2 703. Multi-sample binning gave 82% more NC bins than sing
 binning (median 968 against 531). Our counts come from 8 (or 6) samples on our own assemblies,
 so only ratios between binners can be set beside theirs.
 
+## Research notes for the next upgrade (not part of E070's rule)
+
+- **A gene-content quality estimate inside selection.** E067: on real assemblies v0's marker
+  estimate misses most mixing (3 of 21 impure lost bins flagged at ≥ 5%), because true copies
+  that are 90%+ assembled score only 52–72% marker completeness, so a merged genome adds
+  markers without duplicating them. CheckM2 predicts completeness and contamination from KO
+  counts, pathway and module completeness and amino-acid metadata, trained to work on
+  incomplete genomes.
+- **Binette** (bioRxiv 2024.04.20.585171; JOSS 10.21105/joss.06782; GPL-3.0) shows it can be
+  cheap: pyrodigal and DIAMOND (CheckM2's database, `--id 30`, query and subject cover 80) run
+  once for all contigs; each candidate bin's CheckM2 feature vector is a sparse product of a
+  bin × contig matrix with per-contig KO counts; CheckM2's general (gradient boosting) and
+  specific (neural network) models then score candidates in batches of 500
+  (`binette/bin_quality.py`). Binette builds intersections, differences and unions of input
+  bins and keeps the best by completeness − 2 × contamination; on CAMI II mouse gut it gave
+  367 NC against DAS Tool's 334 (AMBER, truth).
+- **Circularity:** a binner that selects by CheckM2 looks better when CheckM2 scores it. Such a
+  mechanism can only be judged by truth (the CAMI tiers), never by a CheckM2-scored cohort.
+- **Benchmarks:** Han et al. 2025 and Yazhini et al. 2025 rank COMEBin and SemiBin2 top;
+  Yazhini et al. find post-binning reassembly improves low-coverage bins. QuickBin (2026)
+  reports SemiBin2 failing on 10% and COMEBin on 43% of 297 samples.
+
 ## Results
 
 (pending)
