@@ -14,6 +14,9 @@
 #                        per dataset, to binner/datasets/DS/taxonomy/: metabuli-DB-
 #                        classifications.tsv.gz, metabuli-DB-report.tsv and the taxa file
 #                        metabuli-DB-taxa.tsv.gz (`binner taxa --metabuli`).
+#   (metabuli takes an optional third field: the minimum contig length, default 500)
+#   split:DATASET:BINS:TAXA:RANK:LABEL   split69.py on a logged binning (paths under binner/),
+#                        then `binbench eval` of the input (LABEL-base) and of the split (LABEL)
 #   embed:DATASET:SAMPLES(S6,..):NAME   DNABERT-S embeddings (dnabert69.py, the model from
 #                        binner/models/dnabert-s/) of the samples' contigs >= 1 kb, at most two
 #                        2-kb windows each -> binner/runs/E069/embed/NAME.npz
@@ -87,8 +90,8 @@ run_v0() {  # dataset config label [taxa path under binner/]
   log_run "$ds" "$label" "$dest"
 }
 
-metabuli() {  # database, comma-separated datasets
-  local db=$1 list=$2 ds need="" dir url mb rc t0 maxram
+metabuli() {  # database, comma-separated datasets[, minimum contig length (default 500)]
+  local db=$1 list=$2 floor=${3:-500} ds need="" dir url mb rc t0 maxram
   for ds in ${list//,/ }; do
     exists "$B/binner/datasets/$ds/taxonomy/metabuli-$db-taxa.tsv.gz" \
       && { echo "[$(stamp)] $db on $ds: in the bucket"; continue; }
@@ -127,17 +130,17 @@ metabuli() {  # database, comma-separated datasets
   maxram=$(( $(free -g | awk 'NR==2 {print $2}') * 87 / 100 ))
   for ds in $need; do
     dataset "$ds" contigs.fna.gz || return 1
-    "$PY" - "$D/$ds/contigs.fna.gz" "$W/$ds-500.fna" <<'EOF' || return 1
+    "$PY" - "$D/$ds/contigs.fna.gz" "$W/$ds-500.fna" "$floor" <<'EOF' || return 1
 import sys
 from binner.io import read_fasta
 n = bp = 0
 with open(sys.argv[2], "w") as out:
     for name, seq in read_fasta(sys.argv[1]):
-        if len(seq) >= 500:
+        if len(seq) >= int(sys.argv[3]):
             out.write(f">{name}\n{seq}\n")
             n += 1
             bp += len(seq)
-print(f"contigs >= 500 bp: {n}, {bp / 1e9:.3f} Gbp")
+print(f"contigs >= {sys.argv[3]} bp: {n}, {bp / 1e9:.3f} Gbp")
 EOF
     echo "[$(stamp)] $db on $ds: classify (--max-ram $maxram)"
     t0=$(date +%s)
@@ -188,6 +191,21 @@ embed() {  # dataset, samples, name
   put "$W/$name.npz" "$dest" || return 1
 }
 
+split_bins() {  # dataset, bins and taxa (paths under binner/), rank, label: split69.py, scored
+  local ds=$1 bins=$2 taxa=$3 rank=$4 label=$5 dest="$OUT/runs/$1/$5"
+  if exists "$dest/run.jsonl"; then echo "[$(stamp)] $label on $ds: in the bucket"; return 0; fi
+  dataset "$ds" contigs.fna.gz truth.tsv || return 1
+  get "$B/binner/$bins" "$W/$label-in.tsv" && get "$B/binner/$taxa" "$W/$label-taxa.tsv.gz" || return 1
+  "$PY" experiments/E069-taxonomy-real/split69.py "$D/$ds/contigs.fna.gz" "$W/$label-in.tsv" \
+    "$W/$label-taxa.tsv.gz" "$rank" split "$W/$label-bins.tsv" || return 1
+  for x in "$label-base:$W/$label-in.tsv" "$label:$W/$label-bins.tsv"; do  # the input, then the split
+    pixi run binbench eval --dataset "$ds" --bins "${x#*:}" --label "${x%%:*}" > "$D/logs/eval-${x%%:*}.log" 2>&1 \
+      || { tail -n 5 "$D/logs/eval-${x%%:*}.log"; return 1; }
+    log_run "$ds" "${x%%:*}" "$OUT/runs/$ds/${x%%:*}" || return 1
+  done
+  put "$W/$label-bins.tsv" "$dest/bins.tsv" && put "$W/$label-bins.tsv.json" "$dest/split.json"
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c d <<< "$step"
@@ -195,7 +213,8 @@ for step in "$@"; do
   t0=$(date +%s)
   case "$kind" in
     run) run_v0 "$a" "$b" "$c" "$d" ;;
-    metabuli) metabuli "$a" "$b" ;;
+    metabuli) metabuli "$a" "$b" "$c" ;;
+    split) IFS=: read -r _ a b c d e <<< "$step"; split_bins "$a" "$b" "$c" "$d" "$e" ;;
     embed) embed "$a" "$b" "$c" ;;
     *) echo "unknown step $step"; false ;;
   esac
