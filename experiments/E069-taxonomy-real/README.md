@@ -268,6 +268,48 @@ stops: no full-site embedding and no GPU job.
 - Cost: 117 M parameters, about 5 contigs per second on 16 CPU cores; a whole site (1.25 M
   contigs) would take about 70 CPU-hours or a GPU.
 
+### Holdout: the genus split on marine's real assembly (scored once, `score69-cami2-marine-megahit.json`)
+
+Metabuli + GTDB R226 labels from the same job as Oral's (every contig ≥ 500 bp; 100 minutes of
+classification). The default from scratch with E069's code (`E069-default`, 97 minutes on a
+c3d-highmem-16 Spot VM), then the genus split offline on its bins (`split69.py`, 1 minute).
+
+| Arm (marine's real assembly) | Run | NC | Real NC | MQ | Q | Purity | Assigned | Won / lost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Default | `20261218T002058Z-259204` | **90** | 78 | 109 | 93.5 | 0.907 | 0.589 | |
+| Genus split | `20261218T021802Z-18b9f3` | 89 | 78 | **112** | **97.6** | **0.917** | 0.581 | 2 / 3 |
+
+- **The holdout passes the rule** (NC ≥ 86 with MQ or Q above the default's): MQ +3, Q +4.1,
+  purity +0.010, real NC equal (3 won, 3 lost). NC itself falls by one. At ≥ 2 kb: NC 99 → 100.
+- The split finds more than one genus in 781 of 932 bins (per sample), makes 30 new bins,
+  moves 10.8 Mbp into them and unbins 32.0 Mbp.
+- **The labels are as good as Oral's** (`labels69-cami2-marine-megahit.json`): 98.1% of bp
+  carry a genus, 99.2% of it the genome's majority genus; species 91.6% and 97.8%; median
+  species score 0.90. Only 64 of 1,795 genome copies are split by genus.
+- **Every genome lost is a labelling error on a genome without a close reference, not a
+  mixture** (`lost69.py`, `lost69-cami2-marine-megahit.json`). Each sat in a nearly pure bin
+  (98–100% of the bin's bp), and 10–13% of its own bp carried other genera, which the split
+  took away, dropping it below 90% completeness:
+  - Otu150.0 (Flavobacteriaceae, no genus in CAMI's taxonomy): 38 genera on its contigs;
+    325 kb unbinned.
+  - Otu76.0 (*Chryseobacterium*, no species): 9 genera; 269 kb moved to a new bin, 138 kb
+    unbinned.
+  - Otu870 (*Chlorobium phaeobacteroides*, a genus GTDB redraws): 21 genera; 331 kb unbinned.
+  So the split's risk is the novel genome, whose contigs scatter over many distant labels, and
+  real samples hold many more of them than CAMI II. A guard would act only on a foreign label
+  that forms a coherent group (a mixture's partner carries one label; a novel genome's
+  scatter carries dozens, each small). Marine has now been seen, so such a guard needs a fresh
+  holdout: it is a follow-up, not part of this verdict.
+
+**Marine's gold standard (written 2026-12-18, before its result).** Step 3's rule names only
+GI's and Oral's gold standard; marine's gets a taxa file only for a winner. The split is one,
+so marine's gold standard is checked like the other two: NC ≥ 297 (E065's 299 minus 2) on
+E065's logged default bins (`E065-joint-e2e`, run `20261212T232303Z-f2291a`), with Metabuli on
+contigs ≥ 1 kb as E056 did for the other gold sites (job `20261218t022527z-e069-gold`). The
+same job runs the product end to end on Oral's real assembly (`configs/e069-gsplit.yaml`,
+`--taxonomy` with Metabuli's labels), which should match the offline 80 NC up to the
+from-scratch run's own variation.
+
 ## Verdict and next
 
-(pending)
+(pending: marine's gold standard and the product run)

@@ -1,0 +1,77 @@
+{
+ "dataset": "cami2-marine-megahit",
+ "taxa": "data/cami2-marine-megahit/taxonomy/metabuli-gtdb226-taxa.tsv.gz",
+ "contigs": 2276527,
+ "bp": 3204512233,
+ "coverage_bp": {
+  "genus": {
+   "all": 0.9811,
+   "500-1000": 0.978,
+   "1000-2500": 0.9801,
+   "2500-10000": 0.9814,
+   "10000-10000000000": 0.987
+  },
+  "species": {
+   "all": 0.9156,
+   "500-1000": 0.9085,
+   "1000-2500": 0.9094,
+   "2500-10000": 0.9145,
+   "10000-10000000000": 0.9353
+  }
+ },
+ "consistency_bp": {
+  "genus": {
+   "all": 0.9922,
+   "500-1000": 0.9862,
+   "1000-2500": 0.9914,
+   "2500-10000": 0.9951,
+   "10000-10000000000": 0.999
+  },
+  "species": {
+   "all": 0.9782,
+   "500-1000": 0.9701,
+   "1000-2500": 0.9748,
+   "2500-10000": 0.9833,
+   "10000-10000000000": 0.9887
+  }
+ },
+ "splits": {
+  "genus": {
+   "copies": 1795,
+   "split": 64,
+   "by_truth_species": {
+    "": 19,
+    "Alteromonas mediterranea": 12,
+    "Chlorobium phaeobacteroides": 8,
+    "Thalassolituus oleivorans": 6,
+    "Cycloclasticus zancles": 5,
+    "Moritella viscosa": 5,
+    "Aliivibrio wodanis": 4,
+    "Aliivibrio salmonicida": 3,
+    "Prosthecochloris sp. CIB 2401": 1,
+    "Cellulophaga baltica": 1
+   }
+  },
+  "species": {
+   "copies": 1764,
+   "split": 419,
+   "by_truth_species": {
+    "": 130,
+    "Alteromonas mediterranea": 44,
+    "Vibrio anguillarum": 19,
+    "Psychrobacter sp. JCM 18900": 15,
+    "Alteromonas macleodii": 13,
+    "Shewanella baltica": 11,
+    "Shewanella sp. ANA-3": 10,
+    "Aliivibrio wodanis": 10,
+    "Cellulophaga baltica": 10,
+    "Vibrio coralliilyticus": 9
+   }
+  }
+ },
+ "species_score_bp": {
+  "q25": 0.805,
+  "median": 0.899,
+  "q75": 0.957
+ }
+}
