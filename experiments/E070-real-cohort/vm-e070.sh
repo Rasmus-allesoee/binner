@@ -34,6 +34,9 @@
 #                      -> binner/runs/E070/species.json (the first label is the reference)
 #   miss:REF,L1,..     miss70.py: where REF's bins put the genomes each other run recovers as NC
 #                      -> binner/runs/E070/miss.json
+#   cand:REF:OURS      cand70.py: is an NC version of each of REF's NC genomes that OURS misses
+#                      in OURS's candidate pool (CheckM2 on the closest candidates)
+#                      -> binner/runs/E070/cand.json
 # DS is prjna820119-megahit. There is no truth: CheckM2 scores every binning.
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e070.sh BUDGET_MIN STEP [STEP ...]}"; shift
@@ -188,11 +191,11 @@ PY
   rm -f "$W/concat.fa"
 }
 
-dataset() {  # files of the dataset, fetched into $D/$DS/
+dataset() {  # files of the dataset (paths below it, folders kept), fetched into $D/$DS/
   local f
-  mkdir -p "$D/$DS"
   for f in "$@"; do
-    [ -s "$D/$DS/$f" ] || get "$DSB/$f" "$D/$DS/" || return 1
+    mkdir -p "$(dirname "$D/$DS/$f")"
+    [ -s "$D/$DS/$f" ] || get "$DSB/$f" "$D/$DS/$f" || return 1
   done
 }
 
@@ -402,6 +405,21 @@ miss() {  # labels(comma): the first is the reference
   put "$W/miss.json" "$OUT/miss.json"
 }
 
+cand() {  # ref label, our label: cand70.py on OUR run's candidate pool against REF's NC bins
+  local ref=$1 ours=$2 run_ref run_our bins_ref bins_our
+  dataset contigs.fna.gz && need_checkm2 || return 1
+  fetch_run "$ref" > /dev/null || { echo "no logged $ref"; return 1; }
+  fetch_run "$ours" > /dev/null || { echo "no logged $ours"; return 1; }
+  run_ref=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$ref.jsonl")
+  run_our=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$ours.jsonl")
+  bins_ref=$(bins_of "$ref") && bins_our=$(bins_of "$ours") || return 1
+  "$PY" "$E/cand70.py" "$D/$DS/contigs.fna.gz" "$RUNS/$run_our/binner/candidates.npz" "$bins_ref" \
+    "$RUNS/$run_ref/metrics.json" "$bins_our" "$RUNS/$run_our/metrics.json" "$T" "$W/cand.json" \
+    > "$D/logs/cand.log" 2>&1 || { tail -n 20 "$D/logs/cand.log"; return 1; }
+  tail -n 25 "$D/logs/cand.log"
+  put "$W/cand.json" "$OUT/cand.json"
+}
+
 status=0
 for step in "$@"; do
   IFS=: read -r kind a b c <<< "$step"
@@ -420,6 +438,7 @@ for step in "$@"; do
     tsplit) tsplit "$a" "$b" "$c" ;;
     species) species "$a" ;;
     miss) miss "$a" ;;
+    cand) cand "$a" "$b" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
