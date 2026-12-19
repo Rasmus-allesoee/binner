@@ -152,11 +152,13 @@ def main(contigs, npz_path, ref_bins, ref_metrics, our_bins, our_metrics, thread
             key = checkm2.bin_key([ids[i] for i in rows])
             keyed.setdefault(key, rows)
             chosen[cname] = key
-    wanted = {ids[i]: k for k, rows in keyed.items() for i in rows}
+    wanted: dict[str, list[str]] = defaultdict(list)  # candidates overlap: a contig in several
+    for k, rows in keyed.items():
+        for i in rows:
+            wanted[ids[i]].append(k)
     files = {k: open(bins_dir / f"{k}.fna", "w") for k in keyed}  # noqa: SIM115
     for name, seq in read_fasta(contigs):
-        k = wanted.get(name)
-        if k is not None:
+        for k in wanted.get(name, ()):
             files[k].write(f">{name}\n{seq}\n")
     for fh in files.values():
         fh.close()
@@ -170,6 +172,10 @@ def main(contigs, npz_path, ref_bins, ref_metrics, our_bins, our_metrics, thread
             r = dict(zip(header, line.rstrip("\n").split("\t"), strict=True))
             key = r["Name"].removesuffix(".fna")
             quality[key] = (float(r["Completeness"]), float(r["Contamination"]))
+
+    missing = set(keyed) - set(quality)
+    if missing:
+        raise SystemExit(f"CheckM2 reported no row for {len(missing)} candidates")
 
     def nc(q):
         return q[0] > 90 and q[1] < 5

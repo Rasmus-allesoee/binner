@@ -73,12 +73,14 @@ def main(contigs: str, skani: str, threads: str, out: str, *arms: str) -> None:
         for r in rows:
             nc.setdefault(r["key"], {"contigs": members[r["bin"]], "bp": r["bp"],
                                      "quality": r["completeness"] - 5 * r["contamination"]})  # fmt: skip
-    wanted = {c: k for k, b in nc.items() for c in b["contigs"]}
+    wanted: dict[str, list[str]] = defaultdict(list)  # a contig may sit in several arms' bins
+    for k, b in nc.items():
+        for c in b["contigs"]:
+            wanted[c].append(k)
     work = Path(tempfile.mkdtemp(prefix="species70-"))
     try:
         for name, seq in read_fasta(contigs):
-            key = wanted.get(name)
-            if key is not None:  # append: one file per bin, none held open
+            for key in wanted.get(name, ()):  # append: one file per bin, none held open
                 with open(work / f"{key}.fna", "a") as fh:
                     fh.write(f">{name}\n{seq}\n")
         files = sorted(work.glob("*.fna"))
