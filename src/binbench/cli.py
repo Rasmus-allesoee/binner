@@ -6,6 +6,7 @@
     binbench run --dataset ID --config configs/X.yaml   bin + score (logged)
     binbench run ... --depth depth.tsv                  ... with another depth table (logged)
     binbench run ... --taxonomy taxa.tsv.gz             ... with another taxa file (logged)
+    binbench run ... --features x.npz                   ... an encoder's features (logged)
     binbench refs [--panel NAME] [--from marker.hmm]    install a declared reference file
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
@@ -190,10 +191,16 @@ def cmd_run(args) -> int:
             taxonomy = ds.path("taxonomy")
     elif args.taxonomy:
         raise SystemExit("--taxonomy needs a v0 config that uses taxonomy")
+    features = None  # an encoder's vectors for features: file (E071), logged with its sha256
+    if args.features:
+        from binner.pipeline import sha256_file
+
+        features = {"path": args.features, "sha256": sha256_file(args.features)}
     result = run(
         ds.path("contigs"), depth, config, out,
         refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,
         separator=separator, taxonomy_path=taxonomy,
+        features_path=features["path"] if features else None,
     )  # fmt: skip
     reports = _score(ds, out / "bins.tsv", args)
     extra = {
@@ -201,6 +208,7 @@ def cmd_run(args) -> int:
         "reference_assisted": taxonomy is not None,
         "depth_override": depth_override,
         "taxonomy_override": taxonomy_override,
+        "features": features,
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
@@ -409,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
                        "sha256; experiments only)")  # fmt: skip
     p_run.add_argument("--taxonomy", help="a taxa file instead of the card's (logged with its "
                        "sha256; for v0's taxonomy mode)")  # fmt: skip
+    p_run.add_argument("--features", help="a features file (.npz: ids, x) for a v0 config with "
+                       "features: file (logged with its sha256)")  # fmt: skip
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
 

@@ -43,6 +43,9 @@ def main(argv: list[str] | None = None) -> int:
         help="taxa file for the reference-assisted taxonomy mode (taxonomy_candidates, "
         "taxonomy_split)",
     )
+    p_run.add_argument(
+        "--features", help="features file (.npz: ids, x) for a v0 config with features: file"
+    )
 
     p_taxa = sub.add_parser("taxa", help="write a taxa file from a classifier's output")
     p_taxa.add_argument(
@@ -80,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         result = run(
             args.contigs, args.depth, config, args.out,
             refs_dir=args.refs, cache_dir=args.cache, threads=args.threads,
-            separator=args.separator, taxonomy_path=args.taxonomy,
+            separator=args.separator, taxonomy_path=args.taxonomy, features_path=args.features,
         )  # fmt: skip
         json.dump(result.stats, sys.stdout, indent=1)
         sys.stdout.write("\n")

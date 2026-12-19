@@ -4,6 +4,32 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D051 — 2026-12-19: the real cohort decides NC, the real-assembly tier guards purity, the gold-standard suite is reported at milestones (E071)
+
+**Decision.**
+- *Real cohort* (`prjna820119-megahit`, CheckM2): a promotion must raise NC over the default,
+  with Q not lower. Settings chosen on a probe subset are checked on the samples outside it.
+- *Real-assembly tier* (Oral design, marine holdout; truth): the purity guard. A promotion is
+  vetoed if bp-weighted purity drops by more than 0.01 on either site. NC there is reported; a
+  fall over 10% sends the change back for an adaptive version rather than vetoing it, because
+  CAMI II's samples share their strains and so reward cross-sample depth unrealistically.
+- *Gold-standard suite* (GI, Oral, marine gold standard): no longer run per experiment. It is
+  reported at milestones, for comparison with published CAMI II numbers.
+
+**Why.** E070 showed the CAMI tiers ranked us 72–78% ahead of SemiBin2 while real reads put us
+17% behind. The gold standard overstated recovery three- to fourfold (E066) and its largest gain
+(E065's pooled pass, +136 NC on marine) did not transfer to real contigs or the real cohort. The
+real-assembly tier keeps the one thing the cohort lacks: truth, so purity is measured where
+CheckM2 sees only marker genes. Credits are short (about $56 to 2027-01-12), so every tier run
+must earn its cost. The owner left the choice to the agent.
+
+**Alternatives.** Drop the real-assembly tier instead (no purity check left on realistic
+contigs); keep all three (cost, and a tier that misleads gets a vote); add a second real cohort
+as holdout (the best long-term option, deferred for cost).
+
+**Revisit** when a second real cohort is affordable, or if a CheckM2-passing change is later
+found to have lowered purity on real data.
+
 ## D050 — 2026-12-19: on a real cohort SemiBin2 leads; the real cohort joins the decision suite, and the next upgrade is the representation (E070)
 
 **Decision.**

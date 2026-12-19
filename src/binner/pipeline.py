@@ -7,7 +7,11 @@ Two methods:
   1. contigs of at least `min_contig_length` bp;
   2. marker genes (`binner.markers`, a declared reference panel, cached);
   3. features: log TNF and log(1 + depth), each z-scored and divided by the
-     square root of its width, the depth block times `depth_weight`;
+     square root of its width, the depth block times `depth_weight`; with
+     `depth_own_weight` > 0 (E071), each sample's graph weights that sample's own depth
+     columns (named after it) by `depth_own_weight` and the other samples' by
+     `depth_weight`: in a cohort of different people, a genome's depth in other samples
+     varies along it more than in its own (each person carries their own strains);
   4. an exact kNN graph and a grid of Leiden runs (`binner.graph`), every
      cluster with a marker gene being a candidate bin, plus every contig of at
      least `singleton_min_bp` as a candidate on its own;
@@ -39,6 +43,12 @@ Two methods:
      calibrated divergence between samples (`binner.link.tolerance`): real assemblies'
      contigs carry errors, so exact overlaps rarely join them.
 
+  Optionally (`features: file`, E071), step 3 reads each contig's feature vector from a
+  file (`.npz` with `ids` and `x`) instead of computing log TNF and depth: an external
+  encoder's embedding (SemiBin2's, or a learned one) then drives the graph, the Leiden grid
+  and the misfit tie-break. Recruitment still uses 4-mers and depth. Not with the pooled
+  pass, whose pieces have no rows in such a file.
+
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
   (`binner.taxonomy`); `taxonomy_ranks` (E069) may add genus candidates, and the
@@ -58,7 +68,8 @@ silently fall back to a default.
 Inputs: an assembly FASTA, a depth TSV (required by `v0`), a config, for `v0`
 the reference directory holding the marker panel, for multi-split inputs the
 separator between sample and contig name in the ids, and for the taxonomy mode
-a taxa file. Outputs in the run folder: `bins.tsv` and `run.json` (config,
+a taxa file, and with `features: file` the features file. Outputs in the run
+folder: `bins.tsv` and `run.json` (config,
 version, input checksums, counts, stage timings and peak memory, and whether the
 run was reference-assisted); `v0` also writes `candidates.npz` (every
 Leiden labelling, each contig's sample and the extra candidates, from which
@@ -108,6 +119,7 @@ RECRUIT_KEYS = (
 RECRUIT_MODES = ("off", "likelihood", "learned")
 POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_single_min_bp", "pooled_tolerance")
 POOLED_MODES = ("off", "joint")
+FEATURE_MODES = ("v0", "file")  # E071: v0's own log TNF and depth, or vectors from a file
 METHOD_KEYS = {
     "baseline-hdbscan": (
         *COMMON_KEYS,
@@ -118,6 +130,8 @@ METHOD_KEYS = {
     "v0": (
         *COMMON_KEYS,
         "depth_weight",
+        "depth_own_weight",
+        "features",
         "markers",
         "marker_min_hmm_coverage",
         "knn_k",
@@ -149,6 +163,8 @@ METHODS = tuple(METHOD_KEYS)
 ADDED_KEYS = {
     "baseline-hdbscan": (),
     "v0": (
+        "features",
+        "depth_own_weight",
         "dastool_tie_break",
         "long_groups_min_bp",
         "multisplit",
@@ -220,6 +236,8 @@ class Config:
     pooled_min_overlap: int = 31  # bp of exact overlap that can link two contigs
     pooled_single_min_bp: int = 0  # a piece of one contig enters the graph from this length
     pooled_tolerance: float = 0.0  # E066: link up to this x the calibrated divergence; 0 exact
+    features: str = "v0"  # E071: v0 (log TNF and depth) | file (vectors from a features file)
+    depth_own_weight: float = 0.0  # E071: a sample's own depth columns in its graph; 0 is off
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -281,6 +299,14 @@ class Config:
             raise ValueError("pooled_min_overlap >= 31 and pooled_single_min_bp >= 0")
         if not 0 <= self.pooled_tolerance <= 50:
             raise ValueError("pooled_tolerance must be in [0, 50]")
+        if self.features not in FEATURE_MODES:
+            raise ValueError(f"features must be one of {FEATURE_MODES}, not {self.features!r}")
+        if self.depth_own_weight < 0 or (self.depth_own_weight > 0 and self.depth_weight <= 0):
+            raise ValueError("depth_own_weight >= 0, and > 0 only with depth_weight > 0")
+        if self.depth_own_weight > 0 and self.features == "file":
+            raise ValueError("depth_own_weight weights v0's own depth columns; not with a file")
+        if self.features == "file" and self.pooled != "off":
+            raise ValueError("features: file cannot drive the pooled pass (no rows for pieces)")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -442,6 +468,39 @@ def v0_features(seqs, depth: np.ndarray, config: Config) -> np.ndarray:
     ).astype(np.float32)
 
 
+def read_features(path: str | Path, ids) -> np.ndarray:
+    """The rows of a features file (`.npz`: `ids`, strings; `x`, n x d) for `ids`, in order.
+
+    Every id must have a row, and every value must be finite.
+    """
+    with np.load(path, allow_pickle=False) as npz:
+        names = [str(c) for c in npz["ids"]]
+        x = np.asarray(npz["x"], dtype=np.float32)
+    if x.ndim != 2 or len(x) != len(names):
+        raise ValueError(f"{path}: x must be a matrix with one row per id")
+    if len(set(names)) != len(names):
+        raise ValueError(f"{path}: duplicate ids")
+    index = {c: i for i, c in enumerate(names)}
+    missing = [c for c in ids if c not in index]
+    if missing:
+        raise KeyError(f"{len(missing)} contigs have no row in {path}, e.g. {missing[0]!r}")
+    rows = x[[index[c] for c in ids]]
+    if not np.all(np.isfinite(rows)):
+        raise ValueError(f"{path}: features must be finite")
+    return rows
+
+
+def own_depth_columns(columns, samples) -> list[np.ndarray]:
+    """Each sample's own depth columns: named after it, or after it and an underscore."""
+    out = []
+    for s in samples:
+        own = [j for j, c in enumerate(columns) if c == s or c.startswith(f"{s}_")]
+        if not own:
+            raise ValueError(f"no depth column is named after sample {s!r} (depth_own_weight)")
+        out.append(np.array(own, dtype=np.int64))
+    return out
+
+
 def candidate_pool(
     labels: np.ndarray, has_marker: np.ndarray, lengths: np.ndarray, singleton_min_bp: int
 ) -> list[tuple[str, np.ndarray]]:
@@ -500,6 +559,7 @@ def _v0(
     short_ids=(),
     short_seqs=(),
     taxa=None,
+    features_path=None,
 ):
     from binner.graph import knn, knn_edges, leiden_grid, leiden_workers
     from binner.groups import long_contig_groups
@@ -551,7 +611,15 @@ def _v0(
     t0 = time.perf_counter()
     depth = _depth_table(depth_path)
     stats["samples"] = len(depth.samples)
-    x = v0_features(seqs, depth.rows(ids), config)
+    own = None  # per sample, the depth columns its graph weights by depth_own_weight (E071)
+    if config.features == "file":
+        x = read_features(features_path, ids)
+        stats["features"] = {"source": "file", "dimensions": int(x.shape[1])}
+    else:
+        x = v0_features(seqs, depth.rows(ids), config)
+        if config.depth_own_weight > 0 and config.multisplit != "off" and separator:
+            own = own_depth_columns(depth.samples, sample_names)
+            own = [x.shape[1] - len(depth.samples) + cols for cols in own]
     del depth
     timings["features"] = time.perf_counter() - t0
     memory["features"] = _peak_mb()
@@ -562,7 +630,7 @@ def _v0(
     timings["knn"] = timings["leiden"] = 0.0
     parts, edges, seed_sets, graphs = [], [], [], []
     scale = np.zeros(n)  # each contig's sample median kNN distance (the misfit tie-break)
-    for idx in graph_sets:
+    for s_index, idx in enumerate(graph_sets):
         m = len(idx)
         seeds = table.seed_contigs(within=idx)
         seed_sets.append(seeds)
@@ -570,6 +638,9 @@ def _v0(
         if m >= 2:
             t0 = time.perf_counter()
             xs = x if m == n else x[idx]
+            if own is not None:
+                xs = xs.copy() if m == n else xs
+                xs[:, own[s_index]] *= config.depth_own_weight / config.depth_weight
             lu, lv, ld = knn_edges(*knn(xs, min(config.knn_k, m - 1), threads=threads))
             del xs
             entry["knn_seconds"] = round(time.perf_counter() - t0, 3)
@@ -832,6 +903,7 @@ def bin_contigs(
     threads: int = 1,
     separator: str | None = None,
     taxonomy_path: str | Path | None = None,
+    features_path: str | Path | None = None,
 ) -> RunResult:
     """Run the configured method; return the binning and run statistics (no files written).
 
@@ -839,7 +911,13 @@ def bin_contigs(
     v0 uses it when `config.multisplit` is on, and the floor ignores it.
     `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_candidates`,
     `taxonomy_split`): required when the config uses it, refused when it does not.
+    `features_path` is the features file of `features: file`, likewise.
     """
+    uses_file = config.method == "v0" and config.features == "file"
+    if uses_file and features_path is None:
+        raise ValueError("the config sets features: file; give a features file (--features)")
+    if features_path is not None and not uses_file:
+        raise ValueError("a features file was given, but the config does not set features: file")
     if config.uses_taxonomy() and taxonomy_path is None:
         raise ValueError("the config uses taxonomy; give a taxa file (--taxonomy)")
     if taxonomy_path is not None and not config.uses_taxonomy():
@@ -878,6 +956,7 @@ def bin_contigs(
             taxonomy_path=taxonomy_path,
             short_ids=short_ids,
             short_seqs=short_seqs,
+            features_path=features_path,
         )
     length_of = dict(zip(ids, lengths.tolist(), strict=True))
     length_of.update((c, len(x)) for c, x in zip(short_ids, short_seqs, strict=True))
@@ -979,6 +1058,7 @@ def run(
     threads: int = 1,
     separator: str | None = None,
     taxonomy_path: str | Path | None = None,
+    features_path: str | Path | None = None,
 ) -> RunResult:
     """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`."""
     out = Path(out_dir)
@@ -986,7 +1066,7 @@ def run(
     result = bin_contigs(
         contigs_path, depth_path, config,
         refs_dir=refs_dir, cache_dir=cache_dir, threads=threads, separator=separator,
-        taxonomy_path=taxonomy_path,
+        taxonomy_path=taxonomy_path, features_path=features_path,
     )  # fmt: skip
     write_bins(out / "bins.tsv", result.binning)
     if config.method == "v0":
@@ -1004,6 +1084,9 @@ def run(
             "taxonomy": None
             if taxonomy_path is None
             else {"path": str(taxonomy_path), "sha256": sha256_file(taxonomy_path)},
+            "features": None
+            if features_path is None
+            else {"path": str(features_path), "sha256": sha256_file(features_path)},
         },
         "reference_assisted": taxonomy_path is not None,
         "stats": result.stats,

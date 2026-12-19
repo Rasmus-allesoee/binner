@@ -1,0 +1,33 @@
+id: prjna820119-megahit-s3
+title: Human gut (PRJNA820119), three of prjna820119-megahit's eight samples (D20, D10, D24) with all eight depth columns, no truth
+role: dev
+status: ready
+kind: real
+source:
+  bioproject: PRJNA820119
+  paper: Chen et al. 2022 (the cohort); Han et al. 2025, Nat Commun 16:2865 (the benchmark)
+  derived_from: prjna820119-megahit
+  prepared_by: experiments/E071-learned-representation/vm-e071.sh subset
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/prjna820119-megahit-s3/
+history: >
+  New in E071 (2026-12): a probe subset. The samples are the first three of
+  numpy.random.default_rng(71).permutation over prjna820119-megahit's eight (card order),
+  drawn before any run. They hold 27 of E070's 68 clustering losses and 31 of its 87 genomes
+  SemiBin2 recovers and the default does not.
+files:
+  contigs: contigs.fna.gz
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+  split_depth: split_depth
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  split_separator: C
+notes: >
+  The contigs of D20, D10 and D24 from prjna820119-megahit (every contig, ids unchanged), the
+  rows of those contigs in its depth table (all 16 columns: each of the eight samples' reads
+  mapped to all eight assemblies), and the rows of their halves in each of its eight
+  split-depth files (SemiBin2's input). Per-sample binning reads only a sample's own contigs,
+  so binning this subset is binning those three samples of the full cohort with the same
+  depth; only the z-scoring of features over contigs changes. Scored by CheckM2 as the full
+  card.
