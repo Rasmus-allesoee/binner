@@ -1,6 +1,6 @@
 # E070 — A real human-gut cohort scored with CheckM2
 
-Status: running (2026-12-18)
+Status: done (2026-12-19) · Verdict: Q1 *lost*, Q2 *keep*; next a learned representation (D050)
 Branch: `exp/E070-real-cohort` · Dataset: `prjna820119-megahit` (new dev card, real reads, no
 truth)
 
@@ -230,4 +230,143 @@ so only ratios between binners can be set beside theirs.
 
 ## Results
 
-(pending)
+All arms ran on commit `65b746c` on the same contigs and `sam` depth, scored by CheckM2 1.1.0
+with database v3 (Zenodo 14897628). Nothing is scored against truth: there is none.
+
+### The cohort
+
+Eight samples (k = 8; the two-sample timing fitted the budget): D7, D3, D20, D25, D9, D30, D24,
+D10 (`runs70.tsv`). Every run's bases equalled ENA's count. MEGAHIT took 33–68 minutes per
+sample (peak 8.7 GB) on a c3d-highcpu-16 Spot VM (job `20261218t163004z-e070-prep`).
+
+- 1,757,848 contigs, 2.76 Gbp (N50 4.0–7.6 kb per sample); contigs ≥ 1 kb: 436,587, 2.10 Gbp.
+- Depth: about 3 minutes per sample (strobealign), job `20261218t230635z-e070-arms`.
+- Metabuli + GTDB R226 classified 98.6% of the 991,391 contigs ≥ 500 bp in 3 h 46 min (job
+  `20261218t230952z-e070-metabuli`, n2-highmem-16 with a 2 TB pd-standard disk; the region's
+  SSD quota could not hold an 800 GB pd-balanced disk beside the arms job).
+
+### Arms
+
+| Arm | Run | NC | MQ | Q | Bins scored | Mbp scored | Share binned | Species | Time | Peak memory |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A. Default (D046) | `20261218T235849Z-71a4db` | 221 | 512 | 378.9 | 760 | 1,625 | 58.9% | 123 | 73 min | 29.3 GB |
+| B. Taxonomy mode (D049) | `20261219T063128Z-2b9be7` | **242** | **545** | **421.5** | 815 | 1,517 | 55.0% | **140** | A + Metabuli 3.8 h | — |
+| C. No pooled pass (D043) | `20261219T050908Z-030714` | 221 | 496 | 371.2 | 539 | 1,433 | 51.9% | 124 | 33 min | 10.5 GB |
+| D. SemiBin2 2.6.1 | `20261219T050542Z-4405ef` | **265** | 520 | 398.2 | 945 | 1,618 | 58.6% | 138 | 171 min | 23.3 GB |
+| D before reclustering | `20261219T050845Z-f3e55f` | 244 | 491 | 375.2 | 929 | 1,618 | 58.6% | — | (same run) | |
+
+Times are the binners' own stages on 16 vCPUs (CheckM2 not included). Species: the NC bins of
+all arms clustered at 95% ANI (skani; 740 distinct NC bins, 160 species,
+`species70-prjna820119-megahit.json`).
+
+| NC per sample | D7 | D3 | D20 | D25 | D9 | D30 | D24 | D10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 14 | 24 | 34 | 34 | 23 | 32 | 32 | 28 |
+| Taxonomy mode | 15 | 25 | 37 | 39 | 26 | 37 | 36 | 27 |
+| SemiBin2 | 18 | 32 | 35 | 40 | 25 | 40 | 39 | 36 |
+
+The grid's near misses (completeness > 90 with contamination 5–10, against 70–90 with < 5):
+default 37 against 164, no pooled pass 37 against 161, taxonomy mode 14 against 215,
+SemiBin2 27 against 140.
+
+**Our SemiBin2 run matches Han et al.'s.** It gives 33.1 NC per sample; their SemiBin2 gave
+32.6 (977 over 30 samples, their own assemblies), so the baseline ran as published.
+
+### Q1, the lead over SemiBin2: *lost*
+
+A / D = 221 / 265 = 0.83. SemiBin2 has at least 18 NC in every sample, so its run is not
+suspect. It leads in all eight samples and reaches 30 species our NC bins miss (we reach 15
+that it misses). Its marker-guided reclustering adds 21; its clustering alone (244) already
+leads. The taxonomy mode closes about half the gap (242) and leads SemiBin2 on MQ, Q and
+species.
+
+The rule says the next experiment diagnoses why. E070 already did the first level, without
+truth:
+
+- **Where SemiBin2's NC genomes sit in our bins** (`miss70.py`,
+  `miss70-prjna820119-megahit.json`). Of its 265, 178 are NC in ours too. For the other 87, our
+  best bin is incomplete for 56, contaminated for 23, both for 4, and 4 are unbinned. The other
+  way, 43 of our NC bins are not NC in SemiBin2's (26 incomplete, 16 contaminated, 1 both).
+- **Whether our candidate pool held them** (`cand70.py`, `cand70-prjna820119-megahit.json`:
+  the five distinct pool candidates closest to each of the 87 by bp F1, 435 in all, scored by
+  CheckM2). Only 19 had an NC candidate:
+  - *Contaminated, 12 of 29:* a clean NC candidate was in the pool, and selection took a
+    larger version whose extra genome our markers did not see (for example 100% / 17.2%
+    chosen over 98.9% / 1.8%). This is the selection blind spot E067 found.
+  - *Incomplete, 7 of 58:* for the other 51 no Leiden run of the 96 ever put the whole genome
+    together. The closest candidates reach 82% completeness (median; quartiles 71–86%) at
+    0.6% contamination.
+  - So 68 of the 87 are lost in clustering and 19 in selection.
+- **What is missing** (the 58 incomplete genomes, 164 Mbp): our bin holds 127 Mbp of
+  SemiBin2's version, 27 Mbp are unbinned by us, and 10 Mbp sit in our other bins. The missing
+  contigs are long (over all 87 genomes, 79% of the bp our best bin lacks is in contigs over
+  10 kb) and atypical for their genome:
+  - *Own-sample depth:* 27% of their bp is more than 0.3 from the bin's median log depth,
+    against 15% of the included bp (and 14% within the 178 genomes both binners get NC).
+    They lie above and below the median alike.
+  - *GC:* median deviation 1.6 points, against 0.8 (90th percentile 6.0 against 2.6).
+  - *Labels:* 79% of their bp carries the bin's own genus (Metabuli), against 98% of the
+    included bp; 14% carries another genus, against 0.4%. So SemiBin2's additions are mostly
+    the genome's own, with more foreign bp than CheckM2 shows.
+- **Long contigs left out.** SemiBin2 bins every contig ≥ 2.5 kb (its own length rule here) and
+  nothing shorter. We leave 341 Mbp of contigs ≥ 2.5 kb unbinned (169 Mbp of those over 10 kb,
+  15%), of which about 110 Mbp sits in SemiBin2 NC or MQ bins whose bulk our best bin holds.
+
+**Reading.** Real genomes vary within themselves in depth and composition more than CAMI II's
+simulated ones (uniform coverage). v0's features weight depth heavily (`depth_weight` 4), so
+the atypical parts of a genome fall outside its cluster at every resolution, and recruitment,
+calibrated on CAMI, does not add them back. SemiBin2's learned embedding keeps them. This is
+the first result where a learned representation beats v0's on our own comparison. E044 and
+E067 measured the opposite on CAMI II, where coverage is uniform. CheckM2 cannot see
+contamination on contigs without its marker genes, so part of SemiBin2's lead is completeness
+bought with some impurity (E044: on CAMI II Oral it kept 45% of its bp in bins under 90%
+purity); the label check above bounds that part at about a seventh of the added bp.
+
+### Q2, the genus split: *keep* (D049 stands)
+
+NC 242 ≥ 221 and Q 421.5 ≥ 378.9; MQ 545 against 512 (`diag70-prjna820119-megahit.json`).
+- The split changed 717 of 760 bins and removed 107 Mbp; 60 new bins (23.5 Mbp). NC bins won
+  31 and lost 10 (6 mixtures, 3 traces, 1 scatter); MQ won 35 and lost 2.
+- **Novelty is low in human gut.** 98.9% of the binned bp has a genus label and 95.6% a
+  species label; the median species score is 0.86 (CAMI II Oral 0.90). Scatter, the novel
+  genome's signature on marine, cost one NC bin. The cohort cannot show the split's risk on
+  poorly known habitats; marine's real assembly (89 against 90) stays the only evidence there.
+
+### Q3, the pooled pass across individuals
+
+No NC change (221 and 221; 217 bins shared), MQ +16, Q +7.7, binned share 51.9% → 58.9%, at
+2.2 times the time and 2.8 times the peak memory. The calibrated tolerance is ε = 1.5%: the
+10th percentile of contained overlaps' divergence is 0.19%, against 0.99% on CAMI II Oral's
+real assembly and 0.73% on marine's. Modern reads carry about five times less noise, as
+expected. By the rule, the pass's value on real cohorts becomes the next experiment's first
+question. By the owner's standard (MQ or Q up with no NC lost) it is still a gain, so it stays
+in the default meanwhile.
+
+### Q4, near misses
+
+Incomplete near misses outnumber contaminated ones 164 to 37 in the default. The candidate
+check adds where the completion has to come from: the clustering, not selection or
+recruitment of single contigs.
+
+### Cost
+
+About $7.1 of the $10, estimated from machine hours and the cloud doc's Spot prices: C3D jobs
+$3.1 (the prep's 6.5 hours on c3d-highcpu-16 the largest at $0.94), Metabuli on an
+n2-highmem-16 $3.2 (five hours, run beside the arms to save three hours; N2 Spot costs about
+2.7 times C3D per vCPU, and C3D takes only SSD-class disks, for which the region's quota had no
+room beside the arms job's), and job disks
+about $0.9 (Metabuli's 2 TB pd-standard $0.55). Three short reruns came from script bugs (a
+taxa path; FASTA files that kept a contig shared by two bins in only one of them), about $0.2.
+
+## Verdict
+
+- **Q1 lost.** On real reads SemiBin2 beats the default by 20% (265 against 221 NC), while
+  the default led by 72–78% on CAMI II. The CAMI tiers did not predict real-cohort behaviour:
+  their simulated coverage is uniform, so they rewarded heavy depth weighting and penalised
+  nothing a real genome's own variation would.
+- **Q2 keep.** The genus split adds 21 NC, 33 MQ and 42.6 Q; the taxonomy mode (242) is our
+  best real-cohort result. It stays opt-in (D049).
+- **The default does not change.** 68 of the 87 genomes we miss never form a candidate, so
+  the next upgrade is the representation, not selection or recruitment.
+- **The real cohort becomes a decision tier** (D050), beside the CAMI tiers, whose truth guards
+  purity where CheckM2 is blind.

@@ -4,6 +4,56 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D050 — 2026-12-19: on a real cohort SemiBin2 leads; the real cohort joins the decision suite, and the next upgrade is the representation (E070)
+
+**Decision.**
+- *E070's Q1 is lost.* On eight real human-gut samples (Han et al.'s Human gut II, NovaSeq,
+  our MEGAHIT assemblies, CheckM2 1.1.0) SemiBin2 gets 265 NC against the default's 221
+  (0.83; runs `20261219T050542Z-4405ef`, `20261218T235849Z-71a4db`). Our SemiBin2 run matches
+  Han et al.'s per-sample yield (33.1 against 32.6), so the comparison is fair. The default
+  is unchanged: nothing tested in E070 beats it in the reference-free setting.
+- *Q2 keeps the genus split* (D049 stands): the taxonomy mode gives 242 NC, 545 MQ and Q 421.5
+  against 221, 512 and 378.9, and leads SemiBin2 on MQ, Q and species reached.
+- *The real cohort `prjna820119-megahit` joins the decision suite as a third tier,* scored by
+  CheckM2: NC headline, MQ and Q beside it. A config is promoted only if it wins NC overall on
+  the gold-standard and real-assembly tiers and loses no NC on the cohort. The CAMI tiers keep
+  guarding purity, which CheckM2 cannot see on contigs without its marker genes; a mechanism
+  that selects with CheckM2-like gene content is judged on the CAMI tiers only (E070's
+  circularity note).
+- *The next upgrade targets the representation* (plan.md target 15, E071). Of the 87 genomes
+  SemiBin2 makes NC and the default does not, 68 never form a candidate in v0's pool (CheckM2
+  on the closest candidates): the best reach about 82% completeness at 0.6% contamination,
+  and the missing contigs are long, atypical in own-sample depth and GC, and mostly the
+  genome's own (79% carry its genus). 19 are selection errors (12 contaminated bins chosen
+  over clean NC candidates). SemiBin2's learned clustering alone gets 244.
+- *The pooled pass stays in the default for now.* On the cohort it adds no NC, 16 MQ and Q 7.7
+  at 2.2 times the time and 2.8 times the memory. By E070's rule its value on real cohorts is
+  E071's first question; E071 measures it on the new representation.
+
+**Why.** Every design since M2 was chosen on CAMI II, whose simulated coverage is uniform
+along each genome. Real genomes vary in depth and composition within themselves (14% of the
+bp of genomes both binners recover lies more than 0.3 from its genome's median log depth), and
+v0's depth-heavy features cut those parts off at every Leiden resolution. A learned embedding
+can learn that variation from the run's own contigs; E044 and E067 found no gain from one on
+CAMI, where there is no such variation to learn. The cohort tier makes such gaps visible before
+a promotion instead of after.
+
+**Alternatives considered.**
+- *Completing bins by recruitment* (E062–E063's mechanism, loosened): it adds single contigs
+  one at a time against a model of the bin, and the missing parts are exactly the contigs that
+  model calls atypical; loosening it was calibrated against CAMI purity. Kept as a control.
+- *Contamination first* (a gene-content quality estimate in selection, or SemiBin2's
+  marker-guided reclustering): 19 of the 87 at most, and the genus split already covers it in
+  the taxonomy mode.
+- *Feature knobs* (lower `depth_weight`, SemiBin2's 2.5 kb length rule): cheap controls in
+  E071's probe; on their own they would trade CAMI's tiers for the cohort.
+- *Treating CheckM2's lead as an artefact:* a label check bounds SemiBin2's foreign additions
+  at about a seventh of the added bp, so most of the gap is real.
+
+**Revisit** if E071's probe shows that SemiBin2's embedding inside v0's pipeline does not
+recover the clustering losses (then the loss lies in v0's graph or selection, not in the
+features), or when a second real cohort from another habitat is added.
+
 ## D049 — 2026-12-18: the taxonomy mode becomes the genus split, an opt-in config beside the reference-free default (E069)
 
 **Decision.**

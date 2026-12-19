@@ -305,6 +305,19 @@ attached, which costs nothing while it is stopped. The next job without
      hundreds of MB/s inside Google Cloud.
    Delete temporary disks. Confirm the VM is `TERMINATED`.
 
+**Notes from E070 (2026-12-19).**
+- *Public reads:* EBI's HTTPS and FTP throttle or corrupt transfers to our VMs (refused after
+  one request; one FTP file arrived with the wrong MD5). NCBI's SRA mirror on AWS
+  (`https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run>`, aria2c, then `fasterq-dump`)
+  worked for eight runs; check each against ENA's base count. Ingress is free.
+- *Two jobs at once:* C3D takes only SSD-class disks (pd-balanced, hyperdisk), and the
+  region's SSD quota is 812 GB, so a large second disk must go on `dl-binner-cpu` as
+  pd-standard. N2 Spot costs about 2.7 times C3D per vCPU (Metabuli on an n2-highmem-16 for
+  five hours: about $3.2).
+- *Caches on job disks die with them.* The CheckM2 cache (`$BINNER_RUNS/cache/checkm2/`) is
+  on the job disk, so a later job rescores every bin. Copy it to the bucket when a later job
+  will score overlapping bins.
+
 ## Archive bucket layout
 
 - `e0NN/...`: dl_binner experiment evidence (read-only history).

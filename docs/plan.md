@@ -473,13 +473,20 @@ first:**
     `configs/taxonomy.yaml` is the default plus the split. The default stays reference-free,
     because the reference is 378 GB. Species candidates (D034) and DNABERT-S as composition
     did not hold on real assemblies.
-14. **A real cohort scored with CheckM2 (E070, next).** Every decision since E066 rests on
-    CAMI II's simulated reads, and the split's risk, novel genomes, shows only on real samples.
-    Assemble real samples per sample, then run the default, the taxonomy mode, SemiBin2 and
-    COMEBin. Score them with CheckM2, without truth. A candidate is Han et al. 2025's Human
-    gut II (PRJNA820119), whose 13-binner benchmark published its bins. Later: completing
-    the cleaned bins, a label-coherence guard for the split, and label refinement, the
-    deep-learning candidate, which would let species candidates work.
+14. **A real cohort scored with CheckM2 (E070, D050: Q1 lost, Q2 keep).** On eight real
+    human-gut samples (Han et al.'s Human gut II, our MEGAHIT assemblies) SemiBin2 gets 265
+    NC against the default's 221; the taxonomy mode gets 242 and leads SemiBin2 on MQ, Q and
+    species. For 68 of the 87 genomes we miss, no candidate in v0's pool is NC: real genomes
+    vary in depth and GC within themselves, and v0's features cut those parts off. The real
+    cohort joins the decision suite as a third tier (CheckM2).
+15. **A learned representation for real data (E071, next).** First a cheap probe on three
+    cohort samples: v0's graph, selection and recruitment on SemiBin2's learned embedding
+    against v0's TNF and depth (with lower depth weight and a 2.5 kb floor as controls). If
+    the embedding recovers most of the clustering losses, build our own self-supervised
+    encoder in `src/binner` (deep learning, CPU, trained on each run's contigs) and check it
+    on all three tiers. The pooled pass's value on real cohorts is measured on the winner.
+    Later: contamination our markers miss (19 of the 87), completing cleaned bins, and label
+    refinement for the taxonomy mode.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
