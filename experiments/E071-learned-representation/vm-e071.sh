@@ -9,7 +9,10 @@
 #                       table (all columns) and of each split-depth file -> binner/datasets/DS3/
 #   checkm2db           the CheckM2 database from the bucket (E070's copy), then `checkm2 testrun`
 #   run:CONFIG:LABEL    `binbench run` on DS3 (CheckM2-scored) -> binner/runs/E071/runs/LABEL/
-#   runf:CONFIG:LABEL   the same with --features (SemiBin2's embedding from the emb step)
+#   runf:CONFIG:LABEL[:NAME]  the same with --features: binner/runs/E071/NAME.npz (default
+#                       sbemb, SemiBin2's embedding from the emb step)
+#   enc:V1,V2           enc71.py (our encoder, the ml environment) on DS3's samples, every
+#                       variant and sample at once -> binner/runs/E071/enc-V.npz (+ .json)
 #   baseline:semibin2:LABEL  `binbench baseline` on DS3, then `binbench eval` of its bins (and
 #                       LABEL-prerecluster); its per-sample models.pt -> binner/runs/E071/semibin2/
 #   emb                 emb71.py: SemiBin2's embedding of the contigs it bins, from those models
@@ -151,12 +154,13 @@ fetch_run() {  # label: a logged run from the bucket into the run log and runs f
   echo "fetched $label ($run_id)"
 }
 
-run_v0() {  # config label [features file]
-  local config=$1 label=$2 features=${3:-} before extra=()
+run_v0() {  # config label [features name: binner/runs/E071/NAME.npz]
+  local config=$1 label=$2 name=${3:-} features before extra=()
   if fetch_run "$label"; then return 0; fi
   dataset contigs.fna.gz depth-sam.tsv.gz && refs && need_checkm2 || return 1
-  if [ -n "$features" ]; then
-    [ -s "$features" ] || get "$OUT/sbemb.npz" "$features" || { echo "no features file"; return 1; }
+  if [ -n "$name" ]; then
+    features="$W/$name.npz"
+    [ -s "$features" ] || get "$OUT/$name.npz" "$features" || { echo "no features file $name"; return 1; }
     extra=(--features "$features")
   fi
   before=$(wc -l < "$RES/runs.jsonl")
@@ -205,6 +209,47 @@ emb() {  # SemiBin2's embedding of the contigs it binned (its kept models and da
   put "$W/sbemb.npz" "$OUT/sbemb.npz"
 }
 
+enc() {  # variants(comma): our encoder on DS3's samples, every (variant, sample) in parallel
+  local v s n=0 per pids=() samples="D20 D10 D24"
+  dataset contigs.fna.gz || return 1
+  mkdir -p "$D/$DS/split_depth" "$W/enc"
+  [ -s "$D/$DS/split_depth/D7.tsv.gz" ] || gcloud storage cp "$DSB/split_depth/*.tsv.gz" "$D/$DS/split_depth/" \
+    > /dev/null 2>&1 || return 1
+  pixi install --frozen -e ml > /dev/null || return 1
+  for v in ${1//,/ }; do exists "$OUT/enc-$v.npz" || n=$(( n + 3 )); done
+  [ "$n" -gt 0 ] || { echo "[$(stamp)] enc $1: in the bucket"; return 0; }
+  per=$(( T / n > 1 ? T / n : 1 ))
+  for v in ${1//,/ }; do
+    exists "$OUT/enc-$v.npz" && continue
+    for s in $samples; do
+      timeout "$(( $(left) - 10 ))m" pixi run --frozen -e ml python "$E/enc71.py" "$D/$DS/contigs.fna.gz" \
+        "$D/$DS/split_depth" "$W/enc/$v-$s.npz" --variant "$v" --samples "$s" --threads "$per" \
+        > "$D/logs/enc-$v-$s.log" 2>&1 &
+      pids+=($!)
+    done
+  done
+  local rc=0
+  for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+  [ "$rc" -eq 0 ] || { tail -n 5 "$D"/logs/enc-*.log; return 1; }
+  for v in ${1//,/ }; do
+    exists "$OUT/enc-$v.npz" && continue
+    "$PY" - "$W/enc" "$v" "$W/enc-$v.npz" $samples <<'PY' || return 1
+import json, sys
+import numpy as np
+d, v, out, samples = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+parts = [np.load(f"{d}/{v}-{s}.npz") for s in samples]
+np.savez(out, ids=np.concatenate([p["ids"] for p in parts]), x=np.vstack([p["x"] for p in parts]))
+reports = [json.load(open(f"{d}/{v}-{s}.npz.json")) for s in samples]
+merged = {"variant": v, "columns": reports[0]["columns"], "samples": {}}
+for r in reports:
+    merged["samples"].update(r["samples"])
+json.dump(merged, open(out + ".json", "w"), indent=1)
+print(v, json.dumps(merged["samples"]))
+PY
+    put "$W/enc-$v.npz" "$OUT/enc-$v.npz" && put "$W/enc-$v.npz.json" "$OUT/enc-$v.json" || return 1
+  done
+}
+
 cand() {  # label: cand70.py on its pool against E070's SemiBin2 NC bins of the subset's samples
   local label=$1 run_our bins_our
   if exists "$OUT/cand/$label.json"; then echo "[$(stamp)] cand $label: in the bucket"; return 0; fi
@@ -229,7 +274,8 @@ for step in "$@"; do
     subset) subset "$a" ;;
     checkm2db) checkm2db ;;
     run) run_v0 "$a" "$b" ;;
-    runf) run_v0 "$a" "$b" "$W/sbemb.npz" ;;
+    runf) run_v0 "$a" "$b" "${c:-sbemb}" ;;
+    enc) enc "$a" ;;
     baseline) baseline "$a" "$b" ;;
     emb) emb ;;
     cand) cand "$a" ;;

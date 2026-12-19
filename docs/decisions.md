@@ -4,6 +4,18 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D052 — 2026-12-19: PyTorch may enter `src` when it is the better tool (lifts D042's rule)
+
+**Decision.** A learned component may use PyTorch inside `src/binner` (as an optional or a
+default dependency) when it is better than a numpy version: faster to train, more accurate or
+much simpler. D042's rule (numpy, scipy and numba only) no longer binds. The cost still counts:
+the install size, an Intel-Mac solve and the CPU-only path must be checked when it enters.
+
+**Why.** The owner (2026-12-19): PyTorch is fine if it is superior. E071's encoder is a
+SemiBin2-sized MLP trained per sample; a numpy port would cost work and speed for no gain.
+
+**Revisit** if PyTorch's install breaks a supported platform.
+
 ## D051 — 2026-12-19: the real cohort decides NC, the real-assembly tier guards purity, the gold-standard suite is reported at milestones (E071)
 
 **Decision.**

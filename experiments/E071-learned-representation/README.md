@@ -81,6 +81,13 @@ cohort's binning of those three samples (only the z-scoring runs over fewer cont
 hold 27 of E070's 68 clustering losses and 4 of its 19 selection losses
 (`gate71-targets.json`). E070 on them: default 94 NC, no pooled pass 93, SemiBin2 110.
 
+**Found while running (not a rule change):** the base arm gives 86 NC on the subset, against
+E070's 93 for the same config on these samples. v0 z-scores each depth column over the contigs
+it reads; in the subset, the five absent samples' columns hold only reads mapped across from
+other people, so their spread is smaller and z-scoring enlarges them. The subset therefore
+weights other samples' depth more than the full cohort does. Arms still compare on identical
+inputs, but effect sizes must be confirmed on all eight samples (step 4).
+
 **Owner's caution on three samples:** depth across samples strengthens up to about 15–20
 samples. The probe does not shrink that axis: every arm sees all eight samples' depth. What it
 shrinks is the number of genomes, so differences of a few NC are noise; the gate counts the
@@ -118,6 +125,51 @@ in bins* when its final bins hold it NC.
    arm goes to step 4 and the encoder waits, with this evidence recorded.
 3. *Which hand-made arm:* the passing arm with the most NC; ties to the most losses recovered,
    then to Q.
+
+## Probe results (job `20261219t165331z-e071-probe`)
+
+CheckM2 on D20, D10 and D24 (`gate71-prjna820119-megahit-s3.json`); losses are E070's 27
+clustering losses on these samples; binner time is the binner's own stages on 16 vCPUs.
+
+| Arm | Run | NC | MQ | Q | NC per sample (D20, D10, D24) | Losses recovered: pool / bins | bp binned | Binner time |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| base | `20261219T171257Z-515f89` | 86 | 192 | 143.4 | 30, 26, 30 | 3 / 3 | 573 Mbp | 15.0 min |
+| own | `20261219T173912Z-327a5d` | 110 | 186 | 143.8 | 42, 30, 38 | 19 / 16 | 612 Mbp | 12.0 min |
+| w1 | `20261219T200807Z-21c03f` | 109 | 197 | 150.4 | 44, 34, 31 | 15 / 12 | 613 Mbp | 11.7 min |
+| l2500 | `20261219T203147Z-46a39e` | 85 | 170 | 134.2 | 31, 26, 28 | 8 / 6 | 500 Mbp | 3.7 min |
+| **sbemb** | `20261219T194718Z-25e2d3` | **116** | 183 | 147.0 | 40, 38, 38 | **26 / 20** | 514 Mbp | 5.6 min |
+| SemiBin2 | `20261219T194515Z-ff90e7` | 111 | **202** | **156.4** | 37, 38, 36 | — | — | 89 min (job) |
+| SemiBin2 before reclustering | `20261219T194645Z-64e52c` | 104 | 187 | 146.0 | 33, 37, 34 | — | — | |
+
+- **The gate passes** for own, w1 and sbemb; l2500 fails (the floor alone does nothing).
+  SemiBin2 on the subset gives 111, as in E070 (110): its run reproduces.
+- **Rule 2: the encoder is built.** sbemb beats the best hand-made arm (own, 110) by 6 NC and 7
+  losses, both over the thresholds. At the same 2.5 kb floor the embedding is worth +31 NC over
+  v0's features (l2500 85). v0's graph, Leiden grid and selection on SemiBin2's embedding beat
+  SemiBin2's own clustering and reclustering (116 against 111 and 104): the gap was the
+  representation, not the rest of the pipeline.
+- **But MQ and Q:** sbemb's MQ (183) and Q (147.0) trail w1 (197, 150.4) and SemiBin2 (202,
+  156.4); its 2.5 kb floor bins 100 Mbp less than the 1 kb arms. The losses are counted against
+  SemiBin2's own bins, which favours its embedding; the NC counts are not biased that way.
+- **Three samples are noisy:** own and w1 differ by 1 NC in sum but by up to 7 per sample.
+
+## Our encoder (prompt step 3; written before its runs)
+
+`enc71.py` (PyTorch in the `ml` environment for the prototype; the owner allows PyTorch in
+`src` when it is the better tool, D052) reimplements SemiBin2's multi-sample training from its source, then varies
+one thing at a time:
+
+| Arm | Features | v0 floor | Tests |
+| --- | --- | --- | --- |
+| enc-rep-2500 | `enc-rep` | 2,500 (`e071-sbemb`) | the reimplementation against sbemb (116) |
+| enc-rep-1k | `enc-rep` (same model) | 1,000 (`e071-enc1k`) | embedding contigs from 1 kb |
+| enc-aug-1k | `enc-aug` | 1,000 | the diagnosis's augmentation: other samples' depth lowered in one half of each pair |
+| enc-aug-2500 | `enc-aug` | 2,500 | the augmentation at SemiBin2's floor |
+
+**Rule:** the best encoder arm (NC, then losses recovered in the pool, then Q) goes to step 4 if
+its NC is at least 114 (sbemb's 116 less two, the probe's noise) and at least own's 110 + 3;
+`aug` replaces `rep` only with at least +2 NC or 3 more losses recovered. If no encoder arm
+qualifies, step 4 takes own (or w1, by rule 3) and the encoder is recorded as not reproduced.
 
 ## Full checks for the winner (written before any run)
 
