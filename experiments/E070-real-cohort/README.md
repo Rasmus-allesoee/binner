@@ -217,6 +217,16 @@ so only ratios between binners can be set beside theirs.
 - **Benchmarks:** Han et al. 2025 and Yazhini et al. 2025 rank COMEBin and SemiBin2 top;
   Yazhini et al. find post-binning reassembly improves low-coverage bins. QuickBin (2026)
   reports SemiBin2 failing on 10% and COMEBin on 43% of 297 samples.
+- **Scan of tools, 2026-12-18** (while the arms ran). No new short-read binner clearly beats
+  COMEBin or SemiBin2. Relevant to the upgrade after E070:
+  - *Refiners that work on contigs, not whole bins:* BASALT (Nat Commun 2024) refines the bins
+    of several binners by removing outlier contigs (coverage and TNF) and filling gaps from the
+    reads; BinSPreader refines bins along the assembly graph (it needs the graph, which our
+    MEGAHIT runs did not keep). Both act at the level E067 and `ops70.py` call for.
+  - *PlasMAAG* (now Nature Biotechnology 2026): an assembly–alignment graph across samples,
+    the closest relative of the pooled pass, used as a graph signal for a VAE.
+  - *CompleteBin* (bioRxiv 2025): a pretrained DNA language model with dynamic contrastive
+    learning for short contigs; no independent benchmark yet.
 
 ## Results
 
