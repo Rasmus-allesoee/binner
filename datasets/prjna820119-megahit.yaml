@@ -1,0 +1,34 @@
+id: prjna820119-megahit
+title: Human gut, 30 healthy volunteers (PRJNA820119; Han et al. 2025's Human gut II), per-sample MEGAHIT assemblies of a subset, no truth
+role: dev
+status: ready
+kind: real
+source:
+  bioproject: PRJNA820119
+  paper: Chen et al. 2022 (the cohort); Han et al. 2025, Nat Commun 16:2865 (the benchmark, Supplementary Table 5)
+  reads: https://www.ebi.ac.uk/ena/browser/view/PRJNA820119 (Illumina NovaSeq 6000 paired-end runs)
+  prepared_by: experiments/E070-real-cohort/vm-e070.sh fetch, asm and concat
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/prjna820119-megahit/
+history: >
+  New in E070 (2026-12): the first real cohort, scored with CheckM2 (no truth). Samples are the
+  first k of a seeded permutation of Han et al.'s 30 (E070's note).
+files:
+  contigs: contigs.fna.gz
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+  split_depth: split_depth
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  split_separator: C
+notes: >
+  Eight samples (seed 70): D7 SRR18491279, D3 SRR18491210, D20 SRR18491221, D25 SRR18491078,
+  D9 SRR18491257, D30 SRR18490967, D24 SRR18491089, D10 SRR18491246. Reads from NCBI's SRA
+  mirror on AWS, base counts equal to ENA's; fastp 1.x (-q 20 --length_required 100
+  --low_complexity_filter --detect_adapter_for_pe); no host-read removal; MEGAHIT 1.2.9 default
+  settings per sample (34-68 min each on c3d-highcpu-16, peak 8.7 GB); every contig kept, ids
+  <sample>C<n>. The concatenation has 1,757,848 contigs and 2,759,936,799 bp (436,587 contigs and
+  2.10 Gbp of them >= 1 kb), sha256 d3fa0426c372e3ac84bfdf15839ed371a12ecbf0bfc1c95b53654aca87ffddab
+  (jobs 20261218t150833z-e070-time, 20261218t163004z-e070-prep). Depth: D039's sam route.
+  Scored by CheckM2 (binbench.checkm2): NC bins (> 90% complete, < 5% contaminated) summed over
+  samples, as Han et al. count them. Not comparable with truth-scored NC.

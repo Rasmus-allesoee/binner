@@ -1,0 +1,990 @@
+{
+ "dataset": "cami2-oral-megahit",
+ "nc_bins": 196,
+ "mixed_bins": 75,
+ "kos_annotated": 5981,
+ "single_copy_kos": 482,
+ "foreign_bp": 48230929,
+ "foreign_bp_flagged_share": 0.1504,
+ "own_bp_flagged": 15003250,
+ "conflicts_own_foreign": 494,
+ "conflicts_own_own": 542,
+ "bins_with_own_foreign_conflict": 64,
+ "bins": [
+  {
+   "copy": [
+    0,
+    67
+   ],
+   "contigs": 345,
+   "foreign_bp": 833957,
+   "foreign_bp_flagged": 56849,
+   "own_bp_flagged": 214385,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 7,
+   "single_copy_kos_in_bin": 313
+  },
+  {
+   "copy": [
+    0,
+    69
+   ],
+   "contigs": 235,
+   "foreign_bp": 283815,
+   "foreign_bp_flagged": 66905,
+   "own_bp_flagged": 436395,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 17,
+   "single_copy_kos_in_bin": 361
+  },
+  {
+   "copy": [
+    0,
+    82
+   ],
+   "contigs": 169,
+   "foreign_bp": 287840,
+   "foreign_bp_flagged": 81172,
+   "own_bp_flagged": 229251,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 6,
+   "single_copy_kos_in_bin": 369
+  },
+  {
+   "copy": [
+    0,
+    79
+   ],
+   "contigs": 36,
+   "foreign_bp": 1510581,
+   "foreign_bp_flagged": 640642,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 363
+  },
+  {
+   "copy": [
+    0,
+    70
+   ],
+   "contigs": 381,
+   "foreign_bp": 1636754,
+   "foreign_bp_flagged": 246219,
+   "own_bp_flagged": 124385,
+   "conflicts_own_foreign": 11,
+   "conflicts_own_own": 3,
+   "single_copy_kos_in_bin": 386
+  },
+  {
+   "copy": [
+    0,
+    86
+   ],
+   "contigs": 179,
+   "foreign_bp": 190520,
+   "foreign_bp_flagged": 16933,
+   "own_bp_flagged": 303546,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 9,
+   "single_copy_kos_in_bin": 370
+  },
+  {
+   "copy": [
+    0,
+    55
+   ],
+   "contigs": 1188,
+   "foreign_bp": 127510,
+   "foreign_bp_flagged": 3541,
+   "own_bp_flagged": 113967,
+   "conflicts_own_foreign": 4,
+   "conflicts_own_own": 19,
+   "single_copy_kos_in_bin": 280
+  },
+  {
+   "copy": [
+    0,
+    14
+   ],
+   "contigs": 1110,
+   "foreign_bp": 268987,
+   "foreign_bp_flagged": 3111,
+   "own_bp_flagged": 101606,
+   "conflicts_own_foreign": 4,
+   "conflicts_own_own": 19,
+   "single_copy_kos_in_bin": 292
+  },
+  {
+   "copy": [
+    0,
+    15
+   ],
+   "contigs": 895,
+   "foreign_bp": 262356,
+   "foreign_bp_flagged": 20579,
+   "own_bp_flagged": 87374,
+   "conflicts_own_foreign": 10,
+   "conflicts_own_own": 11,
+   "single_copy_kos_in_bin": 297
+  },
+  {
+   "copy": [
+    0,
+    41
+   ],
+   "contigs": 1904,
+   "foreign_bp": 296701,
+   "foreign_bp_flagged": 20229,
+   "own_bp_flagged": 198330,
+   "conflicts_own_foreign": 24,
+   "conflicts_own_own": 34,
+   "single_copy_kos_in_bin": 330
+  },
+  {
+   "copy": [
+    0,
+    65
+   ],
+   "contigs": 327,
+   "foreign_bp": 783395,
+   "foreign_bp_flagged": 75474,
+   "own_bp_flagged": 49846,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 288
+  },
+  {
+   "copy": [
+    1,
+    73
+   ],
+   "contigs": 45,
+   "foreign_bp": 252376,
+   "foreign_bp_flagged": 206425,
+   "own_bp_flagged": 194144,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 1,
+   "single_copy_kos_in_bin": 358
+  },
+  {
+   "copy": [
+    1,
+    70
+   ],
+   "contigs": 342,
+   "foreign_bp": 2046940,
+   "foreign_bp_flagged": 211366,
+   "own_bp_flagged": 167050,
+   "conflicts_own_foreign": 12,
+   "conflicts_own_own": 2,
+   "single_copy_kos_in_bin": 382
+  },
+  {
+   "copy": [
+    1,
+    65
+   ],
+   "contigs": 307,
+   "foreign_bp": 890400,
+   "foreign_bp_flagged": 97564,
+   "own_bp_flagged": 145265,
+   "conflicts_own_foreign": 7,
+   "conflicts_own_own": 3,
+   "single_copy_kos_in_bin": 318
+  },
+  {
+   "copy": [
+    1,
+    48
+   ],
+   "contigs": 456,
+   "foreign_bp": 417035,
+   "foreign_bp_flagged": 76784,
+   "own_bp_flagged": 153984,
+   "conflicts_own_foreign": 12,
+   "conflicts_own_own": 6,
+   "single_copy_kos_in_bin": 357
+  },
+  {
+   "copy": [
+    1,
+    162
+   ],
+   "contigs": 2133,
+   "foreign_bp": 721883,
+   "foreign_bp_flagged": 4707,
+   "own_bp_flagged": 6020,
+   "conflicts_own_foreign": 3,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 121
+  },
+  {
+   "copy": [
+    2,
+    63
+   ],
+   "contigs": 102,
+   "foreign_bp": 199046,
+   "foreign_bp_flagged": 8801,
+   "own_bp_flagged": 1044059,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 5,
+   "single_copy_kos_in_bin": 378
+  },
+  {
+   "copy": [
+    2,
+    237
+   ],
+   "contigs": 548,
+   "foreign_bp": 245626,
+   "foreign_bp_flagged": 10619,
+   "own_bp_flagged": 205349,
+   "conflicts_own_foreign": 6,
+   "conflicts_own_own": 13,
+   "single_copy_kos_in_bin": 308
+  },
+  {
+   "copy": [
+    2,
+    73
+   ],
+   "contigs": 36,
+   "foreign_bp": 167198,
+   "foreign_bp_flagged": 19289,
+   "own_bp_flagged": 111098,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 339
+  },
+  {
+   "copy": [
+    2,
+    65
+   ],
+   "contigs": 229,
+   "foreign_bp": 655741,
+   "foreign_bp_flagged": 81956,
+   "own_bp_flagged": 114434,
+   "conflicts_own_foreign": 3,
+   "conflicts_own_own": 2,
+   "single_copy_kos_in_bin": 287
+  },
+  {
+   "copy": [
+    3,
+    71
+   ],
+   "contigs": 519,
+   "foreign_bp": 266030,
+   "foreign_bp_flagged": 20038,
+   "own_bp_flagged": 181010,
+   "conflicts_own_foreign": 9,
+   "conflicts_own_own": 13,
+   "single_copy_kos_in_bin": 369
+  },
+  {
+   "copy": [
+    3,
+    63
+   ],
+   "contigs": 439,
+   "foreign_bp": 155012,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 171921,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 15,
+   "single_copy_kos_in_bin": 357
+  },
+  {
+   "copy": [
+    3,
+    86
+   ],
+   "contigs": 727,
+   "foreign_bp": 339206,
+   "foreign_bp_flagged": 17717,
+   "own_bp_flagged": 69437,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 339
+  },
+  {
+   "copy": [
+    3,
+    315
+   ],
+   "contigs": 346,
+   "foreign_bp": 356135,
+   "foreign_bp_flagged": 7749,
+   "own_bp_flagged": 101067,
+   "conflicts_own_foreign": 7,
+   "conflicts_own_own": 5,
+   "single_copy_kos_in_bin": 312
+  },
+  {
+   "copy": [
+    4,
+    46
+   ],
+   "contigs": 209,
+   "foreign_bp": 1887913,
+   "foreign_bp_flagged": 192783,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 381
+  },
+  {
+   "copy": [
+    4,
+    393
+   ],
+   "contigs": 3927,
+   "foreign_bp": 137678,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 2887,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 1,
+   "single_copy_kos_in_bin": 110
+  },
+  {
+   "copy": [
+    4,
+    430
+   ],
+   "contigs": 2766,
+   "foreign_bp": 819703,
+   "foreign_bp_flagged": 30359,
+   "own_bp_flagged": 120966,
+   "conflicts_own_foreign": 27,
+   "conflicts_own_own": 22,
+   "single_copy_kos_in_bin": 284
+  },
+  {
+   "copy": [
+    5,
+    70
+   ],
+   "contigs": 135,
+   "foreign_bp": 514133,
+   "foreign_bp_flagged": 91149,
+   "own_bp_flagged": 232094,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 6,
+   "single_copy_kos_in_bin": 389
+  },
+  {
+   "copy": [
+    5,
+    84
+   ],
+   "contigs": 48,
+   "foreign_bp": 161723,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 363763,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 2,
+   "single_copy_kos_in_bin": 370
+  },
+  {
+   "copy": [
+    5,
+    82
+   ],
+   "contigs": 392,
+   "foreign_bp": 260359,
+   "foreign_bp_flagged": 23803,
+   "own_bp_flagged": 115610,
+   "conflicts_own_foreign": 6,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 346
+  },
+  {
+   "copy": [
+    5,
+    65
+   ],
+   "contigs": 397,
+   "foreign_bp": 1040552,
+   "foreign_bp_flagged": 55679,
+   "own_bp_flagged": 60148,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 3,
+   "single_copy_kos_in_bin": 292
+  },
+  {
+   "copy": [
+    6,
+    71
+   ],
+   "contigs": 195,
+   "foreign_bp": 1740704,
+   "foreign_bp_flagged": 276155,
+   "own_bp_flagged": 23962,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 384
+  },
+  {
+   "copy": [
+    6,
+    487
+   ],
+   "contigs": 1302,
+   "foreign_bp": 232783,
+   "foreign_bp_flagged": 11090,
+   "own_bp_flagged": 120352,
+   "conflicts_own_foreign": 12,
+   "conflicts_own_own": 13,
+   "single_copy_kos_in_bin": 328
+  },
+  {
+   "copy": [
+    6,
+    640
+   ],
+   "contigs": 1063,
+   "foreign_bp": 243004,
+   "foreign_bp_flagged": 14049,
+   "own_bp_flagged": 109079,
+   "conflicts_own_foreign": 12,
+   "conflicts_own_own": 18,
+   "single_copy_kos_in_bin": 330
+  },
+  {
+   "copy": [
+    6,
+    352
+   ],
+   "contigs": 224,
+   "foreign_bp": 828392,
+   "foreign_bp_flagged": 101462,
+   "own_bp_flagged": 45262,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 334
+  },
+  {
+   "copy": [
+    6,
+    84
+   ],
+   "contigs": 63,
+   "foreign_bp": 294780,
+   "foreign_bp_flagged": 187578,
+   "own_bp_flagged": 608818,
+   "conflicts_own_foreign": 21,
+   "conflicts_own_own": 2,
+   "single_copy_kos_in_bin": 373
+  },
+  {
+   "copy": [
+    6,
+    98
+   ],
+   "contigs": 197,
+   "foreign_bp": 111153,
+   "foreign_bp_flagged": 7085,
+   "own_bp_flagged": 149122,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 3,
+   "single_copy_kos_in_bin": 339
+  },
+  {
+   "copy": [
+    6,
+    647
+   ],
+   "contigs": 418,
+   "foreign_bp": 5537000,
+   "foreign_bp_flagged": 1967542,
+   "own_bp_flagged": 630211,
+   "conflicts_own_foreign": 39,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 397
+  },
+  {
+   "copy": [
+    6,
+    393
+   ],
+   "contigs": 2857,
+   "foreign_bp": 1027240,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 46
+  },
+  {
+   "copy": [
+    6,
+    294
+   ],
+   "contigs": 231,
+   "foreign_bp": 103304,
+   "foreign_bp_flagged": 7066,
+   "own_bp_flagged": 272172,
+   "conflicts_own_foreign": 6,
+   "conflicts_own_own": 6,
+   "single_copy_kos_in_bin": 330
+  },
+  {
+   "copy": [
+    6,
+    321
+   ],
+   "contigs": 97,
+   "foreign_bp": 248663,
+   "foreign_bp_flagged": 197017,
+   "own_bp_flagged": 146016,
+   "conflicts_own_foreign": 10,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 337
+  },
+  {
+   "copy": [
+    6,
+    64
+   ],
+   "contigs": 95,
+   "foreign_bp": 144503,
+   "foreign_bp_flagged": 92486,
+   "own_bp_flagged": 439996,
+   "conflicts_own_foreign": 13,
+   "conflicts_own_own": 7,
+   "single_copy_kos_in_bin": 345
+  },
+  {
+   "copy": [
+    6,
+    618
+   ],
+   "contigs": 722,
+   "foreign_bp": 1153226,
+   "foreign_bp_flagged": 46339,
+   "own_bp_flagged": 63096,
+   "conflicts_own_foreign": 4,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 340
+  },
+  {
+   "copy": [
+    7,
+    79
+   ],
+   "contigs": 28,
+   "foreign_bp": 1289967,
+   "foreign_bp_flagged": 338683,
+   "own_bp_flagged": 99989,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 359
+  },
+  {
+   "copy": [
+    7,
+    82
+   ],
+   "contigs": 350,
+   "foreign_bp": 520191,
+   "foreign_bp_flagged": 61670,
+   "own_bp_flagged": 121093,
+   "conflicts_own_foreign": 10,
+   "conflicts_own_own": 6,
+   "single_copy_kos_in_bin": 373
+  },
+  {
+   "copy": [
+    7,
+    309
+   ],
+   "contigs": 478,
+   "foreign_bp": 1496845,
+   "foreign_bp_flagged": 112891,
+   "own_bp_flagged": 14371,
+   "conflicts_own_foreign": 3,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 330
+  },
+  {
+   "copy": [
+    7,
+    36
+   ],
+   "contigs": 200,
+   "foreign_bp": 760187,
+   "foreign_bp_flagged": 55003,
+   "own_bp_flagged": 63811,
+   "conflicts_own_foreign": 6,
+   "conflicts_own_own": 1,
+   "single_copy_kos_in_bin": 368
+  },
+  {
+   "copy": [
+    7,
+    237
+   ],
+   "contigs": 353,
+   "foreign_bp": 115465,
+   "foreign_bp_flagged": 15067,
+   "own_bp_flagged": 286481,
+   "conflicts_own_foreign": 8,
+   "conflicts_own_own": 12,
+   "single_copy_kos_in_bin": 315
+  },
+  {
+   "copy": [
+    7,
+    206
+   ],
+   "contigs": 561,
+   "foreign_bp": 1713976,
+   "foreign_bp_flagged": 80269,
+   "own_bp_flagged": 81483,
+   "conflicts_own_foreign": 8,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 350
+  },
+  {
+   "copy": [
+    7,
+    659
+   ],
+   "contigs": 673,
+   "foreign_bp": 1578411,
+   "foreign_bp_flagged": 119115,
+   "own_bp_flagged": 33024,
+   "conflicts_own_foreign": 8,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 303
+  },
+  {
+   "copy": [
+    7,
+    288
+   ],
+   "contigs": 2418,
+   "foreign_bp": 414879,
+   "foreign_bp_flagged": 2995,
+   "own_bp_flagged": 47112,
+   "conflicts_own_foreign": 6,
+   "conflicts_own_own": 18,
+   "single_copy_kos_in_bin": 239
+  },
+  {
+   "copy": [
+    7,
+    681
+   ],
+   "contigs": 864,
+   "foreign_bp": 407600,
+   "foreign_bp_flagged": 24122,
+   "own_bp_flagged": 131542,
+   "conflicts_own_foreign": 14,
+   "conflicts_own_own": 14,
+   "single_copy_kos_in_bin": 294
+  },
+  {
+   "copy": [
+    8,
+    51
+   ],
+   "contigs": 226,
+   "foreign_bp": 368742,
+   "foreign_bp_flagged": 50304,
+   "own_bp_flagged": 239987,
+   "conflicts_own_foreign": 4,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 320
+  },
+  {
+   "copy": [
+    8,
+    79
+   ],
+   "contigs": 28,
+   "foreign_bp": 1430188,
+   "foreign_bp_flagged": 117023,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 363
+  },
+  {
+   "copy": [
+    8,
+    65
+   ],
+   "contigs": 263,
+   "foreign_bp": 966393,
+   "foreign_bp_flagged": 135189,
+   "own_bp_flagged": 153564,
+   "conflicts_own_foreign": 8,
+   "conflicts_own_own": 2,
+   "single_copy_kos_in_bin": 324
+  },
+  {
+   "copy": [
+    8,
+    136
+   ],
+   "contigs": 154,
+   "foreign_bp": 353331,
+   "foreign_bp_flagged": 84287,
+   "own_bp_flagged": 159367,
+   "conflicts_own_foreign": 9,
+   "conflicts_own_own": 2,
+   "single_copy_kos_in_bin": 323
+  },
+  {
+   "copy": [
+    8,
+    703
+   ],
+   "contigs": 1909,
+   "foreign_bp": 236387,
+   "foreign_bp_flagged": 2428,
+   "own_bp_flagged": 26739,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 8,
+   "single_copy_kos_in_bin": 229
+  },
+  {
+   "copy": [
+    8,
+    59
+   ],
+   "contigs": 551,
+   "foreign_bp": 1497835,
+   "foreign_bp_flagged": 89892,
+   "own_bp_flagged": 36701,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 3,
+   "single_copy_kos_in_bin": 337
+  },
+  {
+   "copy": [
+    8,
+    28
+   ],
+   "contigs": 40,
+   "foreign_bp": 123287,
+   "foreign_bp_flagged": 106502,
+   "own_bp_flagged": 1086881,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 305
+  },
+  {
+   "copy": [
+    9,
+    82
+   ],
+   "contigs": 147,
+   "foreign_bp": 335012,
+   "foreign_bp_flagged": 87939,
+   "own_bp_flagged": 290366,
+   "conflicts_own_foreign": 4,
+   "conflicts_own_own": 11,
+   "single_copy_kos_in_bin": 373
+  },
+  {
+   "copy": [
+    9,
+    73
+   ],
+   "contigs": 31,
+   "foreign_bp": 225527,
+   "foreign_bp_flagged": 136735,
+   "own_bp_flagged": 436434,
+   "conflicts_own_foreign": 3,
+   "conflicts_own_own": 12,
+   "single_copy_kos_in_bin": 362
+  },
+  {
+   "copy": [
+    9,
+    70
+   ],
+   "contigs": 218,
+   "foreign_bp": 125551,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 346197,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 12,
+   "single_copy_kos_in_bin": 381
+  },
+  {
+   "copy": [
+    9,
+    647
+   ],
+   "contigs": 1101,
+   "foreign_bp": 983876,
+   "foreign_bp_flagged": 126541,
+   "own_bp_flagged": 1050422,
+   "conflicts_own_foreign": 31,
+   "conflicts_own_own": 85,
+   "single_copy_kos_in_bin": 377
+  },
+  {
+   "copy": [
+    9,
+    65
+   ],
+   "contigs": 199,
+   "foreign_bp": 398828,
+   "foreign_bp_flagged": 42292,
+   "own_bp_flagged": 237873,
+   "conflicts_own_foreign": 5,
+   "conflicts_own_own": 6,
+   "single_copy_kos_in_bin": 309
+  },
+  {
+   "copy": [
+    9,
+    729
+   ],
+   "contigs": 1565,
+   "foreign_bp": 56829,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 24
+  },
+  {
+   "copy": [
+    9,
+    86
+   ],
+   "contigs": 470,
+   "foreign_bp": 125831,
+   "foreign_bp_flagged": 5447,
+   "own_bp_flagged": 71569,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 9,
+   "single_copy_kos_in_bin": 356
+  },
+  {
+   "copy": [
+    3,
+    388
+   ],
+   "contigs": 323,
+   "foreign_bp": 318545,
+   "foreign_bp_flagged": 5869,
+   "own_bp_flagged": 716312,
+   "conflicts_own_foreign": 4,
+   "conflicts_own_own": 8,
+   "single_copy_kos_in_bin": 351
+  },
+  {
+   "copy": [
+    3,
+    321
+   ],
+   "contigs": 211,
+   "foreign_bp": 186819,
+   "foreign_bp_flagged": 92540,
+   "own_bp_flagged": 904145,
+   "conflicts_own_foreign": 15,
+   "conflicts_own_own": 7,
+   "single_copy_kos_in_bin": 345
+  },
+  {
+   "copy": [
+    2,
+    321
+   ],
+   "contigs": 159,
+   "foreign_bp": 102919,
+   "foreign_bp_flagged": 15215,
+   "own_bp_flagged": 234523,
+   "conflicts_own_foreign": 9,
+   "conflicts_own_own": 1,
+   "single_copy_kos_in_bin": 340
+  },
+  {
+   "copy": [
+    6,
+    577
+   ],
+   "contigs": 549,
+   "foreign_bp": 15001,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 6
+  },
+  {
+   "copy": [
+    3,
+    363
+   ],
+   "contigs": 2407,
+   "foreign_bp": 862926,
+   "foreign_bp_flagged": 24559,
+   "own_bp_flagged": 8506,
+   "conflicts_own_foreign": 9,
+   "conflicts_own_own": 1,
+   "single_copy_kos_in_bin": 213
+  },
+  {
+   "copy": [
+    6,
+    342
+   ],
+   "contigs": 502,
+   "foreign_bp": 12967,
+   "foreign_bp_flagged": 0,
+   "own_bp_flagged": 0,
+   "conflicts_own_foreign": 0,
+   "conflicts_own_own": 0,
+   "single_copy_kos_in_bin": 11
+  },
+  {
+   "copy": [
+    5,
+    480
+   ],
+   "contigs": 2829,
+   "foreign_bp": 744927,
+   "foreign_bp_flagged": 21049,
+   "own_bp_flagged": 62856,
+   "conflicts_own_foreign": 12,
+   "conflicts_own_own": 11,
+   "single_copy_kos_in_bin": 311
+  },
+  {
+   "copy": [
+    6,
+    8
+   ],
+   "contigs": 4268,
+   "foreign_bp": 280214,
+   "foreign_bp_flagged": 1476,
+   "own_bp_flagged": 9916,
+   "conflicts_own_foreign": 1,
+   "conflicts_own_own": 4,
+   "single_copy_kos_in_bin": 168
+  },
+  {
+   "copy": [
+    2,
+    288
+   ],
+   "contigs": 2590,
+   "foreign_bp": 499616,
+   "foreign_bp_flagged": 1715,
+   "own_bp_flagged": 24509,
+   "conflicts_own_foreign": 2,
+   "conflicts_own_own": 8,
+   "single_copy_kos_in_bin": 210
+  }
+ ]
+}

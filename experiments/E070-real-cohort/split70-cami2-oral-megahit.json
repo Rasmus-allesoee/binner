@@ -1,0 +1,87 @@
+{
+ "dataset": "cami2-oral-megahit",
+ "bins": 450,
+ "nc": 73,
+ "real_nc": 67,
+ "cleanable_copies": 83,
+ "cleanable_new_nc": 31,
+ "cleanable_new_real_nc": 14,
+ "split_ceiling": {
+  "k2": {
+   "copies": 5,
+   "new_nc": 1,
+   "new_real_nc": 2
+  },
+  "k3": {
+   "copies": 7,
+   "new_nc": 1,
+   "new_real_nc": 2
+  },
+  "k4": {
+   "copies": 10,
+   "new_nc": 3,
+   "new_real_nc": 3
+  },
+  "any_k": {
+   "copies": 10,
+   "new_nc": 3,
+   "new_real_nc": 3
+  }
+ },
+ "rule": {
+  "silhouette>=0.15": {
+   "bins_cut": 344,
+   "nc": 33,
+   "real_nc": 27,
+   "won": 1,
+   "lost": 41,
+   "real_won": 2,
+   "real_lost": 42
+  },
+  "silhouette>=0.2": {
+   "bins_cut": 216,
+   "nc": 48,
+   "real_nc": 36,
+   "won": 1,
+   "lost": 26,
+   "real_won": 2,
+   "real_lost": 33
+  },
+  "silhouette>=0.25": {
+   "bins_cut": 116,
+   "nc": 65,
+   "real_nc": 54,
+   "won": 1,
+   "lost": 9,
+   "real_won": 2,
+   "real_lost": 15
+  },
+  "silhouette>=0.3": {
+   "bins_cut": 64,
+   "nc": 67,
+   "real_nc": 60,
+   "won": 1,
+   "lost": 7,
+   "real_won": 2,
+   "real_lost": 9
+  },
+  "silhouette>=0.4": {
+   "bins_cut": 17,
+   "nc": 71,
+   "real_nc": 66,
+   "won": 0,
+   "lost": 2,
+   "real_won": 1,
+   "real_lost": 2
+  },
+  "silhouette>=0.5": {
+   "bins_cut": 5,
+   "nc": 73,
+   "real_nc": 67,
+   "won": 0,
+   "lost": 0,
+   "real_won": 0,
+   "real_lost": 0
+  }
+ }
+}

@@ -217,6 +217,12 @@ it has a second tier of real assemblies:** `cami2-oral-megahit` (design) and
 give three to four times fewer NC than the gold-standard contigs, and a mechanism
 can win on one tier and do nothing on the other (E066). A config is promoted
 only if it wins NC overall on both tiers and loses no large amount on any site.
+**From D050 (2026-12-19) a third tier is a real cohort:** `prjna820119-megahit`, eight
+real human-gut samples scored by CheckM2 (NC, MQ and Q; no truth, so no purity). A promotion
+must also lose no NC there. The CAMI tiers keep guarding purity, which CheckM2 cannot see on
+contigs without its marker genes, and a mechanism that selects with CheckM2-like gene content
+is judged on the CAMI tiers only. On this tier SemiBin2 leads the default 265 to 221 NC and the
+taxonomy mode gets 242 (E070).
 
 | Dataset | Kind | Role | Note |
 | --- | --- | --- | --- |
@@ -232,7 +238,7 @@ only if it wins NC overall on both tiers and loses no large amount on any site.
 | CAMI III toy human gut, subjects 2–10 | simulated reads, own assemblies | **test** (realism), later | untouched |
 | CAMI III toy human gut, subject 1 | simulated, MEGAHIT | dev | dl_binner E009; assembly-limited |
 | `dlbinner-oral-pooled` | pooled GSA, 10-sample depth | dev (ready) | the co-assembly protocol COMEBin used; heavily inspected |
-| Real human gut: candidate Han et al. 2025's Human gut II (PRJNA820119; 200 Illumina NovaSeq runs of 5–12 Gbp, of which the paper used 30) | real, CheckM2 | dev (E070, next) | real-data check; the paper's 13 binners' bins are on Zenodo |
+| `prjna820119-megahit`: Han et al. 2025's Human gut II (PRJNA820119), eight of the paper's 30 samples (seeded), per-sample MEGAHIT | real reads (Illumina NovaSeq), no truth, CheckM2 1.1.0 | dev (ready, E070; the real-cohort tier, D050) | 1.76 million contigs (2.76 Gbp); `sam` and split depth; Metabuli + GTDB R226 labels; Han et al.'s assemblies are not shared, so their bins are context only |
 
 VAMB's tuning on Airways and Urogenital may favour VAMB on our test sites; we
 record that as a limitation and keep the split.

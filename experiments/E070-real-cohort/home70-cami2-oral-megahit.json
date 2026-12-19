@@ -1,0 +1,21 @@
+{
+ "dataset": "cami2-oral-megahit",
+ "nc": 73,
+ "real_nc": 67,
+ "cleanable_copies": 83,
+ "foreign_bp": 56723036,
+ "foreign_bp_with_home": 864947,
+ "share_with_home": 0.0152,
+ "perfect_cleaning": {
+  "new_nc": 31,
+  "new_real_nc": 14
+ },
+ "evict_homed_only": {
+  "new_nc": 1,
+  "new_real_nc": 1
+ },
+ "home_bins_completed": {
+  "new_nc": 1,
+  "new_real_nc": 1
+ }
+}

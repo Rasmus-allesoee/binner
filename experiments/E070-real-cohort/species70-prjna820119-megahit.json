@@ -1,0 +1,39 @@
+{
+ "nc_bins_unique": 740,
+ "species": 160,
+ "rule": "ANI >= 95.0, aligned fraction >= 15.0% both ways, greedy by quality",
+ "arms": {
+  "E070-default": {
+   "nc_bins": 221,
+   "species": 123,
+   "species_sample_pairs": 221
+  },
+  "E070-semibin2": {
+   "nc_bins": 265,
+   "species": 138,
+   "species_sample_pairs": 265,
+   "species_only_here_vs_E070-default": 30,
+   "species_only_in_E070-default": 15,
+   "pairs_only_here_vs_E070-default": 87,
+   "pairs_only_in_E070-default": 43
+  },
+  "E070-nopool": {
+   "nc_bins": 221,
+   "species": 124,
+   "species_sample_pairs": 221,
+   "species_only_here_vs_E070-default": 3,
+   "species_only_in_E070-default": 2,
+   "pairs_only_here_vs_E070-default": 4,
+   "pairs_only_in_E070-default": 4
+  },
+  "E070-taxonomy": {
+   "nc_bins": 242,
+   "species": 140,
+   "species_sample_pairs": 242,
+   "species_only_here_vs_E070-default": 19,
+   "species_only_in_E070-default": 2,
+   "pairs_only_here_vs_E070-default": 31,
+   "pairs_only_in_E070-default": 10
+  }
+ }
+}

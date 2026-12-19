@@ -898,6 +898,43 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   mid-download and left a partial file whose MD5 was wrong. In zsh, `$VAR:x` applies a
   modifier, so write `${VAR}:` in step strings.
 
+## A real human-gut cohort scored with CheckM2 (E070, 2026-12-19)
+
+- **The CAMI tiers did not predict real reads.** On eight real NovaSeq gut samples SemiBin2
+  gets 265 NC against the default's 221, after the default led by 72–78% on CAMI II's gold
+  standard and real assemblies. Our SemiBin2 matches Han et al.'s per-sample yield (33.1
+  against 32.6), so the baseline is not the cause. Keep a real cohort in every decision.
+- **Real genomes vary within themselves; CAMI II's simulated coverage does not.** In the 178
+  genomes both binners recover, 14% of the bp lies more than 0.3 from its genome's median log
+  depth. v0's depth-heavy features (`depth_weight` 4) cut such parts off: for 51 of 58
+  genomes SemiBin2 completes and we leave incomplete, no candidate in v0's pool (96 Leiden
+  runs) is NC; the best reach about 82% at 0.6% contamination. The missing contigs are long
+  and atypical in depth and GC, and 79% carry the genome's genus.
+- **A learned representation can matter where E044 and E067 said it did not.** Both measured
+  on CAMI II, where within-genome variation is absent. SemiBin2's learned clustering alone
+  (no marker reclustering) gets 244 against 221. A probe must be run on data that holds the
+  variation the model is meant to learn.
+- **Find the stage of a loss with the pool, not the bins.** Scoring the closest pool
+  candidates of each lost genome with the same evaluator (`cand70.py`) separated selection
+  errors (19 of 87) from clustering losses (68) in one 20-minute job.
+- **CheckM2 cannot see contamination on contigs without its marker genes.** Contigs SemiBin2
+  adds to our incomplete genomes carry another genus in 14% of their bp, against 0.4% in our
+  bins. An independent label source bounds that part; truth tiers guard it.
+- **The pooled pass needs shared strains.** Across unrelated people it adds no NC (MQ +16,
+  Q +7.7) at 2.2 times the time. Its calibrated tolerance fell to 1.5% (10th percentile of
+  contained overlaps 0.19%, against 0.99% on CAMI II Oral): modern reads have about five
+  times less noise, and the calibration followed.
+- **Human gut is well covered by GTDB R226** (98.9% of binned bp has a genus, median species
+  score 0.86), so the genus split's novel-genome risk barely shows there (1 of 10 NC bins
+  it cost). Habitats far from the reference are still untested on real reads.
+- **Getting public reads onto Google Cloud:** EBI's HTTPS and FTP throttle or corrupt
+  transfers to the VM; NCBI's SRA mirror on AWS (`sra-pub-run-odp`, `fasterq-dump`) worked,
+  checked against ENA's base counts.
+- **Scripts that write bins to FASTA must allow shared contigs.** Two scripts kept a contig
+  shared by two bins (or candidates) in only one file; CheckM2 then skipped an emptied bin and
+  skani found almost no overlap between arms. Map each contig to every bin that holds it, and
+  stop if the evaluator returns fewer rows than inputs.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

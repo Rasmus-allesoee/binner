@@ -69,7 +69,7 @@ def dataset_inputs(ds: Dataset, *, ignore_bams: bool = False) -> Inputs:
             raise SystemExit(f"{ds.id}: no BAM files in {ds.path('bams')}")
     split_depth: list[Path] = []
     if "split_depth" in ds.files:
-        split_depth = sorted(ds.path("split_depth").glob("S*.tsv.gz"))
+        split_depth = sorted(ds.path("split_depth").glob("*.tsv.gz"))  # one per sample
         if not split_depth:
             raise SystemExit(f"{ds.id}: no split-contig depth files in {ds.path('split_depth')}")
     return Inputs(
@@ -224,7 +224,9 @@ def _need_bams(inp: Inputs, tool: str) -> None:
 # each sample (SemiBin2 docs/usage.md, which suggests running the steps yourself to go
 # faster). E046 found its training bound by single-threaded Python (4 million pairs per
 # epoch, item by item): 32 threads trained no faster than a few, so samples run side by
-# side instead. Each training holds about 14 GB, so at most 5 at once on 128 GB.
+# side instead, one per SEMIBIN2_TRAIN_THREADS threads (E070: it was one per 6, which ran 2
+# at once on 16 vCPUs where memory allows 5). Each training holds about 14 GB, so at most 5
+# at once on 128 GB.
 SEMIBIN2_SAMPLES_AT_ONCE = 5
 SEMIBIN2_TRAIN_THREADS = 3
 SEMIBIN2_MIN_ABUNDANCE_SAMPLES = 5  # SemiBin2 refuses strobealign-aemb input below this
@@ -254,7 +256,9 @@ def _semibin2_command(inp: Inputs, work: Path, tool_dir: Path, threads: int, dev
             "-o", str(out), "-t", str(threads),
             "--self-supervised", "--write-pre-reclustering-bins", *engine.split(),
         ]  # fmt: skip
-    at_once = max(1, min(len(coverage) - 1, threads // 6, SEMIBIN2_SAMPLES_AT_ONCE))
+    at_once = max(
+        1, min(len(coverage) - 1, threads // SEMIBIN2_TRAIN_THREADS, SEMIBIN2_SAMPLES_AT_ONCE)
+    )
     per_sample = max(1, threads // at_once)
     q = shlex.quote
     one_sample = (
