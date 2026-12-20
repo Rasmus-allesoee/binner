@@ -18,6 +18,7 @@
 #                       LABEL-prerecluster); its per-sample models.pt -> binner/runs/E071/semibin2/
 #   emb                 emb71.py: SemiBin2's embedding of the contigs it bins, from those models
 #                       -> binner/runs/E071/sbemb.npz
+#   split66:DATASET     E066's step: SemiBin2's split-contig depth of a CAMI real assembly
 #   cand:LABEL          cand70.py on LABEL's candidate pool against E070's SemiBin2 NC bins of
 #                       the subset's samples (binner/runs/E071/ref/) -> binner/runs/E071/cand/LABEL.json
 # DS3 is prjna820119-megahit-s3. There is no truth: CheckM2 scores every binning.
@@ -159,6 +160,7 @@ run_v0() {  # config label [features name: binner/runs/E071/NAME.npz]
   local config=$1 label=$2 name=${3:-} features before extra=()
   if fetch_run "$label"; then return 0; fi
   dataset contigs.fna.gz depth-sam.tsv.gz && refs && need_checkm2 || return 1
+  if exists "$DSB/truth.tsv"; then dataset truth.tsv || return 1; fi  # cards with truth score by it
   if [ -n "$name" ]; then
     features="$W/$name.npz"
     [ -s "$features" ] || get "$OUT/$name.npz" "$features" || { echo "no features file $name"; return 1; }
@@ -283,6 +285,7 @@ for step in "$@"; do
     run) run_v0 "$a" "$b" ;;
     runf) run_v0 "$a" "$b" "${c:-sbemb}" ;;
     enc) enc "$a" ;;
+    split66) bash experiments/E066-real-assemblies/vm-e066.sh "$(left)" "split:$a" ;;
     baseline) baseline "$a" "$b" ;;
     emb) emb ;;
     cand) cand "$a" ;;

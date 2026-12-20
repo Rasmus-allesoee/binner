@@ -18,6 +18,7 @@ files:
   truth: truth.tsv
   depth: depth-sam.tsv.gz
   depth_sam: depth-sam.tsv.gz
+  split_depth: split_depth
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0
@@ -36,7 +37,7 @@ notes: >
   their source at 3.2% of bases (E066), so contigs of genomes below about 10x carry
   about 1% errors, in clusters. sha256: contigs.fna.gz
   1db7d4cfe66dd7c29cee37501fd2dbc73ba09a1ca9a07f75e6fcf43ec99b141b, truth.tsv b9781d7a12e0b317603ccf63ca965464239e9125f29d13258316a307b8aa3d00.
-  Depth: D039's sam route for every sample (job 20261216t080634z-e066-marine-prep). No split depth (no SemiBin2 run).
+  Depth: D039's sam route for every sample (job 20261216t080634z-e066-marine-prep). split_depth (E071, for its encoder): each contig cut in halves and every sample mapped with strobealign --aemb -R 6 (E066's split step).
   Taxa for v0's reference-assisted taxonomy mode (E069, D049): Metabuli 1.2.0 with GTDB R226
   classified every contig >= 500 bp (experiments/E069-taxonomy-real/vm-e069.sh, job 20261217t204402z-e069-metabuli4); `binner
   taxa --metabuli` made taxonomy/metabuli-gtdb226-taxa.tsv.gz (2,237,107 contigs, 14,192,014 bytes,
