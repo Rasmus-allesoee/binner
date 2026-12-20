@@ -205,6 +205,29 @@ encoder arms run again as `enc2-*` (job `20261220t081639z-e071-enc2`).
 assembly (truth; its split depth exists). Marine's real assembly has no split depth; it runs
 once, as the holdout, only if the winner holds on the cohort and Oral.
 
+## Step 4 results so far
+
+**Real cohort, all eight samples, no pooled pass** (job `20261220t113138z-e071-full`, run
+`20261220T131636Z-652f79`, CheckM2): our encoder in v0 gives **312 NC** (MQ 510, Q 398.8, 546
+bins scored, 1.50 Gbp binned).
+
+| Arm | NC | NC outside the probe (5 samples) | MQ | Q | NC per sample (D7, D3, D20, D25, D9, D30, D24, D10) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Default (D046) | 221 | 127 | 512 | 378.9 | 14, 24, 34, 34, 23, 32, 32, 28 |
+| Taxonomy mode (D049) | 242 | 142 | 545 | 421.5 | 15, 25, 37, 39, 26, 37, 36, 27 |
+| SemiBin2 | 265 | 155 | 520 | 398.2 | 18, 32, 35, 40, 25, 40, 39, 36 |
+| **enc1k** | **312** | **188** | 510 | 398.8 | 23, 35, 44, 51, 36, 43, 43, 37 |
+
+- By the cohort rule it keeps: NC above 221, Q not lower, and the five samples outside the
+  probe gain 61 NC. It leads SemiBin2 in every sample. The three probe samples give 124, as on
+  the subset.
+- Time: the encoder trains in about 100 minutes per sample with eight at once on 16 vCPUs
+  (2 threads each); the binner's own stages take 40 minutes. SemiBin2 took 171 minutes in all.
+- The same job's Oral runs binned but were not scored (the job did not fetch the card's
+  truth), and the pooled run ran out of the job's time. They run again in job
+  `20261220t183118z-e071-full2`, with the own arm on the cohort and marine's split depth and
+  encoder for the holdout.
+
 ## Full checks for the winner (written before any run)
 
 Tiers (D051, decided here; see below): the real cohort decides NC; the real-assembly tier
