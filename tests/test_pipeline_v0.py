@@ -340,5 +340,5 @@ def test_v0_features_file_is_checked(marker_community, test_panel, tmp_path):
             features_path=path)  # fmt: skip
     with pytest.raises(ValueError, match="features must be one of"):
         small(features="tnf")
-    with pytest.raises(ValueError, match="pooled pass"):
-        small(features="file", multisplit="split-and-cluster", pooled="joint")
+    pooled = small(features="file", multisplit="split-and-cluster", pooled="joint")
+    assert pooled.features == "file"  # the pooled pass's own run uses v0's features (E071)

@@ -181,6 +181,30 @@ inputs fed to SemiBin2's own saved D20 model reproduce its embedding to 9e-7 ove
 contigs (k-mer columns in SemiBin2's order; `--dump-features`). The rule is unchanged; the
 encoder arms run again as `enc2-*` (job `20261220t081639z-e071-enc2`).
 
+**Encoder results (job `20261220t081639z-e071-enc2`; `gate71-prjna820119-megahit-s3.json`):**
+
+| Arm | Run | NC | MQ | Q | NC per sample | Losses: pool / bins | bp binned | Binner time |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| enc-rep-2500 | `20261220T094325Z-b6760d` | 118 | 177 | 143.1 | 40, 38, 40 | 26 / 23 | 519 Mbp | 5.6 min |
+| **enc-rep-1k** | `20261220T095939Z-b1b731` | **124** | 192 | 154.2 | 44, 37, 43 | 24 / 23 | 581 Mbp | 15.0 min |
+| enc-aug-1k | `20261220T102557Z-899ce2` | 122 | **196** | **156.5** | 42, 39, 41 | 25 / 24 | 573 Mbp | 12.1 min |
+| enc-aug-2500 | `20261220T104924Z-820d3b` | 120 | 182 | 146.6 | 39, 39, 42 | 26 / 24 | 515 Mbp | 3.1 min |
+
+- **The reimplementation reproduces SemiBin2's model** (118 against sbemb's 116 at the same
+  floor).
+- **By the rule, enc-rep-1k goes to step 4:** 124 NC ≥ 114 and ≥ own + 3. Embedding contigs
+  from 1 kb adds 6 NC, 15 MQ and 11.1 Q over the 2.5 kb floor. It is 38 NC over base and 13 over
+  SemiBin2 on the same samples.
+- **The augmentation does not replace rep:** 122 against 124 NC and one more loss recovered,
+  short of +2 NC or +3 losses. It gives the best MQ and Q, so it stays a candidate for later.
+- **Training** takes 74–83 minutes per sample with six trainings sharing 16 vCPUs (SemiBin2's 4
+  million cannot-link pairs per epoch, 15 epochs); the binner's own stages add 12–15 minutes.
+
+**Step 4 runs** (job below): our encoder trained on all eight cohort samples, then
+`e071-enc1k` and `e071-enc1k-pool` on the full cohort (CheckM2), and both on Oral's real
+assembly (truth; its split depth exists). Marine's real assembly has no split depth; it runs
+once, as the holdout, only if the winner holds on the cohort and Oral.
+
 ## Full checks for the winner (written before any run)
 
 Tiers (D051, decided here; see below): the real cohort decides NC; the real-assembly tier

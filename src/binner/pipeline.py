@@ -46,8 +46,8 @@ Two methods:
   Optionally (`features: file`, E071), step 3 reads each contig's feature vector from a
   file (`.npz` with `ids` and `x`) instead of computing log TNF and depth: an external
   encoder's embedding (SemiBin2's, or a learned one) then drives the graph, the Leiden grid
-  and the misfit tie-break. Recruitment still uses 4-mers and depth. Not with the pooled
-  pass, whose pieces have no rows in such a file.
+  and the misfit tie-break. Recruitment still uses 4-mers and depth. The pooled pass's
+  pieces have no rows in such a file: its own v0 run uses v0's features.
 
   Optionally (`taxonomy_candidates`, E055), a reference-assisted mode: step 5
   also adds one candidate per species and sample, from a taxa file
@@ -305,8 +305,6 @@ class Config:
             raise ValueError("depth_own_weight >= 0, and > 0 only with depth_weight > 0")
         if self.depth_own_weight > 0 and self.features == "file":
             raise ValueError("depth_own_weight weights v0's own depth columns; not with a file")
-        if self.features == "file" and self.pooled != "off":
-            raise ValueError("features: file cannot drive the pooled pass (no rows for pieces)")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -841,7 +839,7 @@ def _pooled(contigs_path, depth_path, binning, selection, config: Config, timing
         *split["long"],
         span[long_],
         depth,
-        replace(config, pooled="off", multisplit="off"),
+        replace(config, pooled="off", multisplit="off", features="v0", depth_own_weight=0.0),
         inner,
         refs_dir=refs_dir,
         cache_dir=cache_dir,

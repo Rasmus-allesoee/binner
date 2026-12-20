@@ -5,14 +5,15 @@
 # Usage: bash vm-e071.sh BUDGET_MIN STEP [STEP ...]
 # Steps run in order; a finished step (its result in the bucket) is fetched or skipped, not
 # repeated, and a failing step does not stop the others:
+#   ds:ID               switch the dataset of the steps that follow (default DS3)
 #   subset:S1,S2,..     prjna820119-megahit's contigs of those samples, their rows of the depth
 #                       table (all columns) and of each split-depth file -> binner/datasets/DS3/
 #   checkm2db           the CheckM2 database from the bucket (E070's copy), then `checkm2 testrun`
 #   run:CONFIG:LABEL    `binbench run` on DS3 (CheckM2-scored) -> binner/runs/E071/runs/LABEL/
 #   runf:CONFIG:LABEL[:NAME]  the same with --features: binner/runs/E071/NAME.npz (default
 #                       sbemb, SemiBin2's embedding from the emb step)
-#   enc:V1,V2           enc71.py (our encoder, the ml environment) on DS3's samples, every
-#                       variant and sample at once -> binner/runs/E071/enc-V.npz (+ .json)
+#   enc:V1,V2           enc71.py (our encoder, the ml environment) on the dataset's samples (its
+#                       split-depth files), at most 8 at once -> binner/runs/E071/enc2-V[-DS].npz
 #   baseline:semibin2:LABEL  `binbench baseline` on DS3, then `binbench eval` of its bins (and
 #                       LABEL-prerecluster); its per-sample models.pt -> binner/runs/E071/semibin2/
 #   emb                 emb71.py: SemiBin2's embedding of the contigs it bins, from those models
@@ -209,31 +210,36 @@ emb() {  # SemiBin2's embedding of the contigs it binned (its kept models and da
   put "$W/sbemb.npz" "$OUT/sbemb.npz"
 }
 
-enc() {  # variants(comma): our encoder on DS3's samples, every (variant, sample) in parallel
-  local v s n=0 per pids=() samples="D20 D10 D24"
+enc() {  # variants(comma): our encoder on the current dataset, every (variant, sample) at once
+  # (at most 8 trainings together); outputs binner/runs/E071/enc2-V[-DS].npz (no suffix for DS3)
+  local v s n=0 per pids=() samples suf="" rc=0 running=0
+  [ "$DS" = prjna820119-megahit-s3 ] || suf="-$DS"
   dataset contigs.fna.gz || return 1
   mkdir -p "$D/$DS/split_depth" "$W/enc"
-  [ -s "$D/$DS/split_depth/D7.tsv.gz" ] || gcloud storage cp "$DSB/split_depth/*.tsv.gz" "$D/$DS/split_depth/" \
-    > /dev/null 2>&1 || return 1
+  ls "$D/$DS"/split_depth/*.tsv.gz > /dev/null 2>&1 || gcloud storage cp "$DSB/split_depth/*.tsv.gz" \
+    "$D/$DS/split_depth/" > /dev/null 2>&1 || return 1
+  samples=$(cd "$D/$DS/split_depth" && ls *.tsv.gz | sed 's/\.tsv\.gz$//' | tr '\n' ' ')
   pixi install --frozen -e ml > /dev/null || return 1
-  for v in ${1//,/ }; do exists "$OUT/enc2-$v.npz" || n=$(( n + 3 )); done
-  [ "$n" -gt 0 ] || { echo "[$(stamp)] enc $1: in the bucket"; return 0; }
+  for v in ${1//,/ }; do exists "$OUT/enc2-$v$suf.npz" || n=$(( n + $(echo $samples | wc -w) )); done
+  [ "$n" -gt 0 ] || { echo "[$(stamp)] enc $1 $DS: in the bucket"; return 0; }
+  [ "$n" -le 8 ] || n=8
   per=$(( T / n > 1 ? T / n : 1 ))
+  echo "[$(stamp)] enc $1 on $DS: samples $samples; $per threads each, at most $n at once"
   for v in ${1//,/ }; do
-    exists "$OUT/enc2-$v.npz" && continue
+    exists "$OUT/enc2-$v$suf.npz" && continue
     for s in $samples; do
+      if [ "$running" -ge "$n" ]; then wait -n || rc=1; running=$(( running - 1 )); fi
       timeout "$(( $(left) - 10 ))m" pixi run --frozen -e ml python "$E/enc71.py" "$D/$DS/contigs.fna.gz" \
-        "$D/$DS/split_depth" "$W/enc/$v-$s.npz" --variant "$v" --samples "$s" --threads "$per" \
-        > "$D/logs/enc-$v-$s.log" 2>&1 &
-      pids+=($!)
+        "$D/$DS/split_depth" "$W/enc/$v$suf-$s.npz" --variant "$v" --samples "$s" --threads "$per" \
+        > "$D/logs/enc-$v$suf-$s.log" 2>&1 &
+      running=$(( running + 1 ))
     done
   done
-  local rc=0
-  for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+  while [ "$running" -gt 0 ]; do wait -n || rc=1; running=$(( running - 1 )); done
   [ "$rc" -eq 0 ] || { tail -n 5 "$D"/logs/enc-*.log; return 1; }
   for v in ${1//,/ }; do
-    exists "$OUT/enc2-$v.npz" && continue
-    "$PY" - "$W/enc" "$v" "$W/enc2-$v.npz" $samples <<'PY' || return 1
+    exists "$OUT/enc2-$v$suf.npz" && continue
+    "$PY" - "$W/enc" "$v$suf" "$W/enc2-$v$suf.npz" $samples <<'PY' || return 1
 import json, sys
 import numpy as np
 d, v, out, samples = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
@@ -244,9 +250,9 @@ merged = {"variant": v, "columns": reports[0]["columns"], "samples": {}}
 for r in reports:
     merged["samples"].update(r["samples"])
 json.dump(merged, open(out + ".json", "w"), indent=1)
-print(v, json.dumps(merged["samples"]))
+print(v, json.dumps({s: r["train_seconds"] for s, r in merged["samples"].items()}))
 PY
-    put "$W/enc2-$v.npz" "$OUT/enc2-$v.npz" && put "$W/enc2-$v.npz.json" "$OUT/enc2-$v.json" || return 1
+    put "$W/enc2-$v$suf.npz" "$OUT/enc2-$v$suf.npz" && put "$W/enc2-$v$suf.npz.json" "$OUT/enc2-$v$suf.json" || return 1
   done
 }
 
@@ -271,6 +277,7 @@ for step in "$@"; do
   echo "[$(stamp)] step $step ($(left) min left)"
   t0=$(date +%s)
   case "$kind" in
+    ds) DS=$a; DSB="$B/binner/datasets/$DS"; echo "dataset $DS" ;;
     subset) subset "$a" ;;
     checkm2db) checkm2db ;;
     run) run_v0 "$a" "$b" ;;
