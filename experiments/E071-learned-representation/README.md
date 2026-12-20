@@ -171,6 +171,16 @@ its NC is at least 114 (sbemb's 116 less two, the probe's noise) and at least ow
 `aug` replaces `rep` only with at least +2 NC or 3 more losses recovered. If no encoder arm
 qualifies, step 4 takes own (or w1, by rule 3) and the encoder is recorded as not reproduced.
 
+**First encoder run (job `20261219t213557z-e071-enc`), an implementation error, not a result:**
+enc-rep-2500 96 NC (`20261219T230243Z-c92e30`), enc-rep-1k 94 (`20261219T231857Z-83bb5d`),
+enc-aug-1k 95 (`20261219T234520Z-1a15b0`), enc-aug-2500 101 (`20261220T000853Z-220224`); training
+took 72–83 minutes per sample with all six trainings at once. The reimplementation missed one
+step of SemiBin2's abundance route (`utils.split_data`): each depth column of a sample is divided
+by ceil(mean / 100) x 100 over its halves (here 100 for every column). With that step, our D20
+inputs fed to SemiBin2's own saved D20 model reproduce its embedding to 9e-7 over all 18,652
+contigs (k-mer columns in SemiBin2's order; `--dump-features`). The rule is unchanged; the
+encoder arms run again as `enc2-*` (job `20261220t081639z-e071-enc2`).
+
 ## Full checks for the winner (written before any run)
 
 Tiers (D051, decided here; see below): the real cohort decides NC; the real-assembly tier
