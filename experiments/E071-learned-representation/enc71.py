@@ -148,6 +148,7 @@ def main() -> None:
                    help="most cannot-link pairs per epoch (SemiBin2: 4 million; lower for tests)")
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--dump-features", help="write each sample's training inputs to PREFIX-S.npz")
     a = p.parse_args()
     if a.threads:
         torch.set_num_threads(a.threads)
@@ -168,7 +169,15 @@ def main() -> None:
         names = [c for c, _ in contigs]
         seqs = [x for _, x in contigs]
         lengths = np.array([len(x) for x in seqs])
-        depth = np.stack([(split[f"{c}_1"] + split[f"{c}_2"]) / 2 for c in names]) + PSEUDO
+        # SemiBin2's abundance route (generate_cov_from_abundances, utils.split_data): halves
+        # + 1e-5, each column divided by ceil(mean / 100) x 100 over the halves of the
+        # sample's binned contigs; a whole contig is the mean of its two scaled halves.
+        h1 = np.stack([split[f"{c}_1"] for c in names]) + PSEUDO
+        h2 = np.stack([split[f"{c}_2"] for c in names]) + PSEUDO
+        binned = lengths >= a.train_floor
+        scale = np.ceil(np.vstack([h1[binned], h2[binned]]).mean(axis=0) / 100) * 100
+        h1, h2 = h1 / scale, h2 / scale
+        depth = (h1 + h2) / 2
         whole = np.hstack([kmer_frequencies(seqs, 4, PSEUDO), depth]).astype(np.float32)
         trains = lengths >= a.train_floor
         threshold = must_link_threshold(lengths[trains])
@@ -177,11 +186,13 @@ def main() -> None:
         for i in long_:
             h = len(seqs[i]) // 2
             half_seqs += [seqs[i][:h], seqs[i][h:]]
-            half_depth += [split[f"{names[i]}_1"], split[f"{names[i]}_2"]]
+            half_depth += [h1[i], h2[i]]
         halves = np.hstack(
-            [kmer_frequencies(half_seqs, 4, PSEUDO), np.stack(half_depth) + PSEUDO]
+            [kmer_frequencies(half_seqs, 4, PSEUDO), np.stack(half_depth)]
         ).astype(np.float32)
         own = columns.index(s)
+        if a.dump_features:  # inputs of the contigs SemiBin2 bins, to check against its model
+            np.savez(f"{a.dump_features}-{s}.npz", ids=np.array(names)[trains], x=whole[trains])
         t1 = time.perf_counter()
         model = train(whole[trains], halves, own, a.variant, a.epochs, rng, a.cannot)
         t2 = time.perf_counter()
@@ -194,6 +205,7 @@ def main() -> None:
         report["samples"][s] = {
             "contigs_embedded": int(keep.sum()), "contigs_training": int(trains.sum()),
             "must_link_threshold": threshold, "must_link_pairs": int(len(long_)),
+            "abundance_scale": scale.tolist(),
             "features_seconds": round(t1 - t0, 1), "train_seconds": round(t2 - t1, 1),
         }  # fmt: skip
         print(s, json.dumps(report["samples"][s]), flush=True)

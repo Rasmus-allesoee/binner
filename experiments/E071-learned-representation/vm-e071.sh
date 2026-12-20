@@ -216,11 +216,11 @@ enc() {  # variants(comma): our encoder on DS3's samples, every (variant, sample
   [ -s "$D/$DS/split_depth/D7.tsv.gz" ] || gcloud storage cp "$DSB/split_depth/*.tsv.gz" "$D/$DS/split_depth/" \
     > /dev/null 2>&1 || return 1
   pixi install --frozen -e ml > /dev/null || return 1
-  for v in ${1//,/ }; do exists "$OUT/enc-$v.npz" || n=$(( n + 3 )); done
+  for v in ${1//,/ }; do exists "$OUT/enc2-$v.npz" || n=$(( n + 3 )); done
   [ "$n" -gt 0 ] || { echo "[$(stamp)] enc $1: in the bucket"; return 0; }
   per=$(( T / n > 1 ? T / n : 1 ))
   for v in ${1//,/ }; do
-    exists "$OUT/enc-$v.npz" && continue
+    exists "$OUT/enc2-$v.npz" && continue
     for s in $samples; do
       timeout "$(( $(left) - 10 ))m" pixi run --frozen -e ml python "$E/enc71.py" "$D/$DS/contigs.fna.gz" \
         "$D/$DS/split_depth" "$W/enc/$v-$s.npz" --variant "$v" --samples "$s" --threads "$per" \
@@ -232,8 +232,8 @@ enc() {  # variants(comma): our encoder on DS3's samples, every (variant, sample
   for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
   [ "$rc" -eq 0 ] || { tail -n 5 "$D"/logs/enc-*.log; return 1; }
   for v in ${1//,/ }; do
-    exists "$OUT/enc-$v.npz" && continue
-    "$PY" - "$W/enc" "$v" "$W/enc-$v.npz" $samples <<'PY' || return 1
+    exists "$OUT/enc2-$v.npz" && continue
+    "$PY" - "$W/enc" "$v" "$W/enc2-$v.npz" $samples <<'PY' || return 1
 import json, sys
 import numpy as np
 d, v, out, samples = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
@@ -246,7 +246,7 @@ for r in reports:
 json.dump(merged, open(out + ".json", "w"), indent=1)
 print(v, json.dumps(merged["samples"]))
 PY
-    put "$W/enc-$v.npz" "$OUT/enc-$v.npz" && put "$W/enc-$v.npz.json" "$OUT/enc-$v.json" || return 1
+    put "$W/enc2-$v.npz" "$OUT/enc2-$v.npz" && put "$W/enc2-$v.npz.json" "$OUT/enc2-$v.json" || return 1
   done
 }
 
