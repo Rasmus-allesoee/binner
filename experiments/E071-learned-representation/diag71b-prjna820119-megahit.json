@@ -1,0 +1,149 @@
+{
+ "samples": [
+  "D20",
+  "D10",
+  "D24"
+ ],
+ "neighbourhood_k10": {
+  "v0_w0.5": {
+   "missing": {
+    "same": 0.78,
+    "other": 0.0566
+   },
+   "target_core": {
+    "same": 0.9918,
+    "other": 0.0018
+   },
+   "shared": {
+    "same": 0.9606,
+    "other": 0.0136
+   }
+  },
+  "v0_w0.7": {
+   "missing": {
+    "same": 0.7672,
+    "other": 0.0646
+   },
+   "target_core": {
+    "same": 0.9917,
+    "other": 0.0012
+   },
+   "shared": {
+    "same": 0.9594,
+    "other": 0.015
+   }
+  },
+  "own2_other1": {
+   "missing": {
+    "same": 0.7783,
+    "other": 0.0591
+   },
+   "target_core": {
+    "same": 0.9925,
+    "other": 0.0012
+   },
+   "shared": {
+    "same": 0.9628,
+    "other": 0.0108
+   }
+  },
+  "own2_other0.5": {
+   "missing": {
+    "same": 0.8419,
+    "other": 0.0389
+   },
+   "target_core": {
+    "same": 0.9943,
+    "other": 0.0014
+   },
+   "shared": {
+    "same": 0.9702,
+    "other": 0.0101
+   }
+  },
+  "own1_other0.5": {
+   "missing": {
+    "same": 0.822,
+    "other": 0.0467
+   },
+   "target_core": {
+    "same": 0.9942,
+    "other": 0.0014
+   },
+   "shared": {
+    "same": 0.9674,
+    "other": 0.0103
+   }
+  },
+  "own2_other0.25": {
+   "missing": {
+    "same": 0.8367,
+    "other": 0.0443
+   },
+   "target_core": {
+    "same": 0.9895,
+    "other": 0.0029
+   },
+   "shared": {
+    "same": 0.9658,
+    "other": 0.0109
+   }
+  },
+  "own1_other0": {
+   "missing": {
+    "same": 0.79,
+    "other": 0.0692
+   },
+   "target_core": {
+    "same": 0.9747,
+    "other": 0.0099
+   },
+   "shared": {
+    "same": 0.9414,
+    "other": 0.0222
+   }
+  },
+  "own2_other0": {
+   "missing": {
+    "same": 0.8001,
+    "other": 0.0648
+   },
+   "target_core": {
+    "same": 0.9769,
+    "other": 0.0079
+   },
+   "shared": {
+    "same": 0.9463,
+    "other": 0.0181
+   }
+  },
+  "sb_kmer_only": {
+   "missing": {
+    "same": 0.707,
+    "other": 0.1008
+   },
+   "target_core": {
+    "same": 0.9475,
+    "other": 0.0245
+   },
+   "shared": {
+    "same": 0.9089,
+    "other": 0.0366
+   }
+  },
+  "sb_kmer_plus_v0depth_w1": {
+   "missing": {
+    "same": 0.7441,
+    "other": 0.0678
+   },
+   "target_core": {
+    "same": 0.99,
+    "other": 0.002
+   },
+   "shared": {
+    "same": 0.9569,
+    "other": 0.0156
+   }
+  }
+ }
+}

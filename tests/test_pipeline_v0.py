@@ -296,3 +296,49 @@ def test_v0_misfit_tie_break(marker_community, test_panel, tmp_path):
     report = evaluate(result.binning, load_truth(marker_community["truth"]))
     assert report["nc"] == 3
     assert config.digest() != small().digest()
+
+
+def test_v0_features_file_reproduces_v0_features(marker_community, test_panel, tmp_path):
+    # E071: v0's own features written to a file and read back give the same bins.
+    from binner.io import read_depth, read_fasta
+    from binner.pipeline import v0_features
+
+    config = small()
+    ids, seqs = [], []
+    for name, seq in read_fasta(marker_community["contigs"]):
+        if len(seq) >= config.min_contig_length:
+            ids.append(name)
+            seqs.append(seq)
+    x = v0_features(seqs, read_depth(marker_community["depth"]).rows(ids), config)
+    order = np.arange(len(ids))[::-1]  # the file's order need not be the FASTA's
+    path = tmp_path / "features.npz"
+    np.savez(path, ids=np.array(ids)[order], x=x[order])
+    own = run(marker_community["contigs"], marker_community["depth"], config, tmp_path / "a",
+              refs_dir=marker_community["root"])  # fmt: skip
+    filed = run(
+        marker_community["contigs"], marker_community["depth"], small(features="file"),
+        tmp_path / "b", refs_dir=marker_community["root"], features_path=path,
+    )  # fmt: skip
+    assert filed.binning == own.binning
+    assert filed.stats["features"] == {"source": "file", "dimensions": x.shape[1]}
+    record = json.loads((tmp_path / "b" / "run.json").read_text())
+    assert record["inputs"]["features"]["path"] == str(path)
+    assert small().digest() == small(features="v0").digest()  # the default keeps old digests
+
+
+def test_v0_features_file_is_checked(marker_community, test_panel, tmp_path):
+    path = tmp_path / "f.npz"
+    np.savez(path, ids=np.array(["nope"]), x=np.zeros((1, 3)))
+    args = (marker_community["contigs"], marker_community["depth"])
+    with pytest.raises(ValueError, match="give a features file"):
+        run(*args, small(features="file"), tmp_path / "a", refs_dir=marker_community["root"])
+    with pytest.raises(ValueError, match="does not set features: file"):
+        run(*args, small(), tmp_path / "b", refs_dir=marker_community["root"],
+            features_path=path)  # fmt: skip
+    with pytest.raises(KeyError, match="no row"):
+        run(*args, small(features="file"), tmp_path / "c", refs_dir=marker_community["root"],
+            features_path=path)  # fmt: skip
+    with pytest.raises(ValueError, match="features must be one of"):
+        small(features="tnf")
+    pooled = small(features="file", multisplit="split-and-cluster", pooled="joint")
+    assert pooled.features == "file"  # the pooled pass's own run uses v0's features (E071)

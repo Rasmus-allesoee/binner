@@ -479,14 +479,18 @@ first:**
     species. For 68 of the 87 genomes we miss, no candidate in v0's pool is NC: real genomes
     vary in depth and GC within themselves, and v0's features cut those parts off. The real
     cohort joins the decision suite as a third tier (CheckM2).
-15. **A learned representation for real data (E071, next).** First a cheap probe on three
-    cohort samples: v0's graph, selection and recruitment on SemiBin2's learned embedding
-    against v0's TNF and depth (with lower depth weight and a 2.5 kb floor as controls). If
-    the embedding recovers most of the clustering losses, build our own self-supervised
-    encoder in `src/binner` (deep learning, CPU, trained on each run's contigs) and check it
-    on all three tiers. The pooled pass's value on real cohorts is measured on the winner.
-    Later: contamination our markers miss (19 of the 87), completing cleaned bins, and label
-    refinement for the taxonomy mode.
+15. **A learned representation for real data (E071, D053: keep).** Our own contrastive
+    encoder (SemiBin2's training, reimplemented, embedding contigs from 1 kb) as v0's
+    features gives the real cohort 312 NC against the default's 221 and SemiBin2's 265,
+    with the pooled pass kept; the real-assembly tier holds (Oral 73 = 73, marine 88 against
+    90, purity within 0.01). It is not yet the default: it is an experiment script.
+16. **The encoder as a fast product stage (E072, next).** Port the encoder into
+    `src/binner` (PyTorch, D052), make split depth in `binner depth`, and cut its training
+    time (fewer or in-batch negatives, fewer epochs, one model for all samples, threads;
+    the Leiden grid on the embedding). Validate once on the cohort and the real-assembly
+    tier, promote it to the default, and run the gold-standard suite as a milestone.
+    Later: augmentations matched to real within-genome variation (`aug`, COMEBin's views),
+    contamination our markers miss, completing cleaned bins, label refinement.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
