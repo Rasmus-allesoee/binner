@@ -135,6 +135,8 @@ def test_v0_with_the_encoder_stage(multisplit_community, multisplit_panel, tmp_p
 def test_encoder_keys_leave_old_digests_alone():
     assert Config(method="v0").digest() == Config(method="v0", encoder_epochs=15).digest()
     assert Config(method="v0").digest() != Config(method="v0", encoder_epochs=5).digest()
+    assert Config(method="v0").digest() == Config(method="v0", encoder_batch_size=2048).digest()
+    assert Config(method="v0", encoder_batch_size=512).encoder_params().batch_size == 512
     with pytest.raises(ValueError, match="encoder_joint"):
         Config(method="v0", encoder_joint=1)
     with pytest.raises(ValueError, match="features"):

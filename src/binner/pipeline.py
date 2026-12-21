@@ -121,6 +121,7 @@ ENCODER_KEYS = (
     "encoder_max_negatives",
     "encoder_joint",
     "encoder_train_min_length",
+    "encoder_batch_size",
 )
 METHOD_KEYS = {
     "baseline-hdbscan": (
@@ -243,6 +244,7 @@ class Config:
     encoder_max_negatives: int = 4_000_000  # random negative pairs per epoch, at most
     encoder_joint: bool = False  # one model for all samples instead of one per sample
     encoder_train_min_length: int = 2500  # contigs that train the encoder (all are embedded)
+    encoder_batch_size: int = 2048  # pairs per optimizer step
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -345,6 +347,7 @@ class Config:
             epochs=self.encoder_epochs,
             max_negatives=self.encoder_max_negatives,
             train_min_length=self.encoder_train_min_length,
+            batch_size=self.encoder_batch_size,
             joint=bool(self.encoder_joint),
             seed=self.seed,
         )

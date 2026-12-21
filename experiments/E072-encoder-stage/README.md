@@ -67,4 +67,50 @@ suite about $2–3. Within the $8.
 
 ## Results
 
-(pending)
+**Equivalence (Mac, `equiv72.py`, `equiv72-D20.json`):** for D20 (49,938 contigs of at least 1
+kb; 1 epoch, 100,000 negatives, 4 threads, the same environment) `binner.encoder` and
+`enc71.py` give the same embedding bit for bit (largest difference 0.0).
+
+**Probe, round 1** (job `20261221t104752z-e072-probe`, commit `9b8ae3e`, 6.6 hours):
+- *Split depth from the product:* mapping each of the eight samples and `binner depth sample
+  --halves` took 3–4 minutes per sample; the depth it writes beside the halves equals the
+  card's depth table on all 1,757,848 contigs (largest difference 0.0).
+
+| Arm | Run | NC | MQ | Q | Steps per sample | Training per sample (5 threads) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **A0** (E071's recipe) | `20261221T112422Z-7c0fe7` | **125** | 198 | 156.0 | 29,400 | 49–51 min |
+| B (1 M negatives) | `20261221T133807Z-c2049d` | 112 | 185 | 144.9 | 7,410 | 12–13 min |
+| B, seed 1 | `20261221T164737Z-90c70b` | 116 | 185 | 146.8 | 7,410 | 12–14 min |
+| C (400 k) | `20261221T124132Z-c5cb6a` | 92 | 182 | 137.0 | 3,015 | 5–6 min |
+| C, seed 1 | `20261221T145818Z-a26ad6` | 100 | 183 | 139.7 | 3,015 | 6 min |
+| D (400 k, 8 epochs) | `20261221T131133Z-2b747d` | 94 | 179 | 136.4 | 1,608 | 3 min |
+| D, seed 1 | `20261221T152736Z-79a5f6` | 84 | 177 | 133.6 | 1,608 | 3 min |
+| JC (C, one model) | `20261221T161923Z-9aace0` | 86 | 168 | 124.3 | 3,195 | 4 min (one) |
+| JD (D, one model) | `20261221T141516Z-06d72f` | 68 | 163 | 117.7 | 1,704 | 2 min (one) |
+| JD, seed 1 | `20261221T155330Z-a32dc5` | 64 | 150 | 111.8 | 1,704 | 2 min (one) |
+| L (A0's embedding, 32 Leiden runs) | `20261221T144123Z-9c6f90` | 122 | 198 | 155.4 | — | binner 6.2 min against 14.4 |
+
+- **The halves rule passes:** A0 gives 125 (E071: 124 from a second mapping).
+- **No faster recipe passes** (the line is 122 NC, Q 154.4). NC follows the number of
+  optimizer steps: 29,400 steps give 125, 7,410 give 112–116, about 3,000 give 92–100 and
+  1,608 give 84–94. Fewer negatives at the same batch size means fewer steps: the model is
+  undertrained, not short of distinct negatives. Undertrained models also vary more between
+  seeds (8–10 NC).
+- **One model for all samples loses badly** (64–86), even at C's number of steps: a sample's
+  own model matters.
+- **L passes at the line** (122, Q 155.4 ≥ 154.4) without a second seed yet.
+
+**Round 2, written before its runs** (same rule, same A0 reference). Round 1 says the steps,
+not the negatives, are what training needs; a smaller batch keeps A0's steps per epoch at a
+fraction of the work. Each arm runs with two seeds:
+
+| Arm | Recipe | Steps per epoch | Work vs A0 |
+| --- | --- | ---: | ---: |
+| E | 1 M negatives, batches of 512 | 1,976 | 1/4 |
+| F | 400 k negatives, batches of 204 | 2,020 | 1/10 |
+| L, seed 1 | A0's embedding, 32 Leiden runs, seed 1 | — | Leiden 1/3 |
+| EL | E's embedding, 32 Leiden runs | — | Leiden 1/3 |
+
+The fastest of E and F that passes with both seeds is chosen; L joins it only if L passes with
+seed 1 and on E's (or F's) embedding. If neither passes, A0 goes to validation (*change*: the
+speed target is not reached).
