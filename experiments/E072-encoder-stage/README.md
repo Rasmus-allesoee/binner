@@ -159,5 +159,7 @@ pooled pass, all through the product):
   to the bucket every 3 minutes, so a reclaim costs at most an epoch (a resumed training equals
   an uninterrupted one bit for bit; a test). The validation runs again as job
   `20261221t200708z-e072-val2`, with arm R after it.
-- *Then, at promotion:* the gold-standard suite (GI, Oral, marine gold standard), reported,
-  in its own job, within the $8.
+- *Gold-standard suite deferred (decided 2026-12-21, before the validation results):* it is
+  reported, not a gate (D051), and costs about $3.6 and a day. If the encoder is promoted, the
+  suite runs once at the next milestone, after E073, so a single run reports both changes.
+  Promotion here rests on the cohort and the Oral purity guard.
