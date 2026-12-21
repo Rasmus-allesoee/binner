@@ -5,7 +5,8 @@
   Metabuli's classification (`binner.taxonomy`).
 - `binner depth sample ...`: one sample's SAM (with secondary alignments) -> equivalence
   classes, its plain and per-assembly EM depth columns, statistics (`binner.depth`).
-- `binner depth merge --out FILE SAMPLE_FILES...`: one depth table from the samples' columns.
+- `binner depth merge --out FILE SAMPLE_FILES...`: one depth table from the samples' columns;
+  with `--halves`, one split depth table from `binner depth sample --halves` files (E072).
 """
 
 from __future__ import annotations
@@ -46,6 +47,11 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument(
         "--features", help="features file (.npz: ids, x) for a v0 config with features: file"
     )
+    p_run.add_argument(
+        "--split-depth",
+        help="split depth table (binner depth merge --halves) for a v0 config with "
+        "features: encoder",
+    )
 
     p_taxa = sub.add_parser("taxa", help="write a taxa file from a classifier's output")
     p_taxa.add_argument(
@@ -65,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
         help="writes PREFIX.classes.tsv.gz, PREFIX.depth.tsv.gz and PREFIX.json",
     )  # fmt: skip
     p_ds.add_argument(
+        "--halves", action="store_true",
+        help="also write PREFIX.halves.tsv.gz: each contig's two halves' depth (the encoder's)",
+    )  # fmt: skip
+    p_ds.add_argument(
         "--separator",
         help="multi-split reference: separator between assembly and contig name (e.g. C)",
     )
@@ -75,7 +85,13 @@ def main(argv: list[str] | None = None) -> int:
     p_ds.add_argument("--threads", type=int, default=1, help="EM threads (default: 1)")
     p_dm = dsub.add_parser("merge", help="merge sample depth files into one depth table")
     p_dm.add_argument("--out", required=True, help="depth table to write (TSV, .gz allowed)")
-    p_dm.add_argument("files", nargs="+", help="sample depth files (PREFIX.depth.tsv.gz)")
+    p_dm.add_argument(
+        "--halves", action="store_true",
+        help="merge sample halves files (PREFIX.halves.tsv.gz) into a split depth table",
+    )  # fmt: skip
+    p_dm.add_argument(
+        "files", nargs="+", help="sample depth files (PREFIX.depth.tsv.gz), or halves files"
+    )
 
     args = parser.parse_args(argv)
     if args.command == "run":
@@ -84,6 +100,7 @@ def main(argv: list[str] | None = None) -> int:
             args.contigs, args.depth, config, args.out,
             refs_dir=args.refs, cache_dir=args.cache, threads=args.threads,
             separator=args.separator, taxonomy_path=args.taxonomy, features_path=args.features,
+            split_depth_path=args.split_depth,
         )  # fmt: skip
         json.dump(result.stats, sys.stdout, indent=1)
         sys.stdout.write("\n")
@@ -103,15 +120,16 @@ def main(argv: list[str] | None = None) -> int:
             stats = run_sample(
                 stream, args.name, args.out_prefix, args.separator,
                 max_iterations=args.max_iterations, tolerance=args.tolerance,
-                threads=args.threads,
+                threads=args.threads, halves=args.halves,
             )  # fmt: skip
         summary = {k: stats[k] for k in ("records", "templates", "classes", "split_templates")}
         print(json.dumps(summary | {"em": stats["em"]}))
     elif args.command == "depth" and args.depth_command == "merge":
-        from binner.depth import merge_tables
+        from binner.depth import merge_halves, merge_tables
 
-        columns = merge_tables(args.files, args.out)
-        print(f"{len(columns)} depth columns written to {args.out}")
+        columns = (merge_halves if args.halves else merge_tables)(args.files, args.out)
+        kind = "split depth" if args.halves else "depth"
+        print(f"{len(columns)} {kind} columns written to {args.out}")
     return 0
 
 

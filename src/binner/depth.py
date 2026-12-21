@@ -29,6 +29,12 @@ Stage 1, `sam_classes`: SAM -> equivalence classes.
   (`(c, c)`, bases `(b, 0)`), as strobealign's `--aemb` does for reads it does not pair.
 - Templates with the same sorted placements share a class; their bases add up.
 
+Halves (E072, `--halves`): each contig's first `len // 2` bases and the rest, as SemiBin2's
+`split_contigs`. While classes are made, each kept placement's mate adds its share of the
+template's bases (exactly as plain depth splits them) to the half holding the mate's alignment
+midpoint (POS plus half the CIGAR's reference length). The two halves' bases add up to the
+plain depth's. They replace a second mapping to a FASTA of halves (SemiBin2's route, E047).
+
 Stage 2, `depth_columns`: classes -> plain and asm-em depth (bases per bp).
 - plain: a class's bases split 1/n over all its placements.
 - asm-em (E058): the placements grouped by assembly; each group receives the class's full
@@ -161,6 +167,32 @@ def _cigar_query_length(buf, start, end):
 
 
 @njit(cache=True)
+def _cigar_ref_length(buf, start, end):
+    """Reference length of a CIGAR: the lengths of its M, D, N, = and X operations."""
+    total = 0
+    n = 0
+    for i in range(start, end):
+        c = buf[i]
+        if 48 <= c <= 57:
+            n = n * 10 + (c - 48)
+        else:
+            if c == 77 or c == 68 or c == 78 or c == 61 or c == 88:  # M D N = X
+                total += n
+            n = 0
+    return total
+
+
+@njit(cache=True)
+def _add_halves(rec, rs, cs, count, bases, cut, half_b):
+    """Add bases / count to the half (of contig cs[i]) holding record rs[i]'s midpoint."""
+    for i in range(count):
+        c = cs[i]
+        if c >= 0:
+            h = 0 if rec[rs[i], _F_MID] < cut[c] else 1
+            half_b[c, h] += bases / count
+
+
+@njit(cache=True)
 def _build_name_table(hashes):
     """Open-addressing table of the contig names' hashes: (slot hashes, slot indices).
 
@@ -204,7 +236,8 @@ def _lookup(buf, start, end, slot_hash, slot_index):
 # --- templates -> classes (numba) ----------------------------------------------------------
 
 # Record fields in the per-template scratch array.
-_F_FLAG, _F_REF, _F_POS, _F_NEXT, _F_PNEXT, _F_AS, _F_QLEN, _F_HAS_AS = range(8)
+_F_FLAG, _F_REF, _F_POS, _F_NEXT, _F_PNEXT, _F_AS, _F_QLEN, _F_HAS_AS, _F_MID = range(9)
+_N_FIELDS = 9
 
 
 @njit(cache=True)
@@ -230,7 +263,8 @@ def _add_class(keys, m, b1, b2, table, cls_b, cls_start, pl, state):
 
 
 @njit(cache=True)
-def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scratch):
+def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scratch, cut,
+                     half_b):  # fmt: skip
     """Turn one template's records rec[:k] into classes (see the module docstring)."""
     state[_TEMPLATES] += 1
     len1 = 0
@@ -258,6 +292,8 @@ def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scra
     score = scratch[1]
     c1s = scratch[2]
     c2s = scratch[3]
+    r1s = scratch[5]  # each placement's records (E072's halves)
+    r2s = scratch[6]
     for r in range(k):
         used[r] = 0
     n = 0
@@ -294,6 +330,8 @@ def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scra
             score[n] = rec[r, _F_AS]
             c1s[n] = rec[r, _F_REF]
             c2s[n] = -1
+        r1s[n] = r
+        r2s[n] = partner
         n += 1
     for r in range(k):
         flag = rec[r, _F_FLAG]
@@ -301,6 +339,8 @@ def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scra
             score[n] = rec[r, _F_AS]
             c1s[n] = -1
             c2s[n] = rec[r, _F_REF]
+            r1s[n] = -1
+            r2s[n] = r
             n += 1
     if n == 0:
         state[_UNMAPPED_T] += 1
@@ -316,6 +356,8 @@ def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scra
         if score[i] == best:
             c1s[m] = c1s[i]
             c2s[m] = c2s[i]
+            r1s[m] = r1s[i]
+            r2s[m] = r2s[i]
             if c1s[m] < 0 or c2s[m] < 0 or asm[c1s[m]] != asm[c2s[m]]:
                 pair_class = False
             m += 1
@@ -323,6 +365,21 @@ def _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scra
     state[_KEPT] += m
     hist[min(m, HIST_BINS - 1)] += 1
     keys = scratch[4]
+    if half_b.shape[0] > 0:  # E072: each mate's share to the half holding its midpoint
+        if pair_class:
+            _add_halves(rec, r1s, c1s, m, float(len1), cut, half_b)
+            _add_halves(rec, r2s, c2s, m, float(len2), cut, half_b)
+        else:
+            for side in range(2):
+                q = 0
+                for i in range(m):
+                    if (c1s[i] if side == 0 else c2s[i]) >= 0:
+                        q += 1
+                if q > 0:
+                    if side == 0:
+                        _add_halves(rec, r1s, c1s, m, float(len1) * m / q, cut, half_b)
+                    else:
+                        _add_halves(rec, r2s, c2s, m, float(len2) * m / q, cut, half_b)
     if pair_class:
         for i in range(m):
             keys[i] = (c1s[i] << 32) | c2s[i]
@@ -376,7 +433,7 @@ def _template_cut(buf, end):
 
 @njit(cache=True)
 def _parse_chunk(buf, end, name_hash, name_index, asm, table, cls_b, cls_start, pl, state,
-                 hist, rec, scratch):  # fmt: skip
+                 hist, rec, scratch, cut, half_b):  # fmt: skip
     """Parse the SAM lines buf[:end] (whole templates) into classes; returns an error code.
 
     0: fine; 1: an RNAME or RNEXT not in the header (state[_RECORDS] is its record);
@@ -422,7 +479,8 @@ def _parse_chunk(buf, end, name_hash, name_index, asm, table, cls_b, cls_start, 
                     break
         if not same:
             if k > 0:
-                _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scratch)
+                _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scratch,
+                                 cut, half_b)  # fmt: skip
             k = 0
             q_start = pos
             q_len = ql
@@ -444,6 +502,9 @@ def _parse_chunk(buf, end, name_hash, name_index, asm, table, cls_b, cls_start, 
             rec[k, _F_QLEN] = _cigar_query_length(buf, tabs[4] + 1, tabs[5])
         else:
             rec[k, _F_QLEN] = seq_len
+        if half_b.shape[0] > 0:  # the alignment's midpoint, 0-based on the reference
+            span = _cigar_ref_length(buf, tabs[4] + 1, tabs[5])
+            rec[k, _F_MID] = rec[k, _F_POS] - 1 + span // 2
         # Tags: the AS:i: value.
         a = 0
         has = 0
@@ -465,7 +526,8 @@ def _parse_chunk(buf, end, name_hash, name_index, asm, table, cls_b, cls_start, 
         k += 1
         pos = line_end + 1
     if k > 0:
-        _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scratch)
+        _finish_template(rec, k, asm, table, cls_b, cls_start, pl, state, hist, scratch, cut,
+                         half_b)  # fmt: skip
     return 0
 
 
@@ -484,6 +546,7 @@ class Classes:
     c1: np.ndarray  # int32, per placement
     c2: np.ndarray  # int32, per placement
     stats: dict = field(default_factory=dict)
+    half_bases: np.ndarray | None = None  # (n_contigs, 2) float64 with halves (E072)
 
 
 def names_digest(names: Sequence[str]) -> str:
@@ -539,8 +602,11 @@ def _read_header(stream: BinaryIO) -> tuple[list[str], list[int], bytes]:
 
 
 def sam_classes(stream: BinaryIO, separator: str | None = "C",
-                chunk_bytes: int = 1 << 26) -> Classes:  # fmt: skip
-    """Equivalence classes of one sample's SAM (stage 1; see the module docstring)."""
+                chunk_bytes: int = 1 << 26, halves: bool = False) -> Classes:  # fmt: skip
+    """Equivalence classes of one sample's SAM (stage 1; see the module docstring).
+
+    With `halves`, also each contig's bases per half (`Classes.half_bases`, E072).
+    """
     names, lengths, first = _read_header(stream)
     if not names:
         raise ValueError("the SAM has no @SQ header lines")
@@ -561,8 +627,10 @@ def sam_classes(stream: BinaryIO, separator: str | None = "C",
     pl = np.zeros(1 << 18, dtype=np.int64)
     state = np.zeros(_STATE, dtype=np.int64)
     hist = np.zeros(HIST_BINS, dtype=np.int64)
-    rec = np.zeros((1 << 12, 8), dtype=np.int64)
-    scratch = np.zeros((5, 1 << 12), dtype=np.int64)
+    rec = np.zeros((1 << 12, _N_FIELDS), dtype=np.int64)
+    scratch = np.zeros((7, 1 << 12), dtype=np.int64)
+    half_cut = np.asarray(lengths, dtype=np.int64) // 2  # a half's first base: SemiBin2's split
+    half_b = np.zeros((len(names) if halves else 0, 2), dtype=np.float64)
     carry = first if not first.startswith(b"@") else b""
     eof = False
     while not eof:
@@ -596,10 +664,10 @@ def sam_classes(stream: BinaryIO, separator: str | None = "C",
         if need_p >= len(pl):
             pl = np.concatenate([pl, np.zeros(max(need_p + 1, 2 * len(pl)) - len(pl), np.int64)])
         if lines > rec.shape[0]:  # a template can be as long as the chunk
-            rec = np.zeros((lines, 8), dtype=np.int64)
-            scratch = np.zeros((5, 2 * lines), dtype=np.int64)
+            rec = np.zeros((lines, _N_FIELDS), dtype=np.int64)
+            scratch = np.zeros((7, 2 * lines), dtype=np.int64)
         err = _parse_chunk(arr, cut, name_hash, name_index, asm, table, cls_b, cls_start, pl,
-                           state, hist, rec, scratch)  # fmt: skip
+                           state, hist, rec, scratch, half_cut, half_b)  # fmt: skip
         if err == 1:
             raise ValueError(f"SAM record {state[_RECORDS]}: a reference name not in the header")
         if err == 2:
@@ -628,7 +696,8 @@ def sam_classes(stream: BinaryIO, separator: str | None = "C",
     }  # fmt: skip
     return Classes(names, np.asarray(lengths, dtype=np.int64), asm, cls_b[:nc].copy(),
                    cls_start[: nc + 1].copy(), (keys >> 32).astype(np.int32),
-                   (keys & 0xFFFFFFFF).astype(np.int32), stats)  # fmt: skip
+                   (keys & 0xFFFFFFFF).astype(np.int32), stats,
+                   half_b if halves else None)  # fmt: skip
 
 
 # --- classes files -----------------------------------------------------------------------
@@ -959,6 +1028,73 @@ def write_sample_depth(path: str | Path, names: Sequence[str], name: str,
             out.write("".join(f"{c}\t{p:.6f}\t{e:.6f}\n" for c, p, e in rows))
 
 
+def half_depth(classes: Classes) -> tuple[np.ndarray, np.ndarray]:
+    """Each contig's first-half and second-half plain depth (bases per bp of the half)."""
+    if classes.half_bases is None:
+        raise ValueError("these classes were read without halves")
+    first = classes.lengths // 2
+    second = classes.lengths - first
+    b = classes.half_bases
+    h1 = np.divide(b[:, 0], first, out=np.zeros(len(first)), where=first > 0)
+    h2 = np.divide(b[:, 1], second, out=np.zeros(len(second)), where=second > 0)
+    return h1, h2
+
+
+def write_sample_halves(path: str | Path, names: Sequence[str], name: str,
+                        h1: np.ndarray, h2: np.ndarray) -> None:  # fmt: skip
+    """`contig_id<TAB><name>_h1<TAB><name>_h2`, six decimals, the reference's order."""
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "wt") as out:
+        out.write(f"contig_id\t{name}_h1\t{name}_h2\n")
+        for i in range(0, len(names), 100_000):
+            rows = zip(names[i:i + 100_000], h1[i:i + 100_000], h2[i:i + 100_000], strict=True)
+            out.write("".join(f"{c}\t{a:.6f}\t{b:.6f}\n" for c, a, b in rows))
+
+
+def merge_halves(paths: Sequence[str | Path], out_path: str | Path) -> list[str]:
+    """Merge sample halves files into one split depth table (`binner.encoder`'s input).
+
+    Columns: `contig_id`, then each sample's `<name>_h1`, `<name>_h2`, in the files' order.
+    Every file must list the same contigs in the same order.
+    """
+    if not paths:
+        raise ValueError("no sample halves files")
+
+    def opener(path):
+        return gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)
+
+    handles = [opener(p) for p in paths]
+    try:
+        columns = []
+        for p, fh in zip(paths, handles, strict=True):
+            header = fh.readline().rstrip("\n").split("\t")
+            if (len(header) != 3 or header[0] != "contig_id" or not header[1].endswith("_h1")
+                    or header[2] != header[1][:-3] + "_h2"):  # fmt: skip
+                raise ValueError(f"{p}: not a sample halves file")
+            columns += header[1:]
+        if len(set(columns)) != len(columns):
+            raise ValueError("duplicate sample names")
+        out_open = gzip.open if str(out_path).endswith(".gz") else open
+        with out_open(out_path, "wt") as out:
+            out.write("\t".join(["contig_id", *columns]) + "\n")
+            buf: list[str] = []
+            for row, lines in enumerate(zip(*handles, strict=True)):
+                fields = [line.rstrip("\n").split("\t") for line in lines]
+                name = fields[0][0]
+                if any(f[0] != name or len(f) != 3 for f in fields):
+                    raise ValueError(f"row {row + 2}: contigs differ between the files")
+                buf.append("\t".join([name, *(v for f in fields for v in f[1:])]))
+                if len(buf) == 100_000:
+                    out.write("\n".join(buf) + "\n")
+                    buf = []
+            if buf:
+                out.write("\n".join(buf) + "\n")
+    finally:
+        for fh in handles:
+            fh.close()
+    return columns
+
+
 def merge_tables(paths: Sequence[str | Path], out_path: str | Path) -> list[str]:
     """Merge sample depth files into the D037 layout; returns the column names.
 
@@ -1006,14 +1142,20 @@ def merge_tables(paths: Sequence[str | Path], out_path: str | Path) -> list[str]
 
 def run_sample(stream: BinaryIO, name: str, out_prefix: str | Path, separator: str | None,
                max_iterations: int = 1000, tolerance: float = 1e-6,
-               threads: int | None = None) -> dict:  # fmt: skip
-    """`binner depth sample`: SAM -> classes file, sample depth file and statistics."""
+               threads: int | None = None, halves: bool = False) -> dict:  # fmt: skip
+    """`binner depth sample`: SAM -> classes file, sample depth file and statistics.
+
+    With `halves`, also PREFIX.halves.tsv.gz (each contig's two halves' plain depth, E072).
+    """
     prefix = Path(out_prefix)
     prefix.parent.mkdir(parents=True, exist_ok=True)
-    classes = sam_classes(stream, separator)
+    classes = sam_classes(stream, separator, halves=halves)
     write_classes(f"{prefix}.classes.tsv.gz", classes)
     depth = depth_columns(classes, max_iterations, tolerance, threads)
     write_sample_depth(f"{prefix}.depth.tsv.gz", classes.names, name, depth)
+    if halves:
+        write_sample_halves(f"{prefix}.halves.tsv.gz", classes.names, name,
+                            *half_depth(classes))  # fmt: skip
     stats = {"sample": name} | classes.stats | {"em": depth.stats}
     Path(f"{prefix}.json").write_text(json.dumps(stats, indent=1) + "\n")
     return stats

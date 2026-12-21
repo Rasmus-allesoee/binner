@@ -115,7 +115,13 @@ RECRUIT_KEYS = (
 RECRUIT_MODES = ("off", "likelihood", "learned")
 POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_single_min_bp", "pooled_tolerance")
 POOLED_MODES = ("off", "joint")
-FEATURE_MODES = ("v0", "file")  # E071: v0's own log TNF and depth, or vectors from a file
+FEATURE_MODES = ("v0", "file", "encoder")  # E071: v0's own, a file's; E072: binner.encoder
+ENCODER_KEYS = (
+    "encoder_epochs",
+    "encoder_max_negatives",
+    "encoder_joint",
+    "encoder_train_min_length",
+)
 METHOD_KEYS = {
     "baseline-hdbscan": (
         *COMMON_KEYS,
@@ -127,6 +133,7 @@ METHOD_KEYS = {
         *COMMON_KEYS,
         "depth_weight",
         "features",
+        *ENCODER_KEYS,
         "markers",
         "marker_min_hmm_coverage",
         "knn_k",
@@ -159,6 +166,7 @@ ADDED_KEYS = {
     "baseline-hdbscan": (),
     "v0": (
         "features",
+        *ENCODER_KEYS,
         "dastool_tie_break",
         "long_groups_min_bp",
         "multisplit",
@@ -230,7 +238,11 @@ class Config:
     pooled_min_overlap: int = 31  # bp of exact overlap that can link two contigs
     pooled_single_min_bp: int = 0  # a piece of one contig enters the graph from this length
     pooled_tolerance: float = 0.0  # E066: link up to this x the calibrated divergence; 0 exact
-    features: str = "v0"  # E071: v0 (log TNF and depth) | file (vectors from a features file)
+    features: str = "v0"  # E071: v0 (log TNF and depth) | file (a features file); E072: encoder
+    encoder_epochs: int = 15  # E072: binner.encoder's training (SemiBin2 2.6.1's defaults)
+    encoder_max_negatives: int = 4_000_000  # random negative pairs per epoch, at most
+    encoder_joint: bool = False  # one model for all samples instead of one per sample
+    encoder_train_min_length: int = 2500  # contigs that train the encoder (all are embedded)
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -267,6 +279,8 @@ class Config:
             or len(set(tolerances)) != len(tolerances)
         ):
             raise ValueError("long_groups_tolerances must be distinct integers >= 0, at least one")
+        if not isinstance(self.encoder_joint, bool):
+            raise ValueError("encoder_joint must be true or false")
         if not isinstance(self.taxonomy_candidates, bool):
             raise ValueError("taxonomy_candidates must be true or false")
         from binner.taxonomy import CANDIDATE_RANKS
@@ -294,6 +308,7 @@ class Config:
             raise ValueError("pooled_tolerance must be in [0, 50]")
         if self.features not in FEATURE_MODES:
             raise ValueError(f"features must be one of {FEATURE_MODES}, not {self.features!r}")
+        self.encoder_params()
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -321,6 +336,17 @@ class Config:
             megabin_penalty=self.dastool_megabin_penalty,
             max_iter_post_threshold=self.dastool_max_iter_post_threshold,
             tie_break=self.dastool_tie_break,
+        )
+
+    def encoder_params(self):
+        from binner.encoder import EncoderParams
+
+        return EncoderParams(
+            epochs=self.encoder_epochs,
+            max_negatives=self.encoder_max_negatives,
+            train_min_length=self.encoder_train_min_length,
+            joint=bool(self.encoder_joint),
+            seed=self.seed,
         )
 
     def recruit_params(self):
@@ -536,6 +562,7 @@ def _v0(
     short_seqs=(),
     taxa=None,
     features_path=None,
+    split_depth_path=None,
 ):
     from binner.graph import knn, knn_edges, leiden_grid, leiden_workers
     from binner.groups import long_contig_groups
@@ -587,9 +614,20 @@ def _v0(
     t0 = time.perf_counter()
     depth = _depth_table(depth_path)
     stats["samples"] = len(depth.samples)
+    embedding = None
     if config.features == "file":
         x = read_features(features_path, ids)
         stats["features"] = {"source": "file", "dimensions": int(x.shape[1])}
+    elif config.features == "encoder":
+        from binner.encoder import embed, read_split_depth
+
+        h1, h2, read_samples = read_split_depth(split_depth_path, ids)
+        x, enc_stats = embed(
+            seqs, h1, h2, samples, sample_names, config.encoder_params(), threads=threads
+        )
+        del h1, h2
+        embedding = x
+        stats["features"] = {"source": "encoder", "read_samples": read_samples, **enc_stats}
     else:
         x = v0_features(seqs, depth.rows(ids), config)
     del depth
@@ -752,6 +790,8 @@ def _v0(
         "sample_names": sample_names,
         "recruits": recruits,
     }
+    if embedding is not None:
+        artifacts["embedding"] = embedding
     return binning, stats, artifacts
 
 
@@ -873,6 +913,7 @@ def bin_contigs(
     separator: str | None = None,
     taxonomy_path: str | Path | None = None,
     features_path: str | Path | None = None,
+    split_depth_path: str | Path | None = None,
 ) -> RunResult:
     """Run the configured method; return the binning and run statistics (no files written).
 
@@ -880,13 +921,21 @@ def bin_contigs(
     v0 uses it when `config.multisplit` is on, and the floor ignores it.
     `taxonomy_path` is the taxa file of v0's taxonomy mode (`taxonomy_candidates`,
     `taxonomy_split`): required when the config uses it, refused when it does not.
-    `features_path` is the features file of `features: file`, likewise.
+    `features_path` is the features file of `features: file`, likewise, and
+    `split_depth_path` the split depth table of `features: encoder` (`binner.encoder`).
     """
     uses_file = config.method == "v0" and config.features == "file"
     if uses_file and features_path is None:
         raise ValueError("the config sets features: file; give a features file (--features)")
     if features_path is not None and not uses_file:
         raise ValueError("a features file was given, but the config does not set features: file")
+    uses_encoder = config.method == "v0" and config.features == "encoder"
+    if uses_encoder and split_depth_path is None:
+        raise ValueError("the config sets features: encoder; give a split depth table "
+                         "(--split-depth, from binner depth sample --halves)")  # fmt: skip
+    if split_depth_path is not None and not uses_encoder:
+        raise ValueError("a split depth table was given, but the config does not set "
+                         "features: encoder")  # fmt: skip
     if config.uses_taxonomy() and taxonomy_path is None:
         raise ValueError("the config uses taxonomy; give a taxa file (--taxonomy)")
     if taxonomy_path is not None and not config.uses_taxonomy():
@@ -926,6 +975,7 @@ def bin_contigs(
             short_ids=short_ids,
             short_seqs=short_seqs,
             features_path=features_path,
+            split_depth_path=split_depth_path,
         )
     length_of = dict(zip(ids, lengths.tolist(), strict=True))
     length_of.update((c, len(x)) for c, x in zip(short_ids, short_seqs, strict=True))
@@ -992,6 +1042,8 @@ def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
             fh.write("contig_id\tbin_id\thow\n")
             for contig, bin_id, how in artifacts["recruits"]:
                 fh.write(f"{contig}\t{bin_id}\t{how}\n")
+    if artifacts.get("embedding") is not None:  # E072: the encoder's vectors, for features: file
+        np.savez(out / "embedding.npz", ids=np.array(artifacts["ids"]), x=artifacts["embedding"])
     runs = artifacts["runs"]
     extra = artifacts["extra"]
     sizes = [len(m) for _, m in extra]
@@ -1028,6 +1080,7 @@ def run(
     separator: str | None = None,
     taxonomy_path: str | Path | None = None,
     features_path: str | Path | None = None,
+    split_depth_path: str | Path | None = None,
 ) -> RunResult:
     """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`."""
     out = Path(out_dir)
@@ -1036,6 +1089,7 @@ def run(
         contigs_path, depth_path, config,
         refs_dir=refs_dir, cache_dir=cache_dir, threads=threads, separator=separator,
         taxonomy_path=taxonomy_path, features_path=features_path,
+        split_depth_path=split_depth_path,
     )  # fmt: skip
     write_bins(out / "bins.tsv", result.binning)
     if config.method == "v0":
@@ -1056,6 +1110,9 @@ def run(
             "features": None
             if features_path is None
             else {"path": str(features_path), "sha256": sha256_file(features_path)},
+            "split_depth": None
+            if split_depth_path is None
+            else {"path": str(split_depth_path), "sha256": sha256_file(split_depth_path)},
         },
         "reference_assisted": taxonomy_path is not None,
         "stats": result.stats,

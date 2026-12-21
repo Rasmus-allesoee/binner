@@ -14,6 +14,8 @@ from binner.depth import (
     Classes,
     assembly_codes,
     depth_columns,
+    half_depth,
+    merge_halves,
     merge_tables,
     read_classes,
     sam_classes,
@@ -271,3 +273,59 @@ def test_merge_rejects_mismatched_contigs(tmp_path):
         merge_tables([a, b], tmp_path / "t.tsv")
     with pytest.raises(ValueError, match="duplicate"):
         merge_tables([a, a], tmp_path / "t.tsv")
+
+
+# Halves (E072): each mate's share to the half holding its alignment midpoint (cut len // 2).
+# S0C0 (cut 500): t1 300 in half 1; t2's first placement 300 / 3.
+# S0C1 (cut 1000): t3 300, t4's mate 1 150, t5's mate 1 150 (midpoint 974), all first half.
+# S1C0 (cut 500): t2's placements at 20/150 (first half) and 520/650 (second), 100 each;
+#   t7 300 (midpoints 369 and 471).
+# S1C1 (cut 250): t5's mate 2 140 (midpoint 109); t6's mate 1 150 (84), mate 2 150 (274).
+HALVES = [[400.0, 0.0], [600.0, 0.0], [400.0, 100.0], [290.0, 150.0]]
+
+
+def test_halves_by_alignment_midpoint_add_up_to_plain():
+    cl = sam_classes(io.BytesIO(SAM.encode()), "C", halves=True)
+    np.testing.assert_allclose(cl.half_bases, HALVES)
+    plain_bases = depth_columns(cl).plain * cl.lengths
+    np.testing.assert_allclose(cl.half_bases.sum(axis=1), plain_bases, rtol=1e-12)
+    h1, h2 = half_depth(cl)
+    np.testing.assert_allclose(h1, [400 / 500, 600 / 1000, 400 / 500, 290 / 250])
+    np.testing.assert_allclose(h2, [0.0, 0.0, 100 / 500, 150 / 250])
+    plain = sam_classes(io.BytesIO(SAM.encode()), "C")
+    assert plain.half_bases is None and as_dict(plain) == as_dict(cl)
+    assert plain.stats == cl.stats
+    with pytest.raises(ValueError, match="without halves"):
+        half_depth(plain)
+
+
+@pytest.mark.parametrize("chunk", [1, 37, 1 << 20])
+def test_halves_ignore_chunk_boundaries(chunk):
+    cl = sam_classes(io.BytesIO(SAM.encode()), "C", chunk_bytes=chunk, halves=True)
+    np.testing.assert_allclose(cl.half_bases, HALVES)
+
+
+def test_cli_halves_and_merge(tmp_path):
+    sam = tmp_path / "a.sam"
+    sam.write_text(SAM)
+    for name in ("S0", "S1"):
+        assert main(["depth", "sample", "--sam", str(sam), "--name", name, "--separator", "C",
+                     "--halves", "--out-prefix", str(tmp_path / "out" / name)]) == 0  # fmt: skip
+    halves = tmp_path / "out" / "S0.halves.tsv.gz"
+    with gzip.open(halves, "rt") as fh:
+        lines = fh.read().splitlines()
+    assert lines[0] == "contig_id\tS0_h1\tS0_h2"
+    assert lines[3] == "S1C0\t0.800000\t0.200000"
+    table = tmp_path / "split.tsv.gz"
+    assert main(["depth", "merge", "--halves", "--out", str(table), str(halves),
+                 str(tmp_path / "out" / "S1.halves.tsv.gz")]) == 0  # fmt: skip
+    from binner.encoder import read_split_depth
+
+    h1, h2, names = read_split_depth(table, ["S1C1", "S0C0"])
+    assert names == ["S0", "S1"]
+    np.testing.assert_allclose(h1, [[1.16, 1.16], [0.8, 0.8]])
+    np.testing.assert_allclose(h2, [[0.6, 0.6], [0.0, 0.0]])
+    with pytest.raises(ValueError, match="not a sample halves file"):
+        merge_halves([tmp_path / "out" / "S0.depth.tsv.gz"], tmp_path / "x.tsv")
+    with pytest.raises(ValueError, match="duplicate"):
+        merge_halves([halves, halves], tmp_path / "x.tsv")
