@@ -7,11 +7,7 @@ Two methods:
   1. contigs of at least `min_contig_length` bp;
   2. marker genes (`binner.markers`, a declared reference panel, cached);
   3. features: log TNF and log(1 + depth), each z-scored and divided by the
-     square root of its width, the depth block times `depth_weight`; with
-     `depth_own_weight` > 0 (E071), each sample's graph weights that sample's own depth
-     columns (named after it) by `depth_own_weight` and the other samples' by
-     `depth_weight`: in a cohort of different people, a genome's depth in other samples
-     varies along it more than in its own (each person carries their own strains);
+     square root of its width, the depth block times `depth_weight`;
   4. an exact kNN graph and a grid of Leiden runs (`binner.graph`), every
      cluster with a marker gene being a candidate bin, plus every contig of at
      least `singleton_min_bp` as a candidate on its own;
@@ -130,7 +126,6 @@ METHOD_KEYS = {
     "v0": (
         *COMMON_KEYS,
         "depth_weight",
-        "depth_own_weight",
         "features",
         "markers",
         "marker_min_hmm_coverage",
@@ -164,7 +159,6 @@ ADDED_KEYS = {
     "baseline-hdbscan": (),
     "v0": (
         "features",
-        "depth_own_weight",
         "dastool_tie_break",
         "long_groups_min_bp",
         "multisplit",
@@ -237,7 +231,6 @@ class Config:
     pooled_single_min_bp: int = 0  # a piece of one contig enters the graph from this length
     pooled_tolerance: float = 0.0  # E066: link up to this x the calibrated divergence; 0 exact
     features: str = "v0"  # E071: v0 (log TNF and depth) | file (vectors from a features file)
-    depth_own_weight: float = 0.0  # E071: a sample's own depth columns in its graph; 0 is off
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -301,10 +294,6 @@ class Config:
             raise ValueError("pooled_tolerance must be in [0, 50]")
         if self.features not in FEATURE_MODES:
             raise ValueError(f"features must be one of {FEATURE_MODES}, not {self.features!r}")
-        if self.depth_own_weight < 0 or (self.depth_own_weight > 0 and self.depth_weight <= 0):
-            raise ValueError("depth_own_weight >= 0, and > 0 only with depth_weight > 0")
-        if self.depth_own_weight > 0 and self.features == "file":
-            raise ValueError("depth_own_weight weights v0's own depth columns; not with a file")
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
@@ -488,17 +477,6 @@ def read_features(path: str | Path, ids) -> np.ndarray:
     return rows
 
 
-def own_depth_columns(columns, samples) -> list[np.ndarray]:
-    """Each sample's own depth columns: named after it, or after it and an underscore."""
-    out = []
-    for s in samples:
-        own = [j for j, c in enumerate(columns) if c == s or c.startswith(f"{s}_")]
-        if not own:
-            raise ValueError(f"no depth column is named after sample {s!r} (depth_own_weight)")
-        out.append(np.array(own, dtype=np.int64))
-    return out
-
-
 def candidate_pool(
     labels: np.ndarray, has_marker: np.ndarray, lengths: np.ndarray, singleton_min_bp: int
 ) -> list[tuple[str, np.ndarray]]:
@@ -609,15 +587,11 @@ def _v0(
     t0 = time.perf_counter()
     depth = _depth_table(depth_path)
     stats["samples"] = len(depth.samples)
-    own = None  # per sample, the depth columns its graph weights by depth_own_weight (E071)
     if config.features == "file":
         x = read_features(features_path, ids)
         stats["features"] = {"source": "file", "dimensions": int(x.shape[1])}
     else:
         x = v0_features(seqs, depth.rows(ids), config)
-        if config.depth_own_weight > 0 and config.multisplit != "off" and separator:
-            own = own_depth_columns(depth.samples, sample_names)
-            own = [x.shape[1] - len(depth.samples) + cols for cols in own]
     del depth
     timings["features"] = time.perf_counter() - t0
     memory["features"] = _peak_mb()
@@ -628,7 +602,7 @@ def _v0(
     timings["knn"] = timings["leiden"] = 0.0
     parts, edges, seed_sets, graphs = [], [], [], []
     scale = np.zeros(n)  # each contig's sample median kNN distance (the misfit tie-break)
-    for s_index, idx in enumerate(graph_sets):
+    for idx in graph_sets:
         m = len(idx)
         seeds = table.seed_contigs(within=idx)
         seed_sets.append(seeds)
@@ -636,9 +610,6 @@ def _v0(
         if m >= 2:
             t0 = time.perf_counter()
             xs = x if m == n else x[idx]
-            if own is not None:
-                xs = xs.copy() if m == n else xs
-                xs[:, own[s_index]] *= config.depth_own_weight / config.depth_weight
             lu, lv, ld = knn_edges(*knn(xs, min(config.knn_k, m - 1), threads=threads))
             del xs
             entry["knn_seconds"] = round(time.perf_counter() - t0, 3)
@@ -839,7 +810,7 @@ def _pooled(contigs_path, depth_path, binning, selection, config: Config, timing
         *split["long"],
         span[long_],
         depth,
-        replace(config, pooled="off", multisplit="off", features="v0", depth_own_weight=0.0),
+        replace(config, pooled="off", multisplit="off", features="v0"),
         inner,
         refs_dir=refs_dir,
         cache_dir=cache_dir,

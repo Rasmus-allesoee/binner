@@ -4,6 +4,36 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D053 — 2026-12-21: a learned contrastive encoder replaces v0's features on real data; it becomes the default once it is a fast product stage (E071)
+
+**Decision.**
+- *Kept:* a per-sample contrastive encoder (SemiBin2's training, reimplemented and checked
+  against its saved model: two halves of a long contig as a positive pair, random pairs as
+  negatives, a 512-512-100 MLP over 4-mers and depth) embedding every contig from 1 kb, as v0's
+  features; v0's graph, Leiden grid, selection, recruitment and the pooled pass follow.
+- *Results:* real gut cohort 312 NC against the default's 221 and SemiBin2's 265 (Q 398.8
+  against 378.9; ahead in every sample, +61 on the five samples outside the probe); the pooled
+  pass adds MQ +16, Q +7.9 and stays. Oral real 73 = 73, purity −0.007; marine real
+  (holdout) 88 against 90, purity +0.002. Every pre-registered rule passes.
+- *Not yet the default:* the encoder is an experiment script (`enc71.py`) that reads split
+  depth from E066's tool, and it trains for hours (2.5 h on marine's ten samples, 16 vCPUs).
+  E072 ports it into `src/binner` (PyTorch, D052), makes split depth in `binner depth`, cuts
+  the training time, validates once and promotes it; the gold-standard suite runs then.
+- *Removed:* `depth_own_weight` (it lost MQ and Q on all eight samples); `features: file`
+  stays, to compare any embedding inside v0.
+
+**Why.** The cohort's losses were a representation problem (E070, D050): real genomes vary in
+depth along themselves across people, and v0's fixed depth weight cut those parts off. A
+learned embedding fixed it; a hand-made reweighting did not hold up beyond three samples.
+
+**Alternatives.** Promote now with `features: file` (rejected: the default would depend on an
+experiment script and an external split-depth tool); port the slow recipe first and speed it
+up later (rejected: two validations of one change); the augmentation variant `aug` (122 against
+124 on the probe, best MQ and Q; kept as a later candidate).
+
+**Revisit** if the faster recipe in E072 cannot hold 309 NC on the cohort, or if a real cohort
+with shared strains (one person over time) shows a loss.
+
 ## D052 — 2026-12-19: PyTorch may enter `src` when it is the better tool (lifts D042's rule)
 
 **Decision.** A learned component may use PyTorch inside `src/binner` (as an optional or a

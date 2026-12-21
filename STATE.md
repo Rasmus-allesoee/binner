@@ -1,134 +1,118 @@
-# State — 2026-12-19
+# State — 2026-12-21
 
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-**Nothing is in flight.** All VMs are stopped, with no job disks. E070 is done: on a real
-human-gut cohort SemiBin2 beats the default (Q1 lost), the genus split is kept (Q2), and the
-real cohort joins the decision suite (D050). The default and `configs/taxonomy.yaml` are
-unchanged.
+**Nothing is in flight.** Both VMs are stopped, with no job disks. E071 is done and merged:
+a learned contrastive encoder as v0's features takes the real gut cohort from 221 to **312
+NC** (SemiBin2 265) and holds the real-assembly tier (D053, *keep*). It is not yet the default:
+it is still an experiment script, and its training is slow. E072 makes it a fast product stage.
 
 ## Where we are
 
-**M3 is open (plan.md, D031).** Eighteen experiments are done in this repo's M3.
-- E053–E063 (D032–D043): tolerant cannot-links, the taxonomy mode, per-assembly EM and `sam`
-  depth, S4 selection, recruitment, strain-aware fusion, the learned (numpy) recruiter.
-- E064 (D044): CAMI II marine. E065 (D045): the virtual co-assembly. E066 (D046): the
-  calibrated tolerant linker; real assemblies become a second tier. E067 (D047): losses on a
-  real assembly. E068 (D048): the learned linker dropped; references allowed. E069 (D049):
-  the genus split, opt-in as `configs/taxonomy.yaml`.
-- **E070 (D050): a real cohort, scored with CheckM2.** Eight of Han et al.'s Human gut II
-  samples (PRJNA820119, NovaSeq), MEGAHIT per sample (`prjna820119-megahit`, no truth).
-  - **SemiBin2 265 NC, the default 221** (0.83, *lost*); our SemiBin2 matches Han et al.'s
-    per-sample yield. The CAMI tiers did not predict this.
-  - **Why:** for 68 of the 87 genomes SemiBin2 gets and we miss, no candidate in v0's pool is
-    NC (the best reach about 82% at 0.6% contamination). The missing contigs are long,
-    atypical in own-sample depth and GC, and 79% carry the genome's genus. Real genomes vary
-    within themselves; CAMI II's simulated coverage does not, and v0 weights depth heavily.
-    19 are selection errors (contamination our markers miss). SemiBin2's learned clustering
-    alone gets 244.
-  - **The genus split is kept:** 242 NC, MQ 545, Q 421.5 (SemiBin2 520 and 398.2). Human gut
-    is 98.9% genus-labelled, so its novel-genome risk barely shows here.
-  - **The pooled pass** adds no NC across individuals (MQ +16, Q +7.7, 2.2 times the time,
-    peak 29 GB); it stays until E071 measures it on the new representation.
+**M3 is open (plan.md, D031).** Nineteen experiments are done in this repo's M3.
+- E053–E063 (D032–D043): tolerant cannot-links, the taxonomy mode, `sam` depth, S4
+  selection, recruitment, the learned (numpy) recruiter.
+- E064–E069 (D044–D049): CAMI II marine; the virtual co-assembly; the tolerant linker; real
+  assemblies as a tier; references allowed; the genus split as `configs/taxonomy.yaml`.
+- E070 (D050): on a real gut cohort (8 of Han et al.'s Human gut II samples, CheckM2)
+  SemiBin2 beat the default 265 to 221; the cause was the representation.
+- **E071 (D051–D053): a learned representation.**
+  - *Cause:* in a cohort of different people, a genome's depth in the other people's samples
+    varies along it; v0's fixed depth weight (tuned on CAMI II, whose samples share strains)
+    cut those parts off.
+  - *Probe (3 samples):* v0 on SemiBin2's embedding 116 NC against SemiBin2's 111; own-sample
+    reweighting 110; our reimplemented encoder from 1 kb **124**.
+  - *Full checks:* cohort 312 NC, MQ 510/526 (without/with the pooled pass), Q 398.8/406.7;
+    +61 NC on the five samples outside the probe. Oral real 73 = 73 (purity −0.007); marine
+    real holdout 88 against 90 (purity +0.002). The pooled pass stays.
+  - *Removed:* `depth_own_weight` (lost MQ and Q on eight samples). *Kept in `src`:*
+    `features: file` (any embedding inside v0).
+  - *Tiers (D051):* the real cohort decides NC; Oral and marine real assemblies guard purity;
+    the gold-standard suite runs only at milestones. *D052:* PyTorch may enter `src`.
 
 **Configs.**
-- **`configs/default.yaml` (= `e066.yaml`, D046):** v0 with `dastool_tie_break: misfit`,
-  `recruit: learned`, `recruit_fusion: union`, `pooled: joint`, `pooled_tolerance: 8`.
-- **`configs/taxonomy.yaml` (D049, digest `8b19dd4b9682`):** the default plus
-  `taxonomy_split: genus` (needs a taxa file).
-- **Promotion (D050):** win NC overall on the gold-standard and real-assembly tiers, and lose
-  no NC on the real cohort (CheckM2). CAMI purity guards what CheckM2 cannot see.
+- **`configs/default.yaml` (= `e066.yaml`, D046), unchanged:** v0 with `misfit`, `recruit:
+  learned`, `recruit_fusion: union`, `pooled: joint`, `pooled_tolerance: 8`.
+- **`configs/taxonomy.yaml` (D049):** the default plus `taxonomy_split: genus`.
+- **`configs/e071-enc1k-pool.yaml`** (E071's winner): `e063` + `features: file`,
+  `min_contig_length: 1000` and the default's pooled keys; needs `enc71.py`'s features.
 
-**Results** (NC; reference-assisted numbers apart):
+**Results** (NC; reference-assisted apart):
 
-| Site | **Default (D046)** | Taxonomy mode (D049) | SemiBin2 |
-| --- | ---: | ---: | ---: |
-| Gold-standard suite (GI 190, Oral 253, marine 299) | **742** | 751 | 431 |
-| Oral, real assembly (design) | **73** | 80 | 41 |
-| Marine, real assembly (holdout) | **90** | 89 | not run |
-| **Real gut cohort, 8 samples (CheckM2)** | 221 | 242 | **265** |
+| Site | Default (D046) | Taxonomy (D049) | SemiBin2 | **Encoder (E071)** |
+| --- | ---: | ---: | ---: | ---: |
+| Real gut cohort, 8 samples (CheckM2) | 221 | 242 | 265 | **312** |
+| Oral, real assembly (design) | 73 | 80 | 41 | 73 |
+| Marine, real assembly (holdout) | 90 | 89 | not run | 88 |
+| Gold-standard suite | 742 | 751 | 431 | not run (milestone) |
 
-- **E070's runs:** default `20261218T235849Z-71a4db`, taxonomy `20261219T063128Z-2b9be7`, no
-  pooled pass `20261219T050908Z-030714`, SemiBin2 `20261219T050542Z-4405ef` (before
-  reclustering `20261219T050845Z-f3e55f`).
-- **Earlier runs** (E069): Oral real `20261217T175137Z-4ff6a9`, marine real
-  `20261218T002058Z-259204`; the mode `20261218T022730Z-49be87`, `20261218T021802Z-18b9f3`;
-  gold-standard default E065's `20261212T225611Z-73ae0d`, `20261212T231000Z-b726e0`,
-  `20261212T232303Z-f2291a`. Test references (E052): v0 250 against SemiBin2's 216; sealed.
+- **E071's runs:** cohort `20261220T131636Z-652f79` (no pass), `20261220T191635Z-ba79a2`
+  (pass); Oral `20261220T183417Z-036002`; marine `20261221T023959Z-3f02d1`; probe and encoder
+  arms in E071's note. E070's: default `20261218T235849Z-71a4db`, taxonomy
+  `20261219T063128Z-2b9be7`, SemiBin2 `20261219T050542Z-4405ef`. Real tier defaults:
+  Oral `20261217T175137Z-4ff6a9`, marine `20261218T002058Z-259204`.
+
+**Speed (the owner's concern).** On marine's ten samples (16 vCPUs) the encoder trains for
+2.5 h (eight at once, 100 min each on 2 threads: 4 million random negative pairs x 15
+epochs per sample), then the binner takes 110 min (its 96-run Leiden grid 58 min). The
+default takes 95 min. SemiBin2 on the cohort took 171 min.
 
 ## Tools and data
 
-- **E070 (`experiments/E070-real-cohort/`):** `vm-e070.sh` (steps fetch, asm, concat, depth,
-  split, checkm2db, run, baseline, metabuli, tsplit, species, miss, cand); `table70.py`
-  (arms table); `miss70.py` (where one binning's NC genomes sit in another's bins);
-  `cand70.py` (CheckM2 on the closest pool candidates of each lost genome); `diag70.py` (the
-  split's changes and novelty); `species70.py` (skani species); research oracles `ops70`,
-  `split70`, `home70`, `ko70` (Oral real, truth).
-- **`binbench`** scores cards without truth by CheckM2 1.1.0 (`src/binbench/checkm2.py`,
-  database v3 in the bucket at `binner/refs/checkm2/`); SemiBin2 trains up to five samples at
-  once on 16 vCPUs.
-- **Bucket:** the cohort's trimmed reads (`binner/reads/prjna820119/`, 36 GB), assemblies
-  (`binner/runs/E070/asm/`), card files with taxa (`binner/datasets/prjna820119-megahit/`),
-  runs and bins (`binner/runs/E070/runs/`). **Locally:** `scratch/e070/` (contigs, depth,
-  runs, taxa).
-- **SemiBin2's models were not kept** (job disk). E071 reruns it on its subset and keeps
-  `model.pt` per sample; `SemiBin/cluster.py` embeds with `model.embedding(features)`.
+- **E071 (`experiments/E071-learned-representation/`):** `enc71.py` (the encoder; PyTorch in
+  the `ml` env; `--variant rep|aug`, `--dump-features`), `emb71.py` (SemiBin2's embedding from
+  its saved model), `diag71.py`/`diag71b.py` (depth and kNN diagnosis), `gate71.py` and
+  `gate71-targets.json` (the probe gate), `vm-e071.sh` (steps `ds`, `subset`, `checkm2db`,
+  `run`, `runf`, `baseline`, `emb`, `enc`, `split66`, `cand`).
+- **Bucket:** encoder features `binner/runs/E071/enc2-rep-*.npz` (cohort, Oral, marine);
+  runs and bins `binner/runs/E071/runs/`; the cohort under `binner/datasets/prjna820119-megahit/`
+  (with split depth); marine real now has split depth.
+- **Datasets:** `prjna820119-megahit-s3` (D20, D10, D24; probe subset, new).
 
 ## Cloud
 
 - **VMs, both TERMINATED, no job disks:** `dl-binner-cpu` (us-central1-a) and `dl-binner-c3d`
-  (us-central1-f; C3D, quota 24 vCPUs).
-- **Spend:** E070 about $7.1 (Metabuli on N2 $3.2: N2 Spot is 2.7 times C3D per vCPU). The
-  binner repo's VM jobs total about $109.
-- **Standing:** two 30 GB boot disks and the bucket (531 GB, about $11/month).
-- **Credits until 2027-01-12. Owner, before then:** set a budget alert; decide on the bucket
-  and the boot disks.
+  (us-central1-f; C3D, quota 24 vCPUs). Two 30 GB boot disks remain.
+- **Spend:** E071 about $6.6 of its $10. **Standing:** the bucket (about $11/month).
+- **Credits until 2027-01-12. Owner:** set a budget alert; decide on the bucket and boot disks.
 
 ## Next step
 
-E071: a learned representation for real data (plan.md target 15, D050). A cheap probe first:
-v0's pipeline on SemiBin2's learned embedding, on three cohort samples. Only if it recovers
-most of the clustering losses do we build our own self-supervised encoder (deep learning, on
-CPU) and check it on all three tiers. Later candidates: contamination our markers miss (19 of
-the 87), completing cleaned bins, label refinement for the taxonomy mode; GenomeFace's
-pretrained composition model if our encoder falls short (its weights need the owner's OK).
+E072: the encoder as a fast product stage, then the new default (plan.md target 16, D053).
+Port `enc71.py` into `src/binner`, make split depth in `binner depth`, cut the training time,
+validate once and promote. Later: augmentations (`aug` had the best MQ and Q; COMEBin-style
+views), contamination our markers miss, completing cleaned bins, label refinement;
+GenomeFace's pretrained composition if the encoder stalls (its weights need the owner's OK).
 
-> Start M3's next experiment in the binner repo: E071, a learned representation for real data
-> (plan.md target 15; D050). By sending this prompt the owner approves up to $10 of Spot VM
-> time (C3D). No new downloads are needed: the cohort, its depth and labels, and the CAMI sites
-> are in the bucket. Read STATE.md, AGENTS.md, docs/lessons.md (E044, E059, E067, E069,
-> E070), D042–D050 in docs/decisions.md, E070's note and tools (`cand70.py`, `miss70.py`),
-> `src/binner/pipeline.py` (`v0_features` and the graph) and SemiBin2's `SemiBin/cluster.py`.
+> Start M3's next experiment in the binner repo: E072, the learned encoder as a fast product
+> stage and the new default (plan.md target 16; D053). By sending this prompt the owner
+> approves up to $8 of Spot VM time (C3D). No new downloads are needed. Read STATE.md,
+> AGENTS.md, docs/lessons.md (E059, E070, E071), D051–D053 in docs/decisions.md, E071's note
+> and `enc71.py`, `src/binner/depth.py` and `src/binner/pipeline.py`.
 >
-> On the real gut cohort SemiBin2 beats the default 265 to 221 NC. For 68 of the 87 genomes
-> it gets and we miss, no candidate in v0's pool is NC: the closest reach about 82% at 0.6%
-> contamination, and the missing contigs are long, atypical in own-sample depth and GC, and
-> mostly the genome's own. Real genomes vary within themselves; CAMI II's simulated ones do
-> not. SemiBin2's learned clustering alone gets 244. Find out whether a learned representation
-> closes the gap inside our pipeline, and build our own if it does.
+> E071's encoder takes the real cohort from 221 to 312 NC, but it is an experiment script
+> that reads split depth from an experiment tool, and it trains for 2.5 hours on marine's ten
+> samples. Make it a product stage that is fast, and promote it if it holds.
 >
-> 1. Write experiments/E071-... with the question and a keep/change/drop rule before any run.
->    Probes on a seeded subset of three cohort samples (binning only their contigs, with all
->    eight depth columns), without the pooled pass.
-> 2. Probe: v0's graph, Leiden grid, selection and recruitment on SemiBin2's learned
->    embedding (rerun SemiBin2 on the three samples and keep its per-sample models) against
->    v0's TNF and depth at the same length floor; controls: a lower `depth_weight` and
->    SemiBin2's 2.5 kb floor; SemiBin2 itself on the same samples. Score with CheckM2 (NC, MQ,
->    Q) and rerun cand70 and miss70 per arm. Gate, written before the runs: the embedding
->    inside v0 must recover most of the clustering losses; otherwise stop and report where
->    the loss lies (graph, selection or recruitment).
-> 3. If it passes: our own self-supervised encoder in `src/binner` (deep learning on CPU,
->    trained on each run's contigs: fragments of one contig as positives, augmentations
->    matched to real within-genome variation in depth and composition; SemiBin2's and
->    COMEBin's designs as references), as v0's features or beside them. Prefer the smallest
->    model that matches the probe, and measure its training time.
-> 4. Check the winner on all three tiers: the full cohort (CheckM2, with and without the
->    pooled pass, E070's open Q3), the gold-standard suite (742 must hold) and the
->    real-assembly tier (Oral 73; marine, the holdout, once). CAMI purity guards what CheckM2
->    cannot see.
-> 5. Apply the rule, write the verdict, docs and STATE, commit, push, and recommend the next
->    prompt.
+> 1. Write experiments/E072-... with the question, a speed target and a keep/change/drop rule
+>    before any run.
+> 2. Port the encoder into `src/binner` (`features: encoder`; PyTorch CPU in the default
+>    environment, D052: check the osx-64 solve and install size) and make split depth (each
+>    contig's two halves per sample) in `binner depth sample` from the SAM it already reads.
+>    Show on the Mac that the product reproduces `enc71.py`'s features for the same inputs
+>    and seed.
+> 3. Profile, then cut the time: fewer or in-batch negatives, fewer epochs or early stopping,
+>    one model trained on all samples instead of one per sample, threads per training, and
+>    fewer Leiden runs on the embedding. Choose on the three-sample probe
+>    (`prjna820119-megahit-s3`, 124 NC): a faster recipe may lose at most 3 NC there, Q not
+>    lower. Target: the encoder no slower than the binner's own stages.
+> 4. Validate the chosen recipe once: the cohort (at least 309 NC, Q not lower than 398.8)
+>    and the purity guard on Oral and marine real (D051). If it holds, promote it to
+>    `configs/default.yaml` with the pooled pass, rebase `configs/taxonomy.yaml` on it, and
+>    run the gold-standard suite as the milestone (reported, D051).
+> 5. Apply the rule, write the verdict, docs and STATE, commit, merge, push, and recommend
+>    the next prompt.
 >
 > Follow AGENTS.md's hard rules: sealed test data, truth never in `src/binner`, run ids for
 > every number, Spot jobs that stop themselves, and ask before spending beyond the approval.

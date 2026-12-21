@@ -935,6 +935,39 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   skani found almost no overlap between arms. Map each contig to every bin that holds it, and
   stop if the evaluator returns fewer rows than inputs.
 
+## A learned representation for real cohorts (E071, 2026-12-21)
+
+- **In a cohort of different people, depth in other samples varies along a genome; depth in the
+  genome's own sample does not much.** The contigs v0 missed were lower than their genome in
+  the other people's samples (median −0.31 in log depth) and out of line in profile (70% against
+  17%), and close in their own sample. CAMI II's samples share strains, so it never showed this,
+  and v0's `depth_weight` 4 with every sample alike was tuned there.
+- **A learned embedding fixes it inside v0; a reweighting only partly.** On three samples the
+  own-sample reweighting matched SemiBin2 (110 NC), but on all eight it gained NC while losing
+  MQ and Q (276, MQ 462). SemiBin2-style contrastive training (halves of a contig as positives,
+  random pairs as negatives) gave 124 on the three and 312 on all eight (SemiBin2 265, default
+  221), ahead in every sample, MQ and Q not lower.
+- **Our pipeline after the embedding beats SemiBin2's.** v0's graph, Leiden grid, DAS Tool
+  selection and recruitment on SemiBin2's own embedding gave 116 against SemiBin2's 111 (and 104
+  before its reclustering). Embedding contigs from 1 kb instead of 2.5 kb added 6 NC, 15 MQ.
+- **Reimplement a baseline exactly, and test the inputs, not just the result.** The first copy of
+  SemiBin2's training missed one scaling of depth (each column / ceil(mean / 100) x 100) and lost
+  20 NC. Feeding our inputs through SemiBin2's own saved model and matching its embedding
+  (9e-7) proved the fix before more VM time.
+- **A probe subset can shift a baseline:** v0 z-scores each depth column over the contigs it
+  reads, so binning three samples weights the five absent samples' columns differently (86 NC
+  against 93 on the full input). Compare arms on the same input; confirm effects on the full set.
+- **Neighbourhood purity predicted the direction, not the size.** kNN shares ranked the
+  reweighting above SemiBin2's input space; binning ranked the learned embedding first.
+- **Cost:** SemiBin2's training recipe (4 million random pairs per epoch, 15 epochs) takes about
+  100 minutes per sample with eight trainings sharing 16 vCPUs; it is the slow part, not v0.
+- **A gain on real people need not show on CAMI II, and the guard must allow for it.** The
+  encoder adds 91 NC on the cohort and nothing on CAMI II's real assemblies (Oral 73 = 73,
+  marine 88 against 90), whose samples share their strains. Judging it by CAMI would have
+  dropped the largest gain this repo has measured.
+- **Move a winning prototype into the product together with its speed fix.** Porting the slow
+  recipe first and speeding it later would validate the same change twice on the VM.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

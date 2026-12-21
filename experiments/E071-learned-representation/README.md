@@ -1,6 +1,6 @@
 # E071 — A representation for real data
 
-Status: running (2026-12-19) · Branch: `exp/E071-learned-representation`
+Status: done (2026-12-21), **keep** (D053) · Branch: `exp/E071-learned-representation` (merged)
 Datasets: `prjna820119-megahit-s3` (new probe subset), `prjna820119-megahit`; real-assembly tier
 for the winner
 
@@ -248,6 +248,49 @@ bins scored, 1.50 Gbp binned).
   w1 and SemiBin2; the encoder is the robust gain.
 - Marine's split depth was made (10 samples, about 2 minutes each); its encoder ran out of the
   job's 7 hours and runs again in job `20261221t000327z-e071-marine`, then the holdout run.
+
+**Marine holdout, once** (job `20261221t000327z-e071-marine`, commit `026bb52`): our encoder
+trained on marine's ten samples, then `e071-enc1k-pool`, scored against truth.
+
+| Run | Dataset | NC | NC pairs | MQ | Q | Purity (bp) | Assigned | Binner time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `20261218T002058Z-259204` default (D046, E069) | marine real | 90 | 399 | 109 | 93.5 | 0.9075 | 0.589 | 95 min |
+| `20261221T023959Z-3f02d1` enc1k + pooled pass | marine real | 88 | 390 | 110 | 93.2 | 0.9098 | 0.579 | 110 min |
+
+- **Purity rises** (+0.002; the veto is −0.01). NC falls by 2 (2.2%; the rule's line for
+  *change* is 10%). MQ +1, Q −0.3. As expected, a site whose samples share their strains gains
+  nothing from the encoder; the guard asks only that nothing large is lost.
+- **Time:** training took 2.5 hours on 16 vCPUs (eight samples at once, 100 minutes each with 2
+  threads; the last two 50 minutes). The binner took 110 minutes against 95: its Leiden grid
+  runs 58 minutes on the embedding against 42 on v0's features.
+
+## Verdict (by the rules written before the runs)
+
+**Keep** (D053). The learned representation passes every check:
+
+| Check | Rule | Result |
+| --- | --- | --- |
+| Real cohort, 8 samples (decides NC) | NC over 221, Q not lower, the 5 samples outside the probe not lower | 312 NC (+91; SemiBin2 265), Q 398.8 against 378.9; outside the probe 188 against 127 |
+| Pooled pass with the encoder | kept if it adds NC or Q on the cohort | no NC, MQ +16, Q +7.9: kept |
+| Oral real (purity guard) | purity not down by more than 0.01; NC fall over 10% means change | −0.007; NC 73 = 73 |
+| Marine real (holdout, once) | as Oral | +0.002; NC 90 → 88 (−2.2%) |
+
+- **What is kept:** a per-sample contrastive encoder (SemiBin2's training, reimplemented and
+  checked against its saved model) embedding contigs from 1 kb, as v0's features, with the
+  pooled pass. Everything after the features (graph, Leiden grid, DAS Tool selection,
+  recruitment, pooled pass) is v0's.
+- **Not yet the default.** The encoder lives in `enc71.py` and reads split depth (each
+  contig's two halves per sample), which only E066's experiment tool makes; `configs/default.yaml`
+  cannot depend on either. It also trains for hours (2.5 h on marine). Porting it into
+  `src/binner`, making split depth in `binner depth`, and cutting the training time are one
+  unit with one validation (E072), rather than two validations of the same change.
+- **Removed:** `depth_own_weight` (the own-sample reweighting) left `src/binner` and
+  `configs/e071-own.yaml` was deleted: it held on three samples but lost MQ and Q on all eight.
+  `features: file` stays (it reads any embedding, so the product's encoder and outside
+  models such as GenomeFace can be compared on equal terms).
+- **Gold-standard suite:** not run (D051: milestones only). It runs when E072 promotes the
+  encoder to the default.
+- **Spend:** about $6.6 of the $10.
 
 ## Full checks for the winner (written before any run)
 

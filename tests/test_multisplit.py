@@ -248,29 +248,3 @@ def test_binbench_run_passes_the_cards_separator(
     assert record["metrics"]["nc_genome_sample_pairs"] == PAIRS
     run_json = tmp_path / "runs" / record["run_id"] / "binner" / "run.json"
     assert json.loads(run_json.read_text())["inputs"]["separator"] == "C"
-
-
-def test_own_depth_columns_match_sample_names_exactly():
-    from binner.pipeline import own_depth_columns
-
-    cols = ["D2", "D20", "D2_asm_em", "D20_asm_em"]
-    assert [c.tolist() for c in own_depth_columns(cols, ["D2", "D20"])] == [[0, 2], [1, 3]]
-    with pytest.raises(ValueError, match="named after sample 'D3'"):
-        own_depth_columns(cols, ["D3"])
-
-
-def test_depth_own_weight_per_sample_graphs(multisplit_community, multisplit_panel, tmp_path):
-    # E071: each sample's graph weights its own depth columns apart from the others'.
-    plain = binned(multisplit_community, small(**SC), tmp_path / "a", separator="C")
-    same = binned(multisplit_community, small(**SC, depth_weight=4.0, depth_own_weight=4.0),
-                  tmp_path / "b", separator="C")  # fmt: skip
-    assert same.binning == plain.binning  # equal weights: v0 as before
-    own = binned(multisplit_community, small(**SC, depth_weight=0.5, depth_own_weight=2.0),
-                 tmp_path / "c", separator="C")  # fmt: skip
-    report = split_report(own.binning, multisplit_community)
-    assert report["nc"] == 3 and report["nc_genome_sample_pairs"] == PAIRS
-    assert small().digest() == small(depth_own_weight=0.0).digest()
-    with pytest.raises(ValueError, match="depth_own_weight"):
-        small(depth_own_weight=-1.0)
-    with pytest.raises(ValueError, match="depth_own_weight"):
-        small(depth_own_weight=1.0, depth_weight=0.0)
