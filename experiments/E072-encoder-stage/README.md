@@ -144,5 +144,14 @@ pooled pass, all through the product):
   (`20261221T023959Z-3f02d1`: 88 NC, purity +0.002); A0 is that recipe, and the product's
   halves reproduce E071's results on the cohort (125 against 124). A second look would spend
   the holdout and about $1.3.
+- *Leiden grid, a free analysis of A0's probe run* (`leiden72` below): of A0's 123 NC bins from
+  Leiden runs, resolution 1 supplies 82, 5 supplies 29, 10 supplies 9, 30 and 50 supply 3, and 70,
+  90 and 110 none (90 supplies 2 MQ bins). The 79 NC bins from percentiles 50 and 80 nearly all
+  have a near-copy among percentile-100 clusters (bp Jaccard median 0.99), which is why L loses
+  only at the margin. **Arm R, written before its runs:** resolutions [1, 5, 10, 30, 50] (60 runs
+  instead of 96), on A0's embedding (`features: file`), seeds 0 and 1. R joins the default if
+  both seeds give NC ≥ 122 and Q ≥ 154.4 on the probe, and if on the cohort, with the pooled
+  pass and the validation run's own embedding, NC is within 3 and Q within 1% of the validation
+  run. Otherwise the grid stays.
 - *Then, at promotion:* the gold-standard suite (GI, Oral, marine gold standard), reported,
   in its own job, within the $8.
