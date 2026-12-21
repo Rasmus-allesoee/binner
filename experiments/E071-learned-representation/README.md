@@ -228,6 +228,27 @@ bins scored, 1.50 Gbp binned).
   `20261220t183118z-e071-full2`, with the own arm on the cohort and marine's split depth and
   encoder for the holdout.
 
+**Second step-4 job** (`20261220t183118z-e071-full2`):
+
+| Run | Dataset | NC | MQ | Q | Purity (bp) | Assigned | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `20261220T191635Z-ba79a2` enc1k + pooled pass | cohort (CheckM2) | 312 | 526 | 406.7 | — | 0.608 | 760 bins; the pass adds 35 min |
+| `20261220T210021Z-2bfa11` own (no encoder) | cohort (CheckM2) | 276 | 462 | 359.2 | — | 0.574 | the hand-made fallback |
+| `20261217T175137Z-4ff6a9` default (D046, E069) | Oral real (truth) | 73 | 107 | 89.3 | 0.848 | 0.631 | |
+| `20261220T183417Z-036002` enc1k + pooled pass | Oral real (truth) | 73 | 106 | 87.7 | 0.841 | 0.626 | |
+| `20261220T190126Z-255206` enc1k, no pass | Oral real (truth) | 61 | 74 | 65.1 | 0.820 | 0.444 | D043 (no pass) gave 60 |
+
+- **The pooled pass stays with the encoder:** on the cohort it adds no NC but MQ +16 and Q +7.9
+  (the rule's "NC or Q"); on Oral's real assembly it is worth 12 NC.
+- **Oral's purity guard passes:** −0.007 bp-weighted purity (the veto is 0.01) and NC unchanged.
+  CAMI II's samples share their strains, so the cohort's gain cannot show there; the guard asks
+  only that nothing is lost.
+- **The own-sample reweighting does not hold up on all eight samples:** 276 NC but MQ and Q fall
+  below the default's (462 against 512; 359.2 against 378.9). On three samples it had matched
+  w1 and SemiBin2; the encoder is the robust gain.
+- Marine's split depth was made (10 samples, about 2 minutes each); its encoder ran out of the
+  job's 7 hours and runs again in job `20261221t000327z-e071-marine`, then the holdout run.
+
 ## Full checks for the winner (written before any run)
 
 Tiers (D051, decided here; see below): the real cohort decides NC; the real-assembly tier
