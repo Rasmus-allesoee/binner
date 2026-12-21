@@ -114,3 +114,35 @@ fraction of the work. Each arm runs with two seeds:
 The fastest of E and F that passes with both seeds is chosen; L joins it only if L passes with
 seed 1 and on E's (or F's) embedding. If neither passes, A0 goes to validation (*change*: the
 speed target is not reached).
+
+**Round 2 results** (job `20261221t173211z-e072-round2`; a Spot reclaim stopped it after E and
+F, at 85 minutes):
+
+| Arm | Run | NC | MQ | Q | Steps per sample | Pairs seen | Training per sample |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A0 (round 1) | `20261221T112422Z-7c0fe7` | 125 | 198 | 156.0 | 29,400 | 60 M | 49–51 min |
+| E (1 M, batches of 512) | `20261221T173511Z-b3b9c1` | 118 | 188 | 148.3 | 29,650 | 15 M | 13 min |
+| F (400 k, batches of 204) | `20261221T181444Z-058612` | 115 | 188 | 147.6 | 30,300 | 6 M | 6 min |
+
+- **Neither passes** (the line is 122 NC and Q 154.4); a second seed cannot change that. With
+  A0's steps, a quarter of its pairs gives 118 and a tenth 115. B (the same 15 M pairs in
+  7,410 steps) gave 112 and 116. So steps help a little, but the encoder's quality follows the
+  pairs it sees: SemiBin2's 4 million negatives per epoch are not waste.
+- **Decision by the rule:** A0, E071's recipe, goes to validation; the speed target is not
+  reached (*change*). L is not adopted: it sits exactly on the line with one seed. A cheaper,
+  data-driven way to shorten the Leiden grid (drop the runs whose clusters never win
+  selection) is left for later.
+
+**Validation, written before its runs** (job V; config `e072-val`: A0 with the default's
+pooled pass, all through the product):
+- *Cohort* (`prjna820119-megahit`, CheckM2): **keep and promote** with at least 309 NC, Q at
+  least 398.8, and at least 185 NC on the five samples outside the probe.
+- *Oral real* (truth; the product's own halves, mapped in this job): purity not down by more
+  than 0.01 against the default's 0.8478 (run `20261217T175137Z-4ff6a9`); an NC fall over 10%
+  means *change*.
+- *Marine real is not run again.* It was E071's holdout, scored once with this recipe
+  (`20261221T023959Z-3f02d1`: 88 NC, purity +0.002); A0 is that recipe, and the product's
+  halves reproduce E071's results on the cohort (125 against 124). A second look would spend
+  the holdout and about $1.3.
+- *Then, at promotion:* the gold-standard suite (GI, Oral, marine gold standard), reported,
+  in its own job, within the $8.
