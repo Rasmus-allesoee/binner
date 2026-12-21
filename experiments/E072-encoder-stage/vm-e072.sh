@@ -1,0 +1,242 @@
+#!/usr/bin/env bash
+# E072 on the C3D VM (BINNER_VM=c3d scripts/gcp.sh run --spot ...): the product's split depth
+# (`binner depth sample --halves`) and the encoder stage (`features: encoder`) on the real gut
+# cohort and the CAMI II real assemblies.
+#
+# Usage: bash vm-e072.sh BUDGET_MIN STEP [STEP ...]
+# Steps run in order; a finished step (its result in the bucket) is fetched or skipped, not
+# repeated, and a failing step does not stop the others:
+#   ds:ID               switch the dataset of the steps that follow (default DS3)
+#   halves:SITE         every sample of the dataset's depth table: its reads
+#                       (binner/reads/SITE/: S_1/S_2.fq.gz, or S.fq.gz interleaved) mapped as
+#                       D039 (strobealign -M 200) to the dataset's contigs, through
+#                       `binner depth sample --halves`; merges the halves into
+#                       binner/datasets/ID/halves.tsv.gz and the depth into
+#                       binner/runs/E072/depth/ID.tsv.gz, compared with the card's depth table
+#   subhalves:FROM      the rows of FROM's halves table for this dataset's contigs -> its card
+#   checkm2db           the CheckM2 database from the bucket (E070's copy), then its own test
+#   run:CONFIG:LABEL    `binbench run` on the dataset (CheckM2 or truth) -> binner/runs/E072/runs/
+#                       LABEL/; an encoder run's embedding.npz -> binner/runs/E072/emb/LABEL.npz
+#   runf:CONFIG:LABEL:FROM  the same with --features binner/runs/E072/emb/FROM.npz
+# DS3 is prjna820119-megahit-s3 (no truth: CheckM2 scores every binning).
+set -uo pipefail
+BUDGET_MIN="${1:?usage: vm-e072.sh BUDGET_MIN STEP [STEP ...]}"; shift
+D="${BINNER_DATA:?}"; B="${BINNER_BUCKET:?}"; OUT="$B/binner/runs/E072"
+DS=prjna820119-megahit-s3; DSB="$B/binner/datasets/$DS"
+JOB="${BINNER_JOB_ID:-local}"
+mkdir -p "$D/logs" "$D/work"
+W="$D/work"
+START=$(date +%s)
+stamp() { date -u +%FT%TZ; }
+left() { echo $(( BUDGET_MIN - ($(date +%s) - START) / 60 )); }
+exists() { gcloud storage ls "$1" > /dev/null 2>&1; }
+get() { gcloud storage cp "$1" "$2" > /dev/null 2>&1; }
+put() { gcloud storage cp "$1" "$2" > /dev/null 2>&1; }
+
+echo "[$(stamp)] E072 job $JOB on $(hostname): $*"
+T=$(nproc)
+echo "threads $T; $(free -g | awk 'NR==2 {print $2 " GB"}'); budget $BUDGET_MIN min"
+( while sleep 60; do
+    echo "$(stamp) mem_used_mb=$(free -m | awk 'NR==2 {print $3}') disk_used=$(df -h "$D" | awk 'NR==2 {print $3}')"
+  done ) > "$D/logs/memory.log" &
+SAMPLER=$!
+trap 'kill $SAMPLER 2> /dev/null' EXIT
+pixi install --frozen -e default > /dev/null || { echo "FAIL: pixi install default"; exit 2; }
+PY="$PWD/.pixi/envs/default/bin/python"; BD="$PWD/.pixi/envs/default/bin/binner"
+RES="$D/results"; RUNS="$D/runs"
+mkdir -p "$RES" "$RUNS/cache"
+export BINNER_RESULTS="$RES" BINNER_RUNS="$RUNS" NUMBA_CACHE_DIR="$D/numba"
+[ -s "$RES/runs.jsonl" ] || cp results/runs.jsonl "$RES/runs.jsonl"
+
+run_id_of() { "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$1.jsonl"; }
+
+dataset() {  # the dataset's files (paths below its folder), from the bucket into $D/$DS/
+  local f
+  for f in "$@"; do
+    mkdir -p "$(dirname "$D/$DS/$f")"
+    [ -s "$D/$DS/$f" ] || get "$DSB/$f" "$D/$DS/$f" || return 1
+  done
+}
+
+halves() {  # SITE: map every sample of the dataset's depth table, depth and halves (D039, E072)
+  local site=$1 s t0 sb samples depth_files="" half_files="" r src
+  if exists "$DSB/halves.tsv.gz"; then echo "[$(stamp)] halves $DS: in the bucket"; return 0; fi
+  pixi install --frozen -e prep > /dev/null || return 1
+  sb="$PWD/.pixi/envs/prep/bin/strobealign"
+  dataset contigs.fna.gz depth-sam.tsv.gz || return 1
+  samples=$(gzip -dc "$D/$DS/depth-sam.tsv.gz" | head -1 | tr '\t' '\n' | tail -n +2 | grep -v '_asm_em$' | tr '\n' ' ')
+  echo "[$(stamp)] halves $DS: samples $samples"
+  gzip -dc "$D/$DS/contigs.fna.gz" > "$W/ref.fa" || return 1
+  t0=$(date +%s)
+  "$sb" -t "$T" -i -r 150 "$W/ref.fa" > "$D/logs/index-$DS.log" 2>&1 || return 1
+  echo "[$(stamp)] index: $(( $(date +%s) - t0 )) s"
+  mkdir -p "$W/h"
+  for s in $samples; do
+    if exists "$OUT/halves/$DS/$s.json"; then
+      get "$OUT/halves/$DS/$s.depth.tsv.gz" "$W/h/" && get "$OUT/halves/$DS/$s.halves.tsv.gz" "$W/h/" || return 1
+    else
+      t0=$(date +%s)
+      if exists "$B/binner/reads/$site/${s}_1.fq.gz"; then  # a trimmed pair (E070)
+        for r in 1 2; do [ -s "$W/${s}_$r.fq.gz" ] || get "$B/binner/reads/$site/${s}_$r.fq.gz" "$W/" || return 1; done
+        "$sb" -t "$T" --use-index -r 150 -U -N -1 --st 1.0 -M 200 "$W/ref.fa" "$W/${s}_1.fq.gz" "$W/${s}_2.fq.gz" \
+          2> "$W/h/$s.map.log" \
+          | "$BD" depth sample --name "$s" --separator C --halves --out-prefix "$W/h/$s" --threads 4 \
+          > "$W/h/$s.depth.log" 2>&1
+        src=("${PIPESTATUS[@]}")
+        rm -f "$W/${s}_1.fq.gz" "$W/${s}_2.fq.gz"
+      else  # CAMI II: one interleaved file, streamed (E066)
+        gcloud storage cat "$B/binner/reads/$site/$s.fq.gz" 2> "$W/h/$s.cat.log" \
+          | "$sb" -t "$T" --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 "$W/ref.fa" - 2> "$W/h/$s.map.log" \
+          | "$BD" depth sample --name "$s" --separator C --halves --out-prefix "$W/h/$s" --threads 4 \
+          > "$W/h/$s.depth.log" 2>&1
+        src=("${PIPESTATUS[@]}")
+      fi
+      echo "[$(stamp)] halves $s: pipe ${src[*]} after $(( $(date +%s) - t0 )) s"
+      [ "$(echo "${src[*]}" | tr -d ' 0')" = "" ] || { tail -n 5 "$W/h/$s.map.log" "$W/h/$s.depth.log"; return 1; }
+      for f in depth.tsv.gz halves.tsv.gz json; do put "$W/h/$s.$f" "$OUT/halves/$DS/" || return 1; done
+    fi
+    depth_files="$depth_files $W/h/$s.depth.tsv.gz"; half_files="$half_files $W/h/$s.halves.tsv.gz"
+  done
+  "$BD" depth merge --out "$W/depth-$DS.tsv.gz" $depth_files || return 1
+  "$BD" depth merge --halves --out "$D/$DS/halves.tsv.gz" $half_files || return 1
+  "$PY" - "$D/$DS/depth-sam.tsv.gz" "$W/depth-$DS.tsv.gz" "$D/$DS/halves.tsv.gz" <<'PY' || return 1
+import json, sys
+import numpy as np
+from binner.io import read_depth
+card, new, halves = (read_depth(p) for p in sys.argv[1:4])
+assert card.contigs == new.contigs and card.samples == new.samples, "depth tables differ in layout"
+diff = np.abs(card.values - new.values)
+plain = [j for j, c in enumerate(new.samples) if not c.endswith("_asm_em")]
+h = halves.values
+# halves vs plain: bases add up, so (h1 x first + h2 x second) / length = plain depth
+idx = {c: i for i, c in enumerate(halves.contigs)}
+assert list(idx) == new.contigs, "halves and depth list different contigs"
+print(json.dumps({"depth_max_abs_diff_vs_card": float(diff.max()),
+                  "depth_rows_differing": int((diff.max(axis=1) > 1e-6).sum()),
+                  "rows": len(new.contigs), "halves_columns": halves.samples[:4] + ["..."]}))
+PY
+  put "$W/depth-$DS.tsv.gz" "$OUT/depth/$DS.tsv.gz" && put "$D/$DS/halves.tsv.gz" "$DSB/halves.tsv.gz" || return 1
+  rm -f "$W/ref.fa" "$W"/ref.fa.*
+}
+
+subhalves() {  # FROM: the rows of FROM's halves table for this dataset's contigs
+  local from=$1
+  if exists "$DSB/halves.tsv.gz"; then echo "[$(stamp)] subhalves $DS: in the bucket"; return 0; fi
+  dataset contigs.fna.gz || return 1
+  get "$B/binner/datasets/$from/halves.tsv.gz" "$W/from-halves.tsv.gz" || return 1
+  "$PY" - "$D/$DS/contigs.fna.gz" "$W/from-halves.tsv.gz" "$D/$DS/halves.tsv.gz" <<'PY' || return 1
+import gzip, sys
+names = set()
+with gzip.open(sys.argv[1], "rt") as fh:
+    for line in fh:
+        if line.startswith(">"):
+            names.add(line[1:].split()[0])
+n = 0
+with gzip.open(sys.argv[2], "rt") as fi, gzip.open(sys.argv[3], "wt") as fo:
+    fo.write(fi.readline())
+    for line in fi:
+        if line.split("\t", 1)[0] in names:
+            fo.write(line)
+            n += 1
+print(f"subhalves: {n} of {len(names)} contigs")
+assert n == len(names)
+PY
+  put "$D/$DS/halves.tsv.gz" "$DSB/halves.tsv.gz"
+}
+
+refs() {
+  [ -s "$D/refs.done" ] && return 0
+  get "$B/binner/refs/semibin2-marker.hmm" "$D/" && pixi run binbench refs --from "$D/semibin2-marker.hmm" \
+    > /dev/null && touch "$D/refs.done"
+}
+
+checkm2db() {  # E070's copy of CheckM2's database (Zenodo 14897628, v3), then CheckM2's own test
+  local dir="$D/checkm2db" f
+  pixi install --frozen -e checkm2 > /dev/null || return 1
+  mkdir -p "$dir"
+  f=$(gcloud storage ls "$B/binner/refs/checkm2/*.dmnd" 2> /dev/null | head -1)
+  [ -n "$f" ] || { echo "no CheckM2 database in the bucket"; return 1; }
+  [ -s "$dir/$(basename "$f")" ] || get "$f" "$dir/" || return 1
+  CHECKM2DB="$dir/$(basename "$f")"; export CHECKM2DB
+  echo "CheckM2 database: $CHECKM2DB, md5 $(md5sum "$CHECKM2DB" | cut -c1-32)"
+  pixi run --frozen -e checkm2 checkm2 testrun --threads "$T" --database_path "$CHECKM2DB" \
+    > "$D/logs/checkm2-testrun.log" 2>&1 || { tail -n 20 "$D/logs/checkm2-testrun.log"; return 1; }
+  tail -n 3 "$D/logs/checkm2-testrun.log"
+}
+
+need_checkm2() {
+  [ -n "${CHECKM2DB:-}" ] && [ -s "$CHECKM2DB" ] && return 0
+  checkm2db > /dev/null || { echo "no CheckM2 database"; return 1; }
+}
+
+log_run() {  # label: its last run-log line and run folder -> binner/runs/E072/runs/LABEL/
+  local label=$1 dest="$OUT/runs/$1" line="$D/logs/$1.jsonl" run_id
+  "$PY" -c '
+import json, sys
+rows = [json.loads(x) for x in open(sys.argv[1])]
+rows = [r for r in rows if r.get("label") == sys.argv[2] and r.get("dataset") == sys.argv[3]]
+print(json.dumps(rows[-1], sort_keys=True))' "$RES/runs.jsonl" "$label" "$DS" > "$line" || return 1
+  run_id=$(run_id_of "$label")
+  if [ -s "$RUNS/$run_id/binner/embedding.npz" ]; then
+    put "$RUNS/$run_id/binner/embedding.npz" "$OUT/emb/$label.npz" || return 1
+    rm -f "$RUNS/$run_id/binner/embedding.npz"
+  fi
+  [ -d "$RUNS/$run_id" ] && { gcloud storage cp -r "$RUNS/$run_id" "$dest/" > /dev/null 2>&1 || return 1; }
+  put "$line" "$dest/run.jsonl" || return 1
+  "$PY" -c 'import json, sys; r = json.load(open(sys.argv[1])); m = r["metrics"]; s = r["binner_stats"]
+f = s.get("features") or {}; tr = f.get("trainings") or {}
+print(sys.argv[2], r["run_id"], "NC", m["nc"], "MQ", m["mq"], "Q", m["quality_sum"], "bins", m["bins_scored"],
+      "binner_min", round(sum(s["seconds"].values()) / 60, 1),
+      "features_min", round(s["seconds"].get("features", 0) / 60, 1),
+      "train_s", [t.get("train_seconds") for t in tr.values()])' "$line" "$label"
+}
+
+fetch_run() {  # label: a logged run from the bucket into the run log
+  local label=$1 dest="$OUT/runs/$1" run_id
+  exists "$dest/run.jsonl" || return 1
+  get "$dest/run.jsonl" "$D/logs/$label.jsonl" || return 1
+  run_id=$(run_id_of "$label")
+  grep -q "$run_id" "$RES/runs.jsonl" || cat "$D/logs/$label.jsonl" >> "$RES/runs.jsonl"
+  echo "fetched $label ($run_id)"
+}
+
+run_v0() {  # config label [FROM: features binner/runs/E072/emb/FROM.npz]
+  local config=$1 label=$2 from=${3:-} features before extra=()
+  if fetch_run "$label"; then return 0; fi
+  dataset contigs.fna.gz depth-sam.tsv.gz && refs && need_checkm2 || return 1
+  if exists "$DSB/truth.tsv"; then dataset truth.tsv || return 1; fi  # cards with truth score by it
+  if grep -q '^features: encoder' "configs/$config.yaml"; then dataset halves.tsv.gz || return 1; fi
+  if [ -n "$from" ]; then
+    features="$W/emb-$from.npz"
+    [ -s "$features" ] || get "$OUT/emb/$from.npz" "$features" || { echo "no embedding $from"; return 1; }
+    extra=(--features "$features")
+  fi
+  before=$(wc -l < "$RES/runs.jsonl")
+  timeout "$(( $(left) - 5 ))m" pixi run binbench run --dataset "$DS" --config "configs/$config.yaml" \
+    --label "$label" --threads "$T" "${extra[@]}" > "$D/logs/run-$label.log" 2>&1 \
+    || { tail -n 20 "$D/logs/run-$label.log"; return 1; }
+  [ "$(wc -l < "$RES/runs.jsonl")" -gt "$before" ] || return 1
+  log_run "$label"
+}
+
+status=0
+for step in "$@"; do
+  IFS=: read -r kind a b c <<< "$step"
+  echo "[$(stamp)] step $step ($(left) min left)"
+  [ "$(left)" -gt 10 ] || { echo "no time left for $step"; status=1; continue; }
+  t0=$(date +%s)
+  case "$kind" in
+    ds) DS=$a; DSB="$B/binner/datasets/$DS"; echo "dataset $DS" ;;
+    halves) halves "$a" ;;
+    subhalves) subhalves "$a" ;;
+    checkm2db) checkm2db ;;
+    run) run_v0 "$a" "$b" ;;
+    runf) run_v0 "$a" "$b" "$c" ;;
+    *) echo "unknown step $step"; false ;;
+  esac
+  rc=$?
+  echo "[$(stamp)] step $step exit $rc after $(( $(date +%s) - t0 )) s; $(tail -n 1 "$D/logs/memory.log" 2> /dev/null)"
+  [ "$rc" -eq 0 ] || status=1
+  for f in "$D"/logs/*.log; do put "$f" "$OUT/jobs/$JOB/" > /dev/null 2>&1; done
+done
+exit $status
