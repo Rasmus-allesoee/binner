@@ -153,5 +153,11 @@ pooled pass, all through the product):
   both seeds give NC ≥ 122 and Q ≥ 154.4 on the probe, and if on the cohort, with the pooled
   pass and the validation run's own embedding, NC is within 3 and Q within 1% of the validation
   run. Otherwise the grid stays.
+- *Reclaims:* the first validation job (`20261221t190400z-e072-val`) was reclaimed after 55
+  minutes, an hour after round 2's. The encoder stage now keeps finished trainings and
+  per-epoch checkpoints in the stage cache, keyed by its inputs, and the job copies that cache
+  to the bucket every 3 minutes, so a reclaim costs at most an epoch (a resumed training equals
+  an uninterrupted one bit for bit; a test). The validation runs again as job
+  `20261221t200708z-e072-val2`, with arm R after it.
 - *Then, at promotion:* the gold-standard suite (GI, Oral, marine gold standard), reported,
   in its own job, within the $8.
