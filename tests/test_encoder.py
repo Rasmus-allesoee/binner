@@ -141,3 +141,29 @@ def test_encoder_keys_leave_old_digests_alone():
         Config(method="v0", encoder_joint=1)
     with pytest.raises(ValueError, match="features"):
         Config(method="v0", features="other")
+
+
+def test_cache_reuses_finished_trainings(tmp_path):
+    seqs, h1, h2, samples = community(4)
+    plain, _ = embed(seqs, h1, h2, samples, ("S1", "S2"), FAST, threads=1)
+    first, stats1 = embed(seqs, h1, h2, samples, ("S1", "S2"), FAST, threads=1, cache_dir=tmp_path)
+    second, stats2 = embed(seqs, h1, h2, samples, ("S1", "S2"), FAST, threads=1, cache_dir=tmp_path)
+    np.testing.assert_array_equal(plain, first)
+    np.testing.assert_array_equal(first, second)
+    assert {t["cache"] for t in stats1["trainings"].values()} == {"miss"}
+    assert {t["cache"] for t in stats2["trainings"].values()} == {"hit"}
+    assert len(list(tmp_path.glob("encoder-*.npz"))) == 2 and not list(tmp_path.glob("*.ckpt"))
+
+
+def test_a_resumed_training_equals_an_uninterrupted_one(tmp_path):
+    from binner.encoder import _inputs, _train_and_embed
+
+    seqs, h1, h2, _ = community(5, samples=1)
+    whole, trains, halves, _ = _inputs(seqs, h1, h2, FAST)
+    full, _ = _train_and_embed(whole, trains, halves, FAST, 1)
+    ckpt = tmp_path / "t.ckpt"
+    one = EncoderParams(**{**FAST.__dict__, "epochs": 1})
+    _train_and_embed(whole, trains, halves, one, 1, ckpt)  # stops after epoch 1, as if reclaimed
+    resumed, info = _train_and_embed(whole, trains, halves, FAST, 1, ckpt)
+    assert info["resumed_at_epoch"] == 1
+    np.testing.assert_array_equal(full, resumed)

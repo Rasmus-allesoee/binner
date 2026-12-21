@@ -47,6 +47,16 @@ RES="$D/results"; RUNS="$D/runs"
 mkdir -p "$RES" "$RUNS/cache"
 export BINNER_RESULTS="$RES" BINNER_RUNS="$RUNS" NUMBA_CACHE_DIR="$D/numba"
 [ -s "$RES/runs.jsonl" ] || cp results/runs.jsonl "$RES/runs.jsonl"
+# The stage cache (markers, encoder trainings and their per-epoch checkpoints) survives a Spot
+# reclaim: restored from the bucket now, copied back every 3 minutes and after every step.
+CACHE_DIR=$("$PY" -c 'from binbench.datasets import cache_dir; print(cache_dir())')
+mkdir -p "$CACHE_DIR"
+sync_cache() { gcloud storage rsync -r -x '.*\.tmp.*' "$CACHE_DIR" "$OUT/cache" > /dev/null 2>&1; }
+gcloud storage rsync -r "$OUT/cache" "$CACHE_DIR" > /dev/null 2>&1 \
+  && echo "[$(stamp)] cache restored: $(ls "$CACHE_DIR" | grep -c '^encoder-') encoder files"
+( while sleep 180; do sync_cache; done ) &
+SYNCER=$!
+trap 'kill $SAMPLER $SYNCER 2> /dev/null' EXIT
 
 run_id_of() { "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$1.jsonl"; }
 
@@ -237,6 +247,7 @@ for step in "$@"; do
   rc=$?
   echo "[$(stamp)] step $step exit $rc after $(( $(date +%s) - t0 )) s; $(tail -n 1 "$D/logs/memory.log" 2> /dev/null)"
   [ "$rc" -eq 0 ] || status=1
+  sync_cache
   for f in "$D"/logs/*.log; do put "$f" "$OUT/jobs/$JOB/" > /dev/null 2>&1; done
 done
 exit $status

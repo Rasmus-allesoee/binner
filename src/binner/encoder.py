@@ -34,14 +34,24 @@ Output: a float32 matrix, 100 columns, one row per contig in input order.
 Trainings run in parallel processes (spawned) when there are threads for more than one;
 each process gets an equal share of the threads. Results can differ in the last bits with
 the thread count (PyTorch's CPU kernels).
+
+Cache and resume (with a cache folder): a training's key is the SHA-256 of its input arrays,
+settings, thread count and PyTorch version. A finished training's embedding is kept as
+`encoder-<key>.npz` and reused; an unfinished one saves a checkpoint after every epoch
+(`encoder-<key>.ckpt`: model, optimizer, scheduler and both random states), and a new run
+with the same key continues from it with the same result as an uninterrupted run.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from multiprocessing import get_context
+from pathlib import Path
 
 import numpy as np
 
@@ -146,8 +156,13 @@ def _model(n_features: int):
     )  # fmt: skip
 
 
-def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int):
-    """Train one model on a training set (see the module docstring); embed every row."""
+def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int,
+                     checkpoint: Path | None = None):  # fmt: skip
+    """Train one model on a training set (see the module docstring); embed every row.
+
+    With `checkpoint`, the state is saved there after every epoch, and training continues
+    from it when it exists.
+    """
     import torch
 
     previous = torch.get_num_threads()
@@ -169,8 +184,16 @@ def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int)
         pos = n + np.arange(n_pos)
         label = np.zeros(n_neg + n_pos, dtype=np.float64)
         label[n_neg:] = 1.0
-        steps = 0
-        for _ in range(params.epochs):
+        steps, first_epoch, earlier = 0, 0, 0.0
+        if checkpoint is not None and checkpoint.exists():
+            state = torch.load(checkpoint, weights_only=False)
+            model.load_state_dict(state["model"])
+            opt.load_state_dict(state["opt"])
+            sched.load_state_dict(state["sched"])
+            rng.bit_generator.state = state["rng"]
+            torch.set_rng_state(state["torch_rng"])
+            first_epoch, steps, earlier = state["epoch"] + 1, state["steps"], state["seconds"]
+        for epoch in range(first_epoch, params.epochs):
             i1 = rng.integers(0, n, n_neg)
             i2 = (i1 + 1 + rng.integers(0, n - 1, n_neg)) % n
             left = np.concatenate([i1, pos])
@@ -189,6 +212,13 @@ def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int)
                 opt.step()
                 steps += 1
             sched.step()
+            if checkpoint is not None:
+                tmp = checkpoint.with_suffix(".tmp")
+                torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
+                            "sched": sched.state_dict(), "rng": rng.bit_generator.state,
+                            "torch_rng": torch.get_rng_state(), "epoch": epoch, "steps": steps,
+                            "seconds": earlier + time.perf_counter() - t0}, tmp)  # fmt: skip
+                os.replace(tmp, checkpoint)
         t1 = time.perf_counter()
         model.eval()
         with torch.no_grad():
@@ -197,23 +227,57 @@ def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int)
         torch.set_num_threads(previous)
     if not np.all(np.isfinite(emb)):
         raise ValueError("encoder: non-finite embedding")
-    info = {"negatives_per_epoch": int(n_neg), "steps": steps, "train_seconds": round(t1 - t0, 1)}
+    info = {
+        "negatives_per_epoch": int(n_neg), "steps": steps,
+        "train_seconds": round(earlier + t1 - t0, 1), "resumed_at_epoch": first_epoch,
+    }  # fmt: skip
     return emb, info
 
 
-def _task(seqs, h1, h2, params: EncoderParams, threads: int):
+def training_key(whole, trains, halves, params: EncoderParams, threads: int) -> str:
+    """SHA-256 of a training's inputs, settings, thread count and PyTorch version."""
+    import torch
+
+    h = hashlib.sha256()
+    for a in (whole, trains, halves):
+        a = np.ascontiguousarray(a)
+        h.update(str((a.dtype.str, a.shape)).encode())
+        h.update(a.tobytes())
+    h.update(json.dumps([params.__dict__, threads, torch.__version__], sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def _task(seqs, h1, h2, params: EncoderParams, threads: int, cache_dir=None):
     t0 = time.perf_counter()
     whole, trains, halves, info = _inputs(seqs, h1, h2, params)
     info["inputs_seconds"] = round(time.perf_counter() - t0, 1)
-    emb, train_info = _train_and_embed(whole, trains, halves, params, threads)
+    checkpoint = done = None
+    if cache_dir is not None:
+        key = training_key(whole, trains, halves, params, threads)[:32]
+        Path(cache_dir).mkdir(parents=True, exist_ok=True)
+        done = Path(cache_dir) / f"encoder-{key}.npz"
+        checkpoint = Path(cache_dir) / f"encoder-{key}.ckpt"
+        if done.exists():
+            with np.load(done, allow_pickle=False) as npz:
+                emb, cached = npz["x"], json.loads(str(npz["info"]))
+            return emb, info | cached | {"cache": "hit"}
+    emb, train_info = _train_and_embed(whole, trains, halves, params, threads, checkpoint)
+    if done is not None:
+        tmp = done.with_suffix(".tmp.npz")
+        np.savez(tmp, x=emb, info=json.dumps(train_info))
+        os.replace(tmp, done)
+        checkpoint.unlink(missing_ok=True)
+        train_info["cache"] = "miss"
     return emb, info | train_info
 
 
-def embed(seqs, h1, h2, samples, sample_names, params: EncoderParams, threads: int = 1):
+def embed(seqs, h1, h2, samples, sample_names, params: EncoderParams, threads: int = 1,
+          cache_dir=None):  # fmt: skip
     """The embedding of every contig (n x 100, float32) and per-training statistics.
 
     `samples` is each contig's sample index into `sample_names`; with `params.joint` one
-    model is trained on all contigs, otherwise one per sample.
+    model is trained on all contigs, otherwise one per sample. With `cache_dir`, finished
+    trainings are reused and unfinished ones resume (see the module docstring).
     """
     samples = np.asarray(samples)
     if params.joint:
@@ -223,7 +287,8 @@ def embed(seqs, h1, h2, samples, sample_names, params: EncoderParams, threads: i
         groups = [(name, idx) for name, idx in groups if len(idx)]
     workers = max(1, min(len(groups), threads))
     per = max(1, threads // workers)
-    tasks = [([seqs[i] for i in idx], h1[idx], h2[idx], params, per) for _, idx in groups]
+    tasks = [([seqs[i] for i in idx], h1[idx], h2[idx], params, per, cache_dir)
+             for _, idx in groups]  # fmt: skip
     if workers == 1:
         results = [_task(*t) for t in tasks]
     else:

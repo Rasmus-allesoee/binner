@@ -626,7 +626,8 @@ def _v0(
 
         h1, h2, read_samples = read_split_depth(split_depth_path, ids)
         x, enc_stats = embed(
-            seqs, h1, h2, samples, sample_names, config.encoder_params(), threads=threads
+            seqs, h1, h2, samples, sample_names, config.encoder_params(), threads=threads,
+            cache_dir=cache_dir,
         )
         del h1, h2
         embedding = x
