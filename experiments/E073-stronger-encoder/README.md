@@ -276,3 +276,12 @@ pair in concat (`e073-cat-s4`); `e073-n200-1s4`. About 3.5 hours, about $0.9.
 Validation job steps: `checkm2db`; `runf:e073-pool-s4:E073-n400x2-pool-s4:n400x2s4`; the gate;
 the cohort with `e073-val-pool` and `e073-val-n200`; Oral with each, behind its cohort gate.
 About 5.6 hours, about $1.4; E073 then totals about $3.3 of the $8.
+
+### Revision while the validation job runs (written before any cohort result)
+
+The owner asked that a run-time rule not block a promising upgrade by a small margin. The time
+cap for a **recovery keep** becomes soft: encoder plus binner at most 139 minutes, or up to 10%
+over (153 minutes), and then the overrun is reported beside the gain. The speed keep is
+unchanged. With the margin, four members in concat (130 NC with both seed sets; about 143
+minutes estimated) can be kept again, so if the pool pair fails its second-seed gate, a short
+follow-up job validates it on the cohort and Oral (about $1).
