@@ -1,6 +1,6 @@
 # E073 — A stronger, faster encoder: an ensemble of cheaper encoders
 
-Status: open (2026-12-22); design and rule written before any run · Branch:
+Status: open (2026-12-22); probe done, validation running · Branch:
 `exp/E073-stronger-encoder`
 Datasets: `prjna820119-megahit-s3` (probe), `prjna820119-megahit` (decides NC),
 `cami2-oral-megahit` (purity guard, D051)
@@ -227,3 +227,52 @@ The rule is unchanged. The remaining arms change as follows:
 Second probe job steps: `checkm2db`; the 400-epoch members 0 and 1 alone; the 400-epoch pair
 in concat and pool; `e073-n400-s4` (four members, seed 4) and from it member 0 alone and the
 pair in concat (`e073-cat-s4`); `e073-n200-1s4`. About 3.5 hours, about $0.9.
+
+### Second probe job (`20261222t184206z-e073-probe2`, all 13 steps, 3.5 hours)
+
+| Arm (probe, no pooled pass) | Run id | NC | MQ | Q | Work |
+| --- | --- | ---: | ---: | ---: | ---: |
+| In-batch, 400 epochs, member 0 alone | `20261222T184510Z-262605` | 126 | 195 | 155.3 | 0.18 |
+| In-batch, 400 epochs, member 1 alone | `20261222T190354Z-cf16ec` | 127 | 189 | 151.0 | 0.18 |
+| In-batch, 400 epochs, members 0–1, concat | `20261222T192234Z-af7bdc` | 123 | 195 | 153.7 | 0.36 |
+| In-batch, 400 epochs, members 0–1, pool | `20261222T194044Z-35db90` | **132** | 200 | 158.7 | 0.36 |
+| *Second seeds:* 400 epochs, 4 members (seeds 4–7), concat | `20261222T200443Z-5d64e7` | 130 | 201 | 159.2 | 0.72 |
+| 400 epochs, member seed 4 alone | `20261222T211216Z-6da30f` | 126 | 195 | 155.3 | 0.18 |
+| 400 epochs, members seeds 4–5, concat | `20261222T213105Z-eccacd` | 129 | 194 | 156.1 | 0.36 |
+| 200 epochs, member seed 4 alone (5 threads) | `20261222T214916Z-5441e0` | 127 | 197 | 156.7 | 0.13 |
+
+- **One in-batch member is as good as A0 at a sixth to a twelfth of its work.** Six single
+  members give 125–128 NC (A0 125); 400 epochs do not beat 200. Their Q varies more (151.0 to
+  158.6, A0 156.0).
+- **Concat of members is noisy** (pairs 123 and 129); four members give 130 with both seed sets.
+- **Pool beats concat on the same embeddings in all three pairs measured** (+1, +3, +9 NC).
+- **The rule's choice:** the recovery candidate is the 400-epoch pair in pool (132 NC, Q 158.7,
+  work 0.36). Its second seed runs first in the validation job, as the revision above says. The
+  speed candidate would be the single 200-epoch member (the least work with at least 122 NC and
+  Q ≥ 154.4: 128, and 127 with seed 4).
+
+### Revision before the validation job (written before it ran)
+
+- **The pool pair's second seed is a gate inside the job:** members of seeds 4 and 5 in pool
+  (`e073-pool-s4`, Leiden seed 4) must reach at least 127 NC, or the job skips the pair's cohort
+  and Oral runs (`pass:` steps in `vm-e073.sh`).
+- **No fallback to four members in concat.** If the pair fails its gate, the rule's next recovery
+  candidate (130 and 130) is not validated: at the measured 0.34–0.4 s per step on one thread,
+  its 32 cohort trainings take about 100 minutes, and with the binner's 41 about 143, over the
+  139-minute cap, so it could not be kept.
+- **The speed candidate runs in the same job, with a fixed precedence:** the recovery keep is
+  judged first; the speed keep only if the recovery candidate is not kept or did not run. A
+  separate job later would cost another day and about $0.6; here it costs about $0.4. Each
+  candidate's Oral run happens only if its cohort NC is at least 306 (the least any keep allows).
+- **Trainings start from scratch** (`E073_CACHE=cache-val`), so no probe training is reused and
+  the encoder time is a whole training; markers come from E072's cache, as for the 41-minute
+  reference. Encoder time is the run's `features` seconds; binner time is the rest.
+- **Estimates:** the pool pair about 70 minutes of training (D30: 10,400 steps at about 0.4 s)
+  and 59 of binning (a second kNN graph and Leiden grid, 15 minutes more), so about 130 of the
+  139 allowed; the single member about 17 and 41.
+- Configs: `e073-val-pool.yaml` and `e073-val-n200.yaml` are `configs/default.yaml` with each
+  recipe's encoder keys and nothing else.
+
+Validation job steps: `checkm2db`; `runf:e073-pool-s4:E073-n400x2-pool-s4:n400x2s4`; the gate;
+the cohort with `e073-val-pool` and `e073-val-n200`; Oral with each, behind its cohort gate.
+About 5.6 hours, about $1.4; E073 then totals about $3.3 of the $8.

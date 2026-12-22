@@ -21,6 +21,12 @@
 #   mix:NAME:SPEC       mix73.py: the embeddings of SPEC side by side -> binner/runs/E073/emb/
 #                       NAME.npz; SPEC is SRC+SRC+..., SRC a path below binner/runs/ without
 #                       .npz, optionally @A-B (members A to B)
+#   pass:LABEL:MIN:N    the next N steps run only if run LABEL (this job's, or fetched) has
+#                       NC >= MIN; otherwise, or with no such run, they are skipped
+#   fail:LABEL:MIN:N    the next N steps run only if run LABEL has NC < MIN (skipped with no run)
+# E073_CACHE (default cache) names the stage cache's folder in binner/runs/E073/: the
+# validation uses its own (cache-val), so that no probe training is reused and its encoder
+# times are whole trainings.
 # DS3 is prjna820119-megahit-s3 (no truth: CheckM2 scores every binning).
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e072.sh BUDGET_MIN STEP [STEP ...]}"; shift
@@ -54,10 +60,13 @@ export BINNER_RESULTS="$RES" BINNER_RUNS="$RUNS" NUMBA_CACHE_DIR="$D/numba"
 # reclaim: restored from the bucket now, copied back every 3 minutes and after every step.
 CACHE_DIR=$("$PY" -c 'from binbench.datasets import cache_dir; print(cache_dir())')
 mkdir -p "$CACHE_DIR"
-sync_cache() { gcloud storage rsync -r -x '.*\.tmp.*' "$CACHE_DIR" "$OUT/cache" > /dev/null 2>&1; }
+sync_cache() { gcloud storage rsync -r -x '.*\.tmp.*' "$CACHE_DIR" "$OUT/${CACHE_NAME:-cache}" > /dev/null 2>&1; }
 # E072's cache first (markers and A0's trainings), then E073's own.
+CACHE_NAME="${E073_CACHE:-cache}"
+[[ "$CACHE_NAME" =~ ^cache[a-z0-9-]*$ ]] || { echo "FAIL: E073_CACHE must start with cache"; exit 2; }
 gcloud storage rsync -r -x '.*checkm2/work-.*' "$B/binner/runs/E072/cache" "$CACHE_DIR" > /dev/null 2>&1
-gcloud storage rsync -r "$OUT/cache" "$CACHE_DIR" > /dev/null 2>&1
+gcloud storage rsync -r "$OUT/$CACHE_NAME" "$CACHE_DIR" > /dev/null 2>&1
+echo "[$(stamp)] cache $CACHE_NAME"
 echo "[$(stamp)] cache restored: $(ls "$CACHE_DIR" | grep -c '^encoder-') encoder files, $(ls "$CACHE_DIR" | grep -c '^markers-') marker tables"
 ( while sleep 180; do sync_cache; done ) &
 SYNCER=$!
@@ -255,10 +264,27 @@ mix() {  # NAME SPEC: embeddings side by side (mix73.py) -> $OUT/emb/NAME.npz
   rm -f "$W"/mix-*.npz
 }
 
+gate() {  # pass|fail LABEL MIN N: sets SKIP to N unless LABEL's NC is >= MIN (pass) or < MIN (fail)
+  local mode=$1 label=$2 min=$3 n=$4 nc
+  if [ ! -s "$D/logs/$label.jsonl" ]; then
+    echo "gate: no run $label; skipping the next $n steps"; SKIP=$n; return 0
+  fi
+  nc=$(run_metric "$label" nc) || { SKIP=$n; return 1; }
+  if { [ "$mode" = pass ] && [ "$nc" -ge "$min" ]; } || { [ "$mode" = fail ] && [ "$nc" -lt "$min" ]; }; then
+    echo "gate $mode: $label NC $nc vs $min: the next $n steps run"; SKIP=0
+  else
+    echo "gate $mode: $label NC $nc vs $min: skipping the next $n steps"; SKIP=$n
+  fi
+}
+
+run_metric() { "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["metrics"][sys.argv[2]])' "$D/logs/$1.jsonl" "$2"; }
+
 status=0
+SKIP=0
 for step in "$@"; do
   IFS=: read -r kind a b c <<< "$step"
   echo "[$(stamp)] step $step ($(left) min left)"
+  if [ "$SKIP" -gt 0 ]; then SKIP=$((SKIP - 1)); echo "skipped by the gate: $step"; continue; fi
   [ "$(left)" -gt 10 ] || { echo "no time left for $step"; status=1; continue; }
   t0=$(date +%s)
   case "$kind" in
@@ -269,6 +295,7 @@ for step in "$@"; do
     run) run_v0 "$a" "$b" ;;
     runf) run_v0 "$a" "$b" "$c" ;;
     mix) mix "$a" "$b" ;;
+    pass|fail) gate "$kind" "$a" "$b" "$c" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?

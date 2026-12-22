@@ -42,4 +42,4 @@ encoder_epochs: 400
 encoder_batch_size: 1024         # contigs per step (COMEBin's)
 encoder_temperature: 0.1
 encoder_augment: true            # E071's depth augmentation on one view of each pair
-encoder_members: 4               # seeds 0-3
+encoder_members: 4               # seeds 4-7
