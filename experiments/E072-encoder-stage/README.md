@@ -163,3 +163,41 @@ pooled pass, all through the product):
   reported, not a gate (D051), and costs about $3.6 and a day. If the encoder is promoted, the
   suite runs once at the next milestone, after E073, so a single run reports both changes.
   Promotion here rests on the cohort and the Oral purity guard.
+
+**Validation results** (job `20261221t200708z-e072-val2`, commit `a0e3d3f`, 5.2 hours):
+
+| Run | Config | NC | MQ | Q | NC outside the probe | Binning (min) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| E071 `20261220T191635Z-ba79a2` | E071's encoder (experiment tool), pooled pass | 312 | 526 | 406.7 | 188 | |
+| `20261221T201004Z-6375af` | A0 through the product, pooled pass (`e072-val`) | 307 | 534 | 412.9 | 189 | 59.2 + 12.8 markers |
+| `20261222T001404Z-de4d4c` | the same embedding, arm R's grid (`e072-val-r`) | 309 | 534 | 411.3 | 190 | 41.3 (markers cached) |
+
+- *Encoder time:* the eight trainings ran at once, two threads each, 97–98 minutes
+  (5,802–5,880 s, 29,340–29,400 steps); the stage took 98.7 minutes. The speed target is not
+  reached, as recorded after round 2.
+- *Cohort rule:* the full-grid run misses the NC line by 2 (307 against 309); Q (412.9 against
+  398.8) and the five samples outside the probe (189 against 185) pass. The loss against E071
+  sits in the three probe samples (118 against 124); outside them the product gains 1, and MQ
+  and Q are higher than E071's (+8 and +6.2).
+- *Arm R:* both probe seeds pass (`20261221T233359Z-196243`: 124 NC, Q 154.5;
+  `20261221T235538Z-9b27dd`: 122 NC, Q 155.7; line 122 and 154.4), and on the cohort it is
+  within its tolerances (+2 NC, Q −0.4%). Leiden takes 21.1 minutes instead of 36.7, and the
+  binning stages 30% less time. **R joins the default** by its own rule.
+- *The config to promote* (`configs/e072-promote.yaml`: the encoder, the pooled pass and R's grid)
+  gives 309 NC, Q 411.3 and 190 outside the probe: every cohort condition holds. Stated plainly:
+  with the full grid the product port misses by 2, and the two grids differ by 2 on the same
+  embedding, so the port sits at about 307–309 against E071's 312, within the run-to-run spread
+  we see (R's two seeds differ by 2 on three samples).
+- *Oral real failed to run:* its first sample's reads were streamed from the bucket, the stream
+  broke after 59 s (`gcloud storage cat` and strobealign exited 1, "error: IO"), and the run had
+  no split depth. No Oral result was seen. The job script now copies each sample's reads to disk
+  before mapping.
+
+**Oral, written before its run** (job `e072-oral`): `configs/e072-promote.yaml` through the
+product on `cami2-oral-megahit` (its own halves mapped first), then the same embedding with the
+full grid (`e071-enc1k-pool`, label `E072-oral-full`) to tell R's effect from the encoder's.
+Rule as above: the promoted config's bp-weighted purity no more than 0.01 below the default's
+0.8478 (`20261217T175137Z-4ff6a9`) and NC not below 66 (73 less 10%). E071's encoder gave 73 NC
+at 0.8410 there (`20261220T183417Z-036002`). If the guard holds, the config is promoted; if
+only the full grid holds it, the encoder is promoted without R; if neither, the encoder stays
+out of the default and E073 starts from the purity loss.

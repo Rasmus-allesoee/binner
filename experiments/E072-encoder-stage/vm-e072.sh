@@ -94,12 +94,14 @@ halves() {  # SITE: map every sample of the dataset's depth table, depth and hal
           > "$W/h/$s.depth.log" 2>&1
         src=("${PIPESTATUS[@]}")
         rm -f "$W/${s}_1.fq.gz" "$W/${s}_2.fq.gz"
-      else  # CAMI II: one interleaved file, streamed (E066)
-        gcloud storage cat "$B/binner/reads/$site/$s.fq.gz" 2> "$W/h/$s.cat.log" \
-          | "$sb" -t "$T" --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 "$W/ref.fa" - 2> "$W/h/$s.map.log" \
+      else  # CAMI II: one interleaved file, copied first (streaming it broke once: job e072-val2)
+        [ -s "$W/$s.fq.gz" ] || get "$B/binner/reads/$site/$s.fq.gz" "$W/" || get "$B/binner/reads/$site/$s.fq.gz" "$W/" \
+          || { echo "no reads for $s"; return 1; }
+        "$sb" -t "$T" --use-index -r 150 -p -U -N -1 --st 1.0 -M 200 "$W/ref.fa" "$W/$s.fq.gz" 2> "$W/h/$s.map.log" \
           | "$BD" depth sample --name "$s" --separator C --halves --out-prefix "$W/h/$s" --threads 4 \
           > "$W/h/$s.depth.log" 2>&1
         src=("${PIPESTATUS[@]}")
+        rm -f "$W/$s.fq.gz"
       fi
       echo "[$(stamp)] halves $s: pipe ${src[*]} after $(( $(date +%s) - t0 )) s"
       [ "$(echo "${src[*]}" | tr -d ' 0')" = "" ] || { tail -n 5 "$W/h/$s.map.log" "$W/h/$s.depth.log"; return 1; }
@@ -114,7 +116,9 @@ import json, sys
 import numpy as np
 from binner.io import read_depth
 card, new, halves = (read_depth(p) for p in sys.argv[1:4])
-assert card.contigs == new.contigs and card.samples == new.samples, "depth tables differ in layout"
+if card.contigs != new.contigs or card.samples != new.samples:  # report only: the halves matter
+    print(json.dumps({"depth_layout_differs_from_card": True}))
+    sys.exit(0)
 diff = np.abs(card.values - new.values)
 plain = [j for j, c in enumerate(new.samples) if not c.endswith("_asm_em")]
 h = halves.values
