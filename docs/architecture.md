@@ -218,7 +218,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   multi-split. Defined in [benchmarks.md](benchmarks.md).
 - **Run log (`binbench.runlog`).** Every logged score appends one line to
   `results/runs.jsonl`: run id, time, label, dataset, role, Git commit and
-  dirty flag, config digest and the metric summary. Full reports go to
+  dirty flag, config digest and the metric summary. Earlier lines sit unchanged in
+  closed parts (`results/runs-<period>.jsonl`, E073), each under 1 MB; the harness
+  reads the parts in name order, then `runs.jsonl`. Full reports go to
   `runs/<id>/metrics.json`. Test datasets need a milestone reason and a clean
   tree, and also go to `results/test-ledger.jsonl`.
 

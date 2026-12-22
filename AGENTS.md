@@ -34,7 +34,7 @@ history and evidence, and never write to it.
 | `configs/` | Binner configs; `default.yaml` is the current best once one exists |
 | `datasets/` | One card per dataset: role, source, protocol, history |
 | `experiments/` | One short note per experiment, plus `INDEX.md` |
-| `results/` | `runs.jsonl` (every logged run) and `test-ledger.jsonl` (sealed-set access) |
+| `results/` | `runs.jsonl` and its closed parts `runs-*.jsonl` (every logged run), `test-ledger.jsonl` |
 | `docs/` | intent, lessons, plan, benchmarks, architecture, cloud, decisions |
 | `scripts/` | Small operational helpers (`gcp.sh`) |
 | `data/`, `runs/`, `scratch/` | Local only, ignored by Git |
@@ -76,7 +76,8 @@ The loop is: question → quick test on dev data → note → decision.
    their overlap with benchmark genomes as a limitation, and keep a reference-free
    configuration to report beside them.
 3. **Numbers come from the harness.** Every number we report has a run id in
-   `results/runs.jsonl`. Label numbers from papers as published, with their source.
+   the run log (`results/runs*.jsonl`). Label numbers from papers as published,
+   with their source.
 4. **Compare fairly.** Use the same datasets, protocol and evaluator for every
    method. Run baselines with their documented recommended settings. The
    headline is the NC genome count; also report MQ, purity, assigned fraction
