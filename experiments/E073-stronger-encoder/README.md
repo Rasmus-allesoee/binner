@@ -1,6 +1,6 @@
 # E073 — A stronger, faster encoder
 
-Status: open (2026-12-22), research audit in progress; no run started · Branch:
+Status: open (2026-12-22), audit recorded, design not chosen; no run started · Branch:
 `exp/E073-stronger-encoder`
 Datasets: `prjna820119-megahit-s3` (probe), `prjna820119-megahit` (decides NC),
 `cami2-oral-megahit` (purity guard, D051)
@@ -40,3 +40,29 @@ Published numbers are the authors' own unless stated; none is comparable with ou
   misassembled contigs before binning and reports more CheckM2 near-complete MAGs in four real
   cohorts, without numbers in the abstract. E067 found chimera splitting worth at most 2 real
   genomes on Oral's real assembly.
+- **Pretrained sequence models** (search results only, papers not read in full): CompleteBin
+  (bioRxiv 10.1101/2025.04.20.649691) and LLMBin (github.com/JiaLonghao1997/LLMBin; it claims 10%
+  more near-complete genomes). Both need outside weights, so the owner's OK. No short-read
+  ablation against 4-mers was found.
+- **TaxVAMB** (bioRxiv 10.1101/2024.10.25.620172): no 2026 release or new gut result was found. It
+  needs taxonomic labels, so it belongs to the taxonomy mode.
+
+**Limits of the audit.** SCGBinner's Supplementary Note 1 (its likely ablation), DeepMM's full text
+and COMEBin's supplementary tables were not read. Parts of the COMEBin, SCGBinner and MAG-E pages
+came through an extracted summary; the training details of SCGBinner and COMEBin above were
+checked against their source code.
+
+## Measured so far (Mac, 4 threads, synthetic inputs; a rough timing, not a result)
+
+| Training step | Contig encodings | ms per step |
+| --- | ---: | ---: |
+| Today's: 2,048 random pairs | 4,096 | 162 |
+| In-batch: 1,024 contigs x 2 views | 2,048 | 133 |
+| In-batch: 1,024 contigs x 3 views | 3,072 | 245 |
+
+An in-batch step costs about as much as today's, but compares every contig in the batch with every
+other one. The Mac was under other load, so time it again on the VM.
+
+## Still to do
+
+The design, the keep/change/drop rule (before any run), the code and all runs.

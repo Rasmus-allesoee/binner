@@ -3,7 +3,9 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-**Nothing is in flight.** Both VMs are stopped, with no job disks. E072 is done and merged:
+**E073 is open on `exp/E073-stronger-encoder`: its research audit is recorded, its design is not
+chosen, and nothing has run or been spent.** Both VMs are stopped, with no job disks. E072 is
+done and merged:
 **the learned encoder is the default** (D054). On the real gut cohort the default now gets
 **309 NC** (old default 221, SemiBin2 265); Oral real holds its purity. The speed target was
 not reached: training still takes about 100 minutes per run.
@@ -86,11 +88,16 @@ matched to real within-genome variation (`aug`). Later: contamination our marker
 completing cleaned bins, label refinement; GenomeFace's pretrained composition if the encoder
 stalls (its weights need the owner's OK).
 
+**Where E073 stands (2026-12-22).** The session was interrupted before the design was chosen, so
+the design is left to a new session. The audit is in
+`experiments/E073-stronger-encoder/README.md`; its main lead is SCGBinner (MIT, September 2026).
+Use the prompt below, from the branch, and read that note first.
+
 > Start M3's next experiment in the binner repo: E073, a stronger, faster encoder (plan.md
 > target 17; D054). By sending this prompt the owner approves up to $8 of Spot VM time (C3D).
 > No new downloads are needed. Read STATE.md, AGENTS.md, docs/lessons.md (E071, E072),
-> D051–D054 in docs/decisions.md, E071's and E072's notes, `enc71.py` (its `aug` variant) and
-> `src/binner/encoder.py`.
+> D051–D054 in docs/decisions.md, E071's, E072's and E073's notes (E073's holds the audit),
+> `enc71.py` (its `aug` variant) and `src/binner/encoder.py`.
 >
 > The default's encoder (E071's recipe after SemiBin2) gives the real cohort 309 NC, but it
 > trains for about 100 minutes, and every cheaper recipe lost NC: quality follows the pairs it
