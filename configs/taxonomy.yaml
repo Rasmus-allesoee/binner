@@ -5,16 +5,17 @@
 # database). It is opt-in because the reference is large; without a taxa file, use
 # configs/default.yaml. A test keeps this file equal to default.yaml apart from the split.
 method: v0
-min_contig_length: 1000        # SemiBin2's default; higher floors lose Skin genomes (E049)
+min_contig_length: 1000        # E071: every contig our encoder embeds (v0's floor)
 kmer_k: 4
 kmer_pseudocount: 1.0
-depth_weight: 4.0              # log depth block weight relative to log TNF (E049 kNN purity)
+depth_weight: 4.0              # unused with the encoder
+features: encoder              # E072: binner.encoder (needs the card's halves or --split-depth)
 markers: semibin2-107          # declared reference: SemiBin2 2.6.1 marker.hmm
 marker_min_hmm_coverage: 0.5   # E045's evidence rule
 knn_k: 100                     # COMEBin's max_edges
 leiden_percentiles: [50, 80, 100]           # edges kept up to this distance percentile
 leiden_bandwidths: [0.25, 0.5, 1.0, 2.0]    # times the median neighbour distance
-leiden_resolutions: [1, 5, 10, 30, 50, 70, 90, 110]   # COMEBin's grid
+leiden_resolutions: [1, 5, 10, 30, 50]   # E072 arm R: no 70, 90, 110 (no NC bin on the embedding)
 leiden_fix_seeds: true         # median-family marker contigs never share a community
 seed: 0
 singleton_min_bp: 200000       # every contig this long is also a candidate on its own

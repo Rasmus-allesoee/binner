@@ -271,7 +271,10 @@ attached, which costs nothing while it is stopped. The next job without
 - *Preemption:* Google may stop a Spot VM at any time. The VM then powers off
   like any job end, and `wait` prints `PREEMPTED` if Compute Engine recorded a
   preemption after the job started; run the job again (on-demand if it keeps
-  happening).
+  happening). On 2026-12-21 Spot C3D in us-central1-f was reclaimed three times in 24
+  hours, twice an hour apart. Long stages should therefore resume: E072's encoder keeps
+  per-epoch checkpoints and finished trainings in the stage cache, and its job script copies
+  that cache to `binner/runs/E072/cache/` every 3 minutes and restores it at start.
 - *Settings:* the runner sets the provisioning model, the matching
   `--preemptible` flag, maintenance policy TERMINATE and no automatic restart.
   Every job now runs without automatic restart, because a restarted VM would

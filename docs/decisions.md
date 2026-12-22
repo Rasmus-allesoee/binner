@@ -4,6 +4,34 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D054 — 2026-12-22: the encoder is the default; its speed is not yet fixed; the gold suite waits for E073 (E072)
+
+**Decision.**
+- *Default:* `configs/default.yaml` is E072's `e072-promote`: v0 on `features: encoder`
+  (`binner.encoder`, E071's recipe in the product, PyTorch CPU), the pooled pass (D046) and a
+  Leiden grid without resolutions 70, 90 and 110 (60 runs instead of 96; arm R).
+  `configs/taxonomy.yaml` is the new default plus the genus split (D049).
+- *Results:* real gut cohort 309 NC, MQ 534, Q 411.3 (old default 221; SemiBin2 265;
+  `20261222T001404Z-de4d4c`); Oral real 71 NC, purity 0.8476 against 73 and 0.8478
+  (`20261222T020917Z-1e4229`); marine real held in E071. Every pre-registered rule passes.
+- *Input:* the default needs each sample's halves' depth (`binner depth sample --halves`, from
+  the SAM it already reads; `binner run --split-depth`). No second mapping.
+- *Speed not reached:* every cheaper training recipe lost NC (fewer negatives, fewer steps,
+  smaller batches, one model for all samples). Training takes 98 minutes on the cohort and 121
+  on Oral (16 vCPUs); the whole run is about six times the old default's time on Oral.
+- *Gold-standard suite:* deferred to one milestone run after E073, reported (D051).
+
+**Why.** The encoder is the largest gain measured on real data (+88 NC on the cohort) and holds
+the purity guard. Speed matters, but the cheap recipes cost 7–61 NC on three samples.
+
+**Alternatives.** Keep the old default until training is fast (rejected: users would lose 88
+NC on real cohorts for a speed problem with known fixes to try); promote the full grid (307 NC,
+misses the line; R passed its own rule); a joint model for all samples (64–86 against 125 on
+the probe).
+
+**Revisit** when E073 tests in-batch negatives (more pairs per step for the same compute) and
+full use of the vCPUs; if a recipe matches A0 in a quarter of the time, it replaces it.
+
 ## D053 — 2026-12-21: a learned contrastive encoder replaces v0's features on real data; it becomes the default once it is a fast product stage (E071)
 
 **Decision.**

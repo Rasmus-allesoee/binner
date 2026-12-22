@@ -25,6 +25,10 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   - markers (`binner.markers`): pyrodigal genes and a pyhmmer search against
     a declared marker panel;
   - features: z-scored log TNF and log depth, the depth block weighted;
+    or (`features: encoder`, E072; the default since D054) a contrastive encoder
+    trained on the run's own contigs (`binner.encoder`, PyTorch on CPU; SemiBin2's
+    recipe, D053), one model per sample, from each contig's two halves' depth; or
+    (`features: file`) vectors from a file;
   - graph and clusterings (`binner.graph`): an exact kNN graph and a grid of
     Leiden runs;
   - candidate pool: every cluster with a marker gene from every run, plus
@@ -100,6 +104,12 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   the first separator, as in the harness, SemiBin2 and VAMB.
 - **Depth:** TSV with header `contig_id<TAB>sample...`; one row per contig;
   finite, non-negative mean depth.
+- **Split depth** (`features: encoder`): a depth table whose columns come in
+  pairs `<sample>_h1`, `<sample>_h2`: each contig's mean depth over its first
+  `len // 2` bases and over the rest. `binner depth sample --halves` makes one
+  sample's file from the same SAM as its depth (each mate's bases go to the half
+  holding its alignment midpoint); `binner depth merge --halves` joins them.
+  Cards name it `halves`.
 - **Bins:** TSV `contig_id<TAB>bin_id` with a header. Unbinned contigs are
   absent. `binner.io.read_bins` also reads the CAMI binning format.
 - **`run.json`:** written next to `bins.tsv`. It holds the full config, the

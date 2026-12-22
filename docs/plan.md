@@ -484,13 +484,19 @@ first:**
     features gives the real cohort 312 NC against the default's 221 and SemiBin2's 265,
     with the pooled pass kept; the real-assembly tier holds (Oral 73 = 73, marine 88 against
     90, purity within 0.01). It is not yet the default: it is an experiment script.
-16. **The encoder as a fast product stage (E072, next).** Port the encoder into
-    `src/binner` (PyTorch, D052), make split depth in `binner depth`, and cut its training
-    time (fewer or in-batch negatives, fewer epochs, one model for all samples, threads;
-    the Leiden grid on the embedding). Validate once on the cohort and the real-assembly
-    tier, promote it to the default, and run the gold-standard suite as a milestone.
-    Later: augmentations matched to real within-genome variation (`aug`, COMEBin's views),
-    contamination our markers miss, completing cleaned bins, label refinement.
+16. **The encoder as a fast product stage (E072, D054: keep; speed not reached).** The
+    encoder is in `src/binner`, split depth comes from `binner depth sample --halves`, and the
+    default is v0 on the encoder with the pooled pass and a shorter Leiden grid: 309 NC on the
+    real cohort, Oral real's purity held. Every cheaper training recipe lost NC; training still
+    takes 98 minutes on the cohort.
+17. **A stronger, faster encoder (E073, next).** On the three-sample probe with cached
+    trainings: in-batch negatives (each batch's other contigs as negatives, NT-Xent as in
+    COMEBin), which see far more pairs per step; views matched to real within-genome variation
+    (`aug`, COMEBin's fragments and depth noise); whether more pairs still pay; every vCPU
+    used. The winner is validated once on the cohort and Oral, then the gold-standard suite
+    runs as the milestone for E072 and E073. Later: contamination our markers miss,
+    completing cleaned bins, label refinement for the taxonomy mode; GenomeFace's pretrained
+    composition model if the encoder stalls (its weights need the owner's OK).
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

@@ -1,0 +1,53 @@
+{
+ "site": "cami2-oral-megahit",
+ "gold_standard": "cami2-oral",
+ "arms": {
+  "default": {
+   "nc": 73,
+   "nc_2kb": 80,
+   "mq": 107,
+   "purity": 0.8478,
+   "assigned": 0.6314,
+   "nc_real": 67,
+   "nc_seq": 71,
+   "nc_pooled": 68,
+   "nc_copies": 196
+  },
+  "e072": {
+   "nc": 71,
+   "nc_2kb": 78,
+   "mq": 108,
+   "purity": 0.8476,
+   "assigned": 0.6221,
+   "nc_real": 66,
+   "nc_seq": 70,
+   "nc_pooled": 67,
+   "nc_copies": 198,
+   "vs": "default",
+   "won_nc": 2,
+   "lost_nc": 4,
+   "won_real": 3,
+   "lost_real": 4,
+   "won_seq": 3,
+   "lost_seq": 4
+  },
+  "e072-full": {
+   "nc": 70,
+   "nc_2kb": 78,
+   "mq": 110,
+   "purity": 0.8473,
+   "assigned": 0.6224,
+   "nc_real": 65,
+   "nc_seq": 69,
+   "nc_pooled": 66,
+   "nc_copies": 197,
+   "vs": "default",
+   "won_nc": 1,
+   "lost_nc": 4,
+   "won_real": 2,
+   "lost_real": 4,
+   "won_seq": 2,
+   "lost_seq": 4
+  }
+ }
+}

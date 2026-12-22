@@ -17,6 +17,7 @@ files:
   depth: depth-sam.tsv.gz
   depth_sam: depth-sam.tsv.gz
   split_depth: split_depth
+  halves: halves.tsv.gz  # E072: binner depth sample --halves, merged (the encoder's split depth)
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0

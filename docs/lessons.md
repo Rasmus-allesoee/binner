@@ -968,6 +968,29 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
 - **Move a winning prototype into the product together with its speed fix.** Porting the slow
   recipe first and speeding it later would validate the same change twice on the VM.
 
+## The encoder as a product stage (E072, 2026-12-22)
+
+- **The encoder's quality follows the pairs it sees.** On three cohort samples E071's recipe
+  (60 M pairs per sample) gave 125 NC; a quarter of the pairs gave 112–118, a tenth 92–115,
+  whether we cut negatives, epochs or batch size. Fewer steps with the same pairs lost a little
+  more. Undertrained models also varied more between seeds (8–10 NC). Speed must come from more
+  pairs per unit of compute (in-batch negatives), not from fewer pairs.
+- **A sample's own model matters.** One model trained on all samples' contigs lost badly (64–86
+  against 125), even with as many steps.
+- **On the embedding, NC bins come from low Leiden resolutions.** Resolution 1 supplied 82 of A0's
+  123 NC bins from Leiden, 5 supplied 29, and 70–110 none; dropping them cut Leiden time by 40%
+  at no loss (124 and 122 on the probe with two seeds, 309 on the cohort).
+- **Make long stages resumable before running them on Spot.** Three reclaims in 24 hours cost
+  hours until trainings were cached by their inputs with per-epoch checkpoints synced to the
+  bucket; then a reclaim costs one epoch.
+- **Copy inputs to disk before a long pipe.** Streaming reads from the bucket into the mapper
+  broke once after a minute and failed a whole job step; a copy can be retried, a pipe cannot.
+- **Split threads by the work, not by the count of tasks.** Ten trainings on 16 vCPUs got one
+  thread each and left six idle.
+- **A product port can sit a few NC from the prototype by chance.** The same recipe through the
+  product gave 307–309 against E071's 312; two Leiden grids on one embedding differ by 2, and
+  two seeds by 2 on three samples. Rules need a tolerance that covers this spread.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

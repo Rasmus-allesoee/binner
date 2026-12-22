@@ -7,6 +7,7 @@
     binbench run ... --depth depth.tsv                  ... with another depth table (logged)
     binbench run ... --taxonomy taxa.tsv.gz             ... with another taxa file (logged)
     binbench run ... --features x.npz                   ... an encoder's features (logged)
+    binbench run ... --split-depth h.tsv.gz             ... the encoder's halves (logged)
     binbench refs [--panel NAME] [--from marker.hmm]    install a declared reference file
     binbench table [--dataset ID]                       results table from the run log
     binbench prepare --site oral [--upload]             build CAMI II datasets (cloud VM)
@@ -196,11 +197,26 @@ def cmd_run(args) -> int:
         from binner.pipeline import sha256_file
 
         features = {"path": args.features, "sha256": sha256_file(args.features)}
+    split_depth = None  # the split depth table of features: encoder (E072), logged
+    if config.method == "v0" and config.features == "encoder":
+        from binner.pipeline import sha256_file
+
+        if args.split_depth:
+            path = Path(args.split_depth)
+        elif "halves" in ds.files:
+            path = ds.path("halves")
+        else:
+            raise SystemExit(f"{ds.id} has no split depth table (files: halves); the "
+                             "encoder needs one (--split-depth)")  # fmt: skip
+        split_depth = {"path": str(path), "sha256": sha256_file(path)}
+    elif args.split_depth:
+        raise SystemExit("--split-depth needs a v0 config with features: encoder")
     result = run(
         ds.path("contigs"), depth, config, out,
         refs_dir=refs_dir(), cache_dir=cache_dir(), threads=args.threads or os.cpu_count() or 1,
         separator=separator, taxonomy_path=taxonomy,
         features_path=features["path"] if features else None,
+        split_depth_path=split_depth["path"] if split_depth else None,
     )  # fmt: skip
     reports = _score(ds, out / "bins.tsv", args)
     extra = {
@@ -209,6 +225,7 @@ def cmd_run(args) -> int:
         "depth_override": depth_override,
         "taxonomy_override": taxonomy_override,
         "features": features,
+        "split_depth": split_depth,
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
@@ -419,6 +436,8 @@ def main(argv: list[str] | None = None) -> int:
                        "sha256; for v0's taxonomy mode)")  # fmt: skip
     p_run.add_argument("--features", help="a features file (.npz: ids, x) for a v0 config with "
                        "features: file (logged with its sha256)")  # fmt: skip
+    p_run.add_argument("--split-depth", help="a split depth table instead of the card's "
+                       "(files: halves) for features: encoder (logged, sha256)")  # fmt: skip
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
 
