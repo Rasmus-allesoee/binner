@@ -320,7 +320,7 @@ def test_v0_features_file_reproduces_v0_features(marker_community, test_panel, t
         tmp_path / "b", refs_dir=marker_community["root"], features_path=path,
     )  # fmt: skip
     assert filed.binning == own.binning
-    assert filed.stats["features"] == {"source": "file", "dimensions": x.shape[1]}
+    assert filed.stats["features"] == {"source": "file", "dimensions": x.shape[1], "members": 1}
     record = json.loads((tmp_path / "b" / "run.json").read_text())
     assert record["inputs"]["features"]["path"] == str(path)
     assert small().digest() == small(features="v0").digest()  # the default keeps old digests
@@ -342,3 +342,41 @@ def test_v0_features_file_is_checked(marker_community, test_panel, tmp_path):
         small(features="tnf")
     pooled = small(features="file", multisplit="split-and-cluster", pooled="joint")
     assert pooled.features == "file"  # the pooled pass's own run uses v0's features (E071)
+
+
+def test_v0_ensemble_of_identical_members_changes_nothing(marker_community, test_panel, tmp_path):
+    # E073: an embedding of two identical members gives the same bins as one, in both modes:
+    # concat scales every distance by sqrt(2), and pool holds every candidate twice.
+    from binner.io import read_depth, read_fasta
+    from binner.pipeline import v0_features
+
+    config = small()
+    ids, seqs = [], []
+    for name, seq in read_fasta(marker_community["contigs"]):
+        if len(seq) >= config.min_contig_length:
+            ids.append(name)
+            seqs.append(seq)
+    x = v0_features(seqs, read_depth(marker_community["depth"]).rows(ids), config)
+    one, two = tmp_path / "one.npz", tmp_path / "two.npz"
+    np.savez(one, ids=np.array(ids), x=x)
+    np.savez(two, ids=np.array(ids), x=np.hstack([x, x]), members=2)
+    args = (marker_community["contigs"], marker_community["depth"])
+    kw = dict(refs_dir=marker_community["root"])
+    base = run(*args, small(features="file"), tmp_path / "a", features_path=one, **kw)
+    for mode in ("concat", "pool"):
+        out = tmp_path / mode
+        result = run(*args, small(features="file", ensemble=mode), out, features_path=two, **kw)
+        assert result.binning == base.binning, mode
+        assert result.stats["ensemble"] == {"members": 2, "mode": mode,
+                                            "graphs": 2 if mode == "pool" else 1}  # fmt: skip
+        with np.load(out / "candidates.npz") as npz:
+            grid = len(config.leiden_runs())
+            assert npz["labels"].shape[0] == (2 * grid if mode == "pool" else grid)
+    bad = tmp_path / "bad.npz"
+    np.savez(bad, ids=np.array(ids), x=np.hstack([x, x, x[:, :1]]), members=2)  # odd width
+    with pytest.raises(ValueError, match="do not split into 2 members"):
+        run(*args, small(features="file", ensemble="pool"), tmp_path / "b", features_path=bad,
+            **kw)  # fmt: skip
+    with pytest.raises(ValueError, match="ensemble must be one of"):
+        small(ensemble="vote")
+    assert small().digest() == small(ensemble="concat").digest()  # the default keeps digests

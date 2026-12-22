@@ -115,8 +115,10 @@ contigs (2,047 negatives per view); AdamW (1e-3, weight decay 1e-4), constant fo
 then cosine decay to zero; the embedding is L2-normalised. With `encoder_augment`, one view of
 each pair gets E071's `aug` (other samples' depth lowered, each column with probability 0.5 by
 exp(−|N(0, 0.5)|); own-sample depth jittered by exp(N(0, 0.1))): the within-genome variation
-E071 measured. Training work: an epoch is about 40,000 contig encodings per sample, so 200 epochs
-cost about 1/15 of A0's 120 million and 600 epochs about 1/5.
+E071 measured. Training work: an epoch is about 40,000 contig encodings per sample (A0 does 120
+million). Timed on the Mac at D20's size (18,652 training contigs, 4 threads), a step takes about
+180 ms, of which the batch similarity and loss take 80: per encoding, in-batch training costs
+about 2.2 times A0's. So 200 epochs cost about 1/7 of A0's work, and 400 about 0.28.
 
 ## Plan and rule (written before any run)
 
@@ -131,9 +133,13 @@ B + B seed 1, and pool of B, B seed 1, C, C seed 1 (0.7 of A0's work).
   higher Q, then concat for its time) is used in stage 2. If neither mode realises it, stage 2
   still trains the in-batch members, as a speed arm alone.
 
-**Stage 2 (new trainings):** in-batch members, 200 epochs (seeds 0–3) and 600 epochs (seeds 0–3),
-with `encoder_augment`; arms: each recipe's seed 0 and 1 alone, and ensembles of 2 and 4 members
-of each recipe, and A0 + one 600-epoch member.
+**Stage 2 (new trainings):** in-batch members, 200 epochs (seeds 0–3) and 400 epochs (seeds 0–3),
+with `encoder_augment`; arms: members 0 and 1 of each recipe alone; 4 members of each recipe in
+both modes; 2 members of the 400-epoch recipe in both modes (the same work as four 200-epoch
+members); A0 + one 400-epoch member (pool, since the two kinds of embedding differ in scale).
+Both modes run in one job rather than waiting for stage 1, which saves a second job. *Revised
+before any run:* the first draft had 600 epochs, but the Mac timing above puts four 600-epoch
+members at about 1.7 times A0's work, over the cap below.
 
 **Choosing on the probe:**
 - *Recovery candidate:* the arm with the most NC among those with work ≤ 1 (A0's) and Q ≥ 154.4
@@ -157,8 +163,13 @@ purity 0.8476 (`20261222T020917Z-1e4229`).
 - **Drop** if none holds; the default stays. A keep is promoted to `configs/default.yaml`, and
   `configs/taxonomy.yaml` is rebased on it.
 
-**Budget:** job 1 (stage 1 and the trainings, about 4 hours) and job 2 (stage 2's ensembles)
-about $1.5; validation (second seeds on the probe, the cohort, Oral) about $2. Within the $8.
+**Budget:** the probe job (15 arms, both stages, about 7.5 hours) about $2; validation (second
+seeds on the probe, the cohort, Oral) about $2. Within the $8.
+
+**Probe job steps** (`vm-e073.sh`, in order): stage 1 (`mix` A0 + aug and B + B seed 1; pool and
+concat of each), the two training runs (`e073-n200`, `e073-n400`: four members each, binned in
+concat), the four single members, pool of each four, the 400-epoch pair in both modes, and A0 +
+a 400-epoch member in pool.
 
 ## Measured so far (Mac, 4 threads, synthetic inputs; a rough timing, not a result)
 

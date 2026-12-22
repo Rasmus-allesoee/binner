@@ -122,7 +122,12 @@ ENCODER_KEYS = (
     "encoder_joint",
     "encoder_train_min_length",
     "encoder_batch_size",
+    "encoder_members",
+    "encoder_loss",
+    "encoder_temperature",
+    "encoder_augment",
 )
+ENSEMBLE_MODES = ("concat", "pool")  # E073: how v0 uses a multi-member embedding
 METHOD_KEYS = {
     "baseline-hdbscan": (
         *COMMON_KEYS,
@@ -135,6 +140,7 @@ METHOD_KEYS = {
         "depth_weight",
         "features",
         *ENCODER_KEYS,
+        "ensemble",
         "markers",
         "marker_min_hmm_coverage",
         "knn_k",
@@ -168,6 +174,7 @@ ADDED_KEYS = {
     "v0": (
         "features",
         *ENCODER_KEYS,
+        "ensemble",
         "dastool_tie_break",
         "long_groups_min_bp",
         "multisplit",
@@ -244,7 +251,12 @@ class Config:
     encoder_max_negatives: int = 4_000_000  # random negative pairs per epoch, at most
     encoder_joint: bool = False  # one model for all samples instead of one per sample
     encoder_train_min_length: int = 2500  # contigs that train the encoder (all are embedded)
-    encoder_batch_size: int = 2048  # pairs per optimizer step
+    encoder_batch_size: int = 2048  # pairs (hinge) or contigs (ntxent) per optimizer step
+    encoder_members: int = 1  # E073: models per sample (seeds seed, seed + 1, ...), side by side
+    encoder_loss: str = "hinge"  # E073: hinge (SemiBin2's pairs) | ntxent (in-batch, as COMEBin)
+    encoder_temperature: float = 0.1  # ntxent: the softmax temperature
+    encoder_augment: bool = False  # ntxent: E071's depth augmentation on one view of each pair
+    ensemble: str = "concat"  # E073: a multi-member embedding as one graph or one per member (pool)
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -283,6 +295,10 @@ class Config:
             raise ValueError("long_groups_tolerances must be distinct integers >= 0, at least one")
         if not isinstance(self.encoder_joint, bool):
             raise ValueError("encoder_joint must be true or false")
+        if not isinstance(self.encoder_augment, bool):
+            raise ValueError("encoder_augment must be true or false")
+        if self.ensemble not in ENSEMBLE_MODES:
+            raise ValueError(f"ensemble must be one of {ENSEMBLE_MODES}, not {self.ensemble!r}")
         if not isinstance(self.taxonomy_candidates, bool):
             raise ValueError("taxonomy_candidates must be true or false")
         from binner.taxonomy import CANDIDATE_RANKS
@@ -350,6 +366,10 @@ class Config:
             batch_size=self.encoder_batch_size,
             joint=bool(self.encoder_joint),
             seed=self.seed,
+            members=self.encoder_members,
+            loss=self.encoder_loss,
+            temperature=self.encoder_temperature,
+            augment=bool(self.encoder_augment),
         )
 
     def recruit_params(self):
@@ -484,10 +504,28 @@ def v0_features(seqs, depth: np.ndarray, config: Config) -> np.ndarray:
     ).astype(np.float32)
 
 
+def feature_members(path: str | Path) -> int:
+    """The number of members a features file's columns hold side by side (`members`; 1)."""
+    with np.load(path, allow_pickle=False) as npz:
+        members = int(npz["members"]) if "members" in npz.files else 1
+    if members < 1:
+        raise ValueError(f"{path}: members must be >= 1")
+    return members
+
+
+def member_blocks(x: np.ndarray, members: int) -> list[np.ndarray]:
+    """An ensemble embedding's members: `members` equal blocks of columns (E073)."""
+    if members < 1 or x.shape[1] % members:
+        raise ValueError(f"{x.shape[1]} feature columns do not split into {members} members")
+    width = x.shape[1] // members
+    return [x[:, m * width : (m + 1) * width] for m in range(members)]
+
+
 def read_features(path: str | Path, ids) -> np.ndarray:
     """The rows of a features file (`.npz`: `ids`, strings; `x`, n x d) for `ids`, in order.
 
-    Every id must have a row, and every value must be finite.
+    Every id must have a row, and every value must be finite. An ensemble's file also
+    holds `members`, the number of equal column blocks in `x` (`feature_members`).
     """
     with np.load(path, allow_pickle=False) as npz:
         names = [str(c) for c in npz["ids"]]
@@ -618,19 +656,23 @@ def _v0(
     depth = _depth_table(depth_path)
     stats["samples"] = len(depth.samples)
     embedding = None
+    n_members = 1
     if config.features == "file":
         x = read_features(features_path, ids)
-        stats["features"] = {"source": "file", "dimensions": int(x.shape[1])}
+        n_members = feature_members(features_path)
+        stats["features"] = {"source": "file", "dimensions": int(x.shape[1]),
+                             "members": n_members}  # fmt: skip
     elif config.features == "encoder":
         from binner.encoder import embed, read_split_depth
 
         h1, h2, read_samples = read_split_depth(split_depth_path, ids)
         x, enc_stats = embed(
             seqs, h1, h2, samples, sample_names, config.encoder_params(), threads=threads,
-            cache_dir=cache_dir,
+            cache_dir=cache_dir, depth_names=read_samples,
         )
         del h1, h2
         embedding = x
+        n_members = config.encoder_members
         stats["features"] = {"source": "encoder", "read_samples": read_samples, **enc_stats}
     else:
         x = v0_features(seqs, depth.rows(ids), config)
@@ -638,8 +680,15 @@ def _v0(
     timings["features"] = time.perf_counter() - t0
     memory["features"] = _peak_mb()
 
-    # Graphs: one per sample (split-and-cluster, and `off` with its single sample).
-    runs = config.leiden_runs()
+    # Graphs: one per sample (split-and-cluster, and `off` with its single sample). An
+    # ensemble embedding (E073) is one graph on all its columns (`concat`) or one graph and
+    # Leiden grid per member (`pool`), whose clusters all enter one candidate pool; the
+    # misfit tie-break then sees every member's edges, each distance over its member's
+    # sample median.
+    grid = config.leiden_runs()
+    blocks = member_blocks(x, n_members) if config.ensemble == "pool" else [x]
+    runs = grid * len(blocks)
+    stats["ensemble"] = {"members": n_members, "mode": config.ensemble, "graphs": len(blocks)}
     graph_sets = [np.flatnonzero(samples == s) for s in range(len(sample_names))]
     timings["knn"] = timings["leiden"] = 0.0
     parts, edges, seed_sets, graphs = [], [], [], []
@@ -649,33 +698,41 @@ def _v0(
         seeds = table.seed_contigs(within=idx)
         seed_sets.append(seeds)
         entry = {"contigs": int(m), "edges": 0}
-        if m >= 2:
+        member_labels = []
+        for xb in blocks:
+            if m < 2:
+                member_labels.append(np.zeros((len(grid), m), dtype=np.int32))
+                continue
             t0 = time.perf_counter()
-            xs = x if m == n else x[idx]
+            xs = xb if m == n else xb[idx]
             lu, lv, ld = knn_edges(*knn(xs, min(config.knn_k, m - 1), threads=threads))
             del xs
-            entry["knn_seconds"] = round(time.perf_counter() - t0, 3)
+            entry["knn_seconds"] = round(entry.get("knn_seconds", 0) + time.perf_counter() - t0, 3)
             timings["knn"] += time.perf_counter() - t0
             t0 = time.perf_counter()
             fixed = None
             if config.leiden_fix_seeds and len(seeds):
                 fixed = np.zeros(m, dtype=bool)
                 fixed[np.searchsorted(idx, seeds)] = True
-            labels = leiden_grid(
-                m, lu, lv, ld, lengths[idx], runs, seed=config.seed, fixed=fixed, threads=threads
+            member_labels.append(
+                leiden_grid(
+                    m, lu, lv, ld, lengths[idx], grid, seed=config.seed, fixed=fixed,
+                    threads=threads,
+                )  # fmt: skip
             )
-            entry["leiden_seconds"] = round(time.perf_counter() - t0, 3)
-            entry["leiden_workers"] = leiden_workers(len(lu), len(runs), threads)
-            timings["leiden"] += time.perf_counter() - t0
-            entry["edges"] = int(len(lu))
+            seconds = time.perf_counter() - t0
+            entry["leiden_seconds"] = round(entry.get("leiden_seconds", 0) + seconds, 3)
+            entry["leiden_workers"] = leiden_workers(len(lu), len(grid), threads)
+            timings["leiden"] += seconds
+            entry["edges"] += int(len(lu))
+            if len(blocks) > 1 and len(ld):  # pool: distances in units of the member's median
+                ld = ld / max(float(np.median(ld)), 1e-12)
             edges.append((lu, lv, ld) if m == n else (idx[lu], idx[lv], ld))
             if len(ld):
-                scale[idx] = np.median(ld)
-        else:
-            labels = np.zeros((len(runs), m), dtype=np.int32)
-        parts.append((idx, labels))
+                scale[idx] = 1.0 if len(blocks) > 1 else np.median(ld)
+        parts.append((idx, np.vstack(member_labels)))
         graphs.append(entry)
-    del x
+    del x, blocks
     memory["graph"] = _peak_mb()
     labels = stack_labels(parts, len(runs), n)
     del parts
@@ -796,6 +853,7 @@ def _v0(
     }
     if embedding is not None:
         artifacts["embedding"] = embedding
+        artifacts["members"] = n_members
     return binning, stats, artifacts
 
 
@@ -1047,7 +1105,8 @@ def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
             for contig, bin_id, how in artifacts["recruits"]:
                 fh.write(f"{contig}\t{bin_id}\t{how}\n")
     if artifacts.get("embedding") is not None:  # E072: the encoder's vectors, for features: file
-        np.savez(out / "embedding.npz", ids=np.array(artifacts["ids"]), x=artifacts["embedding"])
+        np.savez(out / "embedding.npz", ids=np.array(artifacts["ids"]), x=artifacts["embedding"],
+                 members=artifacts.get("members", 1))  # fmt: skip
     runs = artifacts["runs"]
     extra = artifacts["extra"]
     sizes = [len(m) for _, m in extra]
