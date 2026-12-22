@@ -181,4 +181,49 @@ a 400-epoch member in pool.
 
 ## Results
 
-None yet.
+### First probe job (`20261222t142811z-e073-probe`, reclaimed after 8 of 15 arms)
+
+Google reclaimed the Spot VM at 18:30 UTC, after 4 hours. **Work** is training CPU time
+(seconds x threads) over A0's 44,804 (3 trainings x 5 threads, run `20261221T112422Z-7c0fe7`).
+The in-batch members trained 12 at a time, one thread each.
+
+| Arm (probe, no pooled pass) | Run id | NC | MQ | Q | Work |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A0, today's encoder (E072) | `20261221T112422Z-7c0fe7` | 125 | 198 | 156.0 | 1 |
+| A0 + aug, pool | `20261222T143117Z-1e9368` | 125 | 198 | 157.8 | about 2 |
+| A0 + aug, concat | `20261222T145705Z-e078e8` | 124 | 200 | 157.0 | about 2 |
+| B + B seed 1, pool | `20261222T151548Z-fb0748` | 118 | 194 | 151.6 | 0.5 |
+| B + B seed 1, concat | `20261222T154140Z-24a9d8` | 115 | 189 | 148.2 | 0.5 |
+| In-batch, 200 epochs, 4 members, concat | `20261222T160049Z-a64f63` | 126 | 202 | 159.9 | 0.35 |
+| In-batch, 400 epochs, 4 members, concat | `20261222T164400Z-eb462d` | **130** | 198 | 157.0 | 0.71 |
+| In-batch, 200 epochs, member 0 alone | `20261222T175013Z-228b83` | 128 | 201 | 158.6 | 0.085 |
+| In-batch, 200 epochs, member 1 alone | `20261222T180902Z-ac707e` | 125 | 195 | 154.2 | 0.086 |
+
+- **Stage 1: the ensemble is not realised.** A0 + aug gives 125 and 124 NC, not the 129 the rule
+  asks; its union of 132 is not what selection picks. Pairing two quarter-compute trainings
+  (B) loses 7–10 NC against A0.
+- **Stage 2 so far:** the 400-epoch four-member arm is a recovery candidate (130 NC, Q 157.0,
+  work 0.71). But one 200-epoch member alone reaches 128 and 125 at a twelfth of A0's work,
+  and four of them together 126: the gain may come from the in-batch training, not from the
+  ensemble. The 400-epoch members alone were lost to the reclaim, and they decide this.
+
+### Revision after the first job (written before the second job)
+
+The rule is unchanged. The remaining arms change as follows:
+- **Run as planned:** the two 400-epoch members alone; the 400-epoch pair in both modes.
+- **Dropped: four members in pool** (200 and 400 epochs). Pool builds one graph and Leiden grid
+  per member, so it roughly quadruples Leiden; with four members' training on the cohort (32
+  trainings on 16 vCPUs: about 45 and 90 minutes), both exceed the 139-minute time cap, so
+  neither could be kept. Stage 1 already measured pool against concat (+1 and +3 NC).
+- **Dropped: A0 + one 400-epoch member.** Its work (1.18) is over the cap of 1, so it cannot be a
+  candidate, and stage 1 already showed that pairing A0 with another training is not realised.
+- **Moved here from the validation job: the second set of seeds,** so that the cohort job runs
+  only for a candidate that has passed it. Four 400-epoch members with seed 4 (members 4–7,
+  Leiden seed 4) in concat, its member 0 alone, its first two members in concat; one 200-epoch
+  member with seed 4 (the speed candidate's check). If the pair in pool mode is chosen, its
+  second seed runs first in the validation job.
+- **Tie-break, not covered before:** among arms with equal NC, the one with less work.
+
+Second probe job steps: `checkm2db`; the 400-epoch members 0 and 1 alone; the 400-epoch pair
+in concat and pool; `e073-n400-s4` (four members, seed 4) and from it member 0 alone and the
+pair in concat (`e073-cat-s4`); `e073-n200-1s4`. About 3.5 hours, about $0.9.
