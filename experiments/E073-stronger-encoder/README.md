@@ -1,6 +1,6 @@
-# E073 — A stronger, faster encoder
+# E073 — A stronger, faster encoder: an ensemble of cheaper encoders
 
-Status: open (2026-12-22), audit recorded, design not chosen; no run started · Branch:
+Status: open (2026-12-22); design and rule written before any run · Branch:
 `exp/E073-stronger-encoder`
 Datasets: `prjna820119-megahit-s3` (probe), `prjna820119-megahit` (decides NC),
 `cami2-oral-megahit` (purity guard, D051)
@@ -8,8 +8,10 @@ Datasets: `prjna820119-megahit-s3` (probe), `prjna820119-megahit` (decides NC),
 ## Question
 
 The default's encoder (E071's recipe, D054) gives the real cohort 309 NC but trains for about
-100 minutes, and every cheaper recipe lost NC (E072). Can a training that sees more pairs per
-unit of compute, or better pairs, recover more genomes, or as many in a fraction of the time?
+100 minutes, and every cheaper recipe lost NC (E072). The audit below adds a second fact: encoders
+trained independently recover different genomes. Can an **ensemble of encoders**, each trained
+more cheaply (in-batch contrastive training, as COMEBin), recover more genomes than one encoder,
+at no more training time than today's?
 
 ## Research audit (2026-12-22, before choosing the design)
 
@@ -17,40 +19,146 @@ Published numbers are the authors' own unless stated; none is comparable with ou
 
 - **SCGBinner** (bioRxiv 10.64898/2026.09.07.749871, preprint; MIT, github.com/htaohan/SCGBinner,
   source read). COMEBin's training plus *marker-guided hard negatives*: contigs of one sample that
-  carry the same single-copy family should lie in different genomes. Each epoch runs the usual
-  in-batch steps (1,024 contigs x 6 views) and then one step per marker family, whose batch is the
-  contigs carrying it (`simclr.py`; only families on at least 128 contigs,
-  `--remove_single_copy`). The positive of a view is the mean embedding of the contig's other
-  views (one logit per view, not five as in COMEBin). Views: the contig, its three thirds and its
-  two halves, each with its own depth. On MEGAHIT short reads, multi-sample, it reports 25%
-  (marine) and 15% (activated sludge) more near-complete MAGs than COMEBin, the second best. The
-  main text gives no ablation, so the share due to marker negatives is unknown (its Supplementary
-  Note 1 was not read).
+  carry the same single-copy family go into one batch as negatives of each other (`simclr.py`;
+  only families on at least 128 contigs). **Correction to the first audit pass:** the paper is a
+  *long-read* binner. Its abstract argues that long-read contigs carry more single-copy genes per
+  contig, which is what makes the guidance work; its 38% gain is on a deep long-read soil
+  metagenome. Short-read results were not found (bioRxiv refused automated reading twice).
+  **Measured on our cohort** (`markers-779dd9…` from E072's cache, SemiBin2's 107 families): 6.7%
+  of contigs of at least 1 kb carry a marker (30.5% of the bp); per sample a family sits on a
+  median of 74 contigs, and only 2 of 856 sample-family groups reach SCGBinner's 128. Its
+  mechanism would barely act on our short-read samples. E061 also found that purifying by markers
+  alone makes clean-looking mixtures. Not an arm.
 - **COMEBin** (Nat Commun 2024, 15:585; source read). In-batch NT-Xent on cosine similarity,
   temperature 0.07 when the assembly's N50 exceeds 10 kb and 0.15 otherwise, 6 views, 1,024
-  contigs per batch, 200 epochs, AdamW (1e-3, weight decay 1e-4), cosine decay after epoch 10. A
-  coverage network (3 layers, 2,048 wide, 128 out, L2-normalized) feeds a combining network with
-  the 4-mers. More views help from 2 to 4 to 6 on simulated data; on real data 4, 6 and 8 are alike.
-- **MAG-E** (bioRxiv 10.64898/2026.04.06.712906, preprint; independent of the binners): on simulated
-  gut short reads COMEBin has the best F-score and SemiBin2 the best precision; DAS Tool lowered
-  performance below its input binners; prophages and contigs shared between genomes are lost.
-- **QuickBin** (bioRxiv 10.64898/2026.01.08.698506, preprint): claims the most MAGs over 297
-  metagenomes without markers or a GPU; COMEBin failed on 129 of the 297 samples.
-- **DeepMM** (bioRxiv 10.64898/2026.10.15.759294, abstract only; the full text timed out): splits
-  misassembled contigs before binning and reports more CheckM2 near-complete MAGs in four real
-  cohorts, without numbers in the abstract. E067 found chimera splitting worth at most 2 real
-  genomes on Oral's real assembly.
-- **Pretrained sequence models** (search results only, papers not read in full): CompleteBin
-  (bioRxiv 10.1101/2025.04.20.649691) and LLMBin (github.com/JiaLonghao1997/LLMBin; it claims 10%
-  more near-complete genomes). Both need outside weights, so the owner's OK. No short-read
-  ablation against 4-mers was found.
-- **TaxVAMB** (bioRxiv 10.1101/2024.10.25.620172): no 2026 release or new gut result was found. It
-  needs taxonomic labels, so it belongs to the taxonomy mode.
+  contigs per batch, 200 epochs, AdamW (1e-3, weight decay 1e-4), cosine decay after epoch 10.
+  Han et al. 2025 rank it first on real short-read multi-sample data (Human gut II: 1,187 NC
+  against SemiBin2's 977, published). Our probe's N50 (contigs ≥ 1 kb) is 10–16 kb, at its
+  switch.
+- **Ensembles are where the published real-data gains are.** AVAMB (Commun Biol 2023) merges the
+  bins of two autoencoders (VAMB and AAMB) and reports 29% more real NC genomes than VAMB alone,
+  though AAMB alone is weaker than VAMB. MetaBinner (Genome Biol 2023) integrates k-means runs on
+  different features and initialisations. Han et al. find bin refinement over several binners
+  (MetaWRAP) gives the most MQ, NC and HQ MAGs. Our selection already does this over Leiden runs
+  of *one* embedding; no binner we found ensembles independently trained encoders.
+- **MAG-E** (bioRxiv 10.64898/2026.04.06.712906, preprint): on simulated gut short reads COMEBin
+  has the best F-score and SemiBin2 the best precision; DAS Tool lowered performance below its
+  input binners.
+- **QuickBin** (Commun Biol 2026): CPU, marker-free, fast; reports COMEBin failing on 129 of 297
+  samples. No head-to-head on human gut short reads found.
+- **GenomeFace** (bioRxiv 10.1101/2024.02.07.579326): a composition network pretrained on 43,000
+  genomes plus a coverage transformer; independent benchmarks find it fast and best on
+  low-coverage and marine embeddings. Its weights need the owner's OK; it stays the fallback if
+  our encoder stalls.
+- **DeepMM** (bioRxiv 10.64898/2026.10.15.759294, abstract only): splits misassembled contigs
+  before binning. E067 found chimera splitting worth at most 2 real genomes on Oral's real
+  assembly. Not an arm.
+- **CompleteBin, LLMBin** (pretrained DNA language models): need outside weights; no short-read
+  ablation against 4-mers found. **TaxVAMB:** needs labels; taxonomy mode only.
+- **No 2026 short-read binner clearly beats COMEBin and SemiBin2 on real data** (searched
+  2026-12-22).
 
-**Limits of the audit.** SCGBinner's Supplementary Note 1 (its likely ablation), DeepMM's full text
-and COMEBin's supplementary tables were not read. Parts of the COMEBin, SCGBinner and MAG-E pages
-came through an extracted summary; the training details of SCGBinner and COMEBin above were
-checked against their source code.
+**Limits.** SCGBinner's and DeepMM's full texts and COMEBin's supplementary tables were not read
+(bioRxiv refused automated access). Parts came through extracted summaries; the training details
+of SCGBinner and COMEBin above were checked against their source code.
+
+## Our own evidence (Mac, free, from runs already in the bucket)
+
+**Where the default's near misses are** (cohort, `20261222T001404Z-de4d4c`, CheckM2): 309 NC and
+225 MQ bins that are not NC.
+
+| Completeness | Contamination < 5% | 5–10% |
+| --- | ---: | ---: |
+| > 90% | (NC) | 30 |
+| 80–90% | 82 | 53 |
+| 70–80% | 15 | 16 |
+| 50–70% | 26 | 3 |
+
+A further 34 bins are over 70% complete with at least 10% contamination. Both kinds of error are
+common, so a mechanism that improves the representation as a whole is the better bet than one
+that only cleans or only completes.
+
+**Independently trained encoders recover different genomes** (`union73.py`, the probe's NC bins
+matched across arms by shared contig bp, at least half of the smaller bin, same sample):
+
+| Arms | NC each | NC genomes in the union |
+| --- | --- | ---: |
+| A0, the same embedding with arm R's grid | 125, 124 | 125 |
+| A0's embedding, Leiden seeds 0 and 1 (R) | 124, 122 | 126 |
+| A0 + E071's `aug` encoder | 125, 122 | 132 |
+| A0 + SemiBin2's own model (`sbemb`, 2.5 kb floor) | 125, 116 | 137 |
+| B + B seed 1 (each a quarter of A0's training) | 112, 116 | 125 |
+| A0 + any one quarter-compute model | 125, 112–118 | 133–134 |
+| A0, R, R seed 1, aug, sbemb, SemiBin2 | — | 141 |
+
+Leiden seeds move 1–2 genomes; another training moves 7–12. Two quarter-compute models together
+cover as many genomes as A0. A union overstates what selection can realise (bins near the 90%
+line cross it by chance), so stage 1 below measures the realised gain.
+
+## Design
+
+**Ensemble members.** `encoder_members: K` trains K models per sample (seeds seed … seed+K−1;
+member 0 is today's training, so its cache entries stay valid). The embedding is the K
+members' outputs side by side.
+
+**Two ways v0 uses an ensemble** (`ensemble: concat | pool`):
+- *concat*: one kNN graph on all K x 100 columns (distances add across members), one Leiden grid.
+- *pool*: one kNN graph and Leiden grid per member, every member's clusters in one candidate
+  pool, then DAS Tool selection as today (the misfit tie-break uses all members' edges, each
+  distance divided by its member's median). Leiden time grows K-fold.
+
+**In-batch training** (`encoder_loss: ntxent`), after COMEBin within SemiBin2's model: the same
+inputs and MLP; each training contig (≥ 2.5 kb) gives three views, the whole contig and its two
+halves, each with its own 4-mers and depth; per epoch each contig contributes one random pair of
+its views; the loss is NT-Xent on cosine similarity with temperature 0.1 over batches of 1,024
+contigs (2,047 negatives per view); AdamW (1e-3, weight decay 1e-4), constant for 10 epochs,
+then cosine decay to zero; the embedding is L2-normalised. With `encoder_augment`, one view of
+each pair gets E071's `aug` (other samples' depth lowered, each column with probability 0.5 by
+exp(−|N(0, 0.5)|); own-sample depth jittered by exp(N(0, 0.1))): the within-genome variation
+E071 measured. Training work: an epoch is about 40,000 contig encodings per sample, so 200 epochs
+cost about 1/15 of A0's 120 million and 600 epochs about 1/5.
+
+## Plan and rule (written before any run)
+
+All probe arms: `prjna820119-megahit-s3`, no pooled pass, R's Leiden grid, CheckM2 1.1.0 (v3
+database), as E072. References: A0 125 NC, Q 156.0; R 124 / 122 with Leiden seeds 0 / 1. **Work**
+is the sum of training CPU time over a run's trainings, relative to A0's.
+
+**Stage 1 (no training; embeddings already in the bucket):** pool and concat of A0 + aug, of
+B + B seed 1, and pool of B, B seed 1, C, C seed 1 (0.7 of A0's work).
+- The ensemble is *realised* if A0 + aug gives at least 129 NC (A0 + 4, above the 2–3 seen
+  between seeds) with Q at least 0.99 x 156.0, in either mode. The mode with more NC (ties: the
+  higher Q, then concat for its time) is used in stage 2. If neither mode realises it, stage 2
+  still trains the in-batch members, as a speed arm alone.
+
+**Stage 2 (new trainings):** in-batch members, 200 epochs (seeds 0–3) and 600 epochs (seeds 0–3),
+with `encoder_augment`; arms: each recipe's seed 0 and 1 alone, and ensembles of 2 and 4 members
+of each recipe, and A0 + one 600-epoch member.
+
+**Choosing on the probe:**
+- *Recovery candidate:* the arm with the most NC among those with work ≤ 1 (A0's) and Q ≥ 154.4
+  (0.99 x A0), if it reaches at least 129 NC. It must reach at least 127 with a second set of
+  seeds (seeds 4 onwards), run in the validation job before the cohort.
+- *Speed candidate*, if no recovery candidate: the arm with the least work that reaches at least
+  122 NC and Q ≥ 154.4 (E072's line), again with a second set of seeds.
+
+**Validation (once; the cohort with the pooled pass, then Oral real):** reference 309 NC, MQ 534,
+Q 411.3, 190 NC in the five samples outside the probe (`20261222T001404Z-de4d4c`); Oral 71 NC,
+purity 0.8476 (`20261222T020917Z-1e4229`).
+- **Keep, recovery:** cohort NC ≥ 315 (+6, twice the spread seen between ports and grids),
+  Q ≥ 407.2 (0.99 x 411.3), outside the probe ≥ 190; or NC ≥ 306 with Q ≥ 415.4 (+1%) and MQ
+  ≥ 534 (a quality gain without NC loss).
+- **Keep, speed:** NC ≥ 306, Q ≥ 407.2, and the encoder's wall time on the cohort at most half
+  of today's 98 minutes.
+- **Time cap for any keep:** encoder plus binner wall time on the cohort no more than today's
+  (98 + 41 = 139 minutes, 16 vCPUs).
+- **Purity guard (D051), for any keep:** Oral real bp-weighted purity no more than 0.01 below
+  0.8476, and NC no more than 10% below 71 (a larger fall means *change*).
+- **Drop** if none holds; the default stays. A keep is promoted to `configs/default.yaml`, and
+  `configs/taxonomy.yaml` is rebased on it.
+
+**Budget:** job 1 (stage 1 and the trainings, about 4 hours) and job 2 (stage 2's ensembles)
+about $1.5; validation (second seeds on the probe, the cohort, Oral) about $2. Within the $8.
 
 ## Measured so far (Mac, 4 threads, synthetic inputs; a rough timing, not a result)
 
@@ -60,9 +168,6 @@ checked against their source code.
 | In-batch: 1,024 contigs x 2 views | 2,048 | 133 |
 | In-batch: 1,024 contigs x 3 views | 3,072 | 245 |
 
-An in-batch step costs about as much as today's, but compares every contig in the batch with every
-other one. The Mac was under other load, so time it again on the VM.
+## Results
 
-## Still to do
-
-The design, the keep/change/drop rule (before any run), the code and all runs.
+None yet.
