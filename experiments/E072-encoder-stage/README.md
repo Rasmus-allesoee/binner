@@ -1,9 +1,10 @@
 # E072 — The learned encoder as a fast product stage
 
-Status: running (2026-12-21) · Branch: `exp/E072-encoder-stage`
+Status: done (2026-12-22), **keep** (promoted, D054); speed target not reached (*change*) · Branch:
+`exp/E072-encoder-stage` (merged)
 Datasets: `prjna820119-megahit-s3` (probe), `prjna820119-megahit` (decides NC),
-`cami2-oral-megahit` and `cami2-marine-megahit` (purity guard, D051); the gold-standard suite
-at promotion (milestone, reported)
+`cami2-oral-megahit` (purity guard, D051); marine real not rerun (E071's holdout); the
+gold-standard suite deferred to the milestone after E073
 
 ## Question
 
@@ -201,3 +202,53 @@ Rule as above: the promoted config's bp-weighted purity no more than 0.01 below 
 at 0.8410 there (`20261220T183417Z-036002`). If the guard holds, the config is promoted; if
 only the full grid holds it, the encoder is promoted without R; if neither, the encoder stays
 out of the default and E073 starts from the purity loss.
+
+**Oral results** (job `20261222t012729z-e072-oral`, commit `00a40b1`, 3.4 hours). The product's
+depth equals the card's on all 1,247,322 contigs (largest difference 0.0). Real counts from
+E066's `gains66.py` (`gains66-cami2-oral-megahit.json` here):
+
+| Run | Config | NC | Real NC | MQ | Q | Purity | Won / lost NC vs default | Time (min) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `20261217T175137Z-4ff6a9` | the default (D046, v0's features) | 73 | 67 | 107 | 89.31 | 0.8478 | | 24.3 |
+| `20261222T020917Z-1e4229` | `e072-promote` | 71 | 66 | 108 | 89.37 | 0.8476 | +2 / −4 | 121.1 encoder + 20.6 |
+| `20261222T043136Z-d81931` | the same embedding, full grid | 70 | 65 | 110 | 89.37 | 0.8473 | +1 / −4 | 21.2 |
+
+- **The guard holds:** purity −0.0002 (limit −0.01), NC 71 (limit 66). By the rule the config is
+  promoted with R's grid. As in E071, the encoder neither gains nor loses on CAMI II's real
+  assemblies (−2 NC, −1 real, MQ and Q level): its gain is on real people (E071).
+- **R's grid is not the cause of the −2:** the full grid on the same embedding gives 70.
+- **Time:** the ten trainings ran at once with one thread each (16 vCPUs: 16 // 10 = 1, so six
+  sat idle), 95–121 minutes; v0's own stages took 20.6 minutes against the old default's 24.3.
+  The whole run takes about six times the old default's time on Oral.
+
+## Verdict and next
+
+**Keep: the encoder is the default (D054)**, as `configs/default.yaml` = `e072-promote`: E071's
+recipe through the product (`binner depth sample --halves`, `features: encoder`), the pooled
+pass and arm R's Leiden grid. `configs/taxonomy.yaml` is rebased on it (a test keeps the two
+equal apart from the split); the taxonomy mode on the encoder is not yet measured.
+
+| Tier | Old default | New default | Rule |
+| --- | ---: | ---: | --- |
+| Real gut cohort (CheckM2) | 221 NC, Q 378.9 (E070) | **309 NC**, MQ 534, Q 411.3 | ≥ 309, Q ≥ 398.8: holds |
+| Oral real (truth) | 73 NC, purity 0.8478 | 71 NC, purity 0.8476 | purity −0.01, NC ≥ 66: holds |
+| Marine real (holdout, E071) | 90 NC | 88 NC, purity +0.002 | held in E071 |
+
+- **Speed: not reached (*change*).** Every cheaper recipe lost NC: the encoder's quality follows
+  the pairs it sees (A0's 60 M per sample), not the number of distinct negatives or steps
+  alone. Training is 98 minutes on the cohort (8 samples, 16 vCPUs) and 121 on Oral (10). Two
+  fixes are left: give every vCPU work (Oral left six idle), and see more pairs per step for the
+  same compute with in-batch negatives (each batch's other contigs as negatives, as COMEBin
+  does), which E073 tests as a recovery upgrade first.
+- **What changed for users:** the default needs each sample's halves (`binner depth sample
+  --halves` from the same SAM, `binner depth merge --halves`, `binner run --split-depth`); the
+  README shows it. Without them `binner run` stops with a message. The gold-standard cards have
+  no halves yet: the milestone run after E073 maps their reads first.
+- **Training is resumable:** finished trainings and per-epoch checkpoints are cached by their
+  inputs, and the VM job syncs the cache to the bucket, so a Spot reclaim costs one epoch.
+- **Next (E073):** recovery-focused encoder upgrades on the three-sample probe, with its
+  trainings cached: in-batch negatives, COMEBin-style views (`aug`), and whether more pairs
+  still pay (A0's saturation). Then the gold-standard milestone, once, for E072 and E073.
+
+**Cost:** about $4.4 of the $8 (probe round 1 $1.65, round 2 $0.4, reclaims about $0.25,
+validation about $1.25, Oral about $0.85).

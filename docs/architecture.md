@@ -25,10 +25,10 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   - markers (`binner.markers`): pyrodigal genes and a pyhmmer search against
     a declared marker panel;
   - features: z-scored log TNF and log depth, the depth block weighted;
-    or (`features: encoder`, E072) a contrastive encoder trained on the run's own
-    contigs (`binner.encoder`, PyTorch on CPU; SemiBin2's recipe, D053), one model per
-    sample, from each contig's two halves' depth; or (`features: file`) vectors
-    from a file;
+    or (`features: encoder`, E072; the default since D054) a contrastive encoder
+    trained on the run's own contigs (`binner.encoder`, PyTorch on CPU; SemiBin2's
+    recipe, D053), one model per sample, from each contig's two halves' depth; or
+    (`features: file`) vectors from a file;
   - graph and clusterings (`binner.graph`): an exact kNN graph and a grid of
     Leiden runs;
   - candidate pool: every cluster with a marker gene from every run, plus
