@@ -1,0 +1,23 @@
+{
+ "before": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ },
+ "foreign_removed": {
+  "nc": 79,
+  "mq": 120,
+  "quality_sum": 98.627,
+  "bp_weighted_purity": 0.9022521176407902,
+  "assigned_fraction": 0.5833403114800779
+ },
+ "foreign_and_unknown_removed": {
+  "nc": 93,
+  "mq": 147,
+  "quality_sum": 125.695,
+  "bp_weighted_purity": 0.9751049250640256,
+  "assigned_fraction": 0.5395186733438517
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "pieces": 755,
+ "scored": 753,
+ "seconds": 6.3,
+ "median_abs_diff_completeness": 0.6330859374999989,
+ "median_abs_diff_contamination": 0.08032407950552845,
+ "p90_abs_diff_completeness": 8.180317384856862,
+ "p90_abs_diff_contamination": 1.739248114795691,
+ "mean_diff_completeness": -2.4285213316714374,
+ "mean_diff_contamination": -0.5066316764394931,
+ "nc_ours": 319,
+ "nc_checkm2": 325,
+ "nc_agree": 0.9814077025232404,
+ "same_completeness_model": 0.9402390438247012
+}

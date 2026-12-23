@@ -1,0 +1,11 @@
+{
+ "selection74.npy": {
+  "pieces_changed": 175,
+  "removed_bp": 69228355,
+  "removed_share_own_genus": 0.746564381025665,
+  "removed_share_other_genus": 0.18448173439914903,
+  "removed_share_no_genus": 0.06895388457518599,
+  "other_genus_bp_share_in_changed_pieces_before_mean": 0.04323357931761971,
+  "other_genus_bp_share_in_changed_pieces_after_mean": 0.019243575053283155
+ }
+}

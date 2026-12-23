@@ -1,0 +1,105 @@
+{
+ "site": "oral",
+ "start": "base",
+ "seed": 0,
+ "pieces": 357,
+ "hosts": 66,
+ "bags_rows": 25405,
+ "positives": 3850,
+ "single_copy_kos": 869,
+ "auc_synthetic": {
+  "learn_r1": 0.9968547922468356,
+  "learn_r2": 0.9968547922468356,
+  "heur": 0.7940230926856767
+ },
+ "thr_p90": 0.034198474313412296,
+ "removed_host_rows_r2": 0,
+ "importance": {
+  "emb_dist": 3430.7,
+  "emb_rel": 9467.0,
+  "emb_rank": 1036.5,
+  "knn_share": 1522.2,
+  "stability": 6011.5,
+  "depth_corr": 80981.3,
+  "depth_z": 3514.0,
+  "depth_abs_z": 24614.0,
+  "gc_z": 1935.4,
+  "ko_dup": 862.1,
+  "ko_dup_frac": 426.0,
+  "ko_sc": 98.5,
+  "log_len": 836.5,
+  "bp_share": 270.3,
+  "log_piece_bp": 1970.5
+ },
+ "synthetic_label_noise_bp_share_median": 0.0,
+ "synthetic_label_noise_bp_share_mean": 0.00020021952794408555,
+ "truth_mixed_pieces_contigs": 14954,
+ "truth_foreign_contigs": 3305,
+ "auc_truth": {
+  "learn": 0.7698471127686026,
+  "heur": 0.6510533976087499
+ },
+ "before": {
+  "nc": 117,
+  "mq": 258,
+  "q": 180.6606449188749
+ },
+ "truth_before": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ },
+ "policies": {
+  "learn-check": {
+   "changed": 200,
+   "removed_bp": 54976323,
+   "after": {
+    "nc": 125,
+    "mq": 274,
+    "q": 207.44873154158267
+   },
+   "truth_after": {
+    "nc": 63,
+    "mq": 114,
+    "quality_sum": 90.376,
+    "bp_weighted_purity": 0.866081528632416,
+    "assigned_fraction": 0.5839491330659597
+   }
+  },
+  "learn-thr": {
+   "changed": 190,
+   "removed_bp": 8822292,
+   "after": {
+    "nc": 122,
+    "mq": 264,
+    "q": 185.96869381646474
+   },
+   "truth_after": {
+    "nc": 75,
+    "mq": 111,
+    "quality_sum": 90.376,
+    "bp_weighted_purity": 0.8505461882291429,
+    "assigned_fraction": 0.6169258241133669
+   }
+  },
+  "heur-check": {
+   "changed": 210,
+   "removed_bp": 61486145,
+   "after": {
+    "nc": 123,
+    "mq": 273,
+    "q": 205.91264337901595
+   },
+   "truth_after": {
+    "nc": 60,
+    "mq": 114,
+    "quality_sum": 89.548,
+    "bp_weighted_purity": 0.8622830262471662,
+    "assigned_fraction": 0.5792979166019501
+   }
+  }
+ },
+ "seconds": 279
+}

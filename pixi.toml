@@ -82,6 +82,8 @@ rapidgzip = "0.16.*"
 [feature.ml.dependencies]
 pytorch = { version = "2.13.*", build = "cpu_mkl*" }  # the build SemiBin2's environment uses
 tokenizers = ">=0.21,<1"
+lightgbm = ">=4"  # E074: CheckM2 1.1.0's models scored from per-contig counts (cm2.py)
+h5py = ">=3"  # E074: CheckM2's Keras weights, read into PyTorch
 
 # Real assemblies of the simulated reads (E066): MEGAHIT per sample and pooled, minimap2 to
 # label contigs against the gold-standard contigs. Its own environment, so the default one

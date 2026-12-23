@@ -1,0 +1,31 @@
+{
+ "site": "oral",
+ "pieces": 357,
+ "contaminated_considered": 152,
+ "candidates_scored": 4851,
+ "replaced": 114,
+ "before": {
+  "nc": 117,
+  "mq": 258,
+  "q": 180.6606449188749
+ },
+ "after": {
+  "nc": 123,
+  "mq": 273,
+  "q": 194.45463045774196
+ },
+ "truth_before": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ },
+ "truth_after": {
+  "nc": 71,
+  "mq": 112,
+  "quality_sum": 89.655,
+  "bp_weighted_purity": 0.8580846064208592,
+  "assigned_fraction": 0.5960860326495787
+ }
+}

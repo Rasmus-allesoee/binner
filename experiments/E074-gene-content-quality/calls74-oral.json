@@ -1,0 +1,56 @@
+{
+ "NC": {
+  "pieces": 117,
+  "truth_nc": 77,
+  "median_truth_completeness": 0.9755038849327564,
+  "median_truth_purity": 0.9761667944178803,
+  "median_unknown_share": 0.018157707964237893,
+  "median_foreign_share": 0.0025663434355716326,
+  "sibling_share_of_foreign_bp": 0.0007949577309104452
+ },
+ ">90/5-10": {
+  "pieces": 37,
+  "truth_nc": 8,
+  "median_truth_completeness": 0.9272658207665,
+  "median_truth_purity": 0.8485323689617195,
+  "median_unknown_share": 0.06012792040754041,
+  "median_foreign_share": 0.04900195179357897,
+  "sibling_share_of_foreign_bp": 0.004846680224286036
+ },
+ ">90/>=10": {
+  "pieces": 14,
+  "truth_nc": 0,
+  "median_truth_completeness": 0.7819404859917108,
+  "median_truth_purity": 0.33367459055877424,
+  "median_unknown_share": 0.2532047191992442,
+  "median_foreign_share": 0.235720384460527,
+  "sibling_share_of_foreign_bp": 0.0
+ },
+ "70-90/<5": {
+  "pieces": 38,
+  "truth_nc": 21,
+  "median_truth_completeness": 0.92921991735615,
+  "median_truth_purity": 0.9621501139062142,
+  "median_unknown_share": 0.01303084346443658,
+  "median_foreign_share": 0.0143647823692433,
+  "sibling_share_of_foreign_bp": 0.0
+ },
+ "70-90/>=5": {
+  "pieces": 42,
+  "truth_nc": 8,
+  "median_truth_completeness": 0.8797569940749679,
+  "median_truth_purity": 0.8353925401857719,
+  "median_unknown_share": 0.03682553810214757,
+  "median_foreign_share": 0.06319893188461262,
+  "sibling_share_of_foreign_bp": 0.005755704988064592
+ },
+ "other": {
+  "pieces": 109,
+  "truth_nc": 44,
+  "median_truth_completeness": 0.8923120963860519,
+  "median_truth_purity": 0.9811167869856302,
+  "median_unknown_share": 0.01758009304165215,
+  "median_foreign_share": 0.00211955569013052,
+  "sibling_share_of_foreign_bp": 0.0013344068609734546
+ }
+}

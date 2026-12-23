@@ -1,0 +1,27 @@
+{
+ "site": "cohort",
+ "pieces": 658,
+ "contaminated_considered": 205,
+ "candidates_scored": 10245,
+ "replaced": 175,
+ "before": {
+  "nc": 319,
+  "mq": 533,
+  "q": 417.3402413502855
+ },
+ "after": {
+  "nc": 330,
+  "mq": 552,
+  "q": 444.2433034787976
+ },
+ "held_out_before": {
+  "nc": 191,
+  "mq": 325,
+  "q": 254.37565567292793
+ },
+ "held_out_after": {
+  "nc": 194,
+  "mq": 335,
+  "q": 270.43157738837334
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "selection74.npy": {
+  "pieces_changed": 114,
+  "removed_bp": 37989572,
+  "removed_share_own_genus": 0.8589721147687581,
+  "removed_share_other_genus": 0.0968704780353935,
+  "removed_share_no_genus": 0.044157407195848375,
+  "other_genus_bp_share_in_changed_pieces_before_mean": 0.01873383506441529,
+  "other_genus_bp_share_in_changed_pieces_after_mean": 0.006892554434064287,
+  "removed_share_truth_own": 0.5582230565798425,
+  "removed_share_truth_foreign": 0.2546769939919302,
+  "removed_share_truth_unknown": 0.1870999494282273
+ },
+ "clean74-base-learn-thr.npy": {
+  "pieces_changed": 190,
+  "removed_bp": 8822292,
+  "removed_share_own_genus": 0.5763081747917661,
+  "removed_share_other_genus": 0.34079704004356237,
+  "removed_share_no_genus": 0.0828947851646715,
+  "other_genus_bp_share_in_changed_pieces_before_mean": 0.017507926840503066,
+  "other_genus_bp_share_in_changed_pieces_after_mean": 0.011246387478472179,
+  "removed_share_truth_own": 0.27294449106876084,
+  "removed_share_truth_foreign": 0.5689316336389681,
+  "removed_share_truth_unknown": 0.15812387529227098
+ },
+ "clean74-base-learn-check.npy": {
+  "pieces_changed": 200,
+  "removed_bp": 54976323,
+  "removed_share_own_genus": 0.8574362457816613,
+  "removed_share_other_genus": 0.10373844027364289,
+  "removed_share_no_genus": 0.038825313944695794,
+  "other_genus_bp_share_in_changed_pieces_before_mean": 0.017716437050506236,
+  "other_genus_bp_share_in_changed_pieces_after_mean": 0.006320062192371897,
+  "removed_share_truth_own": 0.5287383261335975,
+  "removed_share_truth_foreign": 0.2831235002748365,
+  "removed_share_truth_unknown": 0.18813817359156595
+ }
+}
