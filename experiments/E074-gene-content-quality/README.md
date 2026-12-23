@@ -1,6 +1,6 @@
 # E074 — A contig-level cleaner: remove the contamination our markers miss
 
-Status: planned (2026-12-23) · Verdict: — · Branch: exp/E074-gene-content-quality (when it
+Status: running (2026-12-23) · Verdict: — · Branch: exp/E074-gene-content-quality (when it
 touches `src/`) · Datasets: prjna820119-megahit (decides), prjna820119-megahit-s3 (probe),
 cami2-oral-megahit (truth guard), cami2-marine-megahit (holdout, once)
 
@@ -8,9 +8,75 @@ cami2-oral-megahit (truth guard), cami2-marine-megahit (holdout, once)
 
 The owner chose recovery upgrades before the M3 milestone, and a cleaner as E074's core (D056):
 something that decides which contigs inside a complete bin belong to another genome, with
-selection by a better quality estimate as the quick first half. This note's first sections are
-the diagnosis and the design direction; the question, the rule and the arms' details are written
-by the session that runs it, before any run.
+selection by a better quality estimate as the quick first half. The owner approved CheckM2's
+code (GPL-3.0) in `src/binner` (2026-12-23) and up to $6 of Spot VM time.
+
+## Question
+
+Can a contig-level cleaner, with CheckM2-scored selection as its quick first half, turn the
+default's contaminated near-complete bins into NC genomes on real data, with the gain confirmed
+by truth on Oral real and shown on cohort samples that chose nothing, at a run time users
+accept?
+
+## Plan and rule (written 2026-12-23, before any run)
+
+Datasets: the cohort `prjna820119-megahit` (CheckM2 decides); its probe samples D10, D20, D24
+choose settings and the other five (D25, D3, D30, D7, D9) are held out; Oral real
+`cami2-oral-megahit` (truth: design and guard). Marine real waits for the milestone (D056).
+The default's saved runs are the starting point: cohort `20261222T225534Z-be5ab7` (325 NC,
+held out 192), Oral real `20261223T025721Z-3f1f0c` (75 NC, purity 0.8447).
+
+**Stage 0, shared ground** (one Spot job, about 1.5 hours, about $0.4). Genes on every contig
+of at least 1 kb (pyrodigal, metagenomic mode) and DIAMOND with CheckM2's database and settings,
+for the cohort and Oral real: per-contig KO counts and protein metadata. On the Mac,
+`checkm2-counts`: CheckM2 1.1.0's own features (20 amino-acid counts, protein length and count,
+19,999 KO counts, pathway, module and category completeness) summed from those per-contig
+counts, scored by its own models (gradient-boosting completeness and contamination, the
+convolutional completeness network ported to PyTorch, its model choice by cosine similarity).
+*Fidelity check:* on the default's 755 cohort bins against CheckM2's own report, NC status agrees
+for at least 95% of bins and the median absolute difference is at most 2 points of completeness
+and 1 of contamination. If it fails, fix it, or score fewer sets with CheckM2 itself.
+
+**Stage 1, offline reach** (Mac, free; truth only to score):
+- (a) *Selection:* each final bin may be replaced by the pool candidate inside it (at least 95%
+  of the candidate's bp in the bin) with the best completeness − 5 × contamination by
+  `checkm2-counts`.
+- (b) *Ceiling:* truth-perfect cleaning of Oral real's bins (contigs of genomes other than the
+  bin's main one removed).
+- (c) *Scorers* of foreign contigs, by their AUC against truth in Oral real's bins that hold
+  more than 90% of a genome without being NC, and on held-out synthetic bins:
+  - S-heur: embedding distance to the bin's centre, depth deviation, duplicated KOs;
+  - S-learn: gradient boosting trained on synthetic contamination (contigs of the nearest
+    other bins injected into bins `checkm2-counts` rates NC with under 2% contamination; 3–30%
+    of the host's bp; two retraining rounds without the real contigs it flags);
+  - S-set: a small set network (attention over the bin's contigs), only if S-learn's AUC on
+    Oral real is below 0.95;
+  - Deepurify v2.4.3, only if a timing on five bins says all contaminated bins fit in one VM
+    hour.
+- (d) *Policies* on selection's output: P-check removes the top-m contigs by score, m chosen by
+  `checkm2-counts` (completeness − 5 × contamination, at least 1 point better, at most 30% of
+  the bin's bp); P-thr removes contigs scored above a threshold set on synthetic bins for 90%
+  precision, without asking CheckM2.
+- Reported: NC, MQ, Q and the grid by `checkm2-counts` on the cohort (all and held out), NC, real
+  NC (gains.py) and purity by truth on Oral real, and both scorers on Oral real.
+
+**Gate G1, before any code enters `src/binner`:** the best selection-plus-cleaner reaches at
+least +15 NC on the cohort by `checkm2-counts`, and on Oral real its NC gain by truth is at least
+half its NC gain by `checkm2-counts`, with purity not lower. Otherwise stop, report, and
+recommend the next candidate.
+
+**Stage 2, build and validate** (only after G1; about $2):
+- The winner in `src/binner` behind config keys that default to the old behaviour. Settings are
+  fixed on the probe samples and Oral real before the validation.
+- One cohort run and one Oral real run with encoder seeds no earlier run used, scored by
+  CheckM2 itself (cohort) and truth (Oral real).
+- **Keep and promote** if all hold: cohort NC ≥ 331 (+6); held-out NC ≥ 196 (+4 over 192); Q ≥
+  413.1; MQ ≥ 527 (−1%); Oral real NC by truth ≥ 75 (a cleaner that gains by CheckM2 but not by
+  truth is selecting by the evaluator) and purity ≥ 0.8347 (D051); cohort run time ≤ 160
+  minutes (123 + 30%), with a 10% margin (176) for this recovery keep.
+- **Drop** otherwise: the keys leave `src`, the branch is pushed and named here.
+
+Budget: stage 0 about $0.4, a Deepurify timing at most $0.5, stage 2 about $2; at most $6.
 
 ## Diagnosis (Mac, free; `near74.py` on the default's cohort run `20261222T225534Z-be5ab7`)
 
