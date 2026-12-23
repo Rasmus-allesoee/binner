@@ -99,3 +99,11 @@ def test_product_never_imports_the_harness():
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names = [node.module]
             assert not any(n.split(".")[0] == "binbench" for n in names), f"{path} imports binbench"
+
+
+def test_read_runs_reads_closed_parts_then_the_active_log(tmp_path):
+    (tmp_path / "runs-2026-11.jsonl").write_text('{"run_id": "a"}\n')
+    (tmp_path / "runs-2026-12a.jsonl").write_text('{"run_id": "b"}\n')
+    log_run({"run_id": "c"}, tmp_path)
+    assert [r["run_id"] for r in read_runs(tmp_path)] == ["a", "b", "c"]
+    assert (tmp_path / "runs.jsonl").read_text().count("\n") == 1  # appends go to the active log

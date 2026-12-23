@@ -489,14 +489,18 @@ first:**
     default is v0 on the encoder with the pooled pass and a shorter Leiden grid: 309 NC on the
     real cohort, Oral real's purity held. Every cheaper training recipe lost NC; training still
     takes 98 minutes on the cohort.
-17. **A stronger, faster encoder (E073, next).** On the three-sample probe with cached
-    trainings: in-batch negatives (each batch's other contigs as negatives, NT-Xent as in
-    COMEBin), which see far more pairs per step; views matched to real within-genome variation
-    (`aug`, COMEBin's fragments and depth noise); whether more pairs still pay; every vCPU
-    used. The winner is validated once on the cohort and Oral, then the gold-standard suite
-    runs as the milestone for E072 and E073. Later: contamination our markers miss,
-    completing cleaned bins, label refinement for the taxonomy mode; GenomeFace's pretrained
-    composition model if the encoder stalls (its weights need the owner's OK).
+17. **A stronger, faster encoder (E073, D055: keep).** Two encoders per sample trained with
+    in-batch negatives (NT-Xent, as COMEBin), each with its own graph and Leiden grid, all
+    clusters in one candidate pool: the real cohort gets 325 NC in 123 minutes (309 in 139),
+    Oral real 75 in 55 minutes (71 in 142) with purity held. On held-out samples the recovery
+    gain is small (+2 NC); the speed gain is solid. One in-batch member matches A0's encoder
+    at a sixth to a twelfth of its training.
+18. **The M3 milestone (next).** The gold-standard suite on the encoder (each card's halves'
+    depth mapped first; 742 is D046's reference, reported, D051), the taxonomy mode on the
+    encoder (the cohort and Oral real), and the sealed test sets from a clean commit, against
+    E052's references. Later: contamination our markers miss, completing cleaned bins, label
+    refinement for the taxonomy mode; GenomeFace's pretrained composition if the encoder
+    stalls (its weights need the owner's OK).
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

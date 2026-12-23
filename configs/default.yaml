@@ -1,7 +1,8 @@
-# Current best (D054, 2026-12-22): E072's configuration, identical to configs/e072-promote.yaml:
-# v0 (D043) on features from binner.encoder, a contrastive encoder trained on each sample's
-# own contigs (E071's recipe, after SemiBin2 2.6.1, from 1 kb), with the pooled pass (D046,
-# E066's tolerance) and a Leiden grid without resolutions 70, 90 and 110 (E072 arm R).
+# Current best (D055, 2026-12-23): E073's configuration, identical to configs/e073-val-pool.yaml:
+# v0 (D043) on features from binner.encoder, two contrastive encoders per sample trained with
+# in-batch negatives (NT-Xent, after COMEBin; E073) on each sample's own contigs from 1 kb, one
+# kNN graph and Leiden grid per encoder with all clusters in one candidate pool, the pooled
+# pass (D046, E066's tolerance) and a Leiden grid without resolutions 70, 90 and 110 (E072 R).
 # The encoder needs each contig's two halves' depth per sample: `binner depth sample --halves`
 # makes them from the same SAM file, `binner depth merge --halves` joins the samples, and
 # `binner run --split-depth` reads the table. The pooled pass needs a multi-split input (a
@@ -47,3 +48,10 @@ pooled: joint                    # E065: the pooled pass over cross-sample piece
 pooled_min_overlap: 31           # bp of exact overlap that can link two contigs
 pooled_single_min_bp: 2500       # pieces of one contig enter the pooled graph from this length
 pooled_tolerance: 8              # E066: link overlaps up to 8 x the run's calibrated cross-sample divergence
+ensemble: pool                   # E073: a kNN graph and Leiden grid per member, one candidate pool
+encoder_loss: ntxent             # E073: in-batch negatives (NT-Xent), as COMEBin
+encoder_batch_size: 1024         # contigs per step (COMEBin's)
+encoder_temperature: 0.1
+encoder_augment: true            # E071's depth augmentation on one view of each pair
+encoder_epochs: 400
+encoder_members: 2               # two models per sample (seeds seed and seed + 1)

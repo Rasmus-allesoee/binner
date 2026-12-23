@@ -1,9 +1,10 @@
 """The run log and the sealed-test-set guard.
 
 Every scored run on a registered dataset appends one compact JSON line to
-`results/runs.jsonl` (committed to Git), with the Git commit, whether the tree
-had uncommitted changes, the dataset and its role, the config and the headline
-metrics. Full reports go to `runs/<run id>/` (not committed).
+`results/runs.jsonl` (committed to Git; earlier lines are in closed parts,
+`runs-<period>.jsonl`), with the Git commit, whether the tree had uncommitted
+changes, the dataset and its role, the config and the headline metrics. Full
+reports go to `runs/<run id>/` (not committed).
 
 Test datasets are sealed: scoring one requires a milestone reason and a clean
 Git tree, and the access is also appended to `results/test-ledger.jsonl`. This
@@ -95,8 +96,20 @@ def log_run(record: dict, results: Path | None = None) -> None:
         append_jsonl(results / "test-ledger.jsonl", ledger)
 
 
+def run_log_parts(results: Path | None = None) -> list[Path]:
+    """The run log's files in order: closed parts (`runs-<period>.jsonl`), then `runs.jsonl`.
+
+    New runs are appended to `runs.jsonl` only. When it nears AGENTS.md's 1 MB limit for
+    files in Git, its lines move unchanged to a closed part named for their period.
+    """
+    results = results or results_dir()
+    parts = sorted(results.glob("runs-*.jsonl"))
+    return [*parts, results / "runs.jsonl"]
+
+
 def read_runs(results: Path | None = None) -> list[dict]:
-    path = (results or results_dir()) / "runs.jsonl"
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    rows = []
+    for path in run_log_parts(results):
+        if path.exists():
+            rows += [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return rows

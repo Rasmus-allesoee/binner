@@ -26,8 +26,12 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
     a declared marker panel;
   - features: z-scored log TNF and log depth, the depth block weighted;
     or (`features: encoder`, E072; the default since D054) a contrastive encoder
-    trained on the run's own contigs (`binner.encoder`, PyTorch on CPU; SemiBin2's
-    recipe, D053), one model per sample, from each contig's two halves' depth; or
+    trained on the run's own contigs (`binner.encoder`, PyTorch on CPU), one model
+    per sample, from each contig's two halves' depth: SemiBin2's recipe
+    (`encoder_loss: hinge`, D053) or in-batch negatives (`ntxent`, E073, the default
+    since D055); `encoder_members` models per sample (seeds `seed` onwards), as one
+    embedding (`ensemble: concat`) or each with its own graph and Leiden grid and all
+    clusters in one candidate pool (`ensemble: pool`, the default since D055); or
     (`features: file`) vectors from a file;
   - graph and clusterings (`binner.graph`): an exact kNN graph and a grid of
     Leiden runs;
@@ -218,7 +222,9 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   multi-split. Defined in [benchmarks.md](benchmarks.md).
 - **Run log (`binbench.runlog`).** Every logged score appends one line to
   `results/runs.jsonl`: run id, time, label, dataset, role, Git commit and
-  dirty flag, config digest and the metric summary. Full reports go to
+  dirty flag, config digest and the metric summary. Earlier lines sit unchanged in
+  closed parts (`results/runs-<period>.jsonl`, E073), each under 1 MB; the harness
+  reads the parts in name order, then `runs.jsonl`. Full reports go to
   `runs/<id>/metrics.json`. Test datasets need a milestone reason and a clean
   tree, and also go to `results/test-ledger.jsonl`.
 

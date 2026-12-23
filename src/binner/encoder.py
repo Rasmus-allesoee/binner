@@ -29,7 +29,21 @@ Model and training, per sample (or once for all samples with `joint`):
   depend on the other samples or on the order the trainings run in.
 - Every contig of the sample is embedded by its model in evaluation mode.
 
-Output: a float32 matrix, 100 columns, one row per contig in input order.
+In-batch training (`loss="ntxent"`, E073), after COMEBin's contrastive loss within the same
+inputs and MLP: every training contig gives three views, the whole contig and its two halves
+(each half with its own 4-mers and depth); each epoch every training contig contributes one
+random pair of its views, and batches of `batch_size` contigs (the last partial batch dropped)
+are scored by NT-Xent: the cosine similarity of the L2-normalised outputs over `temperature`,
+each view's positive being its pair's other view and its negatives every other view in the
+batch. AdamW (`learning_rate`, weight decay 1e-4), constant for 10 epochs, then cosine decay to
+zero. With `augment`, the second view of each pair gets E071's depth augmentation: each other
+sample's depth is lowered with probability 0.5 by a factor exp(-|N(0, 0.5)|), and the training
+sample's own depth is jittered by exp(N(0, 0.1)). The embedding is L2-normalised.
+
+Ensembles (`members` > 1, E073): each sample gets `members` models, member m trained with seed
+`seed + m` (member 0 is the single model's training); their embeddings sit side by side.
+
+Output: a float32 matrix, 100 x `members` columns, one row per contig in input order.
 
 Trainings run in parallel processes (spawned) when there are threads for more than one;
 each process gets an equal share of the threads. Results can differ in the last bits with
@@ -60,6 +74,11 @@ from binner.features.composition import kmer_frequencies
 PSEUDO = 1e-5
 EMBEDDING_DIM = 100
 HIDDEN = 512
+LOSSES = ("hinge", "ntxent")
+NTXENT_WARMUP = 10  # epochs at the full learning rate before the cosine decay
+# Settings added after trainings were cached: at these values they stay out of the cache
+# key, so the earlier keys stay valid.
+ADDED_DEFAULTS = {"members": 1, "loss": "hinge", "temperature": 0.1, "augment": False}
 
 
 @dataclass(frozen=True)
@@ -75,12 +94,20 @@ class EncoderParams:
     must_link_min_length: int = 4000
     joint: bool = False  # one model for all samples' contigs
     seed: int = 0
+    members: int = 1  # E073: models per training set (seeds seed, seed + 1, ...)
+    loss: str = "hinge"  # E073: hinge (SemiBin2's pairs) | ntxent (in-batch, as COMEBin)
+    temperature: float = 0.1  # ntxent
+    augment: bool = False  # ntxent: E071's depth augmentation on one view of each pair
 
     def __post_init__(self) -> None:
         if self.epochs < 1 or self.max_negatives < 0 or self.batch_size < 2:
             raise ValueError("encoder: epochs >= 1, max_negatives >= 0 and batch_size >= 2")
         if not 0 < self.lr_decay <= 1 or self.learning_rate <= 0:
             raise ValueError("encoder: learning_rate > 0 and lr_decay in (0, 1]")
+        if self.members < 1 or self.loss not in LOSSES or self.temperature <= 0:
+            raise ValueError(f"encoder: members >= 1, loss in {LOSSES}, temperature > 0")
+        if self.augment and (self.loss != "ntxent" or self.joint):
+            raise ValueError("encoder: augment needs the ntxent loss and a model per sample")
 
 
 def must_link_threshold(lengths: np.ndarray, minimum: int = 4000) -> int:
@@ -127,7 +154,10 @@ def _inputs(seqs, h1, h2, params: EncoderParams):
     h1, h2 = h1 / scale, h2 / scale
     whole = np.hstack([kmer_frequencies(seqs, 4, PSEUDO), (h1 + h2) / 2]).astype(np.float32)
     threshold = must_link_threshold(lengths[trains], params.must_link_min_length)
-    long_ = np.flatnonzero(trains & (lengths >= threshold))
+    if params.loss == "ntxent":  # every training contig's halves are two of its views
+        long_ = np.flatnonzero(trains)
+    else:
+        long_ = np.flatnonzero(trains & (lengths >= threshold))
     half_seqs, half_depth = [], []
     for i in long_:
         cut = len(seqs[i]) // 2
@@ -234,23 +264,128 @@ def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int,
     return emb, info
 
 
+def _train_ntxent(whole, trains, halves, params: EncoderParams, threads: int,
+                  checkpoint: Path | None = None, own: int | None = None):  # fmt: skip
+    """In-batch contrastive training (NT-Xent, the module docstring); embed every row.
+
+    `halves` holds both halves of every training contig, in training order. `own` is the
+    training sample's depth column (for `augment`). Checkpoints and resumes as
+    `_train_and_embed`, every `max(1, epochs // 20)` epochs and after the last.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    previous = torch.get_num_threads()
+    torch.set_num_threads(max(1, threads))
+    try:
+        t0 = time.perf_counter()
+        torch.manual_seed(params.seed)
+        rng = np.random.default_rng(params.seed)
+        train = whole[trains]
+        n = len(train)
+        if len(halves) != 2 * n:
+            raise ValueError("encoder: ntxent needs both halves of every training contig")
+        views = np.stack([train, halves[0::2], halves[1::2]])  # whole, first half, second half
+        n_depth = whole.shape[1] - 136
+        batch = min(params.batch_size, n)
+        model = _model(whole.shape[1])
+        opt = torch.optim.AdamW(model.parameters(), lr=params.learning_rate, weight_decay=1e-4)
+        warm, epochs = NTXENT_WARMUP, params.epochs
+
+        def factor(e):
+            if e < warm:
+                return 1.0
+            return 0.5 * (1 + np.cos(np.pi * (e - warm) / max(1, epochs - warm)))
+
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, factor)
+        every = max(1, epochs // 20)
+        steps, first_epoch, earlier = 0, 0, 0.0
+        if checkpoint is not None and checkpoint.exists():
+            state = torch.load(checkpoint, weights_only=False)
+            model.load_state_dict(state["model"])
+            opt.load_state_dict(state["opt"])
+            sched.load_state_dict(state["sched"])
+            rng.bit_generator.state = state["rng"]
+            torch.set_rng_state(state["torch_rng"])
+            first_epoch, steps, earlier = state["epoch"] + 1, state["steps"], state["seconds"]
+        target = torch.cat([torch.arange(batch, 2 * batch), torch.arange(batch)])
+        self_mask = torch.eye(2 * batch, dtype=torch.bool)
+        for epoch in range(first_epoch, epochs):
+            order = rng.permutation(n)
+            pair = rng.integers(0, 3, n)  # (whole, first), (whole, second), (first, second)
+            va = np.where(pair == 2, 1, 0)
+            vb = np.where(pair == 0, 1, 2)
+            model.train()
+            for s in range(0, n - batch + 1, batch):
+                idx = order[s : s + batch]
+                xa = views[va[idx], idx]
+                xb = views[vb[idx], idx]
+                if params.augment:
+                    dep = xb[:, 136:]
+                    lower = np.exp(-np.abs(rng.normal(0, 0.5, dep.shape)))
+                    f = np.where(rng.random(dep.shape) < 0.5, lower, 1.0)
+                    if own is not None:
+                        f[:, own] = np.exp(rng.normal(0, 0.1, len(dep)))
+                    xb = np.concatenate([xb[:, :136], dep * f], axis=1).astype(np.float32)
+                z = F.normalize(model(torch.from_numpy(np.concatenate([xa, xb]))), dim=1)
+                sim = (z @ z.T / params.temperature).masked_fill(self_mask, float("-inf"))
+                loss = F.cross_entropy(sim, target)
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
+                steps += 1
+            sched.step()
+            if checkpoint is not None and ((epoch + 1) % every == 0 or epoch + 1 == epochs):
+                tmp = checkpoint.with_suffix(".tmp")
+                torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
+                            "sched": sched.state_dict(), "rng": rng.bit_generator.state,
+                            "torch_rng": torch.get_rng_state(), "epoch": epoch, "steps": steps,
+                            "seconds": earlier + time.perf_counter() - t0}, tmp)  # fmt: skip
+                os.replace(tmp, checkpoint)
+        t1 = time.perf_counter()
+        model.eval()
+        with torch.no_grad():
+            emb = F.normalize(model(torch.from_numpy(whole)), dim=1).numpy().astype(np.float32)
+    finally:
+        torch.set_num_threads(previous)
+    if not np.all(np.isfinite(emb)):
+        raise ValueError("encoder: non-finite embedding")
+    info = {
+        "loss": "ntxent", "batch_contigs": int(batch), "depth_columns": int(n_depth),
+        "steps": steps, "train_seconds": round(earlier + t1 - t0, 1),
+        "resumed_at_epoch": first_epoch,
+    }  # fmt: skip
+    return emb, info
+
+
 def training_key(whole, trains, halves, params: EncoderParams, threads: int) -> str:
-    """SHA-256 of a training's inputs, settings, thread count and PyTorch version."""
+    """SHA-256 of a training's inputs, settings, thread count and PyTorch version.
+
+    Settings added later (`ADDED_DEFAULTS`) are left out at their defaults, so trainings
+    cached before they existed keep their keys.
+    """
     import torch
 
+    settings = {
+        k: v
+        for k, v in params.__dict__.items()
+        if k not in ADDED_DEFAULTS or v != ADDED_DEFAULTS[k]
+    }
+    settings.pop("members", None)  # a training is one member; its seed tells it apart
     h = hashlib.sha256()
     for a in (whole, trains, halves):
         a = np.ascontiguousarray(a)
         h.update(str((a.dtype.str, a.shape)).encode())
         h.update(a.tobytes())
-    h.update(json.dumps([params.__dict__, threads, torch.__version__], sort_keys=True).encode())
+    h.update(json.dumps([settings, threads, torch.__version__], sort_keys=True).encode())
     return h.hexdigest()
 
 
-def _task(seqs, h1, h2, params: EncoderParams, threads: int, cache_dir=None):
+def _task(seqs, h1, h2, params: EncoderParams, threads: int, cache_dir=None, own=None):
     t0 = time.perf_counter()
     whole, trains, halves, info = _inputs(seqs, h1, h2, params)
     info["inputs_seconds"] = round(time.perf_counter() - t0, 1)
+    info["seed"] = params.seed
     checkpoint = done = None
     if cache_dir is not None:
         key = training_key(whole, trains, halves, params, threads)[:32]
@@ -261,7 +396,10 @@ def _task(seqs, h1, h2, params: EncoderParams, threads: int, cache_dir=None):
             with np.load(done, allow_pickle=False) as npz:
                 emb, cached = npz["x"], json.loads(str(npz["info"]))
             return emb, info | cached | {"cache": "hit"}
-    emb, train_info = _train_and_embed(whole, trains, halves, params, threads, checkpoint)
+    if params.loss == "ntxent":
+        emb, train_info = _train_ntxent(whole, trains, halves, params, threads, checkpoint, own)
+    else:
+        emb, train_info = _train_and_embed(whole, trains, halves, params, threads, checkpoint)
     if done is not None:
         tmp = done.with_suffix(".tmp.npz")
         np.savez(tmp, x=emb, info=json.dumps(train_info))
@@ -272,31 +410,44 @@ def _task(seqs, h1, h2, params: EncoderParams, threads: int, cache_dir=None):
 
 
 def embed(seqs, h1, h2, samples, sample_names, params: EncoderParams, threads: int = 1,
-          cache_dir=None):  # fmt: skip
-    """The embedding of every contig (n x 100, float32) and per-training statistics.
+          cache_dir=None, depth_names=None):  # fmt: skip
+    """The embedding of every contig (n x 100 x members, float32) and per-training statistics.
 
     `samples` is each contig's sample index into `sample_names`; with `params.joint` one
-    model is trained on all contigs, otherwise one per sample. With `cache_dir`, finished
-    trainings are reused and unfinished ones resume (see the module docstring).
+    model is trained on all contigs, otherwise one per sample. `depth_names` names the
+    split depth's columns (needed with `augment`, to find each sample's own column). With
+    `cache_dir`, finished trainings are reused and unfinished ones resume (see the module
+    docstring).
     """
+    from dataclasses import replace
+
     samples = np.asarray(samples)
     if params.joint:
         groups = [("all", np.arange(len(seqs)))]
     else:
         groups = [(sample_names[s], np.flatnonzero(samples == s)) for s in range(len(sample_names))]
         groups = [(name, idx) for name, idx in groups if len(idx)]
-    workers = max(1, min(len(groups), threads))
+    owns = {}
+    for name, _ in groups:
+        owns[name] = None
+        if params.augment:
+            if depth_names is None or name not in depth_names:
+                raise ValueError(f"encoder: augment needs sample {name!r}'s own depth column")
+            owns[name] = list(depth_names).index(name)
+    jobs = [(name, idx, m) for name, idx in groups for m in range(params.members)]
+    workers = max(1, min(len(jobs), threads))
     per = max(1, threads // workers)
-    tasks = [([seqs[i] for i in idx], h1[idx], h2[idx], params, per, cache_dir)
-             for _, idx in groups]  # fmt: skip
+    tasks = [([seqs[i] for i in idx], h1[idx], h2[idx], replace(params, seed=params.seed + m),
+              per, cache_dir, owns[name]) for name, idx, m in jobs]  # fmt: skip
     if workers == 1:
         results = [_task(*t) for t in tasks]
     else:
         with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
             results = list(pool.map(_task, *zip(*tasks, strict=True)))
-    x = np.zeros((len(seqs), EMBEDDING_DIM), dtype=np.float32)
-    stats = {"trainings": {}, "workers": workers, "threads_per_training": per}
-    for (name, idx), (emb, info) in zip(groups, results, strict=True):
-        x[idx] = emb
-        stats["trainings"][name] = info
+    x = np.zeros((len(seqs), EMBEDDING_DIM * params.members), dtype=np.float32)
+    stats = {"trainings": {}, "workers": workers, "threads_per_training": per,
+             "members": params.members}  # fmt: skip
+    for (name, idx, m), (emb, info) in zip(jobs, results, strict=True):
+        x[idx, m * EMBEDDING_DIM : (m + 1) * EMBEDDING_DIM] = emb
+        stats["trainings"][name if params.members == 1 else f"{name}/m{m}"] = info
     return x, stats

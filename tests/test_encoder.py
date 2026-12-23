@@ -119,7 +119,7 @@ def test_v0_with_the_encoder_stage(multisplit_community, multisplit_panel, tmp_p
     features = result.stats["features"]
     assert features["source"] == "encoder" and set(features["trainings"]) == {"S1", "S2"}
     with np.load(tmp_path / "out" / "embedding.npz") as npz:
-        assert npz["x"].shape == (len(npz["ids"]), 100)
+        assert npz["x"].shape == (len(npz["ids"]), 100) and int(npz["members"]) == 1
     record = json.loads((tmp_path / "out" / "run.json").read_text())
     assert record["inputs"]["split_depth"]["path"] == str(split)
     # The split depth goes only with features: encoder, and is required by it.
@@ -167,3 +167,88 @@ def test_a_resumed_training_equals_an_uninterrupted_one(tmp_path):
     resumed, info = _train_and_embed(whole, trains, halves, FAST, 1, ckpt)
     assert info["resumed_at_epoch"] == 1
     np.testing.assert_array_equal(full, resumed)
+
+
+NTX = EncoderParams(epochs=3, batch_size=16, train_min_length=1000, must_link_min_length=1000,
+                    loss="ntxent", augment=True)  # fmt: skip
+
+
+def test_cache_keys_of_earlier_trainings_stay_the_same():
+    # E073 added settings; at their defaults they stay out of the key, so E072's cached
+    # trainings are found again.
+    import hashlib
+    import json as js
+
+    import torch
+
+    from binner.encoder import ADDED_DEFAULTS, _inputs, training_key
+
+    seqs, h1, h2, _ = community(6, samples=1)
+    whole, trains, halves, _ = _inputs(seqs, h1, h2, FAST)
+    old = {k: v for k, v in FAST.__dict__.items() if k not in ADDED_DEFAULTS}
+    h = hashlib.sha256()
+    for a in (whole, trains, halves):
+        a = np.ascontiguousarray(a)
+        h.update(str((a.dtype.str, a.shape)).encode())
+        h.update(a.tobytes())
+    h.update(js.dumps([old, 1, torch.__version__], sort_keys=True).encode())
+    assert training_key(whole, trains, halves, FAST, 1) == h.hexdigest()
+    two = EncoderParams(**{**FAST.__dict__, "members": 2})  # a member is keyed by its seed
+    assert training_key(whole, trains, halves, two, 1) == h.hexdigest()
+    other = EncoderParams(**{**FAST.__dict__, "loss": "ntxent"})
+    assert training_key(whole, trains, halves, other, 1) != h.hexdigest()
+
+
+def test_new_settings_are_checked():
+    with pytest.raises(ValueError):
+        EncoderParams(members=0)
+    with pytest.raises(ValueError):
+        EncoderParams(loss="triplet")
+    with pytest.raises(ValueError):
+        EncoderParams(loss="ntxent", temperature=0)
+    with pytest.raises(ValueError, match="augment"):
+        EncoderParams(augment=True)  # needs ntxent
+    with pytest.raises(ValueError, match="augment"):
+        EncoderParams(loss="ntxent", augment=True, joint=True)
+
+
+def test_ntxent_training_is_deterministic_normalised_and_resumable(tmp_path):
+    from binner.encoder import _inputs, _train_ntxent
+
+    seqs, h1, h2, samples = community(7)
+    x, stats = embed(seqs, h1, h2, samples, ("S1", "S2"), NTX, threads=1, depth_names=["a", "S1",
+                     "S2"])  # fmt: skip
+    assert x.shape == (len(seqs), 100) and np.isfinite(x).all()
+    np.testing.assert_allclose(np.linalg.norm(x, axis=1), 1.0, atol=1e-5)
+    again, _ = embed(seqs, h1, h2, samples, ("S1", "S2"), NTX, threads=1,
+                     depth_names=["a", "S1", "S2"])  # fmt: skip
+    np.testing.assert_array_equal(x, again)
+    info = stats["trainings"]["S1"]
+    assert info["loss"] == "ntxent" and info["positives"] == info["contigs_training"]
+    assert info["steps"] == 3 * (info["contigs_training"] // 16)
+    with pytest.raises(ValueError, match="own depth column"):
+        embed(seqs, h1, h2, samples, ("S1", "S2"), NTX, threads=1)
+    # Resume after epoch 2 of 3 equals no interruption (a checkpoint every epoch at 3 epochs;
+    # the learning rate is flat for the first 10 epochs, so a 2-epoch run stops as if reclaimed).
+    one = samples == 0
+    s1 = [s for s, k in zip(seqs, one, strict=True) if k]
+    whole, trains, halves, _ = _inputs(s1, h1[one], h2[one], NTX)
+    full, _ = _train_ntxent(whole, trains, halves, NTX, 1, None, own=1)
+    ckpt = tmp_path / "n.ckpt"
+    two = EncoderParams(**{**NTX.__dict__, "epochs": 2})
+    _train_ntxent(whole, trains, halves, two, 1, ckpt, own=1)
+    resumed, info = _train_ntxent(whole, trains, halves, NTX, 1, ckpt, own=1)
+    assert info["resumed_at_epoch"] == 2
+    np.testing.assert_array_equal(full, resumed)
+
+
+def test_members_sit_side_by_side_and_member_0_is_the_single_model():
+    seqs, h1, h2, samples = community(8)
+    single, _ = embed(seqs, h1, h2, samples, ("S1", "S2"), FAST, threads=1)
+    two = EncoderParams(**{**FAST.__dict__, "members": 2})
+    x, stats = embed(seqs, h1, h2, samples, ("S1", "S2"), two, threads=1)
+    assert x.shape == (len(seqs), 200) and stats["members"] == 2
+    assert set(stats["trainings"]) == {"S1/m0", "S1/m1", "S2/m0", "S2/m1"}
+    assert stats["trainings"]["S1/m1"]["seed"] == 1
+    np.testing.assert_array_equal(x[:, :100], single)
+    assert not np.array_equal(x[:, 100:], single)
