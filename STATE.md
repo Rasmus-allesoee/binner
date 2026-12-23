@@ -9,6 +9,11 @@ SemiBin2 265); Oral real 75 NC in 55 minutes (71 in 142) with purity held. Candi
 five cohort samples that did not choose the arm the gain is +2 NC and +0.6% Q, so the upgrade
 is mostly speed at no loss. Both VMs are stopped, with no job disks.
 
+**Decided after E073 (D056): recovery upgrades first, the M3 milestone once at the end.** E074
+targets the contamination our markers miss: 60 default cohort bins are over 90% complete but
+5% or more contaminated (SemiBin2 36), and our 107-marker estimate sees under 5% for 31 of the
+39 at 5–10% (`experiments/E074-gene-content-quality/`, diagnosis only, free).
+
 ## Where we are
 
 **M3 is open (plan.md, D031).** Twenty-one experiments are done in this repo's M3.
@@ -68,37 +73,48 @@ Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
 - **VMs, both TERMINATED, no job disks:** `dl-binner-cpu` (us-central1-a) and `dl-binner-c3d`
   (us-central1-f; C3D Spot c3d-highmem-16, about $0.24/h). Two 30 GB boot disks remain.
 - **Spend:** E073 about $3.3 of its $8. **Standing:** the bucket (about $11/month).
-- **Credits until 2027-01-12.** Keep about $10 for the M3 milestone; the rest for one or two
-  more upgrades.
+- **Credits until 2027-01-12.** Keep about $10 for the M3 milestone, which starts by
+  2027-01-06 at the latest (D056); the rest for recovery upgrades, E074 first.
 
 ## Next step
 
-The M3 milestone (plan.md target 18; D055), so that the project's headline numbers exist
-before the credits end. Later upgrades re-run only what they change.
+E074, gene-content quality in the loop (plan.md target 18; D056). The milestone waits until the
+last upgrade (target 19).
 
-> Start M3's milestone in the binner repo: E074 (plan.md target 18; D055). By sending this
-> prompt the owner approves up to $10 of Spot VM time (C3D). Read STATE.md, AGENTS.md,
-> docs/benchmarks.md, docs/lessons.md (E071–E073), D051–D055 in docs/decisions.md, E052's,
-> E072's and E073's notes, and the cards in `datasets/`.
+> Start M3's next experiment in the binner repo: E074, gene-content quality in the loop
+> (plan.md target 18; D056). By sending this prompt the owner approves up to $6 of Spot VM time
+> (C3D). No new downloads beyond CheckM2's database, which is in the bucket. Read STATE.md,
+> AGENTS.md, docs/lessons.md (E067, E070, E071–E073), D050–D056 in docs/decisions.md, E074's
+> note and `near74.py`, E070's notes on `ops70.py`, `ko70.py` and Binette, `src/binner/select.py`
+> and `src/binner/recruit.py`.
 >
-> The default is now two in-batch encoders per sample (D055): 325 NC on the real gut cohort.
-> It has never run on the gold-standard suite or the sealed test sets, whose cards have no
-> halves' depth yet. Produce the milestone's numbers, once and cheaply.
+> 60 of the default's cohort bins are over 90% complete but 5% or more contaminated (SemiBin2
+> 36); our 107-marker estimate sees under 5% for most of them, and recruitment adds only about 1%
+> of their bp. Find out how many a gene-content quality estimate (CheckM2's models, scoring
+> candidates as Binette does) can turn into NC, by choosing cleaner candidates and by evicting
+> foreign contigs, and build it if the room is there.
 >
-> 1. Write experiments/E074-... first: what runs, what each number is for, and that no design
->    is chosen from it (test sets: hard rule 1). Check which sites' reads are in the bucket;
->    ask before any download.
-> 2. Halves' depth (`binner depth sample --halves`, the SAM route) for the gold-standard
->    cards (GI, Oral, marine) and the test sites (Airways, Urogenital), in one self-stopping
->    Spot job; time two samples first, cache SAM-derived files in the bucket.
-> 3. The gold-standard suite on the default, reported against D046's 742 (D051); the taxonomy
->    mode on the encoder on the cohort and Oral real (their taxa files exist).
-> 4. The sealed test sets from a clean commit with `--milestone`, the default against E052's
->    references; the taxonomy mode there only if Metabuli fits the budget.
-> 5. Write the verdict, the benchmark table in docs/benchmarks.md, STATE, commit, merge, push,
->    and recommend the next upgrade for the remaining credits (candidates: contamination our
->    markers miss, completing cleaned bins, label refinement; GenomeFace's pretrained
->    composition needs the owner's OK).
+> 1. Write E074's question and a keep/change/drop rule before any run: the gain must show on
+>    the five held-out cohort samples (D25, D3, D30, D7, D9) with seeds the probe did not use
+>    (D055); MQ and Q not lower; Oral real's truth guard (NC by truth and purity, D051); a run-time
+>    cap with a small margin.
+> 2. Measure first, offline where possible (the default's saved pool `candidates.npz` of
+>    `20261222T225534Z-be5ab7`, and Oral real's run with truth): genes called and annotated once
+>    (pyrodigal, DIAMOND with CheckM2's database and settings), candidates scored with CheckM2's
+>    models. (a) Selection reach: how many contaminated bins have an NC candidate in the pool.
+>    (b) Cleaning reach: a greedy contig-eviction oracle under CheckM2, contigs ranked by
+>    encoder-embedding distance, depth deviation and duplicated single-copy KOs. (c) On Oral
+>    real, whether CheckM2's choices are cleaner by truth (circularity). Gate: at least +15
+>    CheckM2 NC reachable on the cohort without truth contradicting it on Oral real; otherwise
+>    stop and report the next candidate.
+> 3. If it passes: CheckM2-quality selection and targeted cleaning as config keys (annotate only
+>    contigs of candidates that matter, to keep the time down), chosen on the three-sample probe.
+>    CheckM2 is GPL-3.0: ask the owner before its code enters `src/binner`; running it as a
+>    separate program is fine meanwhile.
+> 4. Validate once: the cohort with new seeds (the held-out gain decides), Oral real's guard,
+>    run time. Promote if it holds; rebase `configs/taxonomy.yaml`.
+> 5. Apply the rule, write the verdict, docs and STATE, commit, merge, push, and recommend the
+>    next upgrade, or the M3 milestone if the credits are down to its reserve.
 >
-> Follow AGENTS.md's hard rules: sealed test data, truth never in `src/binner`, run ids for
-> every number, Spot jobs that stop themselves, and ask before spending beyond the approval.
+> Follow AGENTS.md's hard rules: sealed test data, truth never in `src/binner`, run ids for every
+> number, Spot jobs that stop themselves, and ask before spending beyond the approval.

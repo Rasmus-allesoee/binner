@@ -495,12 +495,18 @@ first:**
     Oral real 75 in 55 minutes (71 in 142) with purity held. On held-out samples the recovery
     gain is small (+2 NC); the speed gain is solid. One in-batch member matches A0's encoder
     at a sixth to a twelfth of its training.
-18. **The M3 milestone (next).** The gold-standard suite on the encoder (each card's halves'
-    depth mapped first; 742 is D046's reference, reported, D051), the taxonomy mode on the
-    encoder (the cohort and Oral real), and the sealed test sets from a clean commit, against
-    E052's references. Later: contamination our markers miss, completing cleaned bins, label
-    refinement for the taxonomy mode; GenomeFace's pretrained composition if the encoder
-    stalls (its weights need the owner's OK).
+18. **Gene-content quality in the loop (E074, D056: next).** 60 of the default's cohort bins
+    are over 90% complete but 5% or more contaminated (SemiBin2 36), and our 107-marker estimate
+    sees under 5% for most of them. CheckM2's models scoring candidates (Binette's design) and
+    evicting foreign contigs could turn many into NC (upper bound +40). Diagnosis and a gate
+    first; Oral real's truth guards against selecting by the evaluator.
+19. **The M3 milestone (last, D056).** Once, on the final default, by 2027-01-06 at the latest:
+    the gold-standard suite on the encoder (each card's halves' depth mapped first; 742 is
+    D046's reference, reported, D051), the taxonomy mode on the encoder (the cohort and Oral
+    real), and the sealed test sets from a clean commit, against E052's references. About $10
+    stays reserved for it. Other candidates if credits remain: completing cleaned bins, label
+    refinement for the taxonomy mode; GenomeFace's pretrained composition if the encoder stalls
+    (its weights need the owner's OK).
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is

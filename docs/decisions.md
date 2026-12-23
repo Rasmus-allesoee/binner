@@ -4,6 +4,49 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D056 — 2026-12-23: recovery upgrades before the M3 milestone; E074 targets the contamination our markers miss
+
+**Decision.**
+- *Order:* the remaining credits go to recovery upgrades first. The M3 milestone (the
+  gold-standard suite on the encoder, the taxonomy mode on the encoder, the sealed test sets)
+  runs once, last, on the final default. About $10 stays reserved for it. It starts by
+  2027-01-06 at the latest, or earlier if the next upgrade would cut into the reserve.
+- *Next upgrade (E074):* gene-content quality in the loop. CheckM2's models score candidate
+  bins (Binette's design: genes called and annotated once, each candidate scored from its
+  contigs' counts) to choose among candidates and to evict foreign contigs from complete bins.
+  Diagnosis first, on the cohort's saved pool and Oral real's truth, with a gate before any
+  build.
+
+**Why.**
+- *Order:* a milestone run now would have to be repeated after every kept upgrade, and the
+  credits, not the date, are the limit. One milestone at the end reports the final binner for
+  the price of one.
+- *Target* (`near74.py`, run `20261222T225534Z-be5ab7`): 60 of the default's cohort bins are
+  over 90% complete with 5% or more contamination, against SemiBin2's 36, while incompleteness
+  is now our strength (86 bins at 70–90% and < 5%, SemiBin2 140). Our 107-marker estimate sees
+  under 5% contamination for 31 of the 39 picked bins at 5–10%; recruitment adds only about 1%
+  of their bp. The selection is blind to exactly the bins that are one cleaning away from NC
+  (upper bound +40).
+
+**Alternatives.**
+- *More encoders or richer views:* E073 measured +2 NC on held-out samples; diminishing.
+- *The taxonomy mode on the encoder:* opt-in and heavy (378 GB); it is measured in the
+  milestone, not chosen as the next default upgrade (the owner prefers the default).
+- *Completing incomplete bins:* the class shrank from 164 to 86 with the encoder, and E070
+  found its losses in clustering, where no specific mechanism is known.
+- *GenomeFace's pretrained composition:* its weights need the owner's OK; kept for a stalled
+  encoder.
+- *A lighter marker panel (GTDB's 120):* likely the same blind spot, since the cause is partly
+  assembled marker sets.
+
+**Risks.** Circularity: selecting by CheckM2 inflates CheckM2-scored gains, so Oral real's truth
+must confirm them (D051). Run time: annotating every contig would add about 45–60 minutes on
+the cohort; annotate only contigs of candidates that matter. Licence: CheckM2 is GPL-3.0; ask
+the owner before its code enters `src/binner`.
+
+**Revisit** if E074's gate fails (stop and report the next candidate), or if the credits fall
+to the reserve earlier than planned.
+
 ## D055 — 2026-12-23: two in-batch encoders per sample, pooled as candidates, are the default (E073)
 
 **Decision.**

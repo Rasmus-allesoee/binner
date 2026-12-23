@@ -1,0 +1,82 @@
+{
+ "run_dir": "scratch/e074/cohort",
+ "classes": {
+  "70-90/5-10": {
+   "bins": 55,
+   "pooled": 1,
+   "picked_by_selection": 54,
+   "marker_completeness_median": 68.69,
+   "marker_contamination_median": 2.8,
+   "marker_sees_below_5": 42,
+   "checkm2_contamination_median": 6.65,
+   "recruited_share_median": 0.008172341167022744,
+   "recruited_share_mean": 0.013748976960310173
+  },
+  "70-90/<5": {
+   "bins": 86,
+   "pooled": 6,
+   "picked_by_selection": 80,
+   "marker_completeness_median": 71.96,
+   "marker_contamination_median": 1.87,
+   "marker_sees_below_5": 76,
+   "checkm2_contamination_median": 2.74,
+   "recruited_share_median": 0.005285159401348178,
+   "recruited_share_mean": 0.02269193066298812
+  },
+  "70-90/>=10": {
+   "bins": 19,
+   "pooled": 1,
+   "picked_by_selection": 18,
+   "marker_completeness_median": 71.96,
+   "marker_contamination_median": 3.74,
+   "marker_sees_below_5": 13,
+   "checkm2_contamination_median": 12.89,
+   "recruited_share_median": 0.013082037124251806,
+   "recruited_share_mean": 0.029091186131023804
+  },
+  ">90/5-10": {
+   "bins": 40,
+   "pooled": 1,
+   "picked_by_selection": 39,
+   "marker_completeness_median": 91.59,
+   "marker_contamination_median": 3.74,
+   "marker_sees_below_5": 31,
+   "checkm2_contamination_median": 6.83,
+   "recruited_share_median": 0.006405093329161446,
+   "recruited_share_mean": 0.013251148226225782
+  },
+  ">90/<5": {
+   "bins": 325,
+   "pooled": 12,
+   "picked_by_selection": 313,
+   "marker_completeness_median": 95.33,
+   "marker_contamination_median": 1.87,
+   "marker_sees_below_5": 295,
+   "checkm2_contamination_median": 1.29,
+   "recruited_share_median": 0.0011494555702489453,
+   "recruited_share_mean": 0.007590125661146964
+  },
+  ">90/>=10": {
+   "bins": 20,
+   "pooled": 0,
+   "picked_by_selection": 20,
+   "marker_completeness_median": 85.98,
+   "marker_contamination_median": 7.01,
+   "marker_sees_below_5": 9,
+   "checkm2_contamination_median": 16.560000000000002,
+   "recruited_share_median": 0.009422561321928289,
+   "recruited_share_mean": 0.022535952054649647
+  },
+  "other": {
+   "bins": 210,
+   "pooled": 198,
+   "picked_by_selection": 12,
+   "marker_completeness_median": 58.875,
+   "marker_contamination_median": 0.465,
+   "marker_sees_below_5": 11,
+   "checkm2_contamination_median": 0.24,
+   "recruited_share_median": 0.0,
+   "recruited_share_mean": 0.00115876003933451
+  }
+ }
+}
