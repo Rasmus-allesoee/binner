@@ -1,6 +1,6 @@
 # E073 — A stronger, faster encoder: an ensemble of cheaper encoders
 
-Status: open (2026-12-22); probe done, validation running · Branch:
+Status: done (2026-12-23); keep, recovery (D055) · Branch:
 `exp/E073-stronger-encoder`
 Datasets: `prjna820119-megahit-s3` (probe), `prjna820119-megahit` (decides NC),
 `cami2-oral-megahit` (purity guard, D051)
@@ -285,3 +285,57 @@ over (153 minutes), and then the overrun is reported beside the gain. The speed 
 unchanged. With the margin, four members in concat (130 NC with both seed sets; about 143
 minutes estimated) can be kept again, so if the pool pair fails its second-seed gate, a short
 follow-up job validates it on the cohort and Oral (about $1).
+
+### Validation job (`20261222t222645z-e073-val`, all steps, 5.8 hours, no reclaim)
+
+The gate passed: the pool pair with seeds 4 and 5 gave 127 NC on the probe (MQ 197, Q 156.8,
+`20261222T222951Z-125164`), exactly the 127 asked. Times are wall minutes on 16 vCPUs: the
+encoder is the run's `features` time, the binner the rest (markers cached).
+
+| Run (with the pooled pass) | Run id | NC | MQ | Q | Purity | Encoder + binner |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Cohort, today's default (A0, E072) | `20261222T001404Z-de4d4c` | 309 | 534 | 411.3 | | 98 + 41.6 = 139 |
+| Cohort, **pool pair** | `20261222T225534Z-be5ab7` | **325** | 532 | 413.1 | | 65.2 + 57.6 = **122.8** |
+| Cohort, single 200-epoch member | `20261223T012926Z-26ac39` | 321 | 522 | 406.5 | | 16.1 + 40.5 = 56.6 |
+| Oral real, today's default | `20261222T020917Z-1e4229` | 71 | 108 | 89.4 | 0.8476 | 121.1 + 20.6 = 141.7 |
+| Oral real, **pool pair** | `20261223T025721Z-3f1f0c` | **75** | 110 | 89.1 | 0.8447 | 29.8 + 25.5 = **55.3** |
+| Oral real, single member | `20261223T035332Z-074da2` | 70 | 110 | 89.1 | 0.8431 | 7.9 + 16.6 = 24.5 |
+
+The cohort split by sample (CheckM2 per bin, from each run's `metrics.json`). D10, D20 and D24
+are the probe's samples, on which the arms were chosen; the other five are held out.
+
+| Cohort run | Probe samples: NC / MQ / Q | Held-out five: NC / MQ / Q |
+| --- | ---: | ---: |
+| Today's default | 119 / 211 / 161.6 | 190 / 323 / 249.7 |
+| Pool pair | 133 / 208 / 161.9 | 192 / 324 / 251.2 |
+| Single 200-epoch member | 128 / 207 / 161.9 | 193 / 315 / 244.6 |
+
+## Verdict: keep, recovery (D055)
+
+**Every line of the rule holds for the pool pair:** cohort NC 325 ≥ 315, Q 413.1 ≥ 407.2, held
+out 192 ≥ 190; 122.8 minutes ≤ 139, so the 10% margin was not needed; Oral real purity 0.8447 ≥
+0.8376 and NC 75 ≥ 64. It is promoted to `configs/default.yaml`, and `configs/taxonomy.yaml`
+is rebased on it. The speed keep is not judged (the recovery keep comes first); the single
+member would have failed it anyway (Q 406.5 < 407.2).
+
+**What the gain is, read candidly:**
+- **The cohort's +16 NC overstates what new data will see.** Fourteen of the 16 come from the
+  three probe samples. Their models were trained with the same seeds on the same contigs as the
+  probe arms the rule chose, so the luck of that choice carries into the cohort. On the five
+  held-out samples the gain is +2 NC, +1 MQ and +0.6% Q: no loss, but within the run-to-run
+  spread. On the probe samples Q moves by +0.3 while NC rises by 14: bins crossed the 90% line
+  rather than getting better overall.
+- **What is solid is speed at no loss.** The cohort runs in 123 minutes instead of 139 (−12%)
+  and Oral real in 55 instead of 142 (−61%; Oral's trainings are small and were limited by
+  A0's ten single-thread trainings). Oral gains 4 NC and 2 MQ at 0.003 less purity.
+- **One in-batch member alone is fast but loses quality.** Held out it gives +3 NC but MQ −8
+  and Q −2.0%, and its Oral NC is 70. It is a possible fast mode (57 minutes on the cohort, 25
+  on Oral) for users who accept that, not a preset now.
+- **The rule was too weak on held-out samples.** It asked only for no loss outside the probe,
+  and the validation reused the probe's seeds. A recovery keep should ask for its gain on
+  samples that did not choose it, and validate with new seeds (lessons.md).
+
+**Cost:** probe jobs about $1.9, validation about $1.4: E073 about $3.3 of its $8.
+
+**Next:** the M3 milestone (STATE.md): the gold-standard suite on the encoder (each card needs
+its halves' depth first), the taxonomy mode on the encoder, and the sealed test sets.

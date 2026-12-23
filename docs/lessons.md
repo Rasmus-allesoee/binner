@@ -991,6 +991,26 @@ The pool was E032, SemiBin2 and SemiBin2 pre-reclustering bins on
   product gave 307–309 against E071's 312; two Leiden grids on one embedding differ by 2, and
   two seeds by 2 on three samples. Rules need a tolerance that covers this spread.
 
+## A stronger, faster encoder (E073, 2026-12-23)
+
+- **In-batch negatives buy the same encoder for far less training.** With each batch's other
+  contigs as negatives (NT-Xent, 1,024 contigs, temperature 0.1), one model matched E071's
+  recipe on three cohort samples (125–128 NC against 125) at a sixth to a twelfth of its CPU
+  time. E072's lesson holds: quality follows the pairs seen, and in-batch training sees far
+  more of them per step.
+- **Ensembles of encoders help through the candidate pool, not by concatenation.** Two models
+  with one graph and Leiden grid each, all clusters in one pool, beat the same two models
+  concatenated in all three pairs measured (+1, +3, +9 NC); concat was noisy (123 and 129).
+  The union of two models' NC genomes is larger than what selection picks.
+- **Validating on the samples that chose the arm inflates the gain.** The probe's three
+  samples gave +14 NC on the cohort, the five held-out samples +2; the validation reused the
+  probe's seeds and inputs, so the choice's luck carried over. A recovery rule should ask for
+  its gain on held-out samples and validate with new seeds.
+- **NC gains with flat Q are crossings of the 90% line.** On the probe samples NC rose by 14
+  while Q moved by 0.3. For small effects Q (and MQ) is the steadier measure.
+- **Train many small models, one thread each, on all vCPUs.** Sixteen single-thread trainings
+  kept 16 vCPUs busy; Oral's run fell from 142 to 55 minutes.
+
 ## Where dl_binner ended
 
 All numbers use dl_binner's own metrics, which are **not comparable with the

@@ -1,9 +1,10 @@
 """The run log and the sealed-test-set guard.
 
 Every scored run on a registered dataset appends one compact JSON line to
-`results/runs.jsonl` (committed to Git; earlier lines in closed parts `runs-<period>.jsonl`), with the Git commit, whether the tree
-had uncommitted changes, the dataset and its role, the config and the headline
-metrics. Full reports go to `runs/<run id>/` (not committed).
+`results/runs.jsonl` (committed to Git; earlier lines are in closed parts,
+`runs-<period>.jsonl`), with the Git commit, whether the tree had uncommitted
+changes, the dataset and its role, the config and the headline metrics. Full
+reports go to `runs/<run id>/` (not committed).
 
 Test datasets are sealed: scoring one requires a milestone reason and a clean
 Git tree, and the access is also appended to `results/test-ledger.jsonl`. This

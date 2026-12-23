@@ -4,6 +4,7 @@
 # taxa file (`binner run --taxonomy`), for example from Metabuli 1.2.0 with GTDB R226 (a 378 GB
 # database). It is opt-in because the reference is large; without a taxa file, use
 # configs/default.yaml. A test keeps this file equal to default.yaml apart from the split.
+# Rebased on D055 (E073's encoder) with the default; not yet scored on the encoder.
 method: v0
 min_contig_length: 1000        # E071: every contig our encoder embeds (v0's floor)
 kmer_k: 4
@@ -44,4 +45,11 @@ pooled: joint                    # E065: the pooled pass over cross-sample piece
 pooled_min_overlap: 31           # bp of exact overlap that can link two contigs
 pooled_single_min_bp: 2500       # pieces of one contig enter the pooled graph from this length
 pooled_tolerance: 8              # E066: link overlaps up to 8 x the run's calibrated cross-sample divergence
+ensemble: pool                   # E073: a kNN graph and Leiden grid per member, one candidate pool
+encoder_loss: ntxent             # E073: in-batch negatives (NT-Xent), as COMEBin
+encoder_batch_size: 1024         # contigs per step (COMEBin's)
+encoder_temperature: 0.1
+encoder_augment: true            # E071's depth augmentation on one view of each pair
+encoder_epochs: 400
+encoder_members: 2               # two models per sample (seeds seed and seed + 1)
 taxonomy_split: genus            # E069: the reference-assisted mode (D049)

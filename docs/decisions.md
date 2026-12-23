@@ -4,6 +4,34 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D055 — 2026-12-23: two in-batch encoders per sample, pooled as candidates, are the default (E073)
+
+**Decision.**
+- *Default:* `configs/default.yaml` is E073's `e073-val-pool`: D054's default with two encoders
+  per sample trained with in-batch negatives (`encoder_loss: ntxent`, batch 1,024 contigs,
+  temperature 0.1, 400 epochs, E071's depth augmentation on one view), one kNN graph and Leiden
+  grid per encoder, and all their clusters in one candidate pool (`ensemble: pool`).
+  `configs/taxonomy.yaml` is rebased on it (not yet scored on the encoder).
+- *Results:* real gut cohort 325 NC, MQ 532, Q 413.1 against 309, 534, 411.3
+  (`20261222T225534Z-be5ab7`), 123 minutes instead of 139; Oral real 75 NC, purity 0.8447
+  against 71 and 0.8476 (`20261223T025721Z-3f1f0c`), 55 minutes instead of 142. Every line of
+  the pre-registered rule holds.
+- *Read candidly:* on the five cohort samples that did not choose the arm the gain is +2 NC
+  and +0.6% Q; most of the +16 is the probe's chosen luck (the same seeds and inputs). The
+  upgrade is real as speed at no loss, small as recovery.
+- *Kept in `src` for the record configs:* the hinge loss (E071/E072's recipe) and `concat`.
+
+**Why.** It is no worse than the old default on every measure that matters and faster on
+both real tiers; on Oral it is 2.6 times faster.
+
+**Alternatives.** One in-batch member (321 NC in 57 minutes, but held out MQ −8 and Q −2.0%,
+failing the speed rule's Q line); four members in concat (130 NC on the probe with both seed
+sets, not validated because the pair passed its gate); keeping A0 (slower, no better).
+
+**Revisit** if the gold-standard suite (the M3 milestone) loses against D054's encoder, or a
+future rule with new seeds shows the pair below one member. Rules for a recovery keep now ask
+for the gain on held-out samples and validate with seeds the probe did not use.
+
 ## D054 — 2026-12-22: the encoder is the default; its speed is not yet fixed; the gold suite waits for E073 (E072)
 
 **Decision.**

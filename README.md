@@ -4,18 +4,21 @@ A metagenomic genome binner for human-associated microbiomes, developed as open
 research, plus `binbench`, the harness that scores it honestly against
 published binners on standard benchmarks.
 
-**Status (2026-12-22):** the default (`configs/default.yaml`) is v0 on a learned
-representation ([E072](experiments/E072-encoder-stage/README.md), D054).
-- What it is: a contrastive encoder trained on each sample's own contigs (4-mers
-  and the depth of each contig's two halves), then marker genes, kNN graphs and
-  a Leiden grid per sample, DAS Tool selection, recruitment by a linear
-  classifier of the run's own bins, and a *virtual co-assembly*: contigs of all
+**Status (2026-12-23):** the default (`configs/default.yaml`) is v0 on a learned
+representation ([E072](experiments/E072-encoder-stage/README.md),
+[E073](experiments/E073-stronger-encoder/README.md), D055).
+- What it is: two contrastive encoders trained on each sample's own contigs (4-mers
+  and the depth of each contig's two halves; in-batch negatives, as COMEBin), then
+  marker genes, kNN graphs and a Leiden grid per sample and encoder, DAS Tool
+  selection, recruitment by a linear classifier of the run's own bins, and a
+  *virtual co-assembly*: contigs of all
   samples merged along overlaps and binned once more
   ([E065](experiments/E065-short-contig-bins/README.md)).
 - Result: on a real human-gut cohort (8 samples, scored with CheckM2) it
-  recovers 309 near-complete genomes, against SemiBin2's 265
-  ([E070](experiments/E070-real-cohort/README.md),
-  [E071](experiments/E071-learned-representation/README.md)).
+  recovers 325 near-complete genomes, against SemiBin2's 265, in about two hours
+  on 16 vCPUs ([E070](experiments/E070-real-cohort/README.md),
+  [E071](experiments/E071-learned-representation/README.md),
+  [E073](experiments/E073-stronger-encoder/README.md)).
 - Next: see [STATE.md](STATE.md) and [docs/plan.md](docs/plan.md).
 
 The project continues [dl_binner](https://github.com/Rasmus-allesoee/dl_binner),
