@@ -1,0 +1,50 @@
+{
+ "contigs": 126533,
+ "flagged": 27634,
+ "auc_flagged": 0.7885434813016872,
+ "auc_foreign_vs_main": 0.7868956401013528,
+ "truth_by_threshold": {
+  "0.3": {
+   "nc": 59,
+   "mq": 108,
+   "quality_sum": 86.489,
+   "bp_weighted_purity": 0.9024667405024174,
+   "assigned_fraction": 0.47984235237427825
+  },
+  "0.5": {
+   "nc": 64,
+   "mq": 110,
+   "quality_sum": 89.038,
+   "bp_weighted_purity": 0.896677709444275,
+   "assigned_fraction": 0.5156856686527158
+  },
+  "0.7": {
+   "nc": 71,
+   "mq": 111,
+   "quality_sum": 90.028,
+   "bp_weighted_purity": 0.8889870150584108,
+   "assigned_fraction": 0.549203971156585
+  },
+  "0.8": {
+   "nc": 73,
+   "mq": 110,
+   "quality_sum": 89.804,
+   "bp_weighted_purity": 0.8804581906946279,
+   "assigned_fraction": 0.5697818240964878
+  },
+  "0.9": {
+   "nc": 76,
+   "mq": 109,
+   "quality_sum": 89.479,
+   "bp_weighted_purity": 0.8681876984600199,
+   "assigned_fraction": 0.5923183021143281
+  }
+ },
+ "before": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ }
+}

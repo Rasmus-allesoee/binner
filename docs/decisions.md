@@ -4,6 +4,39 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D057 — 2026-12-23: the contig-level cleaner is dropped; next, new evidence for look-alike contigs (E074)
+
+**Decision.**
+- *Drop:* neither CheckM2-scored selection nor a contig-level cleaner enters `src/binner`.
+  E074's gate G1 failed: no cleaner reaches +15 NC on the cohort even by CheckM2 (−5 to +1),
+  and selection's +11 there (by `checkm2-counts`) comes with −4 NC on Oral real by truth
+  (`20261223T170556Z-6be0b0`).
+- *Kept as an experiment tool:* `checkm2-counts` (E074's `cm2.py`), CheckM2 1.1.0's models
+  scored from per-contig counts: 98% NC agreement with CheckM2 on the cohort, 753 bins in 6 s.
+  Experiments may use it to score cohort binnings on the Mac; decisions still use CheckM2 itself.
+- *Next (E075):* new kinds of evidence for contigs that look like their bin's genome, tested
+  with E074's yardsticks before any build: the assembly graph and a pretrained composition model
+  (GenomeFace), with genus labels as the reference point.
+
+**Why.**
+- On Oral real, CheckM2's contamination calls are real (purity 0.85 in bins it rates > 90% /
+  5–10%), but CheckM2 cannot judge cleaning: with a perfect ordering of the contigs, letting it
+  choose how many to remove gives 73–75 NC against 93 for removing exactly the flagged ones.
+- The contamination is look-alike: trained on truth labels, gradient boosting reaches AUC 0.75
+  and a set network 0.79 on our features (embedding, depth, GC, gene content); the best removal
+  threshold gives +1 NC.
+- On real data too, CheckM2-guided removal takes the genome's own DNA: about half of what
+  selection removes from cohort bins carries the bin's own species label (Oral real: species
+  labels 62% own, truth 56% own).
+
+**Alternatives.** Promote selection on its cohort gain alone (the gain is by the evaluator it
+selects with, and the only truth tier shows a loss); a set network trained on synthetic
+contamination (its supervised upper bound already fails); Deepurify (a reference-lineage split,
+the same information as the taxonomy mode, which the milestone measures).
+
+**Revisit** if a new evidence source separates look-alike contigs (supervised AUC well above
+0.79 on Oral real); the cleaner's policy would then use that evidence, not CheckM2, to stop.
+
 ## D056 — 2026-12-23: recovery upgrades before the M3 milestone; E074 is a contig-level cleaner
 
 **Decision.**

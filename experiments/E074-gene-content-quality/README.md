@@ -1,6 +1,6 @@
 # E074 — A contig-level cleaner: remove the contamination our markers miss
 
-Status: running (2026-12-23) · Verdict: — · Branch: exp/E074-gene-content-quality (when it
+Status: done (2026-12-23) · Verdict: drop (D057): gate G1 failed · Branch: exp/E074-gene-content-quality (when it
 touches `src/`) · Datasets: prjna820119-megahit (decides), prjna820119-megahit-s3 (probe),
 cami2-oral-megahit (truth guard), cami2-marine-megahit (holdout, once)
 
@@ -189,3 +189,104 @@ A cleaner has two parts: a *scorer* (how likely each contig in a bin is foreign)
   slower"; the weights come from a Google Drive link.
 - **MAG_Tools (Edelab), MAGRE, MAGpurify, MDMcleaner:** rule-based contig removal by coverage,
   k-mer composition, GC and taxonomy; Deepurify reports beating MAGpurify and MDMcleaner.
+
+## Results (2026-12-23)
+
+Scripts run on the Mac with `pixi run -e ml python <script>` from this folder (lightgbm and h5py
+are in the `ml` environment); each writes the JSON named. Offline counts by `checkm2-counts` are
+estimates from the default's saved runs, not harness runs; every truth number on Oral real that
+the verdict uses was also logged with `binbench eval` (run ids below).
+
+**Stage 0** (job `20261223t160834z-e074-annot`, 36 minutes, about $0.2): cohort 436,587 contigs
+(2.10 Gbp), 2,191,134 genes in 7 minutes, DIAMOND 926,197 hits in 17; Oral real 259,436 contigs,
+1,081,693 genes, 467,414 hits, 10 minutes in all. Per-contig counts are in
+`binner/runs/E074/annot/` (`annot74.py`, `vm-e074.sh`).
+
+**Fidelity** (`fidelity74-cohort.json`): on 753 of the default's 755 cohort bins, `checkm2-counts`
+agrees with CheckM2 on NC status for 98.1% (319 NC against 325); median absolute difference 0.6
+points of completeness and 0.08 of contamination (90th percentiles 8.2 and 1.7; means −2.4 and
+−0.5, the genes of contigs under 1 kb are missing); 753 bins scored in 6 seconds. **Passed.**
+
+**What CheckM2's contamination is on Oral real** (`calls74-oral.json`, truth): the bins it rates
+over 90% complete at 5–10% contamination (37) are really contaminated: truth purity 0.85 (median),
+completeness 0.93, 4.9% of bp from other genomes and 6.0% unknown (ambiguous or chimeric); 8
+are NC by truth. Sibling strains are under 1% of the foreign bp. The contamination is real.
+
+**The truth ceiling** (`ceiling74-oral.json`): removing every contig of another known genome
+from every bin gives 79 NC (+4), purity 0.902; removing unknown contigs too gives 93 (+18),
+purity 0.975. Unknown contigs, not known foreign ones, hold most of the room on Oral real.
+
+**Selection, the quick half** (`selection74-*.json`; candidates inside a bin, best
+completeness − 5 × contamination):
+
+| Site | By `checkm2-counts` | By truth (Oral real) |
+| --- | --- | --- |
+| Cohort | NC 319 → 330, MQ 533 → 552, Q 417 → 444; held out 191 → 194 | — |
+| Oral real | NC 117 → 123 | NC 75 → 71, MQ 110 → 112, Q 89.1 → 89.7, purity 0.845 → 0.858 (`20261223T170556Z-6be0b0`) |
+
+**Scorers** (`clean74-*-base.json`): on synthetic contamination the learned scorer reaches AUC
+0.997 (Oral real) and 0.997 (cohort); it leans on depth correlation, which separates a
+neighbouring cluster but not a real contaminant. Against truth in Oral real's mixed bins:
+learned 0.770, heuristic 0.651. Synthetic label noise by truth was near zero, so the gap is in
+what the synthetic contaminants look like, not in their labels.
+
+**Policies:**
+
+| Policy | Cohort by `checkm2-counts` (held out) | Oral real by `checkm2-counts` | Oral real by truth |
+| --- | --- | --- | --- |
+| Before | NC 319, MQ 533, Q 417 (191) | 117 | NC 75, purity 0.845 |
+| Learned, CheckM2 picks how much | 314, 554, 459 (184) | 125 | 63, 0.866 (`20261223T170620Z-601328`) |
+| Learned, threshold | 320, 533, 419 (191) | 122 | 75, 0.851 (`20261223T170608Z-a9518c`) |
+| Heuristic, CheckM2 picks how much | 320, 553, 459 (188) | 123 | 60, 0.862 (`20261223T170632Z-77a84e`) |
+
+**Where it is limited** (Oral real, truth):
+- *The policy* (`diag74-oral.json`): with a perfect scorer (truth's flagged contigs first),
+  letting `checkm2-counts` choose how many to remove gives 73 NC; with a guard on removed bp,
+  75; removing exactly the flagged contigs, 93. CheckM2 cannot see where a bin becomes clean: it
+  barely notices contigs without its genes, own or foreign.
+- *The information* (`diag74b-oral.json`, `diag74c-oral.json`): trained on truth labels and
+  cross-validated by bin, gradient boosting on lib74's features reaches AUC 0.746 (flagged) and
+  0.781 (foreign against own); a set network (a transformer over each bin's contigs, with raw
+  embeddings, depth profiles and single-copy KOs) 0.789 and 0.787. The best threshold gives 75
+  and 76 NC. The contamination left in the encoder's bins looks like its host in depth,
+  composition and gene content; no scorer on these inputs can remove it, so S-set's synthetic
+  version and S-learn's label-proportion fallback were not run.
+- *Labels as an independent check* (`genus74-*.json`, `species74-*.json`; the species runs
+  keep the genus field names): of the 38 Mbp selection removes on Oral real, truth says 56% is
+  the bin's own genome, 25% foreign, 19% unknown; Metabuli species labels say 62% own species,
+  23% other, 16% none, so species labels track truth. On the cohort selection removes 69 Mbp:
+  45% own species, 34% other species, 21% unlabelled. About half of what CheckM2-guided removal
+  takes is the genome itself, on real data too.
+
+**Deepurify was not run.** The truth stage failed first: removing known foreign contigs is worth
+at most +4 NC on Oral real, and supervised models on our inputs reach +1. Deepurify splits bins
+by reference lineage, the same information as our taxonomy mode's genus split, which the M3
+milestone measures on the encoder.
+
+## Verdict: drop (D057)
+
+Gate G1 fails on both of its conditions: no cleaner reaches +15 NC on the cohort even by
+`checkm2-counts` (−5 to +1), and selection's +11 there comes with −4 on Oral real by truth (the
+gate asked for at least +3). Nothing enters `src/binner`. Branch `exp/E074-gene-content-quality`
+holds the scripts; the note and scripts are merged to main.
+
+**What it settles.**
+- CheckM2-guided refinement (re-selection or contig removal) raises CheckM2's NC while lowering
+  true NC: choosing with the evaluator is not a gain.
+- The contamination in the encoder's near-complete bins is real (truth purity 0.85) but looks
+  like its host to every feature we have, including a set network trained on truth. Removing it
+  needs a new kind of evidence, not a better model on the same evidence.
+- Synthetic contamination from neighbouring clusters teaches depth, which real contaminants
+  share. Synthetic negatives must reproduce the real confusion to teach anything.
+
+**What it leaves.** `checkm2-counts` reproduces CheckM2 from per-contig counts in seconds (98%
+NC agreement), with the cohort's and Oral real's counts in the bucket. Future experiments can
+score cohort binnings on the Mac instead of a 30-minute CheckM2 step on the VM; the harness
+still decides with CheckM2 itself.
+
+**Cost:** about $0.2 of the $6 (one 36-minute Spot job); the Mac did the rest.
+
+**Next:** new evidence for look-alike contigs, tested with this experiment's yardsticks before
+any build (D057): the assembly graph (contigs adjacent in each sample's MEGAHIT graph; GraphBin2
+and UnitigBIN refine bins this way), and a pretrained composition model (GenomeFace, trained on
+43,000 genomes; best embedding accuracy on CAMI II marine and plant in a 2025 benchmark).

@@ -1,0 +1,37 @@
+{
+ "perfect_scorer_check_guard_None": {
+  "nc": 73,
+  "mq": 112,
+  "quality_sum": 92.939,
+  "bp_weighted_purity": 0.8589219307994832,
+  "assigned_fraction": 0.6108642009364335
+ },
+ "perfect_scorer_check_guard_1.0": {
+  "nc": 75,
+  "mq": 111,
+  "quality_sum": 89.215,
+  "bp_weighted_purity": 0.8454865881113419,
+  "assigned_fraction": 0.6226344081642744
+ },
+ "perfect_scorer_check_guard_0.5": {
+  "nc": 75,
+  "mq": 112,
+  "quality_sum": 90.44,
+  "bp_weighted_purity": 0.8490545153656146,
+  "assigned_fraction": 0.6198814393368415
+ },
+ "remove_exactly_flagged": {
+  "nc": 93,
+  "mq": 147,
+  "quality_sum": 125.305,
+  "bp_weighted_purity": 0.9735645799838981,
+  "assigned_fraction": 0.540483544925516
+ },
+ "before": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ }
+}

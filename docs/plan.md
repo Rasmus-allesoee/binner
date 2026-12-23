@@ -495,13 +495,16 @@ first:**
     Oral real 75 in 55 minutes (71 in 142) with purity held. On held-out samples the recovery
     gain is small (+2 NC); the speed gain is solid. One in-batch member matches A0's encoder
     at a sixth to a twelfth of its training.
-18. **A contig-level cleaner (E074, D056: next).** 60 of the default's cohort bins are over 90%
-    complete but 5% or more contaminated (SemiBin2 36), and our 107-marker estimate sees under
-    5% for most of them. The core finds the foreign contigs in a bin (a learned scorer trained
-    on synthetic contamination, as doublet detectors are, with CheckM2's models judging each
-    removal; Deepurify as the published baseline); selection by CheckM2's models over the pool
-    is the quick first half. Upper bound +40. Truth on Oral real first, then a gate.
-19. **The M3 milestone (last, D056).** Once, on the final default, by 2027-01-06 at the latest:
+18. **A contig-level cleaner (E074, D057: drop).** CheckM2-scored selection and cleaning raise
+    CheckM2's NC but not true NC (Oral real −4 and −12); the encoder's leftover contamination is
+    real but looks like its host to every feature we have (supervised AUC 0.75–0.79). Kept as an
+    experiment tool: `checkm2-counts`, CheckM2 from per-contig counts in seconds.
+19. **New evidence for look-alike contigs (E075, D057: next).** The assembly graph (contigs
+    adjacent in each sample's MEGAHIT graph) and a pretrained composition model (GenomeFace),
+    against genus labels as the reference point, on E074's yardsticks: supervised separability
+    of Oral real's contaminants (from 0.79), contigs a bin misses that the evidence reaches, and
+    the cohort by `checkm2-counts`. Build only what moves them.
+20. **The M3 milestone (last, D056).** Once, on the final default, by 2027-01-06 at the latest:
     the gold-standard suite on the encoder (each card's halves' depth mapped first; 742 is
     D046's reference, reported, D051), the taxonomy mode on the encoder (the cohort and Oral
     real), and the sealed test sets from a clean commit, against E052's references. About $10

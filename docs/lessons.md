@@ -1266,3 +1266,24 @@ do not prove an idea is bad in general.
   - The best pipeline is E027 features → E031 learner → E023 grouping → E032
     selection.
   - [plan.md](plan.md) lists what to rebuild.
+
+## A contig-level cleaner (E074, 2026-12-23)
+
+- **Choosing with CheckM2 inflates CheckM2.** Re-selecting candidates or removing contigs by
+  CheckM2's score raised its NC on Oral real (+6, +8) while true NC fell (−4, −12). CheckM2 barely
+  notices contigs without its genes, so it cannot tell where a bin becomes clean: even with a
+  perfect ordering it stops at 73–75 NC where exact removal gives 93. Quality estimators judge
+  bins; they do not decide contig-level edits.
+- **The encoder's leftover contamination looks like its host.** It is real (truth purity 0.85 in
+  CheckM2's > 90% / 5–10% bins), but supervised models with truth labels separate it only at AUC
+  0.75 (gradient boosting) and 0.79 (a set network over each bin's contigs). More modelling of the
+  same evidence will not remove it; a new kind of evidence might.
+- **Synthetic contamination must reproduce the real confusion.** Contigs injected from
+  neighbouring clusters are separated at AUC 0.997 through depth, which real contaminants share
+  with their host; on real bins the same model reaches 0.77.
+- **Species labels track truth for what a refinement removes** (Oral real: 62% own species
+  against truth's 56% own genome), so on the cohort they give a check independent of CheckM2.
+- **`checkm2-counts`:** CheckM2's features are sums over a bin's proteins, so per-contig counts
+  (genes and DIAMOND once per dataset) reproduce it (98% NC agreement) and score any contig set in
+  milliseconds.
+
