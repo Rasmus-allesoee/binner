@@ -4,18 +4,23 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
-## D056 — 2026-12-23: recovery upgrades before the M3 milestone; E074 targets the contamination our markers miss
+## D056 — 2026-12-23: recovery upgrades before the M3 milestone; E074 is a contig-level cleaner
 
 **Decision.**
 - *Order:* the remaining credits go to recovery upgrades first. The M3 milestone (the
   gold-standard suite on the encoder, the taxonomy mode on the encoder, the sealed test sets)
   runs once, last, on the final default. About $10 stays reserved for it. It starts by
   2027-01-06 at the latest, or earlier if the next upgrade would cut into the reserve.
-- *Next upgrade (E074):* gene-content quality in the loop. CheckM2's models score candidate
-  bins (Binette's design: genes called and annotated once, each candidate scored from its
-  contigs' counts) to choose among candidates and to evict foreign contigs from complete bins.
-  Diagnosis first, on the cohort's saved pool and Oral real's truth, with a gate before any
-  build.
+- *Next upgrade (E074):* a contig-level cleaner, chosen with the owner. Its core finds the
+  foreign contigs in complete bins: a heuristic scorer and a learned one trained on synthetic
+  contamination (transferred from single-cell doublet detection), with CheckM2's models judging
+  each removal; Deepurify is the published baseline. The quick first half is selection by
+  CheckM2's models over the candidate pool (Binette's design). Truth on Oral real first, then
+  the cohort, with a gate before any build.
+- *Research scope:* audits look beyond binners, at adjacent and distant fields whose methods
+  could transfer (here doublet detection, outlier exposure, learning from label proportions).
+- *Public weights:* downloading public tools, databases and model weights (GenomeFace's,
+  Deepurify's) needs no owner OK.
 
 **Why.**
 - *Order:* a milestone run now would have to be repeated after every kept upgrade, and the
@@ -26,7 +31,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   is now our strength (86 bins at 70–90% and < 5%, SemiBin2 140). Our 107-marker estimate sees
   under 5% contamination for 31 of the 39 picked bins at 5–10%; recruitment adds only about 1%
   of their bp. The selection is blind to exactly the bins that are one cleaning away from NC
-  (upper bound +40).
+  (upper bound +40). On Oral real, perfect contig-level cleaning was worth +31 NC where
+  re-choosing whole candidates was worth +6 (E070), so the cleaner, not the selection, is the
+  core.
 
 **Alternatives.**
 - *More encoders or richer views:* E073 measured +2 NC on held-out samples; diminishing.
@@ -34,8 +41,8 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
   milestone, not chosen as the next default upgrade (the owner prefers the default).
 - *Completing incomplete bins:* the class shrank from 164 to 86 with the encoder, and E070
   found its losses in clustering, where no specific mechanism is known.
-- *GenomeFace's pretrained composition:* its weights need the owner's OK; kept for a stalled
-  encoder.
+- *GenomeFace's pretrained composition:* kept for a stalled encoder; its weights are public
+  and need no OK.
 - *A lighter marker panel (GTDB's 120):* likely the same blind spot, since the cause is partly
   assembled marker sets.
 

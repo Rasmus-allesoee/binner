@@ -48,8 +48,9 @@ The loop is: question → quick test on dev data → note → decision.
   things if the note says so. Ablate only when a design choice or a causal claim
   depends on it.
 - **Explore freely.** Distant ideas are welcome when they are cheap to try.
-  Prototype in `experiments/E###-slug/`, where scratch code is fine, and move
-  code into `src/` only when it wins.
+  Research audits look beyond binners, at adjacent and distant fields whose
+  algorithms could transfer. Prototype in `experiments/E###-slug/`, where
+  scratch code is fine, and move code into `src/` only when it wins.
 - **Diagnose before building.** When recovery stalls, measure where it is lost
   before designing the next mechanism. Candidate places: assembly, eligibility,
   representation, clustering or selection.
@@ -87,7 +88,7 @@ The loop is: question → quick test on dev data → note → decision.
    with a maximum-runtime fallback ([docs/cloud.md](docs/cloud.md)). Stop or
    delete what you start. Ask the owner first before anything that could cost
    real money, delete data that cannot be regenerated, or publish outside this
-   GitHub repository.
+   GitHub repository. Public tools, databases and model weights need no OK.
 6. **Nothing big or secret in Git.** Never commit data, model weights,
    credentials or files over about 1 MB. They belong under `data/`, `runs/` or
    the archive bucket.

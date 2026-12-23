@@ -10,7 +10,7 @@ five cohort samples that did not choose the arm the gain is +2 NC and +0.6% Q, s
 is mostly speed at no loss. Both VMs are stopped, with no job disks.
 
 **Decided after E073 (D056): recovery upgrades first, the M3 milestone once at the end.** E074
-targets the contamination our markers miss: 60 default cohort bins are over 90% complete but
+is a contig-level cleaner for the contamination our markers miss: 60 default cohort bins are over 90% complete but
 5% or more contaminated (SemiBin2 36), and our 107-marker estimate sees under 5% for 31 of the
 39 at 5–10% (`experiments/E074-gene-content-quality/`, diagnosis only, free).
 
@@ -78,42 +78,50 @@ Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
 
 ## Next step
 
-E074, gene-content quality in the loop (plan.md target 18; D056). The milestone waits until the
-last upgrade (target 19).
+E074, a contig-level cleaner (plan.md target 18; D056). The milestone waits until the last
+upgrade (target 19).
 
-> Start M3's next experiment in the binner repo: E074, gene-content quality in the loop
-> (plan.md target 18; D056). By sending this prompt the owner approves up to $6 of Spot VM time
-> (C3D). No new downloads beyond CheckM2's database, which is in the bucket. Read STATE.md,
-> AGENTS.md, docs/lessons.md (E067, E070, E071–E073), D050–D056 in docs/decisions.md, E074's
-> note and `near74.py`, E070's notes on `ops70.py`, `ko70.py` and Binette, `src/binner/select.py`
-> and `src/binner/recruit.py`.
+> Start M3's next experiment in the binner repo: E074, a contig-level cleaner (plan.md target 18;
+> D056). By sending this prompt the owner approves up to $6 of Spot VM time (C3D). Downloads of
+> public tools, databases and model weights need no further OK (CheckM2's database is in the
+> bucket). Read STATE.md, AGENTS.md, docs/lessons.md (E061, E067, E070, E071–E073), D050–D056 in
+> docs/decisions.md, E074's note (diagnosis, design direction, research beyond binners) and
+> `near74.py`, E070's notes on `ops70.py`, `split70.py`, `ko70.py` and Binette, and
+> `src/binner/select.py`, `recruit.py` and `encoder.py`.
 >
 > 60 of the default's cohort bins are over 90% complete but 5% or more contaminated (SemiBin2
-> 36); our 107-marker estimate sees under 5% for most of them, and recruitment adds only about 1%
-> of their bp. Find out how many a gene-content quality estimate (CheckM2's models, scoring
-> candidates as Binette does) can turn into NC, by choosing cleaner candidates and by evicting
-> foreign contigs, and build it if the room is there.
+> 36). Our 107-marker estimate sees under 5% for most of them, and recruitment adds only about 1%
+> of their bp. On Oral real, perfect contig-level cleaning was worth +31 NC where re-choosing
+> whole candidates was worth +6 (E070). Build a cleaner that finds the foreign contigs in a bin;
+> better selection by a gene-content quality estimate is the quick first half.
 >
-> 1. Write E074's question and a keep/change/drop rule before any run: the gain must show on
+> 1. Write E074's question and a keep/change/drop rule before any run. The gain must show on
 >    the five held-out cohort samples (D25, D3, D30, D7, D9) with seeds the probe did not use
 >    (D055); MQ and Q not lower; Oral real's truth guard (NC by truth and purity, D051); a run-time
 >    cap with a small margin.
-> 2. Measure first, offline where possible (the default's saved pool `candidates.npz` of
->    `20261222T225534Z-be5ab7`, and Oral real's run with truth): genes called and annotated once
->    (pyrodigal, DIAMOND with CheckM2's database and settings), candidates scored with CheckM2's
->    models. (a) Selection reach: how many contaminated bins have an NC candidate in the pool.
->    (b) Cleaning reach: a greedy contig-eviction oracle under CheckM2, contigs ranked by
->    encoder-embedding distance, depth deviation and duplicated single-copy KOs. (c) On Oral
->    real, whether CheckM2's choices are cleaner by truth (circularity). Gate: at least +15
->    CheckM2 NC reachable on the cohort without truth contradicting it on Oral real; otherwise
->    stop and report the next candidate.
-> 3. If it passes: CheckM2-quality selection and targeted cleaning as config keys (annotate only
->    contigs of candidates that matter, to keep the time down), chosen on the three-sample probe.
->    CheckM2 is GPL-3.0: ask the owner before its code enters `src/binner`; running it as a
->    separate program is fine meanwhile.
-> 4. Validate once: the cohort with new seeds (the held-out gain decides), Oral real's guard,
->    run time. Promote if it holds; rebase `configs/taxonomy.yaml`.
-> 5. Apply the rule, write the verdict, docs and STATE, commit, merge, push, and recommend the
+> 2. Shared ground: genes called and annotated once (pyrodigal, DIAMOND with CheckM2's database
+>    and settings, as Binette), CheckM2's models scoring any contig set from those counts. Annotate
+>    only contigs of bins and candidates that matter.
+> 3. The quick half: CheckM2-scored selection over the saved pool (`candidates.npz` of
+>    `20261222T225534Z-be5ab7`, and the Oral real run's): how many contaminated bins have an NC
+>    candidate.
+> 4. The core, truth first on Oral real, then the cohort: (a) the ceiling, truth-perfect cleaning
+>    of the encoder default's bins; (b) scorers for foreign contigs: a heuristic (embedding
+>    distance, depth deviation, duplicated single-copy KOs) and a learned one trained on synthetic
+>    contamination (contigs of the nearest other bins injected into CheckM2-clean NC bins, as
+>    doublet detectors do; gradient boosting first, a small set network only if it wins on held-out
+>    bins; iterative retraining); (c) policies: CheckM2-accepted greedy removal against the scorer's
+>    threshold alone; (d) Deepurify on the same bins as the published learned baseline, if a timing
+>    on a few bins fits the budget. Report each scorer's AUC by truth, real NC after cleaning
+>    against the ceiling, and CheckM2 NC on the cohort. Gate, before building: the best cleaner
+>    plus selection reaches at least +15 CheckM2 NC on the cohort and keeps at least half its
+>    Oral-real gain by truth; otherwise stop and report the next candidate.
+> 5. If it passes, put the winner in `src/binner` behind config keys, choose on the three-sample
+>    probe, and validate once: the cohort with new seeds (the held-out gain decides), Oral real's
+>    guard, run time. Promote if it holds; rebase `configs/taxonomy.yaml` and try its taxonomy
+>    partitions there. CheckM2 is GPL-3.0: ask the owner before its code enters `src/binner`;
+>    running it as a separate program is fine meanwhile.
+> 6. Apply the rule, write the verdict, docs and STATE, commit, merge, push, and recommend the
 >    next upgrade, or the M3 milestone if the credits are down to its reserve.
 >
 > Follow AGENTS.md's hard rules: sealed test data, truth never in `src/binner`, run ids for every
