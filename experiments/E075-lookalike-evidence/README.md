@@ -1,6 +1,7 @@
 # E075 — New evidence for look-alike contigs
 
-Status: running (2026-12-24) · Branch: exp/E075-lookalike-evidence (if it touches `src/`) ·
+Status: done (2026-12-24) · Verdict: drop (D058): no evidence passes the gate · Branch:
+exp/E075-lookalike-evidence (experiment scripts only; merged for the record) ·
 Datasets: cami2-oral-megahit (truth: decides the gate), prjna820119-megahit (the cohort, CheckM2
 and species labels), marine real untouched (milestone)
 
@@ -108,3 +109,74 @@ samples (D25, D3, D30, D7, D9) gain at least +3 NC, or MQ +5 or Q +1% without lo
 NC and Q not lower; Oral real purity not more than 0.01 lower; run time at most 10% longer.
 
 Budget: at most $4 of Spot VM time (C3D).
+
+## Results (2026-12-24, all on the Mac; no VM time)
+
+**The graph rebuild is exact.** `graph75.py` finds MEGAHIT's joins as 141-base end overlaps
+(the joined contigs share a whole k-mer); on Oral real's S6 it lists the same 6,560 joins as
+`megahit_toolkit contig2fastg 141` (MEGAHIT 1.2.10), and no other. The graphs are sparse: Oral
+real has 69,355 joins over 1.25 million contigs (12% of contigs ≥ 1 kb have one; 27% of binned
+bp), the cohort 248,193 over 1.76 million (23%; 46% of binned bp).
+
+**Separability on Oral real (truth; `evid75.py`; E074's bins, folds and model; 126,533 contigs,
+27,634 flagged, 14,908 of another known genome).** Best truth NC is at threshold 0.9 for every
+arm.
+
+| Arm | AUC flagged | AUC foreign vs main | Best truth NC (purity) | Run |
+| --- | ---: | ---: | --- | --- |
+| E074's features (base) | 0.746 | 0.781 | 75 (0.8485) | `20261224T013433Z-c2bbdb` |
+| + assembly graph (G) | 0.769 | 0.789 | 76 (0.8486) | `20261224T013045Z-738b4a` |
+| + amino-acid usage (A) | 0.745 | 0.778 | 76 (0.8484) | `20261224T013444Z-ab430e` |
+| + protein-hit identity (H) | 0.749 | 0.785 | 75 (0.8485) | `20261224T013454Z-6af8ad` |
+| + Metabuli genus and species (T) | 0.784 | 0.834 | 77 (0.8506) | `20261224T013033Z-3a0277` |
+| + G, A and H | 0.779 | 0.800 | 76 (0.8486) | `20261224T013504Z-27c16f` |
+| + all | 0.804 | 0.844 | 77 (0.8508) | `20261224T013023Z-7784f6` |
+
+The bins as they are score 75 NC at purity 0.8447 (`20261224T012928Z-4f79d8`, as the default's run
+`20261223T025721Z-3f1f0c`). The base arm reproduces E074's 0.746 exactly. Graph features exist for only 18% of the bins'
+contigs; protein-hit identity for 71%.
+
+**Graph mechanisms (`mech75.py`).**
+
+| Mechanism | Oral real truth NC, MQ, Q, purity | Moved bp: own genome (truth) | Run | Cohort NC, MQ, Q by `checkm2-counts` (held out NC) | Cohort moved bp: own genus |
+| --- | --- | --- | --- | --- | --- |
+| Before | 75, 110, 89.09, 0.8447 | | `20261224T012928Z-4f79d8` | 319, 533, 417.3 (191) | |
+| complete-1 (label propagation) | 73, 106, 86.56, 0.8279 | +26.0 Mbp, 38% | `20261224T012938Z-99efd1` | 301, 506, 392.8 (177) | +158 Mbp, 47% (other genus 27%) |
+| complete-1d (and depth within 2×) | 73, 108, 88.55, 0.8389 | +10.9 Mbp, 45% | `20261224T012948Z-2cf11a` | 319, 520, 407.3 (187) | +66 Mbp, 58% (24%) |
+| clean-1 (neighbours only in other bins) | 68, 110, 88.38, 0.8460 | −12.8 Mbp, 22% foreign | `20261224T012959Z-92c84e` | 215, 539, 404.4 (131) | −78 Mbp, 91% own genus |
+| clean, then complete-1d | 70, 108, 87.50, 0.8375 | | `20261224T013011Z-ae7dd4` | 229, 513, 380.2 (137) | |
+
+**Cohort, against genus labels (`evid75.py cohort`).** In bins `checkm2-counts` rates > 90%
+complete, contigs whose Metabuli genus differs from the bin's majority are separated from the
+rest at AUC 0.889 by E074's features alone; the graph adds 0.013, amino-acid usage 0.005,
+protein-hit identity 0.004, all three 0.019 (0.908). Other-genus contamination is not the
+look-alike part on real data; the look-alike part is the same genus.
+
+**Selection room (`sel75.py`, Oral real).** Of 51,726 distinct pool candidates of at least 300 kb,
+1,645 are NC by `checkm2-counts`; 157 lie mostly outside the final NC bins, 21 after removing
+duplicates. By truth none of the 21 is an NC genome the final bins lack. A better selection over
+the same pool has no room on Oral real (E070's bound was +6 over Binette-style candidates).
+
+**Conditional arms.** E-GF (GenomeFace) was skipped: true genus and species labels reach only
+0.784 (rule: 0.85), and GenomeFace's genus-balanced composition model cannot know more taxonomy
+than the labels. E-PE (paired-end links, a VM mapping job) was skipped: the graph added 0.023
+AUC (rule: 0.03) and its completion lost NC (rule: +5). No VM time was spent.
+
+## Verdict (drop, D058)
+
+The gate fails on both routes. No evidence source reaches AUC 0.90 (the best, all together with
+reference labels, 0.804), and no mechanism reaches 85 true NC on Oral real (the best 77, +2, with
+reference labels; the graph mechanisms lose 2–7). Nothing enters `src/binner`.
+
+- *The assembly graph is weak evidence on real assemblies.* Joins exist for a fifth of the binned
+  contigs, and where they exist they join other genomes about half the time: GraphBin-style
+  completion adds DNA at 38–45% precision (truth) or 47–58% own genus (cohort), and graph
+  cleaning removes mostly the bin's own DNA (91% own genus on the cohort). E067's finding for
+  exact overlaps holds for MEGAHIT's own graph.
+- *Coding-level composition and protein-hit identity add nothing to TNF and depth.*
+- *Even reference taxonomy separates the leftover contamination poorly* (0.784 flagged, 0.834
+  foreign): it is mostly unknown contigs (shared by strains, or chimeric) and other species of
+  the same genus. Other-genus contaminants are already separable on the cohort (0.889).
+- *Selection has no room* on Oral real by truth.
+
+**Cost:** none on the cloud; about 1.5 hours of the Mac.
