@@ -1,0 +1,22 @@
+{
+ "site": "cohort",
+ "arms": {
+  "base": {
+   "auc_other_genus": 0.8887936408437443
+  },
+  "+G": {
+   "auc_other_genus": 0.9017967372102581
+  },
+  "+A": {
+   "auc_other_genus": 0.8941822252808955
+  },
+  "+H": {
+   "auc_other_genus": 0.8928946299736221
+  },
+  "+GAH": {
+   "auc_other_genus": 0.9081894422948524
+  }
+ },
+ "contigs": 76522,
+ "other_genus": 5528
+}

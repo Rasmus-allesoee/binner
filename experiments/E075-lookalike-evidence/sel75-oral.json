@@ -1,0 +1,11 @@
+{
+ "site": "oral",
+ "candidates": 51726,
+ "final_nc": 117,
+ "nc_candidates": 1645,
+ "missed_nc_candidates": 157,
+ "missed_distinct": 21,
+ "missed_distinct_held_out": 0,
+ "missed_true_nc_new": 0,
+ "note": "truth: genome size counts all its labelled contigs; final bins are scored without their recruits below 1 kb, so final true NC is a slight undercount"
+}
