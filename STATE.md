@@ -3,16 +3,16 @@
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-**E075 is done: no evidence separates the look-alike contigs (drop, D058).** On Oral real (truth)
-MEGAHIT's own assembly graph, amino-acid usage, protein-hit identity and even Metabuli's genus
-and species labels raise the supervised separation of the default's leftover contamination from
-0.746 to at most 0.804 (gate 0.90); the best truth NC is 77 against 75 (gate 85). Graph
-completion and cleaning lose NC on Oral real and the cohort, and selection leaves no true NC in
-the pool. The default is unchanged (D055, 325 NC). E075 ran on the Mac only: no cloud cost.
-A recheck after the verdict (CAMI's true labels in place of Metabuli's; the near-miss bins'
-extra DNA is 51% chimeric contigs) leaves every Oral-real ceiling at 77–78 against the gate's 85.
-**Next: E076, a recovery upgrade chosen by its evidence-limited ceiling (D059, the owner's
-decision); the M3 milestone runs last, starting by 2027-01-06.**
+**E076 is running: short-fragment views for the encoder (branch `exp/E076-recovery`).**
+Diagnosis (Mac): the cohort's incomplete bins miss mostly 1-2.5 kb contigs, which the encoder
+places worst; every recruiter tried (embedding, cross-sample homology, bin periphery, Metabuli
+labels) either fails Oral real's strain purity guard or misses it by 0.0001 (taxonomy-mode
+T-rec). Fragment views (`encoder_fragments: 4`) raised short contigs' neighbourhood purity in
+all three probe samples and the probe's NC from 127 to 132 (MQ +8, Q +3.7; Mac, one member).
+**In flight: VM job `20261224t204301z-e076-val`** (C3D Spot, started 20:43 UTC): the default
+and the candidate paired with new seeds (seed 8) on the cohort, then Oral real if the
+candidate's cohort NC is not lower; rule in E076's note. Expected end about 03:30 UTC
+(04:30 Danish time), about $1.6. Wait with `BINNER_VM=c3d scripts/gcp.sh wait JOB`.
 
 ## Where we are
 
