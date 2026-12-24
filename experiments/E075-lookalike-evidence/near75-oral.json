@@ -1,0 +1,194 @@
+{
+ "nc": 75,
+ "dirty": [
+  {
+   "genome": "OTU_97.12168.0",
+   "sample": "S13",
+   "completeness": 1.0,
+   "purity": 0.8665109230016075,
+   "bin_bp": 2132564,
+   "unknown_bp": 240327,
+   "other_genome_bp": 44347
+  },
+  {
+   "genome": "OTU_97.281.0",
+   "sample": "S13",
+   "completeness": 0.9538789378405669,
+   "purity": 0.8681347658594701,
+   "bin_bp": 2415686,
+   "unknown_bp": 19632,
+   "other_genome_bp": 298913
+  },
+  {
+   "genome": "OTU_97.38106.0",
+   "sample": "S13",
+   "completeness": 0.971676162281682,
+   "purity": 0.8665109230016075,
+   "bin_bp": 2132564,
+   "unknown_bp": 240327,
+   "other_genome_bp": 44347
+  },
+  {
+   "genome": "OTU_97.8663.0",
+   "sample": "S14",
+   "completeness": 0.9217731854906638,
+   "purity": 0.9466021894905836,
+   "bin_bp": 2312136,
+   "unknown_bp": 29558,
+   "other_genome_bp": 93905
+  },
+  {
+   "genome": "OTU_97.45365.0",
+   "sample": "S15",
+   "completeness": 0.9600598810056938,
+   "purity": 0.9017324285101038,
+   "bin_bp": 2080259,
+   "unknown_bp": 101966,
+   "other_genome_bp": 102456
+  },
+  {
+   "genome": "OTU_97.34726.0",
+   "sample": "S17",
+   "completeness": 0.9654853425664315,
+   "purity": 0.9410364209697124,
+   "bin_bp": 2493234,
+   "unknown_bp": 138589,
+   "other_genome_bp": 8421
+  },
+  {
+   "genome": "OTU_97.38313.0",
+   "sample": "S17",
+   "completeness": 0.9001517990722325,
+   "purity": 0.9225978567805018,
+   "bin_bp": 3563984,
+   "unknown_bp": 49032,
+   "other_genome_bp": 226828
+  },
+  {
+   "genome": "OTU_97.42987.0",
+   "sample": "S19",
+   "completeness": 0.9311690045870968,
+   "purity": 0.9438063960933142,
+   "bin_bp": 2371729,
+   "unknown_bp": 116980,
+   "other_genome_bp": 16296
+  },
+  {
+   "genome": "OTU_97.6715.0",
+   "sample": "S19",
+   "completeness": 0.9310675149166856,
+   "purity": 0.9189526078808795,
+   "bin_bp": 707586,
+   "unknown_bp": 15835,
+   "other_genome_bp": 41513
+  },
+  {
+   "genome": "OTU_97.44061.0",
+   "sample": "S6",
+   "completeness": 0.9473219277301944,
+   "purity": 0.9107769912284045,
+   "bin_bp": 2020499,
+   "unknown_bp": 36435,
+   "other_genome_bp": 143840
+  },
+  {
+   "genome": "OTU_97.34527.0",
+   "sample": "S8",
+   "completeness": 0.9005034274983561,
+   "purity": 0.9053535181497171,
+   "bin_bp": 1931683,
+   "unknown_bp": 145700,
+   "other_genome_bp": 37127
+  },
+  {
+   "genome": "OTU_97.37776.1",
+   "sample": "S8",
+   "completeness": 1.0,
+   "purity": 0.9168723310952913,
+   "bin_bp": 1452609,
+   "unknown_bp": 30327,
+   "other_genome_bp": 90425
+  }
+ ],
+ "incomplete": [
+  {
+   "genome": "OTU_97.18880.0",
+   "sample": "S14",
+   "completeness": 0.8754369309578482,
+   "purity": 0.9974480577021133,
+   "size": 1380939,
+   "unbinned_lt1kb": 131986,
+   "unbinned_ge1kb": 37242,
+   "other_bin": 2786
+  },
+  {
+   "genome": "OTU_97.36692.0",
+   "sample": "S14",
+   "completeness": 0.8385603350850953,
+   "purity": 0.954473259255289,
+   "size": 2144888,
+   "unbinned_lt1kb": 297669,
+   "unbinned_ge1kb": 39941,
+   "other_bin": 8660
+  },
+  {
+   "genome": "OTU_97.26155.0",
+   "sample": "S15",
+   "completeness": 0.8051531108460205,
+   "purity": 0.9893742103498956,
+   "size": 953133,
+   "unbinned_lt1kb": 166948,
+   "other_bin": 5200,
+   "unbinned_ge1kb": 13567
+  },
+  {
+   "genome": "OTU_97.26160.0",
+   "sample": "S15",
+   "completeness": 0.8200096293184425,
+   "purity": 0.9703867576754824,
+   "size": 4237060,
+   "unbinned_ge1kb": 636521,
+   "unbinned_lt1kb": 109572,
+   "other_bin": 16537
+  },
+  {
+   "genome": "OTU_97.2896.0",
+   "sample": "S15",
+   "completeness": 0.8337415189299144,
+   "purity": 0.9963228974290034,
+   "size": 1084474,
+   "unbinned_lt1kb": 162131,
+   "unbinned_ge1kb": 18172
+  },
+  {
+   "genome": "OTU_97.31214.0",
+   "sample": "S16",
+   "completeness": 0.7915600946014616,
+   "purity": 0.9719861773404962,
+   "size": 8137295,
+   "unbinned_lt1kb": 544603,
+   "unbinned_ge1kb": 1124334,
+   "other_bin": 27200
+  },
+  {
+   "genome": "OTU_97.42285.0",
+   "sample": "S16",
+   "completeness": 0.8590298244149973,
+   "purity": 0.9688255419203995,
+   "size": 683031,
+   "unbinned_lt1kb": 85010,
+   "other_bin": 8976,
+   "unbinned_ge1kb": 2301
+  },
+  {
+   "genome": "OTU_97.34527.0",
+   "sample": "S17",
+   "completeness": 0.8805313051040461,
+   "purity": 0.9555994602125778,
+   "size": 2081290,
+   "unbinned_lt1kb": 82569,
+   "unbinned_ge1kb": 155285,
+   "other_bin": 10795
+  }
+ ]
+}
