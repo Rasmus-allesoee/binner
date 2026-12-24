@@ -107,6 +107,20 @@ the bar, try the next idea on the shortlist (diagnose, change, re-test) before s
 
 The VM rule for the build comes after the gate, before its runs.
 
+## Iteration log (each change written before its run)
+
+1. **Ceilings** (`rec76.py`): R-emb and R-xs on the cohort and Oral real (results below).
+2. **Truth-free R-emb, homology labels** (`xs76.py`, `real76.py`): labels from alignment to the
+   cohort's own NC bins (references chosen by our 107-marker estimate).
+3. **Redundancy veto** (`self76.py`): reject a contig covered >= 20% by the bin's own contigs.
+4. **Truth-free R-emb, periphery labels** (`per76.py`): hidden outer members and hidden whole bins.
+5. **T-rec** (`trec76.py`): the taxonomy mode's own Metabuli species labels.
+6. **Own-sample depth gate** (written 2026-12-24 before its run): the wrong additions on Oral
+   real are other strains of the bin's species; E071 found a real genome's own-sample depth
+   stable along its length. A contig may join a bin only if its own-sample log depth deviates
+   from the bin's median by no more than the 95th percentile of the bin's own members'
+   deviations (per bin, no labels, threshold fixed here). Applied to T-rec and to iteration 2.
+
 ## Results
 
 (running)
