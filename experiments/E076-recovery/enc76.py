@@ -15,7 +15,7 @@ Arms (same seed, same epochs, same everything else): `base` (the default's views
 `frags`. Measured on the sample's contigs of at least 1 kb: the kNN (20, cosine) same-species
 share by length band (Metabuli labels, scoring only), and the embedding is saved for binning.
 
-Usage: python enc76.py SAMPLE ARM [EPOCHS] [THREADS]
+Usage: python enc76.py SAMPLE ARM [EPOCHS] [THREADS] [SEED]
 """
 
 from __future__ import annotations
@@ -74,13 +74,12 @@ def load(sample: str):
     return ids, seqs, h1, h2, cols
 
 
-def main(sample: str, arm: str, epochs: int, threads: int) -> None:
+def main(sample: str, arm: str, epochs: int, threads: int, seed: int = 0) -> None:
     import torch
     import torch.nn.functional as F
 
     OUT.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(threads)
-    seed = 0
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     t0 = time.time()
@@ -161,7 +160,8 @@ def main(sample: str, arm: str, epochs: int, threads: int) -> None:
     model.eval()
     with torch.no_grad():
         emb = F.normalize(model(torch.from_numpy(whole)), dim=1).numpy()
-    np.savez(OUT / f"emb-{sample}-{arm}-e{epochs}.npz", ids=np.array(ids), x=emb)
+    tag = "" if seed == 0 else f"-s{seed}"
+    np.savez(OUT / f"emb-{sample}-{arm}-e{epochs}{tag}.npz", ids=np.array(ids), x=emb)
     # kNN same-species share by length band
     sp = {}
     with gzip.open(ROOT / "scratch/e070/tax/metabuli-gtdb226-taxa.tsv.gz", "rt") as fh:
@@ -177,7 +177,8 @@ def main(sample: str, arm: str, epochs: int, threads: int) -> None:
         sim = emb[a : a + 4096] @ emb.T
         sim[np.arange(sim.shape[0]), a + np.arange(sim.shape[0])] = -np.inf
         nn[a : a + 4096] = np.argpartition(-sim, 20, axis=1)[:, :20]
-    res = {"sample": sample, "arm": arm, "epochs": epochs, "train_seconds": round(time.time() - t1)}
+    res = {"sample": sample, "arm": arm, "epochs": epochs, "seed": seed,
+           "train_seconds": round(time.time() - t1)}
     for lo, hi in zip(BANDS[:-1], BANDS[1:], strict=True):
         s = np.flatnonzero((lab >= 0) & (lengths >= lo) & (lengths < hi))
         ok = lab[nn[s]] >= 0
@@ -189,4 +190,4 @@ def main(sample: str, arm: str, epochs: int, threads: int) -> None:
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 200,
-         int(sys.argv[4]) if len(sys.argv) > 4 else 3)
+         int(sys.argv[4]) if len(sys.argv) > 4 else 3, int(sys.argv[5]) if len(sys.argv) > 5 else 0)
