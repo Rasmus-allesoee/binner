@@ -1,0 +1,63 @@
+{
+ "site": "oral",
+ "joins": 69355,
+ "contigs_ge1kb_with_join": 0.12116283013922509,
+ "binned_bp_with_join": 0.2665811611581065,
+ "mechanisms": {
+  "before": {
+   "nc": 75,
+   "mq": 110,
+   "quality_sum": 89.089,
+   "bp_weighted_purity": 0.8447042161587988,
+   "assigned_fraction": 0.6232292821496545,
+   "added_bp": 0,
+   "added_main_share": 0.0,
+   "removed_bp": 0,
+   "removed_not_main_share": 0.0
+  },
+  "complete-1": {
+   "nc": 73,
+   "mq": 106,
+   "quality_sum": 86.562,
+   "bp_weighted_purity": 0.8278627855452272,
+   "assigned_fraction": 0.6418399861207336,
+   "added_bp": 26047459,
+   "added_main_share": 0.37849795636495676,
+   "removed_bp": 0,
+   "removed_not_main_share": 0.0
+  },
+  "complete-1d": {
+   "nc": 73,
+   "mq": 108,
+   "quality_sum": 88.552,
+   "bp_weighted_purity": 0.8388506114244998,
+   "assigned_fraction": 0.631052791429259,
+   "added_bp": 10949749,
+   "added_main_share": 0.45447927619162776,
+   "removed_bp": 0,
+   "removed_not_main_share": 0.0
+  },
+  "clean-1": {
+   "nc": 68,
+   "mq": 110,
+   "quality_sum": 88.38,
+   "bp_weighted_purity": 0.8459726054473227,
+   "assigned_fraction": 0.6141056558738959,
+   "added_bp": 0,
+   "added_main_share": 0.0,
+   "removed_bp": 12769387,
+   "removed_not_main_share": 0.22457922216626375
+  },
+  "clean+complete": {
+   "nc": 70,
+   "mq": 108,
+   "quality_sum": 87.499,
+   "bp_weighted_purity": 0.8375458764009972,
+   "assigned_fraction": 0.6248893445525809,
+   "added_bp": 10835565,
+   "added_main_share": 0.4440759665047462,
+   "removed_bp": 8512149,
+   "removed_not_main_share": 0.21154446427100843
+  }
+ }
+}

@@ -4,6 +4,45 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D058 — 2026-12-24: no evidence separates the look-alike contigs; the M3 milestone is recommended next (E075)
+
+**Decision.**
+- *Drop:* nothing from E075 enters `src/binner`. Its gate failed on both routes: on Oral real no
+  evidence raises the supervised AUC for the default's flagged contigs to 0.90 (the assembly
+  graph 0.769, amino-acid usage 0.745, protein-hit identity 0.749, Metabuli genus and species
+  0.784, all together 0.804, from 0.746), and no mechanism reaches 85 true NC (best 77 with
+  reference labels, `20261224T013023Z-7784f6`; graph completion 73, `20261224T012948Z-2cf11a`;
+  graph cleaning 68, `20261224T012959Z-92c84e`). GenomeFace and paired-end links were skipped by
+  their pre-registered conditions. No VM time was spent.
+- *Recommended next (the owner decides by the prompt):* the M3 milestone (plan target 20), moved
+  forward from "last" (D056): the gold-standard suite and the taxonomy mode on the encoder, marine
+  real (holdout) and the sealed test sets. The credits left after it go to one final upgrade
+  chosen from what the milestone shows.
+
+**Why.**
+- *The contamination and selection rooms are closed on current evidence.* E074 and E075 together
+  tested embedding, depth, GC, gene content, the assembly graph, coding composition, protein-hit
+  identity and reference taxonomy; with truth labels the best separation is 0.80. The leftover
+  contamination is mostly unknown contigs (shared by strains, or chimeric) and other species of
+  the bin's genus; other-genus contigs are already separable on the cohort (AUC 0.889 against
+  genus labels). Selection has no room by truth (`sel75.py`: none of 21 missed CheckM2-NC
+  candidates is a true NC genome the bins lack).
+- *The graph is weak evidence on real assemblies.* MEGAHIT's own k141 graph (rebuilt exactly)
+  joins only a fifth of the binned contigs, and its joins cross genomes about half the time.
+- *The milestone was always required,* has not yet run on the encoder, and measures the one
+  mechanism with large real gains so far (the genus split: +21 NC on the old default). Running
+  it now secures the headline numbers while the credits last; a final upgrade, if kept, then
+  re-runs only the dev tiers and the affected milestone parts.
+
+**Alternatives.** Another upgrade first: a larger ensemble of diverse encoders (E073: six
+different models' NC genomes cover 141 on the probe against A0's 125, but the pooled pair
+realised +2 on held-out samples), or a learned recruiter's truth ceiling for completion (Oral
+real has only 8 incomplete near misses). Both have weak realised evidence; either is the final
+upgrade if the milestone points there.
+
+**Revisit** if the milestone shows a regression on the gold-standard suite or a large gain for
+the taxonomy mode: the final upgrade then targets it.
+
 ## D057 — 2026-12-23: the contig-level cleaner is dropped; next, new evidence for look-alike contigs (E074)
 
 **Decision.**

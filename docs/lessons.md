@@ -1287,3 +1287,25 @@ do not prove an idea is bad in general.
   (genes and DIAMOND once per dataset) reproduce it (98% NC agreement) and score any contig set in
   milliseconds.
 
+## New evidence for look-alike contigs (E075, 2026-12-24)
+
+- **MEGAHIT's assembly graph is cheap to rebuild and weak as evidence.** Its joins are 141-base
+  end overlaps of the final contigs (identical to `contig2fastg 141`), so no extra assembler
+  output is needed. But only 12–23% of contigs of at least 1 kb have a join, and joins cross
+  genomes about half the time on real assemblies: GraphBin-style propagation added DNA at
+  38–45% precision (Oral real, truth) and 47–58% own genus (cohort), and removing contigs whose
+  neighbours sit in other bins removed mostly the bin's own DNA (91% own genus). Repeats and
+  strains break MEGAHIT contigs at exactly the places the graph would need to be informative.
+- **Check the label ceiling before porting a taxonomy-trained model.** True genus and species
+  labels lifted the supervised separation of the leftover contamination only from 0.746 to
+  0.784, so GenomeFace's composition model (trained to separate genera) could not do better; the
+  check cost minutes, against extracting a 2.8 GB CUDA package with no public code.
+- **The leftover contamination in real bins is unknown and same-genus DNA.** Unknown contigs
+  (shared by strains, or chimeric) are half of it on Oral real; on the cohort, other-genus contigs
+  are already separable (AUC 0.889 against genus labels) and new evidence adds 0.004–0.019.
+- **Amino-acid usage and protein-hit identity add nothing to TNF, depth and gene content.**
+- **Selection has no room by truth.** Of 21 distinct pool candidates CheckM2 rates NC that the
+  default's selection leaves out on Oral real, none is a true NC genome the bins lack.
+- **Pre-registered conditions on the expensive arms kept E075 free.** GenomeFace and a mapping job
+  for paired-end links were each tied to a cheap result first; neither condition held.
+

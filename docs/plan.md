@@ -499,17 +499,17 @@ first:**
     CheckM2's NC but not true NC (Oral real −4 and −12); the encoder's leftover contamination is
     real but looks like its host to every feature we have (supervised AUC 0.75–0.79). Kept as an
     experiment tool: `checkm2-counts`, CheckM2 from per-contig counts in seconds.
-19. **New evidence for look-alike contigs (E075, D057: next).** The assembly graph (contigs
-    adjacent in each sample's MEGAHIT graph) and a pretrained composition model (GenomeFace),
-    against genus labels as the reference point, on E074's yardsticks: supervised separability
-    of Oral real's contaminants (from 0.79), contigs a bin misses that the evidence reaches, and
-    the cohort by `checkm2-counts`. Build only what moves them.
-20. **The M3 milestone (last, D056).** Once, on the final default, by 2027-01-06 at the latest:
-    the gold-standard suite on the encoder (each card's halves' depth mapped first; 742 is
+19. **New evidence for look-alike contigs (E075, D058: drop).** MEGAHIT's own graph (rebuilt
+    exactly), amino-acid usage, protein-hit identity and Metabuli labels raise the supervised
+    separation of Oral real's leftover contamination from 0.746 to at most 0.804; graph
+    completion and cleaning lose NC on Oral real and the cohort; selection has no room by truth.
+20. **The M3 milestone (next, D058; was last in D056).** Once, on the default, by 2027-01-06 at
+    the latest: the gold-standard suite on the encoder (each card's halves' depth mapped first; 742 is
     D046's reference, reported, D051), the taxonomy mode on the encoder (the cohort and Oral
     real), and the sealed test sets from a clean commit, against E052's references. About $10
-    stays reserved for it. Other candidates if credits remain: completing cleaned bins, label
-    refinement for the taxonomy mode; GenomeFace's pretrained composition if the encoder stalls.
+    stays reserved for it. Then one final upgrade with the credits left, chosen from what the
+    milestone shows: label refinement for the taxonomy mode, a larger ensemble of diverse encoders,
+    or a learned recruiter for completion.
 
 **How M3 runs.** As M2: the Mac and offline pools for the loop, Spot VM
 jobs only to check a winner on the multi-split dev sites. A config is
