@@ -11,7 +11,8 @@ completion and cleaning lose NC on Oral real and the cohort, and selection leave
 the pool. The default is unchanged (D055, 325 NC). E075 ran on the Mac only: no cloud cost.
 A recheck after the verdict (CAMI's true labels in place of Metabuli's; the near-miss bins'
 extra DNA is 51% chimeric contigs) leaves every Oral-real ceiling at 77–78 against the gate's 85.
-**Recommended next: the M3 milestone (E076), moved forward from "last" (D058).**
+**Next: E076, a recovery upgrade chosen by its evidence-limited ceiling (D059, the owner's
+decision); the M3 milestone runs last, starting by 2027-01-06.**
 
 ## Where we are
 
@@ -100,42 +101,40 @@ Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
   (us-central1-f; C3D Spot c3d-highmem-16, about $0.24/h). Two 30 GB boot disks remain.
 - **Spend:** E075 none (Mac only); E074 about $0.2; E073 about $3.3. **Standing:** the bucket (about
   $11/month) and the boot disks ($4.20/month).
-- **Credits until 2027-01-12.** About $10 for the M3 milestone (recommended next, D058; by
-  2027-01-06 at the latest); the rest for one final upgrade chosen from what it shows.
+- **Credits until 2027-01-12.** About $10 reserved for the M3 milestone (last, D059; it starts
+  by 2027-01-06 at the latest). The rest goes to recovery upgrades (recent ones cost $4–8).
 
 ## Next step
 
-E076, the M3 milestone (plan.md target 20; D058 recommends it now). The alternative, if the
-owner prefers another upgrade first, is a larger ensemble of diverse encoders (E073's union:
-141 genomes on the probe against 125) or a learned recruiter's truth ceiling (D058).
+E076, a recovery upgrade (plan.md target 20; D059). The candidate is chosen inside E076 by its
+evidence-limited ceiling, not in advance; the milestone (target 21) follows the upgrades.
 
-> Start M3's milestone in the binner repo: E076, the M3 milestone run on the encoder default
-> (plan.md target 20; D056, D058). By sending this prompt the owner approves up to $10 of Spot VM
-> time (C3D). Downloads of public data, tools and databases need no OK. Read STATE.md, AGENTS.md,
-> docs/benchmarks.md (protocol, suites, the milestone references from E052), D046, D049, D051 and
-> D055–D058 in docs/decisions.md, E052's and E073's notes, and `configs/default.yaml` and
-> `configs/taxonomy.yaml`.
+> Start M3's next experiment in the binner repo: E076, the next recovery upgrade (plan.md target
+> 20; D059). By sending this prompt the owner approves up to $8 of Spot VM time (C3D). Downloads
+> of public tools, databases, model weights and datasets need no OK. Read STATE.md, AGENTS.md,
+> docs/lessons.md (E067, E070–E075), D051–D059 in docs/decisions.md, and E073's and E075's notes
+> (E075's recheck included).
 >
-> The default (D055: two in-batch encoders per sample, their clusters pooled) has run only on the
-> real cohort (325 NC) and Oral real (75). Measure it, and the taxonomy mode on it, everywhere the
-> milestone requires, once, from a clean commit.
+> The default (D055) gives the real cohort 325 NC and Oral real 75. E074 and E075 closed the
+> near-miss routes: no evidence repairs the near-complete bins (Oral real's ceilings are 77–78),
+> so more NC must come from genomes we now recover poorly or not at all. Choose the upgrade by
+> what the evidence can reach, then build it.
 >
-> 1. Write experiments/E076-... before any run: what is run, the reference each number is compared
->    with (E052's test-site references, D046's gold-standard suite at 742, D055's dev results),
->    and what would decide the final upgrade (a gold-suite loss against the old default, a large
->    taxonomy-mode gain). Plan the jobs with a timeline (UTC and Danish time) and a cost estimate.
-> 2. Inputs: the gold-standard cards (GI, Oral, marine) and the sealed test cards (Airways,
->    Urogenital, CAMI III toy gut holdout) need their halves' depth (`binner depth sample
->    --halves`) from their reads (mirrored in the bucket where E052 or earlier jobs put them; a
->    public CAMI download otherwise); map once, cache in the bucket, add to the cards.
-> 3. Runs as self-stopping Spot jobs, with the encoder's trainings cached for reuse: the default
->    on the gold suite and on marine real (holdout, once); the taxonomy mode on the cohort and
->    Oral real (their taxa exist) and on gold sites with taxa; the sealed test sites with
->    `--milestone` from a clean commit (the default; the taxonomy mode only if its taxa exist).
-> 4. Report NC (headline), MQ, purity, Q, assigned fraction and run time against the references;
->    for the cohort and Oral real, the taxonomy mode against the default (CheckM2 and truth).
-> 5. Write the verdict, docs and STATE (benchmarks.md's milestone table), commit, merge, push, and
->    recommend the final upgrade from what the milestone shows, within the credits left.
+> 1. Shortlist candidates from our evidence and a research audit that looks beyond binners
+>    (E073's diverse-encoder union, a learned recruiter for completion, label refinement for the
+>    taxonomy mode, and anything new). For each, say where its genomes are lost now (assembly,
+>    eligibility, representation, clustering, selection) and how many there are.
+> 2. Write experiments/E076-... with the bar a ceiling must clear before the checks run.
+> 3. Measure each candidate's evidence-limited ceiling on the Mac: a model fitted on truth on
+>    Oral real (and the cohort by `checkm2-counts` where it applies), using only the evidence
+>    the mechanism would see; check label oracles for leaks (E075's recheck). Report NC, MQ, Q
+>    and purity. If no candidate clears the bar, stop and report.
+> 4. Build the best candidate behind a config key, with a keep/change/drop rule written before
+>    the runs: the held-out cohort gain with new seeds decides (E073's lesson), with Oral real's
+>    purity guard. If the candidate targets a property our tiers lack, say so and weigh adding a
+>    dataset (D059).
+> 5. Apply the rule, write the verdict, docs and STATE, commit, merge, push, and recommend the
+>    next upgrade or the milestone (it starts by 2027-01-06).
 >
 > Follow AGENTS.md's hard rules: sealed test data, truth never in `src/binner`, run ids for every
 > number, Spot jobs that stop themselves, and ask before spending beyond the approval.

@@ -4,6 +4,34 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D059 — 2026-12-24: E076 is a recovery upgrade chosen by its evidence-limited ceiling; the milestone runs last (the owner)
+
+**Decision.**
+- *Order:* E076 is a recovery upgrade, not the M3 milestone. This reverses D058's recommendation
+  and restores D056's order: upgrades first, then the milestone once, starting by 2027-01-06 at
+  the latest, with about $10 reserved. The owner decided it.
+- *How candidates are chosen:* before anything is built, each candidate's evidence-limited
+  ceiling is measured on the Mac: what a model fitted on truth gains on Oral real using only the
+  evidence the mechanism would see (plus the cohort by `checkm2-counts` where it applies), with
+  label oracles checked for leaks. The candidate with the largest ceiling is built, if it clears
+  a bar written before the checks.
+- *Other data:* a mechanism that is neutral on our tiers may still help on data with properties
+  they lack. Weigh that when a candidate targets such a property, and add a dataset when that is
+  worth its cost; do not assume it otherwise.
+
+**Why.**
+- *Running the milestone now means paying for it twice:* it would have to run again after a
+  successful upgrade, and its reserve and deadline are already protected.
+- *Money allows several upgrades:* recent upgrades cost about $4–8 each and about $38 is left, so
+  after the reserve the limit is time before 2027-01-06, not money.
+- *E074 and E075 were chosen from a perfect-oracle room* (+31 NC for perfect cleaning) that no
+  evidence could reach (+2 to +3, E075's recheck). Measuring the evidence-limited ceiling first
+  costs hours on the Mac; a dropped upgrade costs days.
+
+**Alternatives.** The milestone now (D058's recommendation): rejected for the double cost.
+
+**Revisit** if no candidate clears its bar, or by 2027-01-06, when the milestone starts.
+
 ## D058 — 2026-12-24: no evidence separates the look-alike contigs; the M3 milestone is recommended next (E075)
 
 **Decision.**
