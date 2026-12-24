@@ -244,7 +244,7 @@ def main(site: str, arms: list[str]) -> None:
 
         out["base"] = truth_eval(run, run.pieces)
     print("base", json.dumps(out["base"]), flush=True)
-    xs_path = HERE / f"xs76-{site}.npz"
+    xs_path = L.ROOT / "scratch" / "e076" / f"xs76-{site}.npz"
     for arm in arms:
         if arm == "oracle-K":
             score = y.astype(float)

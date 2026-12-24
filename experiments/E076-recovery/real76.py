@@ -52,7 +52,7 @@ def main(site: str) -> None:
     pk = [f"{k[0]}|{k[1]}" for k in keys]
     z = np.load(L.ROOT / "scratch" / "e076" / f"scores-{site}-R-emb.npz")
     i, p = z["i"], z["p"]
-    x = np.load(HERE / f"xs76-{site}.npz")
+    x = np.load(L.ROOT / "scratch" / "e076" / f"xs76-{site}.npz")
     row = {(a, b): r for r, (a, b) in enumerate(zip(x["contig"].tolist(), x["piece"].tolist(), strict=True))}
     rr = np.array([row.get((str(run.ids[a]), pk[b]), -1) for a, b in zip(i, p, strict=True)])
     has = rr >= 0
@@ -60,7 +60,7 @@ def main(site: str) -> None:
     xc = np.where(has, x["xs_cov"][np.maximum(rr, 0)], 0.0)
     xo = np.where(has, x["xs_other"][np.maximum(rr, 0)], 0.0)
     xn = np.where(has, x["xs_refs"][np.maximum(rr, 0)], 0.0)
-    sp_ = HERE / f"self76-{site}.npz"
+    sp_ = L.ROOT / "scratch" / "e076" / f"self76-{site}.npz"
     scov = np.zeros(len(i))
     if sp_.exists():
         s_ = np.load(sp_)

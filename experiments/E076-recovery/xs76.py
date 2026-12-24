@@ -16,7 +16,7 @@ References are the bins our own 107-marker estimate rates NC (selection.tsv: > 9
 the product would choose them; `cm2` uses CheckM2's NC calls instead (the first cohort run).
 
 Usage: python xs76.py SITE [ours|cm2]   (minimap2 from the assembly environment, 6 threads)
-Writes scratch/e076/xs-SITE-REFS/*.paf and experiments/E076-recovery/xs76-SITE[-cm2].npz
+Writes scratch/e076/xs-SITE-REFS/*.paf and scratch/e076/xs76-SITE[-cm2].npz
 (pairs for every unbinned contig with a hit and every bin of its sample that has references).
 """
 
@@ -178,7 +178,7 @@ def main(site: str, refs_by: str) -> None:
             xn.append(len(mine))
             xo.append(max(other, default=0.0))
     tag = site + ("-cm2" if refs_by == "cm2" else "")
-    np.savez(HERE / f"xs76-{tag}.npz", contig=np.array(ii), piece=np.array(pp),
+    np.savez(L.ROOT / "scratch" / "e076" / f"xs76-{tag}.npz", contig=np.array(ii), piece=np.array(pp),
              xs_ident=np.array(xi), xs_cov=np.array(xc), xs_refs=np.array(xn),
              xs_other=np.array(xo))  # fmt: skip
     summ = {"bins_with_refs": len(refs_of), "unbinned_with_hits": len(by_q), "pairs": len(ii)}

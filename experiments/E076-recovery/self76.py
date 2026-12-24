@@ -9,7 +9,7 @@ are aligned (minimap2 asm20, base-level) to all of the sample's binned contigs o
 covered by blocks on the bin's contigs (identity >= 0.9, block >= 300 bp), and `self_ident`,
 the best block identity.
 
-Usage: python self76.py SITE   (writes scratch/e076/self-SITE/ and experiments/E076-recovery/self76-SITE.npz)
+Usage: python self76.py SITE   (writes scratch/e076/self-SITE/ and scratch/e076/self76-SITE.npz)
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def main(site: str) -> None:
                 cov[key] += int(f[3]) - int(f[2])
                 best[key] = max(best[key], int(f[9]) / int(f[10]))
     ks = list(cov)
-    np.savez(HERE / f"self76-{site}.npz", contig=np.array([a for a, _ in ks]),
+    np.savez(L.ROOT / "scratch" / "e076" / f"self76-{site}.npz", contig=np.array([a for a, _ in ks]),
              piece=np.array([b for _, b in ks]),
              self_cov=np.array([min(1.0, cov[k] / qlen[k[0]]) for k in ks]),
              self_ident=np.array([best[k] for k in ks]))  # fmt: skip

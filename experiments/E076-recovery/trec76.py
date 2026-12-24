@@ -104,7 +104,7 @@ def main(site: str) -> None:
         binned[v] = True
     sc_kos = None
     pk = [f"{k[0]}|{k[1]}" for k in keys]
-    s_ = np.load(HERE / f"self76-{site}.npz")
+    s_ = np.load(L.ROOT / "scratch" / "e076" / f"self76-{site}.npz")
     srow = {(a, b): r for r, (a, b) in enumerate(zip(s_["contig"].tolist(), s_["piece"].tolist(), strict=True))}
     sr = np.array([srow.get((str(run.ids[a]), pk[b]), -1) for a, b in zip(i, p, strict=True)])
     redundant = np.where(sr >= 0, s_["self_cov"][np.maximum(sr, 0)], 0.0) >= 0.2
