@@ -213,6 +213,20 @@ scored by `checkm2-counts` (`score76.py`):
 Every sample gains NC, MQ and Q; binner time is unchanged (Leiden 32 minutes on the Mac).
 E073's single in-batch members ranged 125-128 NC on the probe across seeds.
 
+**Second seed** (seed 1 for the encoder and Leiden, both arms; run while the VM job ran,
+after the VM rule was written; the rule is unchanged):
+
+| Probe, seed 1 | NC | MQ | Q | D10 | D20 | D24 |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| The default's views | 128 | 200 | 160.6 | 40 / 61 / 48.2 | 47 / 71 / 57.9 | 41 / 68 / 54.5 |
+| + fragment views | 126 | **210** | **164.7** | 38 / 67 / 50.7 | 46 / 72 / 58.6 | 42 / 71 / 55.4 |
+
+Over two seeds the NC gain is within the seed spread (+5, then -2; mean +1.5), while MQ
+(+8, +10) and Q (+3.7, +4.0, about +2.4%) rise with both seeds and in all six sample runs
+(MQ +1 to +6, Q +0.1 to +2.5 per sample). So the probe supports a quality gain, not a
+recovery gain: the VM's recovery line (+6 NC) is unlikely, and its quality line depends on
+NC not falling by chance.
+
 ## The VM rule (written 2026-12-24, before any VM run)
 
 **Build:** `encoder_fragments` in `binner.encoder` (default 0 keeps today's training and its
