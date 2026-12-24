@@ -9,6 +9,8 @@ and species labels raise the supervised separation of the default's leftover con
 0.746 to at most 0.804 (gate 0.90); the best truth NC is 77 against 75 (gate 85). Graph
 completion and cleaning lose NC on Oral real and the cohort, and selection leaves no true NC in
 the pool. The default is unchanged (D055, 325 NC). E075 ran on the Mac only: no cloud cost.
+A recheck after the verdict (CAMI's true labels in place of Metabuli's; the near-miss bins'
+extra DNA is 51% chimeric contigs) leaves every Oral-real ceiling at 77–78 against the gate's 85.
 **Recommended next: the M3 milestone (E076), moved forward from "last" (D058).**
 
 ## Where we are
@@ -71,7 +73,8 @@ Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
 - **E075 (`experiments/E075-lookalike-evidence/`; `pixi run -e ml`):** `graph75.py` (each
   sample's MEGAHIT k141 graph from its final contigs, into `scratch/e075/graph-SITE.npz`),
   `evid75.py` (evidence added to E074's supervised test; `oral ARM T` exports bins),
-  `mech75.py` (graph cleaning and completion), `sel75.py` (the selection's room), `near75.py`.
+  `mech75.py` (graph cleaning and completion), `sel75.py` (the selection's room), `near75.py`,
+  `recheck75.py` (true-label and chimeric-contig ceilings).
   DIAMOND hit tables come from `binner/runs/E074/annot/`; MEGAHIT 1.2.10's osx-64 conda package
   provides `megahit_toolkit` (needs the default environment's `lib` on `DYLD_LIBRARY_PATH`).
 - **E074 (`experiments/E074-gene-content-quality/`; run with `pixi run -e ml`, which holds

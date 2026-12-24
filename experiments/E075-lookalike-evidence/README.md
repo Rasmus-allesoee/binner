@@ -157,9 +157,10 @@ look-alike part on real data; the look-alike part is the same genus.
 duplicates. By truth none of the 21 is an NC genome the final bins lack. A better selection over
 the same pool has no room on Oral real (E070's bound was +6 over Binette-style candidates).
 
-**Conditional arms.** E-GF (GenomeFace) was skipped: true genus and species labels reach only
-0.784 (rule: 0.85), and GenomeFace's genus-balanced composition model cannot know more taxonomy
-than the labels. E-PE (paired-end links, a VM mapping job) was skipped: the graph added 0.023
+**Conditional arms.** E-GF (GenomeFace) was skipped: Metabuli's genus and species labels reach
+only 0.784 (rule: 0.85), and GenomeFace's genus-balanced composition model cannot know more
+taxonomy than the labels. (This paragraph first said "true" labels; they are Metabuli's. The
+recheck below repeats the arm with CAMI's true labels.) E-PE (paired-end links, a VM mapping job) was skipped: the graph added 0.023
 AUC (rule: 0.03) and its completion lost NC (rule: +5). No VM time was spent.
 
 ## Verdict (drop, D058)
@@ -175,8 +176,45 @@ reference labels; the graph mechanisms lose 2–7). Nothing enters `src/binner`.
   exact overlaps holds for MEGAHIT's own graph.
 - *Coding-level composition and protein-hit identity add nothing to TNF and depth.*
 - *Even reference taxonomy separates the leftover contamination poorly* (0.784 flagged, 0.834
-  foreign): it is mostly unknown contigs (shared by strains, or chimeric) and other species of
-  the same genus. Other-genus contaminants are already separable on the cohort (0.889).
+  foreign): it is mostly chimeric contigs and other species of the same genus (first written as
+  "unknown contigs, shared by strains or chimeric"; the recheck below splits it). Other-genus contaminants are already separable on the cohort (0.889).
 - *Selection has no room* on Oral real by truth.
 
 **Cost:** none on the cloud; about 1.5 hours of the Mac.
+
+## Recheck after the verdict (2026-12-24, `recheck75.py`)
+
+The owner asked whether any part of E075 is still worth having. Two claims above needed a check.
+
+**True labels in place of Metabuli's.** The label arm (T) used Metabuli's GTDB labels. With CAMI's
+true genus and species (E054's genome taxonomy) in their place (threshold 0.9, as above):
+
+| Labels in arm T | AUC flagged | AUC foreign vs main | Truth NC, MQ, Q, purity | Run |
+| --- | ---: | ---: | --- | --- |
+| Metabuli (E075) | 0.784 | 0.834 | 77, 111, 91.1, 0.8506 | `20261224T013033Z-3a0277` |
+| True wherever the truth knows the genome | 0.915 | 0.843 | 80, 122, 103.6, 0.9162 | `20261224T090203Z-b9985b` |
+| True values where Metabuli gives a label | 0.842 | 0.862 | 77, 116, 96.2, 0.8728 | `20261224T090223Z-43f144` |
+
+With every evidence (+all): true 0.930 and 0.870, 80 NC (`20261224T090213Z-f99b2e`); at
+Metabuli's coverage 0.858 and 0.876, 77 NC (`20261224T090233Z-707887`). The second row leaks: a
+missing label marks exactly the contigs the truth calls unknown (half the flagged set), so the
+model removes them by the missing label, which no real classifier can do. The third row keeps
+Metabuli's missing labels and is the fair ceiling (its unknown contigs keep Metabuli's GTDB names,
+which can differ from CAMI's NCBI names, so its flagged AUC still flatters it). Against contigs of
+a known other genome, perfect labels reach 0.84–0.88, under the gate's 0.90, and truth NC stays
+77. GenomeFace's skip stands on true labels.
+
+**The unknown part is mostly chimeric, not shared by strains.** E066's label status splits the
+extra DNA in the default's 31 near-miss bins (> 90% complete, purity 0.85–0.95, truth; a genome
+can have such a bin in one sample and an NC bin in another): chimeric contigs 51%, another known
+genome 37%, ambiguous (shared by strains) 8%, unaligned 5%. Over all bins: another genome 49%,
+chimeric 24%, ambiguous 24%, unaligned 3%. Dropping every chimeric contig from the bins (a truth
+oracle) gives 78 NC, MQ 115, Q 96.6, purity 0.878 (`20261224T090243Z-f159e9`): +3, under the
+gate's +10. Misassembly correction before binning (metaMIC, ResMiCo) is therefore not worth an
+experiment on this evidence.
+
+**The verdict stands.** Every ceiling on Oral real is below the gate's 85: perfect taxonomy 77,
+all evidence trained on truth 77, a perfect chimera filter 78, a better selection 75. What E075
+leaves is knowledge and tools, not a mechanism: the near misses on Oral real (12 genomes with a
+dirty bin, 8 with an incomplete one, none NC in any sample) cannot be repaired by any evidence we
+have tried, so further NC must come from genomes that are now far from NC.

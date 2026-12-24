@@ -1296,12 +1296,18 @@ do not prove an idea is bad in general.
   38–45% precision (Oral real, truth) and 47–58% own genus (cohort), and removing contigs whose
   neighbours sit in other bins removed mostly the bin's own DNA (91% own genus). Repeats and
   strains break MEGAHIT contigs at exactly the places the graph would need to be informative.
-- **Check the label ceiling before porting a taxonomy-trained model.** True genus and species
-  labels lifted the supervised separation of the leftover contamination only from 0.746 to
-  0.784, so GenomeFace's composition model (trained to separate genera) could not do better; the
-  check cost minutes, against extracting a 2.8 GB CUDA package with no public code.
-- **The leftover contamination in real bins is unknown and same-genus DNA.** Unknown contigs
-  (shared by strains, or chimeric) are half of it on Oral real; on the cohort, other-genus contigs
+- **Check the label ceiling before porting a taxonomy-trained model.** Metabuli's genus and
+  species labels lifted the supervised separation of the leftover contamination only from 0.746
+  to 0.784, and CAMI's true labels separate contigs of a known other genome only at 0.84–0.88, so
+  GenomeFace's composition model (trained to separate genera) could not do better; the check cost
+  minutes, against extracting a 2.8 GB CUDA package with no public code.
+- **A missing label can leak the truth into a label oracle.** Giving true labels only to contigs
+  the truth knows made "no label" mark exactly the unknown contigs (AUC 0.915, 80 NC, against a
+  fair 0.842 and 77). Keep the real classifier's pattern of missing labels in such oracles.
+- **The leftover contamination in real near-miss bins is chimeric and same-genus DNA.** In the
+  default's near-miss bins on Oral real, chimeric contigs are 51% of the extra DNA, other known
+  genomes 37% and contigs shared by strains 8%; dropping every chimeric contig (an oracle) adds
+  only 3 NC; on the cohort, other-genus contigs
   are already separable (AUC 0.889 against genus labels) and new evidence adds 0.004–0.019.
 - **Amino-acid usage and protein-hit identity add nothing to TNF, depth and gene content.**
 - **Selection has no room by truth.** Of 21 distinct pool candidates CheckM2 rates NC that the

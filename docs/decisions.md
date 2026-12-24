@@ -23,8 +23,9 @@ continues from dl_binner's D016, so every D-number is unique across both repos.
 - *The contamination and selection rooms are closed on current evidence.* E074 and E075 together
   tested embedding, depth, GC, gene content, the assembly graph, coding composition, protein-hit
   identity and reference taxonomy; with truth labels the best separation is 0.80. The leftover
-  contamination is mostly unknown contigs (shared by strains, or chimeric) and other species of
-  the bin's genus; other-genus contigs are already separable on the cohort (AUC 0.889 against
+  contamination is mostly chimeric contigs (half the extra DNA in near-miss bins; dropping them
+  all, an oracle, adds 3 NC) and other species of the bin's genus (CAMI's true labels separate
+  known foreign contigs at 0.86; recheck in E075's note); other-genus contigs are already separable on the cohort (AUC 0.889 against
   genus labels). Selection has no room by truth (`sel75.py`: none of 21 missed CheckM2-NC
   candidates is a true NC genome the bins lack).
 - *The graph is weak evidence on real assemblies.* MEGAHIT's own k141 graph (rebuilt exactly)
