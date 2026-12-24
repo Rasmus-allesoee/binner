@@ -121,6 +121,117 @@ The VM rule for the build comes after the gate, before its runs.
    from the bin's median by no more than the 95th percentile of the bin's own members'
    deviations (per bin, no labels, threshold fixed here). Applied to T-rec and to iteration 2.
 
-## Results
+7. **Short-fragment views for the encoder** (`enc76.py`, written before its run): the
+   diagnosis below (the missing contigs are short, and short contigs have the poorest
+   neighbourhoods) points at the representation. Probe on one sample first: the kNN (20)
+   same-species share by length band, the default's views against added 1-2.5 kb fragment
+   views (same seed and epochs); the binning probe on the VM follows only if the 1-2.5 kb
+   shares rise by at least 0.03 with the >= 2.5 kb shares not lower by more than 0.01.
 
-(running)
+## Results (Mac only so far; no cloud cost)
+
+### Iteration 1: ceilings (`rec76.py`; cohort `checkm2-counts`, Oral real truth)
+
+Each unbinned contig of at least 1 kb against its 3 nearest bins by the embedding; a
+gradient-boosting model fitted on labels (cohort: Metabuli species, out of fold by sample;
+Oral: truth). Best thresholds shown; full sweeps in `rec76-*.json`.
+
+| Arm | Cohort NC | Held out | MQ | Q | Own genus | Oral NC | Oral purity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| The default | 319 | 191 | 533 | 417.3 | | 75 | 0.8447 |
+| Label oracle, 3 nearest bins, all bins | 325 | 195 | 552 | 425.9 | 1.00 | 78 | 0.8496 |
+| Label oracle, 3 nearest, only CheckM2-non-NC bins | 340 | 204 | 552 | 428.1 | 1.00 | | |
+| R-emb (t 0.5 cohort; 0.8 Oral) | **329** | **200** | 555 | 429.3 | 0.89 | 75 | 0.8431 |
+| R-emb, only CheckM2-non-NC bins (t 0.5) | 334 | 203 | 555 | 429.4 | | | |
+| R-emb without depth (t 0.6) | 326 | 196 | 554 | 429.3 | 0.93 | 75 | 0.8414 |
+| R-xs, + homology to other samples' NC bins (t 0.8) | 324 | 196 | 554 | 429.0 | 0.98 | | |
+
+- R-emb clears the bar's cohort lines at t 0.5 and Oral real's at t >= 0.8, not at one
+  threshold: a marginal pass. The candidate set holds the room (340 of the 343 oracle); the
+  losses come from adding same-species DNA to bins that are already complete.
+- The model uses the embedding's neighbourhood (kNN share 0.40 of the gain, Leiden stability
+  0.20, distance 0.12); depth adds little. Simple rules on those two features gain +3 to +5.
+
+### Iterations 2-6: truth-free versions (Mac gate: cohort >= 325 and held out >= 195, own genus >= 85%, Oral real NC >= 75 and purity >= 0.8397)
+
+| Version | Cohort NC | Held out | MQ | Q | Own genus | Oral NC | Oral purity | Oral bp precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Homology labels (t 0.9, nodup) | 325 | 196 | 561 | 432.5 | 0.91 | 68 | 0.8233 | 0.46 |
+| + cleaned labels, veto, depth gate (t 0.8) | 328 | 199 | 558 | 431.5 | 0.87 | 72 | 0.8301 | 0.52 |
+| Periphery labels (calibrated t 0.32 / t 0.9) | | | | | | 63 / 73 | 0.823 / 0.840 | 0.32 / 0.47 |
+| T-rec: Metabuli species, nearest bin, nodup | 332 | 198 | 556 | 432.1 | 1.00 | 76 | 0.8381 | 0.63 |
+| T-rec + redundancy veto | 334 | 199 | 556 | 432.5 | 1.00 | 76 | 0.8388 | 0.65 |
+| T-rec + veto + depth gate | 333 | 199 | 557 | 432.8 | 1.00 | 76 | 0.8396 | 0.66 |
+
+- **No default-mode version passes.** Labels from homology to the cohort's own NC bins are
+  species-level (81% agree with Metabuli's species on the cohort, 55-58% with truth on Oral
+  real), so the recruiter learns "same species" and on Oral real, where sister strains share
+  samples, adds the wrong strain (bp precision 0.46-0.52; NC 68-72). Labels from the bins' own
+  hidden periphery do worse on real unbinned contigs (precision 0.32-0.47) than their
+  calibration promises (recall 0.86 at 2% false accepts): a bin's members do not look like
+  the contigs left outside it (E068's lesson).
+- **T-rec, for the taxonomy mode, misses the Oral real line by 0.0001** (0.8396 against
+  0.8397) while giving the cohort +14 NC (+8 held out), MQ +24, Q +15.4. Its wrong additions
+  on Oral real (truth): other strains of the species 16% of the bp, chimeric contigs 10%,
+  strain-shared contigs 5%, other species 2%. The bar is kept as written.
+- The redundancy veto removes little (few wrong additions overlap the bin's own contigs), and
+  the depth gate moves purity by +0.0008: CAMI II's sister strains differ in sequence more than
+  in abundance.
+
+### Where the missing contigs are (cohort, the label oracle's additions)
+
+| Contig length | Share of the oracle's added bp | Share of all bp binned | kNN same-species share |
+| --- | ---: | ---: | ---: |
+| 1-1.5 kb | 0.245 | 0.39 | 0.553 |
+| 1.5-2.5 kb | 0.274 | 0.48 | 0.653 |
+| 2.5-5 kb | 0.226 | 0.63 | 0.717 |
+| 5-10 kb | 0.125 | 0.75 | 0.789 |
+| >= 10 kb | 0.130 | 0.90 | 0.877 |
+
+Short contigs are half of what is missing, and the encoder (trained on contigs >= 2.5 kb,
+views >= 1.25 kb) places them worst.
+
+### Iteration 7: short-fragment views (`enc76.py`, Mac; one member, 200 epochs, seed 0, no pooled pass)
+
+kNN (20) same-species share by contig length, the default's views → with fragment views:
+
+| Sample | 1-1.5 kb | 1.5-2.5 kb | 2.5-5 kb | 5-10 kb | >= 10 kb |
+| --- | --- | --- | --- | --- | --- |
+| D20 | 0.491 → 0.548 | 0.584 → 0.642 | 0.661 → 0.718 | 0.754 → 0.781 | 0.883 → 0.885 |
+| D10 | 0.547 → 0.600 | 0.653 → 0.695 | 0.730 → 0.761 | 0.809 → 0.821 | 0.886 → 0.885 |
+| D24 | 0.538 → 0.582 | 0.662 → 0.699 | 0.753 → 0.783 | 0.816 → 0.827 | 0.871 → 0.874 |
+
+The proxy criterion (1-2.5 kb +0.03, longer not lower by 0.01) holds in every sample. Binned
+by v0 (`binner run`, `configs/e076-file.yaml`; graph, Leiden grid, selection, recruitment),
+scored by `checkm2-counts` (`score76.py`):
+
+| Probe (D10, D20, D24) | NC | MQ | Q | D10 | D20 | D24 |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| The default's views | 127 | 201 | 159.5 | 40 / 66 / 50.3 | 44 / 67 / 55.1 | 43 / 68 / 54.1 |
+| + fragment views | **132** | **209** | **163.2** | 42 / 68 / 50.5 | 46 / 70 / 56.8 | 44 / 71 / 56.0 |
+
+Every sample gains NC, MQ and Q; binner time is unchanged (Leiden 32 minutes on the Mac).
+E073's single in-batch members ranged 125-128 NC on the probe across seeds.
+
+## The VM rule (written 2026-12-24, before any VM run)
+
+**Build:** `encoder_fragments` in `binner.encoder` (default 0 keeps today's training and its
+cache keys): each training contig gets that many fixed fragment views (1-2.5 kb, at most half
+the contig), depth re-sampled at the fragment's length each epoch; pairs are a long view and a
+half or fragment. The candidate is `configs/default.yaml` + `encoder_fragments: 4`.
+
+**Runs** (`vm-e076.sh`, C3D Spot, one job; new seeds: `seed: 8`, members 8 and 9, Leiden 8,
+which no earlier run used): the default and the candidate, paired, on the cohort (with the
+pooled pass; CheckM2), then on Oral real (truth) if the candidate's cohort NC is not lower.
+
+**Keep (promote to `configs/default.yaml`, rebase `configs/taxonomy.yaml`)** if, against the
+paired default run:
+- *recovery:* cohort NC +6 or more, the five held-out samples (D25, D3, D30, D7, D9; never
+  used to design or choose this arm) +3 or more, Q not lower, MQ not lower by more than 5; or
+- *quality:* cohort NC not lower, held-out NC not lower, and MQ +10 or more or Q +1% or more;
+- and the purity guard (D051): Oral real bp-weighted purity no more than 0.01 below the paired
+  default's, NC no more than 10% below;
+- and encoder plus binner wall time on the cohort at most 10% over the paired default's.
+
+**Drop** otherwise; **modify** if NC is not lower but no keep line is met (report and stop).
+Budget: about 6.5 VM-hours, about $1.6 (cap: `--max-hours 10`, about $2.4).

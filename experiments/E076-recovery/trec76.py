@@ -9,7 +9,8 @@ those labels is a realized mechanism there, not an oracle. Variants (all truth-f
 - `+ours`: only bins our own 107-marker estimate rates not NC receive contigs;
 - every variant rejects a contig carrying a single-copy KO the bin already holds (`nodup`);
 - `+veto`: also a contig covered >= 20% by the bin's own contigs (self76: another strain's copy
-  of a region the bin has, or a repeat).
+  of a region the bin has, or a repeat);
+- `+depth`: the own-sample depth gate of iteration 6 (gate76.py).
 Scored: cohort `checkm2-counts` (all, held out) and the own-genus share of the added bp; Oral
 real truth NC, MQ, Q, purity and bp precision.
 
@@ -107,7 +108,10 @@ def main(site: str) -> None:
     srow = {(a, b): r for r, (a, b) in enumerate(zip(s_["contig"].tolist(), s_["piece"].tolist(), strict=True))}
     sr = np.array([srow.get((str(run.ids[a]), pk[b]), -1) for a, b in zip(i, p, strict=True)])
     redundant = np.where(sr >= 0, s_["self_cov"][np.maximum(sr, 0)], 0.0) >= 0.2
-    for variant in ("rank0", "rank0+veto", "rank0+ours", "claim", "claim+ours"):
+    from gate76 import depth_ok
+
+    dok = depth_ok(run, keys, p, z["f_depth_abs_z"])
+    for variant in ("rank0", "rank0+veto", "rank0+veto+depth", "rank0+ours", "claim", "claim+ours"):
         if variant.startswith("rank0"):
             m = (rank == 0) & (dup == 0) & (sp_[i] >= 0)
             m &= sp_[i] == np.array([maj.get(q, -2) for q in p])
@@ -115,6 +119,8 @@ def main(site: str) -> None:
                 m &= ~ours_nc[p]
             if "veto" in variant:
                 m &= ~redundant
+            if "depth" in variant:
+                m &= dok
             ai, ap = i[m], p[m]
         else:
             # every unbinned contig with a species claimed by a bin of its sample; nodup by the pair table where present

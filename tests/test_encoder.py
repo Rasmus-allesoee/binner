@@ -252,3 +252,56 @@ def test_members_sit_side_by_side_and_member_0_is_the_single_model():
     assert stats["trainings"]["S1/m1"]["seed"] == 1
     np.testing.assert_array_equal(x[:, :100], single)
     assert not np.array_equal(x[:, 100:], single)
+
+
+FRG = EncoderParams(epochs=3, batch_size=16, train_min_length=2000, must_link_min_length=2000,
+                    loss="ntxent", augment=True, fragments=2)  # fmt: skip
+
+
+def test_fragments_are_checked():
+    with pytest.raises(ValueError, match="fragments"):
+        EncoderParams(fragments=2)  # needs ntxent
+    with pytest.raises(ValueError, match="fragments"):
+        EncoderParams(loss="ntxent", fragments=-1)
+    with pytest.raises(ValueError, match="fragments"):
+        EncoderParams(loss="ntxent", fragments=2, train_min_length=1500)  # a fragment is >= 1 kb
+    assert Config(method="v0").digest() == Config(method="v0", encoder_fragments=0).digest()
+    config = Config(method="v0", encoder_loss="ntxent", encoder_fragments=3)
+    assert config.encoder_params().fragments == 3
+
+
+def test_fragment_bank_lengths_and_depth():
+    from binner.encoder import _fragments
+
+    seqs, h1, h2, samples = community(9, samples=1)
+    kmers, depth, flen, scale = _fragments(seqs, h1, h2, FRG)
+    lengths = np.array([len(s) for s in seqs])
+    train = np.flatnonzero(lengths >= 2000)
+    assert kmers.shape == (2, len(train), 136) and depth.shape == (2, len(train), 3)
+    top = np.minimum(2500, lengths[train] // 2)
+    assert (flen >= 1000).all() and (flen <= top).all()
+    np.testing.assert_allclose(kmers.sum(axis=2), 1.0, atol=1e-4)
+    # each fragment's depth is one of its contig's halves'
+    for f in range(2):
+        one = np.isclose(depth[f], h1[train] + 1e-5).all(axis=1)
+        two = np.isclose(depth[f], h2[train] + 1e-5).all(axis=1)
+        assert (one | two).all()
+    again = _fragments(seqs, h1, h2, FRG)
+    np.testing.assert_array_equal(kmers, again[0])
+
+
+def test_ntxent_with_fragments_is_deterministic_and_keyed_apart(tmp_path):
+    from binner.encoder import _inputs, training_key
+
+    seqs, h1, h2, samples = community(10)
+    names = ["a", "S1", "S2"]
+    x, stats = embed(seqs, h1, h2, samples, ("S1", "S2"), FRG, threads=1, depth_names=names)
+    again, _ = embed(seqs, h1, h2, samples, ("S1", "S2"), FRG, threads=1, depth_names=names)
+    np.testing.assert_array_equal(x, again)
+    assert np.isfinite(x).all()
+    plain = EncoderParams(**{**FRG.__dict__, "fragments": 0})
+    y, _ = embed(seqs, h1, h2, samples, ("S1", "S2"), plain, threads=1, depth_names=names)
+    assert not np.array_equal(x, y)
+    whole, trains, halves, _ = _inputs(seqs, h1, h2, FRG)
+    keys = {training_key(whole, trains, halves, p, 1) for p in (FRG, plain)}
+    assert len(keys) == 2

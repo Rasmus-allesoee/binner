@@ -39,6 +39,20 @@
   "added_mbp": 94.33,
   "own_genus_share": 1.0
  },
+ "rank0+veto+depth": {
+  "all": {
+   "nc": 333,
+   "mq": 557,
+   "q": 432.77560821820646
+  },
+  "held_out": {
+   "nc": 199,
+   "mq": 340,
+   "q": 263.35383643737
+  },
+  "added_mbp": 87.28,
+  "own_genus_share": 1.0
+ },
  "rank0+ours": {
   "all": {
    "nc": 331,

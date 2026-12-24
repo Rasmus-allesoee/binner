@@ -111,13 +111,18 @@ def main(site: str) -> None:
             if (v >= 0).any():
                 main_g[q] = np.bincount(v[v >= 0], weights=w[v >= 0]).argmax()
     out["arms"] = {}
-    for arm, X in (("pseudo", X0), ("pseudo+self", X1)):
+    for arm, X in (("pseudo", X0),):
         score = fit_predict(X, pos.astype(int), groups, lab, min(4, len(np.unique(groups))))
         np.save(L.ROOT / "scratch" / "e076" / f"real-{site}-{arm}{'-clean' if CLEAN_POS else ''}.npy", score)
-        for pol in ("nodup", "nodup+veto"):
+        from gate76 import depth_ok
+
+        dok = depth_ok(run, keys, p, z["f_depth_abs_z"])
+        for pol in ("nodup", "nodup+veto", "nodup+veto+depth"):
             keep = dup == 0
-            if pol == "nodup+veto":
+            if "veto" in pol:
                 keep &= ~redundant
+            if "depth" in pol:
+                keep &= dok
             for t in THRESHOLDS:
                 ai, ap = decide(i[keep], p[keep], score[keep], t)
                 pieces = apply(run, keys, ai, ap)

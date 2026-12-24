@@ -24,6 +24,15 @@
   "added_mbp": 26.31,
   "precision_bp": 0.647
  },
+ "rank0+veto+depth": {
+  "nc": 76,
+  "mq": 111,
+  "quality_sum": 90.769,
+  "bp_weighted_purity": 0.8395880584208812,
+  "assigned_fraction": 0.6405142431505209,
+  "added_mbp": 24.19,
+  "precision_bp": 0.66
+ },
  "rank0+ours": {
   "nc": 76,
   "mq": 111,

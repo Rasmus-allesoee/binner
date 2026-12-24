@@ -126,6 +126,7 @@ ENCODER_KEYS = (
     "encoder_loss",
     "encoder_temperature",
     "encoder_augment",
+    "encoder_fragments",
 )
 ENSEMBLE_MODES = ("concat", "pool")  # E073: how v0 uses a multi-member embedding
 METHOD_KEYS = {
@@ -256,6 +257,7 @@ class Config:
     encoder_loss: str = "hinge"  # E073: hinge (SemiBin2's pairs) | ntxent (in-batch, as COMEBin)
     encoder_temperature: float = 0.1  # ntxent: the softmax temperature
     encoder_augment: bool = False  # ntxent: E071's depth augmentation on one view of each pair
+    encoder_fragments: int = 0  # ntxent (E076): short-fragment views (1-2.5 kb) per training contig
     ensemble: str = "concat"  # E073: a multi-member embedding as one graph or one per member (pool)
 
     def __post_init__(self) -> None:
@@ -370,6 +372,7 @@ class Config:
             loss=self.encoder_loss,
             temperature=self.encoder_temperature,
             augment=bool(self.encoder_augment),
+            fragments=self.encoder_fragments,
         )
 
     def recruit_params(self):
