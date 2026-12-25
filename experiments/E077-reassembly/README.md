@@ -115,6 +115,13 @@ choice, the assembler) and change the approach before any other candidate.
    region's C3D quota being 24 vCPUs; 150 GB disk): about 330 SPAdes assemblies (eight at a time,
    two threads each) and five read mappings, estimated 5.5–6.5 hours, about $1.5.
 
+2. **Assemblers changed before any result** (2026-12-25, after timing only). MetaWRAP's SPAdes
+   `--careful` spent more than 12 minutes per bin in read correction with two threads (job
+   `20261225t211646z-e077-probe2`, stopped): about five hours for one sample, too slow for the
+   probe and for a product stage. The probe now assembles RP, RB and RBc with MEGAHIT (default
+   settings) and adds RPs, SPAdes `--only-assembler` on RP's pairs of near-miss bins. RS is
+   counted, not assembled. The bar is unchanged.
+
 ## Results
 
 (pending)

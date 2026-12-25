@@ -5,19 +5,22 @@ Experiment code: nothing here feeds `src/binner`. Truth (Oral real) only scores.
 A bin is one per-sample bin of a run (`bin_00012|D10`, as binbench splits bins by sample). Its
 versions:
 - O: the original contigs;
-- RS / RP: MetaWRAP's reassembly. The pairs with a mate whose primary alignment lies on the bin's
-  contigs, with NM <= m + 2 (strict) or m + 5 (permissive), are assembled by SPAdes
-  (`--careful`). m is the sample's median NM over primary alignments with MAPQ >= 20, so on clean
-  reads (m = 0) the cut-offs are MetaWRAP's 2 and 5;
-- RB: RP's pairs plus bait pairs, assembled by SPAdes. Bait pairs are those with a mate on the
+- RS / RP: MetaWRAP's read sets. The pairs with a mate whose primary alignment lies on the bin's
+  contigs, with NM <= m + 2 (strict) or m + 5 (permissive), assembled by MEGAHIT (default
+  settings). m is the sample's median NM over primary alignments with MAPQ >= 20, so on clean
+  reads (m = 0) the cut-offs are MetaWRAP's 2 and 5. RS is counted, not assembled (time: on clean
+  reads the two sets nearly coincide);
+- RPs: RP's pairs assembled by SPAdes without read correction (`--only-assembler`; near-miss
+  bins only). MetaWRAP's SPAdes `--careful` took more than 12 minutes per bin with two threads
+  (job 20261225t211646z-e077-probe2), about five hours for one sample;
+- RB: RP's pairs plus bait pairs, assembled by MEGAHIT. Bait pairs are those with a mate on the
   bin's reference, NM <= m + 5: the same-species bin of another sample (skani ANI >= 95, the bin's
   aligned fraction >= 50%; the highest ANI among our-marker NC bins). A bait pair is dropped when
   the sample's own mapping puts one of its mates on another bin's contig with NM no higher than its
   NM on the reference: the sample already places those reads elsewhere;
 - RBc: RB's contigs, keeping those anchored to the original bin (aligned >= 50% at >= 95%
-  identity, minimap2 asm5) and the others whose SPAdes coverage lies within
-  max(3 x 1.4826 x MAD, ln 2) of the anchored contigs' median log coverage;
-- RPM: RP's pairs assembled by MEGAHIT (speed).
+  identity, minimap2 asm5) and the others whose coverage (MEGAHIT's multi) lies within
+  max(3 x 1.4826 x MAD, ln 2) of the anchored contigs' median log coverage.
 Every version keeps contigs of at least 1 kb.
 
 Layout: a site folder SITEDIR holds bins.tsv, targets.tsv, refs.tsv, quality.tsv, fa/ and
@@ -52,7 +55,7 @@ import subprocess
 import sys
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -425,7 +428,7 @@ def assemble(job: dict) -> dict:
                "--min-contig-len", str(MIN_CONTIG)]  # fmt: skip
         result_file = work / "final.contigs.fa"
     else:
-        cmd = [f"{envbin}/spades.py", "--careful", "-t", str(threads), "-m", "28", "--12", reads,
+        cmd = [f"{envbin}/spades.py", "--only-assembler", "-t", str(threads), "-m", "28", "--12", reads,
                "-o", str(work)]  # fmt: skip
         result_file = work / "contigs.fasta"
     log = Path(str(work) + ".log")
@@ -492,15 +495,15 @@ def cmd_asm(sample, outdir, envbin, threads, workers) -> None:
         sets = build_sets(d, t["bin"], t["class"], t["bin"] in has_ref, m, place)
         for ver, texts in sets.items():
             stats[f"{safe(t['bin'])}__{ver}"] = {"pairs": len(texts)}
-            if len(texts) < MIN_PAIRS:
+            if ver == "RS" or len(texts) < MIN_PAIRS:  # RS: its pair count only (time)
                 continue
             path = d / "reads" / f"{safe(t['bin'])}__{ver}.fq"
             with open(path, "w") as fh:
                 fh.writelines(texts)
-            jobs.append({"bin": t["bin"], "ver": ver, "tool": "spades", "reads": str(path)})
-            if ver == "RP":
-                jobs.append({"bin": t["bin"], "ver": "RPM", "tool": "megahit", "reads": str(path)})
-                stats[f"{safe(t['bin'])}__RPM"] = {"pairs": len(texts)}
+            jobs.append({"bin": t["bin"], "ver": ver, "tool": "megahit", "reads": str(path)})
+            if ver == "RP" and t["class"] == "near":
+                jobs.append({"bin": t["bin"], "ver": "RPs", "tool": "spades", "reads": str(path)})
+                stats[f"{safe(t['bin'])}__RPs"] = {"pairs": len(texts)}
         write_fasta(d / "versions" / f"{safe(t['bin'])}__O.fna", fasta(refs_dir / "fa" / "targets" / f"{safe(t['bin'])}.fna"))
     del place
     for j in jobs:
@@ -509,7 +512,8 @@ def cmd_asm(sample, outdir, envbin, threads, workers) -> None:
     jobs.sort(key=lambda j: -os.path.getsize(j["reads"]))  # longest first
     print(json.dumps({"sample": sample, "median_nm": m, "targets": len(targets), "assemblies": len(jobs)}), flush=True)
     with ThreadPoolExecutor(workers) as pool:
-        for r in pool.map(assemble, jobs):
+        for future in as_completed([pool.submit(assemble, j) for j in jobs]):
+            r = future.result()
             key = f"{safe(r['bin'])}__{r['ver']}"
             stats[key].update(code=r["code"], seconds=r["seconds"], contigs=len(r["contigs"]),
                               bp=sum(len(s) for _, s in r["contigs"]))  # fmt: skip

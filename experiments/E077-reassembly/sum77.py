@@ -20,12 +20,13 @@ import json
 import sys
 from collections import defaultdict
 
-VERSIONS = ["O", "RS", "RP", "RB", "RBc", "RPM"]
+VERSIONS = ["O", "RS", "RP", "RPs", "RB", "RBc"]
 SETS = {
     "ours:O+RS+RP": ["O", "RS", "RP"],
     "ours:O+RP": ["O", "RP"],
     "ours:O+RB": ["O", "RB"],
     "ours:O+RBc": ["O", "RBc"],
+    "ours:O+RPs": ["O", "RPs"],
     "ours:O+RS+RP+RB+RBc": ["O", "RS", "RP", "RB", "RBc"],
     "ours:all": VERSIONS,
 }

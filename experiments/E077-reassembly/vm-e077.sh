@@ -119,7 +119,7 @@ sample() {  # SITE S
   [ "$(echo "${src[*]}" | tr -d ' 0')" = "" ] || { tail -n 5 "$D/logs/own-$1-$s.log"; return 1; }
   rm -f "$W/$s.contigs.fa" "$W/$s.fq.gz" "$W/${s}_1.fq.gz" "$W/${s}_2.fq.gz"
   t0=$(date +%s)
-  timeout "$(( $(left) - 10 ))m" "$PY" "$E/reasm77.py" asm "$s" "$SD/$s" "$RB" 2 $(( T / 2 )) \
+  timeout "$(( $(left) - 10 ))m" "$PY" "$E/reasm77.py" asm "$s" "$SD/$s" "$RB" 4 $(( T / 4 )) \
     > "$D/logs/asm-$1-$s.log" 2>&1 || { tail -n 20 "$D/logs/asm-$1-$s.log"; return 1; }
   echo "[$(stamp)] asm $s: $(( $(date +%s) - t0 )) s, $(ls "$SD/$s/versions" | wc -l) versions"
   rm -rf "$SD/$s/own" "$SD/$s/bait" "$SD/$s/place.tsv" "$SD/$s/bait-names.txt" "$SD/$s/asm"
