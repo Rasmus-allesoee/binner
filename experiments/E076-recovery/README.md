@@ -341,3 +341,10 @@ if, against the paired arm:
 part of the rule: the taxonomy mode against the default with the same seeds (cohort 323, Oral
 70; the first measure of the taxonomy mode on the encoder). Budget: about 2.5 VM-hours if the
 trainings are reused, 4.5 if not (cap 6 hours, about $1.5).
+
+**First job failed (`20261225t041703z-e076-trec`, about $0.35).** Both runs crashed after the
+T-rec stage had returned, when the run statistics summed the binned bp: the pooled pass's
+length map holds only the contigs it joined, and a recruit it never touched had no length
+(`KeyError`). The end-to-end test allowed zero recruits, so it never reached that line. Fixed
+in `d6337eb` with a test that forces such a recruit; relaunched unchanged otherwise, Oral real
+first, as job `20261225t055217z-e076-trec2`. The rule above is unchanged.

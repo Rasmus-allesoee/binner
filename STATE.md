@@ -10,10 +10,11 @@ never drop useful, valid information to meet it (AGENTS.md).
   majority) passed the Mac gate. Built as `binner.taxrecruit` (`taxonomy_recruit`, off by
   default; minimap2 joins the default environment); the product reproduces the tested arm
   exactly: cohort 319 -> 326 NC (held out 191 -> 198), Oral real 75 at purity 0.8405.
-**In flight: VM job `20261225t041703z-e076-trec`** (C3D Spot, started 04:17 UTC, cap 6 h):
-`configs/e076-taxrec-s8.yaml` on the cohort and Oral real, each paired with its own bins
-without T-rec's additions (`pre` step); rule in E076's note. The seed-8 encoder trainings
-were reused from the cache; expected end about 06:30 UTC (07:30 Danish time), about $0.55. Wait with
+**In flight: VM job `20261225t055217z-e076-trec2`** (C3D Spot, started 05:52 UTC, cap 5 h):
+`configs/e076-taxrec-s8.yaml` on Oral real, then the cohort, each paired with its own bins
+without T-rec's additions (`pre` step); rule in E076's note. The first job
+(`20261225t041703z-e076-trec`) crashed in the run statistics after the stage (fixed in
+`d6337eb`). Expected end about 08:15 UTC (09:15 Danish time), about $0.6. Wait with
 `BINNER_VM=c3d scripts/gcp.sh wait JOB`.
 
 ## Where we are
