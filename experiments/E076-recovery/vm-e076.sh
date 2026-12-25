@@ -26,6 +26,9 @@
 #                       NC >= MIN; otherwise, or with no such run, they are skipped
 #   fail:LABEL:MIN:N    the next N steps run only if run LABEL has NC < MIN (skipped with no run)
 #   cmp:A:B:N           the next N steps run only if run A's NC is at least run B's
+#   pre:LABEL:NEW       run LABEL's bins without the label recruiter's additions
+#                       (taxonomy-recruits.tsv, E076 iteration 9), scored by `binbench eval`
+#                       on the dataset as run NEW -> binner/runs/E076/runs/NEW/run.jsonl
 # E076_CACHE (default cache) names the stage cache's folder in binner/runs/E076/: the
 # validation uses its own (cache-val), so that no probe training is reused and its encoder
 # times are whole trainings.
@@ -236,6 +239,9 @@ run_v0() {  # config label [FROM: features binner/runs/E076/emb/FROM.npz]
   dataset contigs.fna.gz depth-sam.tsv.gz && refs && need_checkm2 || return 1
   if exists "$DSB/truth.tsv"; then dataset truth.tsv || return 1; fi  # cards with truth score by it
   if grep -q '^features: encoder' "configs/$config.yaml"; then dataset halves.tsv.gz || return 1; fi
+  if grep -q '^taxonomy_' "configs/$config.yaml"; then  # the taxonomy mode reads the card's taxa file
+    dataset taxonomy/metabuli-gtdb226-taxa.tsv.gz || return 1
+  fi
   if [ -n "$from" ]; then
     features="$W/emb-$from.npz"
     [ -s "$features" ] || get "$OUT/emb/$from.npz" "$features" || { echo "no embedding $from"; return 1; }
@@ -289,6 +295,40 @@ cmp_gate() {  # A B N: SKIP=N unless A's NC >= B's
   else echo "cmp: $a NC $na < $b NC $nb: skipping the next $n steps"; SKIP=$n; fi
 }
 
+pre_eval() {  # LABEL NEW: LABEL's bins minus taxonomy-recruits.tsv, scored as run NEW
+  local label=$1 new=$2 run_id dir before
+  if exists "$OUT/runs/$new/run.jsonl"; then
+    get "$OUT/runs/$new/run.jsonl" "$D/logs/$new.jsonl" && echo "fetched $new"; return 0
+  fi
+  [ -s "$D/logs/$label.jsonl" ] || { echo "pre: no run $label"; return 1; }
+  run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
+  dir="$RUNS/$run_id/binner"
+  [ -s "$dir/bins.tsv" ] || { echo "pre: no bins for $label ($dir)"; return 1; }
+  "$PY" - "$dir/bins.tsv" "$dir/taxonomy-recruits.tsv" "$W/pre-$new.tsv" <<'PYEOF' || return 1
+import csv, os, sys
+added = set()
+if os.path.exists(sys.argv[2]):
+    with open(sys.argv[2]) as fh:
+        added = {r["contig_id"] for r in csv.DictReader(fh, delimiter="\t")}
+n = kept = 0
+with open(sys.argv[1]) as fh, open(sys.argv[3], "w") as out:
+    out.write(next(fh))
+    for line in fh:
+        n += 1
+        if line.split("\t", 1)[0] not in added:
+            out.write(line)
+            kept += 1
+print(f"pre: {n} binned contigs, {n - kept} added by the recruiter removed ({len(added)} listed)")
+PYEOF
+  before=$(wc -l < "$RES/runs.jsonl")
+  timeout "$(( $(left) - 5 ))m" pixi run binbench eval --dataset "$DS" --bins "$W/pre-$new.tsv" \
+    --label "$new" --threads "$T" > "$D/logs/eval-$new.log" 2>&1 || { tail -n 20 "$D/logs/eval-$new.log"; return 1; }
+  [ "$(wc -l < "$RES/runs.jsonl")" -gt "$before" ] || return 1
+  tail -n 1 "$RES/runs.jsonl" > "$D/logs/$new.jsonl"
+  put "$D/logs/$new.jsonl" "$OUT/runs/$new/run.jsonl" || return 1
+  "$PY" -c 'import json,sys; r=json.load(open(sys.argv[1])); m=r["metrics"]; print(sys.argv[2], r["run_id"], "NC", m["nc"], "MQ", m["mq"], "Q", m["quality_sum"])' "$D/logs/$new.jsonl" "$new"
+}
+
 run_metric() { "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["metrics"][sys.argv[2]])' "$D/logs/$1.jsonl" "$2"; }
 
 status=0
@@ -309,6 +349,7 @@ for step in "$@"; do
     mix) mix "$a" "$b" ;;
     pass|fail) gate "$kind" "$a" "$b" "$c" ;;
     cmp) cmp_gate "$a" "$b" "$c" ;;
+    pre) pre_eval "$a" "$b" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?

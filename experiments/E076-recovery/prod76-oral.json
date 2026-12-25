@@ -1,0 +1,23 @@
+{
+ "stats": {
+  "pieces": 385,
+  "unbinned": 89852,
+  "labelled_unbinned": 77203,
+  "label": 12612,
+  "markers": 12522,
+  "depth": 11150,
+  "neighbourhood": 9867,
+  "seconds_label": 4.684,
+  "seconds_align": 37.287,
+  "redundancy": 9524,
+  "added": 9524,
+  "bp_added": 23123751,
+  "seconds": 42.0
+ },
+ "added_mbp": 23.12,
+ "nc": 75,
+ "mq": 113,
+ "quality_sum": 90.829,
+ "bp_weighted_purity": 0.840513962019697,
+ "assigned_fraction": 0.6397510198194188
+}

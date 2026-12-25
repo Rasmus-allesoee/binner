@@ -128,6 +128,30 @@ The VM rule for the build comes after the gate, before its runs.
    views (same seed and epochs); the binning probe on the VM follows only if the 1-2.5 kb
    shares rise by at least 0.03 with the >= 2.5 kb shares not lower by more than 0.01.
 
+8. **T-rec with a split-depth chimera filter** (`chim76.py`, written 2026-12-25 after the
+   fragment-view VM verdict, before its run). Iteration 5-6's T-rec missed only Oral real's
+   purity line, and 10% of its added bp is chimeric contigs (truth: aligned to two genomes).
+   A chimera's halves come from different genomes, so their read counts disagree beyond
+   Poisson noise in the samples where those genomes' abundances differ; the product already
+   measures each contig's two halves per sample (`binner depth`, E072). Statistic, fixed here:
+   per sample j, counts c = half depth x half length / 150, Anscombe A(c) = 2 sqrt(c + 3/8),
+   D = mean over samples with c1 + c2 >= 4 of (A(c1) - A(c2))^2 / 2 (about 1 for an unbroken
+   contig with Poisson counts). A contig is flagged if D exceeds the 99th percentile of D
+   among the run's binned contigs of at least 1 kb (truth-free, per run); contigs with no
+   informative sample pass. The flag removes T-rec candidates only. Arms: T-rec (rank0,
+   nodup) + veto + depth gate (iteration 6's best) with and without the filter; scored as
+   before against the same Mac gate (cohort >= 325, held out >= 195, own genus >= 85%; Oral
+   real NC >= 75, purity >= 0.8397). Also reported: the flag's AUC for chimeric against
+   correct additions on Oral real (truth), and how much correct bp it removes.
+9. **T-rec with a neighbourhood-majority gate** (`chim76.py`, written 2026-12-25 after
+   iteration 8 failed and after a diagnostic on Oral real's T-rec candidates by truth, which
+   showed the encoder's kNN neighbourhood separates other genomes from correct additions while
+   nothing tried separates chimeric ones). The gate, fixed here and not tuned: a candidate
+   joins only if the bin holds at least half of its binned 20 nearest neighbours (the
+   canonical majority, as in label propagation). Arm: T-rec rank0 + veto + depth gate + this
+   gate, against the same Mac gate. Shown but not eligible for the decision, because its
+   threshold was read off the Oral real diagnostic: kNN share >= 0.2 of all 20 neighbours.
+
 ## Results (Mac only so far; no cloud cost)
 
 ### Iteration 1: ceilings (`rec76.py`; cohort `checkm2-counts`, Oral real truth)
@@ -249,3 +273,71 @@ paired default run:
 
 **Drop** otherwise; **modify** if NC is not lower but no keep line is met (report and stop).
 Budget: about 6.5 VM-hours, about $1.6 (cap: `--max-hours 10`, about $2.4).
+
+### Fragment views on the VM: modify (job `20261224t204301z-e076-val`, about $1.75)
+
+| Run (seed 8) | Run id | NC | Held out | MQ | Q | Purity | Binner min |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cohort, the default | `20261224T204607Z-f07d36` | 323 | 196 | 534 | 413.6 | | 123.4 |
+| Cohort, + fragment views | `20261224T232119Z-df8f67` | 325 | 197 | 540 | 415.5 | | 121.5 |
+| Oral real, the default | `20261225T015454Z-2bf3f5` | 70 | | 111 | 90.78 | 0.8452 | 55.7 |
+| Oral real, + fragment views | `20261225T025122Z-69dc1e` | 76 | | 111 | 90.90 | 0.8432 | 54.1 |
+
+Against the rule: NC +2 and held out +1 (recovery needs +6 and +3); MQ +6 and Q +0.5% (quality
+needs MQ +10 or Q +1%); purity −0.002 and time −2% pass. NC is not lower, so the verdict is
+**modify**: not promoted. With the two Mac probes (NC +5, −2; MQ +8, +10; Q +2.3%, +2.5%) the
+views give a small, consistent quality gain (MQ +6 to +10, assigned fraction +1.2 points on
+the cohort) and no reliable NC gain. `encoder_fragments` stays in `src/` at 0 (off).
+
+### Iterations 8-9: T-rec's wrong additions (`chim76.py`; Mac)
+
+| T-rec arm (taxonomy mode) | Cohort NC | Held out | MQ | Q | Oral NC | Oral purity | Precision bp |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| The default (no T-rec) | 319 | 191 | 533 | 417.3 | 75 | 0.8447 | |
+| Iteration 6: KO nodup + veto + depth | 333 | 199 | 557 | 432.8 | 76 | 0.8396 | 0.660 |
+| 8: + split-depth chimera filter | 331 | 199 | 557 | 432.7 | 76 | 0.8397 | 0.662 |
+| **9: + neighbourhood majority** | **328** | **197** | **559** | **432.9** | 75 | **0.8407** | 0.680 |
+| 9 without the veto | 327 | 197 | 560 | 433.2 | 75 | 0.8404 | 0.674 |
+| 9 with our 107 markers as nodup, no veto | 322 | 196 | 557 | 430.4 | 75 | 0.8402 | 0.675 |
+| **9 with our markers + veto (the product)** | **326** | **198** | **556** | **430.3** | **75** | **0.8405** | 0.682 |
+| kNN share >= 0.2 (not eligible) | 326 | 196 | 553 | 429.7 | 75 | 0.8412 | 0.696 |
+
+- **Iteration 8 fails.** The split-depth statistic separates chimeric from correct additions
+  at AUC 0.55 (0.62 among all binned contigs): it removes 4% of the chimeric bp and 1.5% of the
+  right bp. Its purity meets the line by 0.0000004, which is the arm of iteration 6 within
+  rounding, so I count it as a fail and do not take it further.
+- **Iteration 9 passes the Mac gate** (cohort 328 >= 325, held out 197 >= 195, own genus 1.00,
+  Oral real 75 >= 75 at purity 0.8407 >= 0.8397). The diagnostic behind it, on Oral real's
+  T-rec candidates by truth: other genomes are 21% of the added bp and the encoder's
+  neighbourhood keeps 93% of the right bp and 79% of the other genomes' at the majority rule;
+  no feature we have separates the chimeric additions (all AUC <= 0.59).
+- **The product** (`binner.taxrecruit`, `taxonomy_recruit: true`) cannot use CheckM2's KEGG
+  annotation, so its duplicate test uses our 107 markers. Without the veto that loses 5 NC
+  (322 < 325); with the veto (minimap2, now in the default environment) it passes: cohort 326
+  (+7), held out 198 (+7), MQ +23, Q +13.0 (+3.1%); Oral real 75 at purity 0.8405 (−0.0042).
+  `prod76.py` runs the product code on the same bins and reproduces this arm exactly (same
+  NC, MQ, Q and purity to every digit) in 42 s (Oral) and 110 s (cohort) on the Mac.
+- The default stays unchanged: T-rec needs the taxa file, so it is a taxonomy-mode upgrade.
+
+## The VM rule for T-rec (written 2026-12-25, before its runs)
+
+**Runs** (`vm-e076.sh`, C3D Spot, one job): `configs/e076-taxrec-s8.yaml`
+(`configs/taxonomy.yaml` + seed 8 + `taxonomy_recruit: true`; its encoder trainings are the
+cached seed-8 ones of the fragment job) on the cohort (CheckM2) and Oral real (truth). The
+paired arm of each is the same run's bins without T-rec's additions (`taxonomy-recruits.tsv`),
+scored by `binbench eval`: these are exactly the taxonomy mode's bins, because T-rec runs last
+and only adds. The cohort card now lists its taxa file (E070's Metabuli + GTDB R226 labels).
+
+**Keep (promote: `taxonomy_recruit: true` in `configs/taxonomy.yaml`; the default unchanged)**
+if, against the paired arm:
+- *recovery:* cohort NC +6 or more, held out (D25, D3, D30, D7, D9) +3 or more, Q not lower,
+  MQ not lower by more than 5; or
+- *quality:* cohort NC not lower, held out not lower, and MQ +10 or more or Q +1% or more;
+- and the purity guard (D051): Oral real purity no more than 0.01 below the paired arm's, NC
+  no more than 10% below;
+- and the T-rec stage at most 10% of the run's binner time.
+
+**Drop** otherwise; **modify** if NC is not lower but no keep line is met. Also reported, not
+part of the rule: the taxonomy mode against the default with the same seeds (cohort 323, Oral
+70; the first measure of the taxonomy mode on the encoder). Budget: about 2.5 VM-hours if the
+trainings are reused, 4.5 if not (cap 6 hours, about $1.5).

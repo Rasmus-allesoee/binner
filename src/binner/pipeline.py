@@ -49,7 +49,9 @@ Two methods:
   also adds one candidate per species and sample, from a taxa file
   (`binner.taxonomy`); `taxonomy_ranks` (E069) may add genus candidates, and the
   pooled pass labels each piece with its contigs' majority label. `taxonomy_split`
-  (E069) divides each finished bin by label (`binner.taxonomy.split_bins`). Off by
+  (E069) divides each finished bin by label (`binner.taxonomy.split_bins`), and
+  `taxonomy_recruit` (E076) then adds unbinned contigs whose species, markers, depth,
+  neighbours and alignment agree with their nearest bin (`binner.taxrecruit`). Off by
   default; its results are reported apart from v0's reference-free ones.
 
   Multi-split inputs (E051): with a sample separator and `multisplit` on,
@@ -162,6 +164,7 @@ METHOD_KEYS = {
         "taxonomy_candidates",
         "taxonomy_ranks",
         "taxonomy_split",
+        "taxonomy_recruit",
         *RECRUIT_KEYS,
         *POOLED_KEYS,
     ),
@@ -183,6 +186,7 @@ ADDED_KEYS = {
         "taxonomy_candidates",
         "taxonomy_ranks",
         "taxonomy_split",
+        "taxonomy_recruit",
         *RECRUIT_KEYS,
         *POOLED_KEYS,
     ),
@@ -230,6 +234,7 @@ class Config:
     taxonomy_candidates: bool = False  # E055: species candidates from a taxa file; off: no refs
     taxonomy_ranks: tuple[str, ...] = ("species",)  # E069: ranks that give candidates
     taxonomy_split: str = "off"  # E069: off | species | genus: split finished bins by label
+    taxonomy_recruit: bool = False  # E076: T-rec, label recruitment after the split
     recruit: str = "off"  # E062: off | likelihood | learned (E063; fusion, then recruitment)
     recruit_min_contig_length: int = 500
     recruit_alpha: float = 0.02  # leave-one-bin-out false-accept rate per length band
@@ -310,6 +315,11 @@ class Config:
             raise ValueError(f"taxonomy_ranks must be distinct ranks of {CANDIDATE_RANKS}")
         if self.taxonomy_split not in ("off", *CANDIDATE_RANKS):
             raise ValueError(f"taxonomy_split must be off or one of {CANDIDATE_RANKS}")
+        if not isinstance(self.taxonomy_recruit, bool):
+            raise ValueError("taxonomy_recruit must be true or false")
+        if self.taxonomy_recruit and (self.features not in ("encoder", "file")
+                                      or self.multisplit == "off"):  # fmt: skip
+            raise ValueError("taxonomy_recruit needs features: encoder or file and multisplit")
         from binner.multisplit import MODES
 
         if self.multisplit not in MODES:
@@ -334,8 +344,10 @@ class Config:
         self.recruit_params()
 
     def uses_taxonomy(self) -> bool:
-        """Whether the config reads a taxa file (candidates or the split, E055 and E069)."""
-        return self.method == "v0" and (self.taxonomy_candidates or self.taxonomy_split != "off")
+        """Whether the config reads a taxa file (candidates, split or recruit; E055, E069, E076)."""
+        return self.method == "v0" and (
+            self.taxonomy_candidates or self.taxonomy_split != "off" or self.taxonomy_recruit
+        )
 
     def leiden_runs(self):
         from binner.graph import LeidenRun
@@ -735,6 +747,7 @@ def _v0(
                 scale[idx] = 1.0 if len(blocks) > 1 else np.median(ld)
         parts.append((idx, np.vstack(member_labels)))
         graphs.append(entry)
+    kept_x = x if config.taxonomy_recruit else None  # E076: T-rec reads them after the split
     del x, blocks
     memory["graph"] = _peak_mb()
     labels = stack_labels(parts, len(runs), n)
@@ -857,6 +870,8 @@ def _v0(
     if embedding is not None:
         artifacts["embedding"] = embedding
         artifacts["members"] = n_members
+    if config.taxonomy_recruit:  # E076: T-rec reads the features and markers after the split
+        artifacts.update(features=kept_x, members=n_members, marker_counts=counts)
     return binning, stats, artifacts
 
 
@@ -915,7 +930,7 @@ def _pooled(contigs_path, depth_path, binning, selection, config: Config, timing
         *split["long"],
         span[long_],
         depth,
-        replace(config, pooled="off", multisplit="off", features="v0"),
+        replace(config, pooled="off", multisplit="off", features="v0", taxonomy_recruit=False),
         inner,
         refs_dir=refs_dir,
         cache_dir=cache_dir,
@@ -1068,6 +1083,24 @@ def bin_contigs(
             tag=config.taxonomy_split[0],
         )
         timings["taxonomy_split"] = time.perf_counter() - t0
+    if config.method == "v0" and config.taxonomy_recruit:
+        from binner.taxonomy import read_taxa
+        from binner.taxrecruit import own_sample_depth, recruit_by_label
+
+        t0 = time.perf_counter()
+        table = _depth_table(depth_path)
+        own = own_sample_depth(
+            table.samples, table.rows(ids), artifacts["samples"], artifacts["sample_names"]
+        )
+        del table
+        binning, method_stats["taxonomy_recruit"], artifacts["taxonomy_recruits"] = (
+            recruit_by_label(
+                binning, list(ids), lengths, artifacts["samples"], artifacts.pop("features"),
+                artifacts["members"], read_taxa(taxonomy_path, ids, "species"),
+                artifacts.pop("marker_counts"), own, contigs_path, threads=threads,
+            )
+        )  # fmt: skip
+        timings["taxonomy_recruit"] = time.perf_counter() - t0
     artifacts.update(ids=ids, lengths=lengths)
     stats = {
         "contigs_total": total,
@@ -1107,6 +1140,11 @@ def _write_v0_artifacts(out: Path, artifacts: dict) -> None:
             fh.write("contig_id\tbin_id\thow\n")
             for contig, bin_id, how in artifacts["recruits"]:
                 fh.write(f"{contig}\t{bin_id}\t{how}\n")
+    if artifacts.get("taxonomy_recruits"):  # E076: the contigs T-rec added, and their bins
+        with open(out / "taxonomy-recruits.tsv", "w") as fh:
+            fh.write("contig_id\tbin_id\n")
+            for contig, bin_id in artifacts["taxonomy_recruits"]:
+                fh.write(f"{contig}\t{bin_id}\n")
     if artifacts.get("embedding") is not None:  # E072: the encoder's vectors, for features: file
         np.savez(out / "embedding.npz", ids=np.array(artifacts["ids"]), x=artifacts["embedding"],
                  members=artifacts.get("members", 1))  # fmt: skip

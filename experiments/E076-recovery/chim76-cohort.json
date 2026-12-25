@@ -1,0 +1,130 @@
+{
+ "threshold": 176.301,
+ "informative_share": 1.0,
+ "flagged_share_unbinned": 0.0049,
+ "flagged_share_binned": 0.01,
+ "base": {
+  "all": {
+   "nc": 319,
+   "mq": 533,
+   "q": 417.3402413502855
+  },
+  "held_out": {
+   "nc": 191,
+   "mq": 325,
+   "q": 254.37565567292793
+  }
+ },
+ "rank0+veto+depth": {
+  "all": {
+   "nc": 333,
+   "mq": 557,
+   "q": 432.77560821820646
+  },
+  "held_out": {
+   "nc": 199,
+   "mq": 340,
+   "q": 263.35383643737
+  },
+  "added_mbp": 87.28,
+  "own_genus_share": 1.0
+ },
+ "rank0+veto+depth+chim": {
+  "all": {
+   "nc": 331,
+   "mq": 557,
+   "q": 432.67592592487534
+  },
+  "held_out": {
+   "nc": 199,
+   "mq": 340,
+   "q": 263.33042155169414
+  },
+  "added_mbp": 85.49,
+  "own_genus_share": 1.0
+ },
+ "rank0+chim": {
+  "all": {
+   "nc": 330,
+   "mq": 556,
+   "q": 431.96839541932684
+  },
+  "held_out": {
+   "nc": 198,
+   "mq": 338,
+   "q": 262.1670196081495
+  },
+  "added_mbp": 93.32,
+  "own_genus_share": 1.0
+ },
+ "rank0+veto+depth+majority": {
+  "all": {
+   "nc": 328,
+   "mq": 559,
+   "q": 432.93950801866407
+  },
+  "held_out": {
+   "nc": 197,
+   "mq": 341,
+   "q": 263.2910809626963
+  },
+  "added_mbp": 73.68,
+  "own_genus_share": 1.0
+ },
+ "rank0+veto+depth+knn0.2 (not eligible)": {
+  "all": {
+   "nc": 326,
+   "mq": 553,
+   "q": 429.6569150848809
+  },
+  "held_out": {
+   "nc": 196,
+   "mq": 337,
+   "q": 261.2935686384726
+  },
+  "added_mbp": 61.19,
+  "own_genus_share": 1.0
+ },
+ "rank0+depth+majority (no veto)": {
+  "all": {
+   "nc": 327,
+   "mq": 560,
+   "q": 433.19870611259597
+  },
+  "held_out": {
+   "nc": 197,
+   "mq": 341,
+   "q": 263.1565941025233
+  },
+  "added_mbp": 74.45,
+  "own_genus_share": 1.0
+ },
+ "markers: rank0+depth+majority (product)": {
+  "all": {
+   "nc": 322,
+   "mq": 557,
+   "q": 430.4205713622954
+  },
+  "held_out": {
+   "nc": 196,
+   "mq": 341,
+   "q": 262.25764282997125
+  },
+  "added_mbp": 76.38,
+  "own_genus_share": 1.0
+ },
+ "markers: rank0+veto+depth+majority": {
+  "all": {
+   "nc": 326,
+   "mq": 556,
+   "q": 430.3405451818326
+  },
+  "held_out": {
+   "nc": 198,
+   "mq": 341,
+   "q": 262.4735325952537
+  },
+  "added_mbp": 75.54,
+  "own_genus_share": 1.0
+ }
+}
