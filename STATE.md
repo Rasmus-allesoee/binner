@@ -1,18 +1,20 @@
-# State — 2026-12-24
+# State — 2026-12-25
 
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-**E076 is running: short-fragment views for the encoder (branch `exp/E076-recovery`).**
-Diagnosis (Mac): the cohort's incomplete bins miss mostly 1-2.5 kb contigs, which the encoder
-places worst; every recruiter tried (embedding, cross-sample homology, bin periphery, Metabuli
-labels) either fails Oral real's strain purity guard or misses it by 0.0001 (taxonomy-mode
-T-rec). Fragment views (`encoder_fragments: 4`) raised short contigs' neighbourhood purity in
-all three probe samples and the probe's NC from 127 to 132 (MQ +8, Q +3.7; Mac, one member).
-**In flight: VM job `20261224t204301z-e076-val`** (C3D Spot, started 20:43 UTC): the default
-and the candidate paired with new seeds (seed 8) on the cohort, then Oral real if the
-candidate's cohort NC is not lower; rule in E076's note. Expected end about 03:30 UTC
-(04:30 Danish time), about $1.6. Wait with `BINNER_VM=c3d scripts/gcp.sh wait JOB`.
+**E076 is running: T-rec, label recruitment for the taxonomy mode (branch `exp/E076-recovery`).**
+- Short-fragment views for the encoder: **modify** on the VM (cohort NC +2, held out +1, MQ +6,
+  Q +0.5% with seed 8; keep needs +6 NC or MQ +10 / Q +1%). `encoder_fragments` stays off.
+- Iteration 8 (split-depth chimera filter) failed; iteration 9 (T-rec + neighbourhood
+  majority) passed the Mac gate. Built as `binner.taxrecruit` (`taxonomy_recruit`, off by
+  default; minimap2 joins the default environment); the product reproduces the tested arm
+  exactly: cohort 319 -> 326 NC (held out 191 -> 198), Oral real 75 at purity 0.8405.
+**In flight: VM job `20261225t041703z-e076-trec`** (C3D Spot, started 04:17 UTC, cap 6 h):
+`configs/e076-taxrec-s8.yaml` on the cohort and Oral real, each paired with its own bins
+without T-rec's additions (`pre` step); rule in E076's note. The seed-8 encoder trainings
+were reused from the cache; expected end about 06:30 UTC (07:30 Danish time), about $0.55. Wait with
+`BINNER_VM=c3d scripts/gcp.sh wait JOB`.
 
 ## Where we are
 
