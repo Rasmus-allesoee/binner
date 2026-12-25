@@ -176,3 +176,55 @@ def test_v0_runs_the_label_recruiter_after_the_split(multisplit_community, multi
         assert len(set(members) - {None}) == 1
     if st["added"]:
         assert (tmp_path / "out" / "taxonomy-recruits.tsv").exists()
+
+
+def test_recruits_outside_the_pooled_pass_count_in_bp_binned(multisplit_community,
+                                                              multisplit_panel, tmp_path,
+                                                              monkeypatch):  # fmt: skip
+    # E076's first VM run crashed here: the pooled pass's length map holds only the contigs
+    # it joined, so a recruit it never touched had no length. Force one such recruit.
+    import binner.taxrecruit as tr
+    from binner.io import read_depth, read_fasta
+    from binner.pipeline import v0_features
+
+    com = multisplit_community
+    base = dict(method="v0", min_contig_length=1000, markers="test-panel", knn_k=10,
+                leiden_percentiles=(100,), leiden_bandwidths=(0.5, 1.0),
+                leiden_resolutions=(0.05, 1.0), singleton_min_bp=5500, min_bin_bp=0,
+                multisplit="split-and-cluster", pooled="joint")  # fmt: skip
+    length = {name: len(seq) for name, seq in read_fasta(com["contigs"]) if len(seq) >= 1000}
+    ids = list(length)
+    seqs = [s for n, s in read_fasta(com["contigs"]) if n in length]
+    feats = tmp_path / "f.npz"
+    np.savez(feats, ids=np.array(ids), x=v0_features(seqs, read_depth(com["depth"]).rows(ids),
+                                                      Config(**base)))  # fmt: skip
+    taxa = tmp_path / "taxa.tsv"
+    write_taxa(taxa, {c: {"species": "s"} for c in ids})
+    forced = []
+
+    def fake(binning, ids, *args, **kwargs):
+        free = [c for c in ids if c not in binning]
+        assert free and binning
+        forced.append(free[0])
+        new = dict(binning)
+        new[free[0]] = next(iter(binning.values()))
+        return new, {"added": 1}, [(free[0], new[free[0]])]
+
+    import binner.pipeline as pl
+
+    real_pooled = pl._pooled
+
+    def pooled(*args, **kwargs):  # leave one contig out of the pooled pass, as on real data
+        joined, used, stats, arts = real_pooled(*args, **kwargs)
+        gone = sorted(used)[0]
+        joined.pop(gone, None)
+        used.pop(gone)
+        return joined, used, stats, arts
+
+    monkeypatch.setattr(pl, "_pooled", pooled)
+    monkeypatch.setattr(tr, "recruit_by_label", fake)
+    config = Config(**base, features="file", taxonomy_split="species", taxonomy_recruit=True)
+    result = run(com["contigs"], com["depth"], config, tmp_path / "out", refs_dir=com["root"],
+                 separator="C", features_path=feats, taxonomy_path=taxa)  # fmt: skip
+    assert forced and forced[0] in result.binning
+    assert result.stats["bp_binned"] == sum(length[c] for c in result.binning)

@@ -1100,6 +1100,9 @@ def bin_contigs(
                 artifacts.pop("marker_counts"), own, contigs_path, threads=threads,
             )
         )  # fmt: skip
+        # The pooled pass's length map covers only the contigs it joined; add the recruits.
+        added = {c for c, _ in artifacts["taxonomy_recruits"]}
+        length_of.update((c, n) for c, n in zip(ids, lengths.tolist(), strict=True) if c in added)
         timings["taxonomy_recruit"] = time.perf_counter() - t0
     artifacts.update(ids=ids, lengths=lengths)
     stats = {
