@@ -1,0 +1,125 @@
+# E077 — Reassembling near-miss bins from their own reads
+
+Status: running (2026-12-25) · Branch: `exp/E077-reassembly`
+Datasets: `prjna820119-megahit` (the real cohort, CheckM2), `cami2-oral-megahit` (truth; purity
+guard, D051); for the final check, new people from the cohort (a new card) and new seeds
+
+## Question
+
+The default (D055) gives the real cohort 323–325 NC and Oral real 70–75; the taxonomy mode
+(D060) 334 and 79. Recruiting existing contigs cannot be made strain-safe without labels (E076),
+and cleaning has no evidence (E074, E075). Assembly is the stage no experiment has touched on
+real data: most of the cohort's missing DNA is not in any labelled contig of at least 500 bp
+(E076), and on CAMI II's real assemblies most genomes are lost there (E066). Does reassembling
+a near-miss bin from its reads recover genomes, and can we build it into the binner?
+
+## Where genomes are lost now (before the bar)
+
+The default's seed-8 cohort run (`20261224T204607Z-f07d36`, CheckM2), bins per class:
+
+| Class (CheckM2) | All 8 samples | Probe samples D10, D20, D24 |
+| --- | ---: | ---: |
+| NC (> 90%, < 5%) | 323 | 127 |
+| > 90%, 5–10% ("dirty") | 36 | 15 |
+| 85–90%, < 5% | 46 | 16 |
+| 70–85%, < 5% | 43 | 10 |
+| other MQ / below MQ | 86 / 226 | 40 / 89 |
+
+- **Near-miss bins (125 in the cohort)** are the room. E076 measured the incomplete ones: median
+  CheckM2 completeness 85.6%, about 444 kb missing per bin. Of that, own-species unbinned contigs
+  of at least 1 kb hold 148 kb, contigs of 500–999 bp 73 kb, other bins 36 kb. About 190 kb is
+  not in any labelled contig of at least 500 bp: in pieces MEGAHIT left shorter, or never
+  assembled. Recruiting contigs can reach only the first part (ceiling 343 NC, E076). Reassembly
+  targets the rest: genes broken at contig ends, short gaps between contigs, and the bin's
+  contaminants, which a single-genome assembler at the bin's coverage tends to drop.
+- **Oral real (truth):** 288 of 405 genomes with a copy of at least 200 kb lose it at assembly
+  (E076). CAMI II's reads differ from their genomes at 3.2% (E066).
+
+## Research audit (2026-12-25)
+
+- **Bin reassembly is a standard refinement step.** MetaWRAP's `reassemble_bins` maps reads to
+  each bin, gathers the pairs with a mate on the bin (strict: at most 2 mismatches, permissive: at
+  most 5), reassembles each set with SPAdes (`--careful`), and keeps the best version of each bin.
+  MetaflowX (NAR 2025) reports that its reassembly module raises MAG completeness by 5.6% and
+  lowers contamination by 53% on average. BASALT (Nat Commun 2024) adds restrained
+  overlap–layout–consensus gap filling with reassembly. MAGmax (2025) pools the bins of one
+  genome cluster across samples and reassembles them, producing one MAG per cluster. None of them
+  reports a benchmark on CheckM2-scored real cohorts against the same bins.
+- **Beyond binners.**
+  - *Gap closing in genome finishing:* IMAGE (2010) and PRICE (2013) close gaps by mapping reads
+    to contig ends and reassembling them iteratively.
+  - *Targeted assembly from bait sequences:* Kollector (2017) recruits reads that share k-mers
+    with a bait (transcripts) and assembles them.
+  - *Reference-guided metagenome assembly:* MetaCompass (2020) recruits reads to related
+    reference genomes.
+  - *Here,* the cohort's own NC bins are references no database holds: a same-species bin from
+    another person can bait the reads of regions an incomplete bin lacks.
+- **Strains across people.** Different people carry different strains (E070: the pooled pass adds
+  nothing across people). So the final bin is built only from its own sample's reads; another
+  person's bin is at most bait (the owner's suggestion).
+
+## Shortlist
+
+| Candidate | Stage | Targets (cohort) |
+| --- | --- | --- |
+| **RS / RP: own-read reassembly**, MetaWRAP-style, strict and permissive; pairs with a mate on the bin | assembly | 125 near-miss bins: broken genes, short gaps, contaminants |
+| **RB: own reads plus bait**: also the pairs that map to the same species' best bin in another sample (skani), unless the sample already puts them in another bin; a coverage filter on the new contigs | assembly + completion | incomplete bins with a same-species bin elsewhere (59 of 86 by Metabuli species, E076) |
+| **Iterative gap closing** (IMAGE/PRICE): RP repeated on its own output | assembly | longer gaps; only if RP shows room |
+| **Fragment views** (`encoder_fragments`, E076): MQ and Q rose in every probe run | representation | a small gain to confirm on new seeds and people; can stack with a winner |
+| ~~A light reference for T-rec in the default~~ | | dropped: a user with a reference runs the full taxonomy mode (the owner) |
+
+## The bar for the ceiling probe (written 2026-12-25, before any check)
+
+**Probe.** One self-stopping C3D Spot job.
+- *Cohort:* the default's seed-8 bins of the probe samples D10, D20 and D24 (127 NC, MQ 208,
+  Q 161.51 by CheckM2): all 65 near-miss bins and 24 NC bins as harm controls (8 per sample,
+  seeded). Near-miss means CheckM2 > 70% complete and < 10% contaminated, not NC: 15 are > 90% at
+  5–10%, 26 are 70–90% at < 5%, and 24 are 70–90% at 5–10% (`targets-cohort.tsv`).
+- *Oral real:* by truth, the 20 near-miss bins of S6 and S16 (> 70% complete, purity > 0.9, not
+  NC) and 12 NC controls (`targets-oral.tsv`), as the purity guard.
+- *Reads:* each sample's reads, mapped by strobealign to its own contigs. Mismatch cut-offs are
+  MetaWRAP's above the run's noise floor: strict NM ≤ m + 2, permissive NM ≤ m + 5, with m the
+  sample's median NM over primary alignments with MAPQ ≥ 20 (m ≈ 0 on NovaSeq, which gives
+  MetaWRAP's 2 and 5; CAMI II's reads need more).
+- *Versions per bin:* O (original), RS, RP, RB with and without its coverage filter (SPAdes
+  `--careful`), and RP with MEGAHIT for speed. Contigs ≥ 1 kb.
+- *Scoring:* CheckM2 1.1.0 on every version. On Oral real, truth too: new contigs labelled
+  against the sample's gold-standard contigs (E066's rules). Completeness is the covered fraction
+  of the majority genome's gold-standard contigs; purity is bp-weighted, with unknown bp counted
+  against it. Originals are scored the same way.
+
+**The product's choice** (truth-free, CheckM2-free): per bin, the version with the best DAS Tool
+score by our own 107-marker panel, as the binner's selection does. Bins whose original wins stay
+unchanged. **The ceiling:** per bin, the best version by CheckM2 (an oracle by the scorer; it
+inflates, E074, so it is reported, never decisive).
+
+**A candidate clears the bar if**, on the cohort's three probe samples,
+1. the product's choice gives ≥ +4 NC over 127, with MQ and Q not lower. That is E076's +10 for
+   eight samples, scaled to three; a product gain of half the ceiling would still be E076-sized;
+2. on Oral real's two samples (truth), real NC is not lower, and the bp-weighted purity of the
+   chosen versions over all probed bins is at least the originals' − 0.005;
+3. on Oral real, the bins the choice changes do not lose truth completeness on average. This
+   checks that the CheckM2 gain is real, not CheckM2 inflation.
+
+Then a build on a branch, a truth-free Mac or VM gate on all eight samples, and a VM rule written
+before its runs (below). If no version clears the bar, diagnose why (coverage, read sets, the
+choice, the assembler) and change the approach before any other candidate.
+
+## Iteration log (each change written before its run)
+
+1. **Ceiling probe** (`vm-e077.sh`, `reasm77.py`; tests in `test_reasm77.py`): RS, RP, RB, RBc
+   and RPM on the probe bins (definitions in `reasm77.py`'s docstring). RB's reference is the
+   highest-ANI bin of another sample that our markers rate NC, with skani ANI ≥ 95 and ≥ 50% of
+   the target aligned. A bait pair is dropped when the sample's own mapping already puts a mate in
+   another bin at an NM no higher than on the reference. One C3D Spot job (c3d-standard-30,
+   150 GB disk): about 330 SPAdes assemblies and five read mappings, estimated 3.5–4.5 hours,
+   about $1.5.
+
+## Results
+
+(pending)
+
+## The final rule (to be written before the validation runs)
+
+The final candidate must hold with new seeds on the held-out cohort samples and on new people
+from the cohort never used before, with Oral real's purity guard.
