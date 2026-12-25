@@ -111,9 +111,9 @@ choice, the assembler) and change the approach before any other candidate.
    and RPM on the probe bins (definitions in `reasm77.py`'s docstring). RB's reference is the
    highest-ANI bin of another sample that our markers rate NC, with skani ANI ≥ 95 and ≥ 50% of
    the target aligned. A bait pair is dropped when the sample's own mapping already puts a mate in
-   another bin at an NM no higher than on the reference. One C3D Spot job (c3d-standard-30,
-   150 GB disk): about 330 SPAdes assemblies and five read mappings, estimated 3.5–4.5 hours,
-   about $1.5.
+   another bin at an NM no higher than on the reference. One C3D Spot job (c3d-standard-16, the
+   region's C3D quota being 24 vCPUs; 150 GB disk): about 330 SPAdes assemblies (eight at a time,
+   two threads each) and five read mappings, estimated 5.5–6.5 hours, about $1.5.
 
 ## Results
 
