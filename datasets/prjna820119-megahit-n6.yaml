@@ -1,0 +1,34 @@
+id: prjna820119-megahit-n6
+title: Human gut (PRJNA820119), six new people of Han et al. 2025's Human gut II (D26, D5, D11, D19, D21, D23), per-sample MEGAHIT, no truth
+role: dev
+status: planned
+kind: real
+source:
+  bioproject: PRJNA820119
+  paper: Chen et al. 2022 (the cohort); Han et al. 2025, Nat Commun 16:2865 (the benchmark, Supplementary Table 5)
+  reads: https://www.ebi.ac.uk/ena/browser/view/PRJNA820119 (Illumina NovaSeq 6000 paired-end runs)
+  prepared_by: experiments/E070-real-cohort/vm-e070.sh fetch and asm; experiments/E077-reassembly/vm-e077.sh newds
+  archived: gs://dl-binner-archive-167650584170/binner/datasets/prjna820119-megahit-n6/
+history: >
+  New in E077 (2026-12): people never used before, for checking a final candidate on new
+  samples (the owner's rule). They are the 9th to 14th of E070's seeded permutation of the
+  paper's 30 (numpy.random.default_rng(70).permutation(30): ... CD10 | CD26, CD5, CD11, CD19,
+  CD21, CD23), drawn before any run on them; prjna820119-megahit holds the first eight.
+files:
+  contigs: contigs.fna.gz
+  depth: depth-sam.tsv.gz
+  depth_sam: depth-sam.tsv.gz
+  halves: halves.tsv.gz  # binner depth sample --halves, merged (the encoder's split depth)
+protocol:
+  min_bin_bp: 200000
+  min_contig_bp: 0
+  split_separator: C
+notes: >
+  Six samples: D26 SRR18491067, D5 SRR18491125, D11 SRR18491177, D19 SRR18491232, D21
+  SRR18491209, D23 SRR18491187. The protocol of prjna820119-megahit (E070): reads from NCBI's
+  SRA mirror on AWS, base counts equal to ENA's; fastp 1.x (-q 20 --length_required 100
+  --low_complexity_filter --detect_adapter_for_pe); no host-read removal; MEGAHIT 1.2.9 default
+  settings per sample; every contig kept, ids <sample>C<n>. Depth: each sample's reads mapped once
+  to the six assemblies (D039's sam route, strobealign -M 200) through binner depth sample with
+  --halves. No taxa file (the taxonomy mode would need Metabuli + GTDB R226 on it). Scored by
+  CheckM2 (binbench.checkm2) as prjna820119-megahit. Not comparable with truth-scored NC.

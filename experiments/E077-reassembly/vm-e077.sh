@@ -12,6 +12,10 @@
 #                    contigs (own pairs), read sets, SPAdes and MEGAHIT -> binner/runs/E077/SITE/S.tgz
 #   checkm2:SITE     CheckM2 on every version of the site's samples -> SITE/checkm2.tsv
 #   score:SITE       our markers and (Oral) truth per version -> SITE/scores.json
+#   newds:DS:S1,..   a new cohort card from E070's per-sample MEGAHIT assemblies (vm-e070.sh fetch
+#                    and asm): their concatenation, and each sample's reads mapped once (D039:
+#                    strobealign -M 200) through `binner depth sample --halves`
+#                    -> binner/datasets/DS/{contigs.fna.gz,concat.json,depth-sam.tsv.gz,halves.tsv.gz}
 # SITE is cohort (prjna820119-megahit, the default's seed-8 run of E076) or oral
 # (cami2-oral-megahit, the same).
 set -uo pipefail
@@ -185,6 +189,57 @@ score() {  # SITE
   put "$SD/scores.json" "$OUT/$1/"
 }
 
+newds() {  # DS S1,S2,..
+  local ds=$1 list=$2 dsb="$B/binner/datasets/$1" s r t0 src depth_files="" half_files="" bd
+  if exists "$dsb/halves.tsv.gz"; then echo "[$(stamp)] newds $ds: in the bucket"; return 0; fi
+  bd="$PWD/.pixi/envs/default/bin/binner"
+  rm -rf "$W/nd"; mkdir -p "$D/$ds" "$W/nd"
+  : > "$W/nd/ref.fa"
+  for s in ${list//,/ }; do
+    get "$B/binner/runs/E070/asm/$s.contigs.fa.gz" "$W/nd/" || { echo "newds: no assembly for $s"; return 1; }
+    gzip -dc "$W/nd/$s.contigs.fa.gz" >> "$W/nd/ref.fa" || return 1
+    rm -f "$W/nd/$s.contigs.fa.gz"
+  done
+  "$RB/pigz" -p "$T" -c "$W/nd/ref.fa" > "$D/$ds/contigs.fna.gz" || return 1
+  "$PY" - "$W/nd/ref.fa" "$D/$ds/contigs.fna.gz" "$list" > "$W/nd/concat.json" <<'PY' || return 1
+import hashlib, json, sys
+n = bp = 0
+for line in open(sys.argv[1]):
+    if line.startswith(">"):
+        n += 1
+    else:
+        bp += len(line.strip())
+h = hashlib.sha256()
+with open(sys.argv[2], "rb") as fh:
+    for b in iter(lambda: fh.read(1 << 24), b""):
+        h.update(b)
+print(json.dumps({"samples": sys.argv[3].split(","), "contigs": n, "bp": bp,
+                  "sha256": {"contigs.fna.gz": h.hexdigest()}}))
+PY
+  echo "[$(stamp)] newds $ds: $(cat "$W/nd/concat.json")"
+  t0=$(date +%s)
+  "$RB/strobealign" -t "$T" -i -r 150 "$W/nd/ref.fa" > "$D/logs/newds-index.log" 2>&1 || return 1
+  echo "[$(stamp)] newds index: $(( $(date +%s) - t0 )) s"
+  for s in ${list//,/ }; do
+    for r in 1 2; do get "$B/binner/reads/prjna820119/${s}_$r.fq.gz" "$W/nd/" || return 1; done
+    t0=$(date +%s)
+    "$RB/strobealign" -t "$T" --use-index -r 150 -U -N -1 --st 1.0 -M 200 "$W/nd/ref.fa" \
+        "$W/nd/${s}_1.fq.gz" "$W/nd/${s}_2.fq.gz" 2> "$W/nd/$s.map.log" \
+      | "$bd" depth sample --name "$s" --separator C --halves --out-prefix "$W/nd/$s" --threads 4 \
+        > "$W/nd/$s.depth.log" 2>&1
+    src=("${PIPESTATUS[@]}")
+    rm -f "$W/nd/${s}_1.fq.gz" "$W/nd/${s}_2.fq.gz"
+    echo "[$(stamp)] newds $s: pipe ${src[*]} after $(( $(date +%s) - t0 )) s"
+    [ "$(echo "${src[*]}" | tr -d ' 0')" = "" ] || { tail -n 5 "$W/nd/$s.map.log" "$W/nd/$s.depth.log"; return 1; }
+    depth_files="$depth_files $W/nd/$s.depth.tsv.gz"; half_files="$half_files $W/nd/$s.halves.tsv.gz"
+  done
+  "$bd" depth merge --out "$D/$ds/depth-sam.tsv.gz" $depth_files || return 1
+  "$bd" depth merge --halves --out "$D/$ds/halves.tsv.gz" $half_files || return 1
+  for f in contigs.fna.gz depth-sam.tsv.gz; do put "$D/$ds/$f" "$dsb/" || return 1; done
+  put "$W/nd/concat.json" "$dsb/" && put "$D/$ds/halves.tsv.gz" "$dsb/" || return 1  # halves last: the done mark
+  rm -rf "$W/nd"
+}
+
 STATUS=0
 for step in "$@"; do
   if [ "$(left)" -le 15 ]; then echo "[$(stamp)] no time left for $step"; STATUS=1; continue; fi
@@ -195,6 +250,7 @@ for step in "$@"; do
     sample) sample "$a" "$b" ;;
     checkm2) checkm2 "$a" ;;
     score) score "$a" ;;
+    newds) newds "$a" "$b" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
