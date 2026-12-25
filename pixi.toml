@@ -23,6 +23,9 @@ numba = ">=0.68"
 # E072 (D052, D053): the learned encoder stage (binner.encoder); the MKL CPU build, as the
 # ml and SemiBin2 environments (the generic build is slower). About 1.2 GB installed.
 pytorch = { version = "2.13.*", build = "cpu_mkl*" }
+# E076: the taxonomy mode's label recruiter aligns candidate contigs to their bin
+# (binner.taxrecruit, test 5). About 0.3 MB.
+minimap2 = "2.*"
 
 [pypi-dependencies]
 binner = { path = ".", editable = true }

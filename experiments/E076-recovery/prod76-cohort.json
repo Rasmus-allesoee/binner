@@ -1,0 +1,28 @@
+{
+ "stats": {
+  "pieces": 691,
+  "unbinned": 205662,
+  "labelled_unbinned": 157388,
+  "label": 40519,
+  "markers": 40405,
+  "depth": 37230,
+  "neighbourhood": 31049,
+  "seconds_label": 29.905,
+  "seconds_align": 79.456,
+  "redundancy": 30618,
+  "added": 30618,
+  "bp_added": 75541285,
+  "seconds": 109.4
+ },
+ "added_mbp": 75.54,
+ "all": {
+  "nc": 326,
+  "mq": 556,
+  "q": 430.3405451818326
+ },
+ "held_out": {
+  "nc": 198,
+  "mq": 341,
+  "q": 262.4735325952537
+ }
+}

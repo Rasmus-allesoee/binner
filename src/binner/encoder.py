@@ -40,6 +40,15 @@ zero. With `augment`, the second view of each pair gets E071's depth augmentatio
 sample's depth is lowered with probability 0.5 by a factor exp(-|N(0, 0.5)|), and the training
 sample's own depth is jittered by exp(N(0, 0.1)). The embedding is L2-normalised.
 
+Short-fragment views (`fragments` > 0, E076): every training contig also gets `fragments`
+views cut from it once (a fixed bank, seeded): a length log-uniform in [1,000, min(2,500,
+length / 2)] bp and a uniform start, with the fragment's own 4-mers. A fragment's depth is that
+of the half holding its midpoint, re-sampled every epoch at the fragment's length (reads per
+column ~ Poisson(depth x length / 150), then back to depth): short contigs carry noisy 4-mers
+and noisy depth, and the default views (halves of >= 2.5 kb contigs) never show the model
+those. Each epoch a contig's pair is one long view (the whole contig or a half) and one other
+view (a half or a fragment, not the same view); `augment` applies to the second as above.
+
 Ensembles (`members` > 1, E073): each sample gets `members` models, member m trained with seed
 `seed + m` (member 0 is the single model's training); their embeddings sit side by side.
 
@@ -78,7 +87,16 @@ LOSSES = ("hinge", "ntxent")
 NTXENT_WARMUP = 10  # epochs at the full learning rate before the cosine decay
 # Settings added after trainings were cached: at these values they stay out of the cache
 # key, so the earlier keys stay valid.
-ADDED_DEFAULTS = {"members": 1, "loss": "hinge", "temperature": 0.1, "augment": False}
+ADDED_DEFAULTS = {
+    "members": 1,
+    "loss": "hinge",
+    "temperature": 0.1,
+    "augment": False,
+    "fragments": 0,
+}
+FRAGMENT_MIN = 1000  # E076: short-fragment views, from 1 kb ...
+FRAGMENT_MAX = 2500  # ... to 2.5 kb (and at most half the contig)
+READ_LENGTH = 150.0
 
 
 @dataclass(frozen=True)
@@ -98,6 +116,7 @@ class EncoderParams:
     loss: str = "hinge"  # E073: hinge (SemiBin2's pairs) | ntxent (in-batch, as COMEBin)
     temperature: float = 0.1  # ntxent
     augment: bool = False  # ntxent: E071's depth augmentation on one view of each pair
+    fragments: int = 0  # ntxent (E076): short-fragment views per training contig
 
     def __post_init__(self) -> None:
         if self.epochs < 1 or self.max_negatives < 0 or self.batch_size < 2:
@@ -108,6 +127,12 @@ class EncoderParams:
             raise ValueError(f"encoder: members >= 1, loss in {LOSSES}, temperature > 0")
         if self.augment and (self.loss != "ntxent" or self.joint):
             raise ValueError("encoder: augment needs the ntxent loss and a model per sample")
+        frag = self.fragments
+        if not isinstance(frag, int) or isinstance(frag, bool) or frag < 0:
+            raise ValueError("encoder: fragments must be an integer >= 0")
+        if self.fragments and (self.loss != "ntxent" or self.train_min_length < 2 * FRAGMENT_MIN):
+            raise ValueError("encoder: fragments need the ntxent loss and training contigs of "
+                             f"at least {2 * FRAGMENT_MIN} bp")  # fmt: skip
 
 
 def must_link_threshold(lengths: np.ndarray, minimum: int = 4000) -> int:
@@ -174,6 +199,36 @@ def _inputs(seqs, h1, h2, params: EncoderParams):
         "positives": int(len(long_)),
     }
     return whole, trains, halves.astype(np.float32), info
+
+
+def _fragments(seqs, h1, h2, params: EncoderParams):
+    """The short-fragment views' bank (E076): 4-mers, raw depth and length, per fragment.
+
+    Returns arrays of shape (fragments, training contigs, 136), (fragments, training contigs,
+    depth columns) and (fragments, training contigs), in training order, and the depth scale
+    of `_inputs`. The depth is the containing half's (with the pseudocount), unscaled.
+    """
+    lengths = np.array([len(s) for s in seqs], dtype=np.int64)
+    h1 = h1 + PSEUDO
+    h2 = h2 + PSEUDO
+    trains = np.flatnonzero(lengths >= params.train_min_length)
+    scale = np.ceil(np.vstack([h1[trains], h2[trains]]).mean(axis=0) / 100) * 100
+    rng = np.random.default_rng([params.seed, 76])
+    kmers, depth, flen = [], [], []
+    for _ in range(params.fragments):
+        fs, fd, fl = [], [], []
+        for i in trains:
+            n = lengths[i]
+            top = min(FRAGMENT_MAX, n // 2)
+            size = int(np.exp(rng.uniform(np.log(FRAGMENT_MIN), np.log(top))))
+            start = int(rng.integers(0, n - size + 1))
+            fs.append(seqs[i][start : start + size])
+            fd.append(h1[i] if start + size // 2 < n // 2 else h2[i])
+            fl.append(size)
+        kmers.append(kmer_frequencies(fs, 4, PSEUDO))
+        depth.append(np.array(fd))
+        flen.append(np.array(fl, dtype=np.float64))
+    return (np.stack(kmers).astype(np.float32), np.stack(depth), np.stack(flen), scale)
 
 
 def _model(n_features: int):
@@ -265,12 +320,13 @@ def _train_and_embed(whole, trains, halves, params: EncoderParams, threads: int,
 
 
 def _train_ntxent(whole, trains, halves, params: EncoderParams, threads: int,
-                  checkpoint: Path | None = None, own: int | None = None):  # fmt: skip
+                  checkpoint: Path | None = None, own: int | None = None, frags=None):  # fmt: skip
     """In-batch contrastive training (NT-Xent, the module docstring); embed every row.
 
     `halves` holds both halves of every training contig, in training order. `own` is the
-    training sample's depth column (for `augment`). Checkpoints and resumes as
-    `_train_and_embed`, every `max(1, epochs // 20)` epochs and after the last.
+    training sample's depth column (for `augment`). `frags` is `_fragments`' bank (with
+    `params.fragments`). Checkpoints and resumes as `_train_and_embed`, every
+    `max(1, epochs // 20)` epochs and after the last.
     """
     import torch
     import torch.nn.functional as F
@@ -287,6 +343,12 @@ def _train_ntxent(whole, trains, halves, params: EncoderParams, threads: int,
             raise ValueError("encoder: ntxent needs both halves of every training contig")
         views = np.stack([train, halves[0::2], halves[1::2]])  # whole, first half, second half
         n_depth = whole.shape[1] - 136
+        if params.fragments:
+            if frags is None or frags[0].shape[:2] != (params.fragments, n):
+                raise ValueError("encoder: fragments need the bank of every training contig")
+            fk, fdepth, flen, fscale = frags
+            fviews = np.concatenate([fk, np.zeros((params.fragments, n, n_depth), np.float32)], 2)
+            views = np.concatenate([views, fviews])
         batch = min(params.batch_size, n)
         model = _model(whole.shape[1])
         opt = torch.optim.AdamW(model.parameters(), lr=params.learning_rate, weight_decay=1e-4)
@@ -311,10 +373,19 @@ def _train_ntxent(whole, trains, halves, params: EncoderParams, threads: int,
         target = torch.cat([torch.arange(batch, 2 * batch), torch.arange(batch)])
         self_mask = torch.eye(2 * batch, dtype=torch.bool)
         for epoch in range(first_epoch, epochs):
+            if params.fragments:  # each fragment's depth, re-sampled at its length
+                lam = fdepth * flen[..., None] / READ_LENGTH
+                reads = rng.poisson(lam)
+                views[3:, :, 136:] = (reads * READ_LENGTH / flen[..., None] + PSEUDO) / fscale
             order = rng.permutation(n)
-            pair = rng.integers(0, 3, n)  # (whole, first), (whole, second), (first, second)
-            va = np.where(pair == 2, 1, 0)
-            vb = np.where(pair == 0, 1, 2)
+            if params.fragments:  # a long view, and a half or a fragment that is not it
+                va = rng.integers(0, 3, n)
+                vb = rng.integers(1, len(views), n)
+                vb = np.where(vb == va, np.where(va == 1, 2, 1), vb)
+            else:
+                pair = rng.integers(0, 3, n)  # (whole, first), (whole, second), (first, second)
+                va = np.where(pair == 2, 1, 0)
+                vb = np.where(pair == 0, 1, 2)
             model.train()
             for s in range(0, n - batch + 1, batch):
                 idx = order[s : s + batch]
@@ -397,7 +468,9 @@ def _task(seqs, h1, h2, params: EncoderParams, threads: int, cache_dir=None, own
                 emb, cached = npz["x"], json.loads(str(npz["info"]))
             return emb, info | cached | {"cache": "hit"}
     if params.loss == "ntxent":
-        emb, train_info = _train_ntxent(whole, trains, halves, params, threads, checkpoint, own)
+        frags = _fragments(seqs, h1, h2, params) if params.fragments else None
+        emb, train_info = _train_ntxent(whole, trains, halves, params, threads, checkpoint, own,
+                                        frags)  # fmt: skip
     else:
         emb, train_info = _train_and_embed(whole, trains, halves, params, threads, checkpoint)
     if done is not None:

@@ -1315,3 +1315,42 @@ do not prove an idea is bad in general.
 - **Pre-registered conditions on the expensive arms kept E075 free.** GenomeFace and a mapping job
   for paired-end links were each tied to a cheap result first; neither condition held.
 
+## Completion on real data, and short contigs (E076, 2026-12-24)
+
+- **The cohort's room is completion, and its missing DNA is short.** Giving the default's
+  incomplete cohort bins every unbinned contig of their own Metabuli species takes
+  `checkm2-counts` NC from 319 to 343; 52% of that DNA is in 1-2.5 kb contigs, whose
+  neighbourhoods in the encoder's space are the poorest (same-species kNN share 0.55 at 1-1.5 kb
+  against 0.88 at >= 10 kb). Oral real has almost no such room (+3 real genomes).
+- **Post-hoc recruiters cannot be made strain-safe without labels.** Trained on species labels
+  the recruiter's ceiling is +10 to +15 NC on the cohort, but on Oral real, where sister strains
+  share a sample, every truth-free version added the wrong strain (bp precision 0.32-0.52 by
+  truth): labels from homology to the cohort's own NC bins are species-level (81% agree with
+  Metabuli's species, 55% with truth on Oral real), and labels from a bin's hidden periphery do
+  not describe the contigs left outside it (E068's lesson again). A redundancy veto (the contig
+  must not align to the bin's own contigs) and an own-sample depth gate barely help: CAMI II's
+  sister strains differ in sequence, not in abundance or overlap.
+- **The taxonomy mode can recruit with its own labels:** nearest bin plus the same Metabuli
+  species gives the cohort +14 NC (+8 held out, Q +15.4) with Oral real 76 NC at purity
+  0.8396 (default 0.8447): a near miss of E076's Mac gate, kept as an option.
+- **Fix the representation where the losses are, not after it.** Extra 1-2.5 kb fragment
+  views in the encoder's training (depth re-sampled at the fragment's length) raised the
+  1-2.5 kb same-species share by 0.04-0.06 in all three probe samples and the probe's NC from
+  127 to 132 (MQ +8, Q +3.7; Mac, one member), at no extra run time. A gain in clustering keeps
+  strains apart where a recruiter mixes them.
+- **Reference labels make recruitment strain-safe enough; the VM confirmed it.** T-rec (the
+  taxonomy mode's own species labels, nearest bin, marker and sequence vetoes, and a
+  neighbourhood majority) gave the cohort +12 NC (334 against the mode's 322; held out +3) and
+  Oral real +4 at purity −0.004, in 1.4 minutes. The neighbourhood majority was the test that
+  removed the other-genome additions a label alone lets through.
+- **On the encoder the genus split no longer adds NC by itself** (cohort 322 against the
+  default's 323; +21 on the old default): the encoder already keeps genera apart. It still
+  raises MQ, Q and Oral real's purity, and it is what T-rec builds on.
+- **A test that allows zero events never tests the code after them.** The end-to-end test
+  accepted a run with no recruits, so the first VM job crashed in the statistics after the
+  stage (the pooled pass's length map lacked the recruits). Force the event in a test,
+  monkeypatching if needed, whenever a stage changes the binning.
+- **Check `git add -A` against large files before committing a scratch-heavy experiment
+  folder,** and never `filter-branch` with untracked copies you need: the rewrite checks out
+  the new tree and deletes the files it dropped.
+

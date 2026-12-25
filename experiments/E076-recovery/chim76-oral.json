@@ -1,0 +1,143 @@
+{
+ "threshold": 82.168,
+ "informative_share": 1.0,
+ "flagged_share_unbinned": 0.0031,
+ "flagged_share_binned": 0.01,
+ "base": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ },
+ "auc_binned_chimeric_vs_labelled": 0.619,
+ "auc_candidates_chimeric_vs_right": 0.548,
+ "rank0+veto+depth": {
+  "nc": 76,
+  "mq": 111,
+  "quality_sum": 90.769,
+  "bp_weighted_purity": 0.8395880584208812,
+  "assigned_fraction": 0.6405142431505209,
+  "added_mbp": 24.19,
+  "precision_bp": 0.66,
+  "kinds_mbp": {
+   "right": 15.978,
+   "chimeric": 2.544,
+   "ambiguous": 1.172,
+   "unaligned": 0.29,
+   "other genome": 4.209
+  }
+ },
+ "rank0+veto+depth+chim": {
+  "nc": 76,
+  "mq": 111,
+  "quality_sum": 90.754,
+  "bp_weighted_purity": 0.839700408820886,
+  "assigned_fraction": 0.6402287742579387,
+  "added_mbp": 23.79,
+  "precision_bp": 0.662,
+  "kinds_mbp": {
+   "right": 15.743,
+   "chimeric": 2.451,
+   "ambiguous": 1.172,
+   "unaligned": 0.289,
+   "other genome": 4.138
+  }
+ },
+ "rank0+chim": {
+  "nc": 76,
+  "mq": 111,
+  "quality_sum": 90.675,
+  "bp_weighted_purity": 0.8383398626947887,
+  "assigned_fraction": 0.6424419264330928,
+  "added_mbp": 26.89,
+  "precision_bp": 0.637,
+  "kinds_mbp": {
+   "right": 17.117,
+   "chimeric": 2.747,
+   "ambiguous": 1.6,
+   "unaligned": 0.347,
+   "other genome": 5.079
+  }
+ },
+ "rank0+veto+depth+majority": {
+  "nc": 75,
+  "mq": 113,
+  "quality_sum": 90.725,
+  "bp_weighted_purity": 0.8406707456404338,
+  "assigned_fraction": 0.6389192216789648,
+  "added_mbp": 21.96,
+  "precision_bp": 0.68,
+  "kinds_mbp": {
+   "right": 14.935,
+   "chimeric": 2.265,
+   "ambiguous": 0.973,
+   "unaligned": 0.232,
+   "other genome": 3.556
+  }
+ },
+ "rank0+veto+depth+knn0.2 (not eligible)": {
+  "nc": 75,
+  "mq": 113,
+  "quality_sum": 90.678,
+  "bp_weighted_purity": 0.8412483009837899,
+  "assigned_fraction": 0.6379667158122683,
+  "added_mbp": 20.63,
+  "precision_bp": 0.696,
+  "kinds_mbp": {
+   "right": 14.361,
+   "chimeric": 2.114,
+   "ambiguous": 0.882,
+   "unaligned": 0.226,
+   "other genome": 3.045
+  }
+ },
+ "rank0+depth+majority (no veto)": {
+  "nc": 75,
+  "mq": 113,
+  "quality_sum": 90.739,
+  "bp_weighted_purity": 0.8404284385614563,
+  "assigned_fraction": 0.6392895436546674,
+  "added_mbp": 22.48,
+  "precision_bp": 0.674,
+  "kinds_mbp": {
+   "right": 15.154,
+   "chimeric": 2.281,
+   "ambiguous": 1.057,
+   "unaligned": 0.238,
+   "other genome": 3.748
+  }
+ },
+ "markers: rank0+depth+majority (product)": {
+  "nc": 75,
+  "mq": 113,
+  "quality_sum": 90.834,
+  "bp_weighted_purity": 0.8402142380039128,
+  "assigned_fraction": 0.640188228259615,
+  "added_mbp": 23.74,
+  "precision_bp": 0.675,
+  "kinds_mbp": {
+   "right": 16.021,
+   "chimeric": 2.429,
+   "ambiguous": 1.083,
+   "unaligned": 0.247,
+   "other genome": 3.955
+  }
+ },
+ "markers: rank0+veto+depth+majority": {
+  "nc": 75,
+  "mq": 113,
+  "quality_sum": 90.829,
+  "bp_weighted_purity": 0.840513962019697,
+  "assigned_fraction": 0.6397510198194188,
+  "added_mbp": 23.12,
+  "precision_bp": 0.682,
+  "kinds_mbp": {
+   "right": 15.775,
+   "chimeric": 2.373,
+   "ambiguous": 0.983,
+   "unaligned": 0.241,
+   "other genome": 3.753
+  }
+ }
+}

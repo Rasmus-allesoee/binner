@@ -13,6 +13,7 @@ history: >
   New in E070 (2026-12): the first real cohort, scored with CheckM2 (no truth). Samples are the
   first k of a seeded permutation of Han et al.'s 30 (E070's note).
 files:
+  taxonomy: taxonomy/metabuli-gtdb226-taxa.tsv.gz  # E070: Metabuli 1.2.0 + GTDB R226 (the taxonomy mode's input)
   contigs: contigs.fna.gz
   depth: depth-sam.tsv.gz
   depth_sam: depth-sam.tsv.gz

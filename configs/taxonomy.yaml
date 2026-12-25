@@ -1,10 +1,13 @@
-# The reference-assisted mode (D049, 2026-12-18): configs/default.yaml plus E069's taxonomy
-# split. Each finished bin, per sample, keeps its majority genus and its unlabelled contigs;
-# contigs of other genera leave the bin, or become a bin of their own from 200 kb. It needs a
-# taxa file (`binner run --taxonomy`), for example from Metabuli 1.2.0 with GTDB R226 (a 378 GB
-# database). It is opt-in because the reference is large; without a taxa file, use
-# configs/default.yaml. A test keeps this file equal to default.yaml apart from the split.
-# Rebased on D055 (E073's encoder) with the default; not yet scored on the encoder.
+# The reference-assisted mode (D049, 2026-12-18; D060, 2026-12-25): configs/default.yaml plus
+# E069's taxonomy split and E076's label recruiter. Each finished bin, per sample, keeps its
+# majority genus and its unlabelled contigs; contigs of other genera leave the bin, or become a
+# bin of their own from 200 kb. Then T-rec (binner.taxrecruit) adds unbinned contigs to the
+# nearest bin of their sample whose majority species they share, unless they repeat its marker
+# genes, its own-sample depth, or its sequence, or most of their neighbours lie elsewhere. It
+# needs a taxa file (`binner run --taxonomy`), for example from Metabuli 1.2.0 with GTDB R226
+# (a 378 GB database). It is opt-in because the reference is large; without a taxa file, use
+# configs/default.yaml. A test keeps this file equal to default.yaml apart from these two keys.
+# On the encoder (E076, seed 8): cohort 334 NC against the default's 323, Oral real 79 against 70.
 method: v0
 min_contig_length: 1000        # E071: every contig our encoder embeds (v0's floor)
 kmer_k: 4
@@ -53,3 +56,4 @@ encoder_augment: true            # E071's depth augmentation on one view of each
 encoder_epochs: 400
 encoder_members: 2               # two models per sample (seeds seed and seed + 1)
 taxonomy_split: genus            # E069: the reference-assisted mode (D049)
+taxonomy_recruit: true           # E076: T-rec, label recruitment after the split (D060)

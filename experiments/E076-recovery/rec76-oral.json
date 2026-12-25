@@ -1,0 +1,66 @@
+{
+ "site": "oral",
+ "pairs": 269556,
+ "positives": 13050,
+ "arms": {
+  "R-emb": {
+   "0.5": {
+    "nc": 73,
+    "mq": 110,
+    "quality_sum": 89.429,
+    "bp_weighted_purity": 0.8394853667933779,
+    "assigned_fraction": 0.6427508935422266,
+    "added_contigs": 11128,
+    "added_mbp": 27.32,
+    "precision_bp": 0.671
+   },
+   "0.6": {
+    "nc": 74,
+    "mq": 110,
+    "quality_sum": 89.565,
+    "bp_weighted_purity": 0.8410529418082013,
+    "assigned_fraction": 0.639910640929511,
+    "added_contigs": 9334,
+    "added_mbp": 23.35,
+    "precision_bp": 0.703
+   },
+   "0.7": {
+    "nc": 74,
+    "mq": 110,
+    "quality_sum": 89.605,
+    "bp_weighted_purity": 0.8422543915009476,
+    "assigned_fraction": 0.6368929484879432,
+    "added_contigs": 7608,
+    "added_mbp": 19.12,
+    "precision_bp": 0.729
+   },
+   "0.8": {
+    "nc": 75,
+    "mq": 111,
+    "quality_sum": 89.672,
+    "bp_weighted_purity": 0.8431354830736869,
+    "assigned_fraction": 0.6336264456005402,
+    "added_contigs": 5850,
+    "added_mbp": 14.55,
+    "precision_bp": 0.748
+   },
+   "0.9": {
+    "nc": 75,
+    "mq": 111,
+    "quality_sum": 89.309,
+    "bp_weighted_purity": 0.8440968792640587,
+    "assigned_fraction": 0.6269936860096355,
+    "added_contigs": 2371,
+    "added_mbp": 5.27,
+    "precision_bp": 0.743
+   }
+  }
+ },
+ "base": {
+  "nc": 75,
+  "mq": 110,
+  "quality_sum": 89.089,
+  "bp_weighted_purity": 0.8447042161587988,
+  "assigned_fraction": 0.6232292821496545
+ }
+}

@@ -1,22 +1,24 @@
-# State — 2026-12-24
+# State — 2026-12-25
 
 Overwrite this file at the end of every session. Aim for about 60 lines, but
 never drop useful, valid information to meet it (AGENTS.md).
 
-**E075 is done: no evidence separates the look-alike contigs (drop, D058).** On Oral real (truth)
-MEGAHIT's own assembly graph, amino-acid usage, protein-hit identity and even Metabuli's genus
-and species labels raise the supervised separation of the default's leftover contamination from
-0.746 to at most 0.804 (gate 0.90); the best truth NC is 77 against 75 (gate 85). Graph
-completion and cleaning lose NC on Oral real and the cohort, and selection leaves no true NC in
-the pool. The default is unchanged (D055, 325 NC). E075 ran on the Mac only: no cloud cost.
-A recheck after the verdict (CAMI's true labels in place of Metabuli's; the near-miss bins'
-extra DNA is 51% chimeric contigs) leaves every Oral-real ceiling at 77–78 against the gate's 85.
-**Next: E076, a recovery upgrade chosen by its evidence-limited ceiling (D059, the owner's
-decision); the M3 milestone runs last, starting by 2027-01-06.**
+**E076 is done (D060): the taxonomy mode recruits with its own labels.** Merged to `main`.
+- *T-rec* (`binner.taxrecruit`, `taxonomy_recruit: true` in `configs/taxonomy.yaml`): after
+  the genus split, each unbinned contig joins the nearest bin of its sample that shares its
+  Metabuli species, unless it repeats the bin's markers, depth or sequence, or most of its
+  neighbours lie elsewhere. Paired on seed 8: cohort 334 against 322 NC (held out 203 against
+  200, MQ +20, Q +2.6%), Oral real 79 against 75 at purity −0.004; 1.4 minutes. minimap2 is
+  now in the default environment.
+- *The default is unchanged:* every truth-free recruiter failed Oral real's strain guard.
+- *Short-fragment views* (`encoder_fragments`, off): modify; MQ and Q up, NC within the seed
+  spread (cohort +2).
+- E076 cost about $2.7 of its $8 (three C3D Spot jobs; one crashed in the run statistics after
+  the stage, fixed in `d6337eb` with a test that forces a recruit).
 
 ## Where we are
 
-**M3 is open (plan.md, D031).** Twenty-three experiments are done in this repo's M3.
+**M3 is open (plan.md, D031).** Twenty-four experiments are done in this repo's M3.
 - E053–E069 (D032–D049): selection, recruitment, the virtual co-assembly, real assemblies as
   a tier, references allowed, the genus split as `configs/taxonomy.yaml`.
 - E070 (D050): on a real gut cohort SemiBin2 beat the old default 265 to 221 (representation).
@@ -24,53 +26,46 @@ decision); the M3 milestone runs last, starting by 2027-01-06.**
   per sample pooled as candidates: cohort 325 NC in 123 minutes.
 - D056: recovery upgrades first; the M3 milestone once at the end (about $10 reserved; it
   starts by 2027-01-06 at the latest).
-- **E074 (D057): a contig-level cleaner, dropped.**
-  - *Diagnosis:* 60 default cohort bins are > 90% complete but ≥ 5% contaminated by CheckM2
-    (SemiBin2 36); our 107-marker estimate sees under 5% for most of them.
-  - *Tool:* `checkm2-counts` (`cm2.py`) scores any contig set with CheckM2 1.1.0's models from
-    per-contig counts: 98% NC agreement with CheckM2 on the cohort, 753 bins in 6 seconds.
-  - *Truth on Oral real:* CheckM2-judged removal loses true NC (selection −4, cleaning −12, −15);
-    even with a perfect contig ordering CheckM2 stops at 73–75 NC where exact removal gives 93.
-    The truth ceiling for removing known foreign contigs is +4 (unknown ones too: +18).
-  - *Information:* supervised on truth, gradient boosting 0.75 and a set network 0.79 AUC.
-    Synthetic contamination from neighbouring clusters is too easy (0.997, through depth).
-  - *Real data:* about half of what selection removes from cohort bins is the bin's own
-    species (Metabuli labels; on Oral real they track truth).
-
-- **E075 (D058): new evidence for look-alike contigs, dropped.**
-  - *Graph:* MEGAHIT's k141 graph is the final contigs' 141-base end joins (`graph75.py`,
-    identical to `contig2fastg 141`); only 12–23% of contigs ≥ 1 kb have a join, and joins cross
-    genomes about half the time (propagation precision 38–45% by truth, 47–58% own genus).
-  - *Separability (Oral real, truth, AUC from 0.746):* graph 0.769, amino-acid usage 0.745,
-    protein-hit identity 0.749, Metabuli labels 0.784, all 0.804. On the cohort other-genus
-    contigs are already separable (0.889); the look-alike part is unknown and same-genus DNA.
-  - *Selection room (truth):* none of 21 missed CheckM2-NC pool candidates is a true NC genome.
-  - GenomeFace (only a 2.8 GB CUDA conda package, empty GitHub) and paired-end links were skipped
-    by their pre-registered conditions.
+- **E074 (D057) and E075 (D058): cleaning dropped.** CheckM2 cannot judge contig removal (a
+  perfect ordering stops at 73–75 NC on Oral real where exact removal gives 93), and no
+  evidence separates the leftover look-alike contamination (supervised AUC at most 0.80 with
+  the assembly graph, amino-acid usage, protein hits and Metabuli labels). Kept as tools:
+  `checkm2-counts` (CheckM2 from per-contig counts in seconds) and MEGAHIT's graph rebuilt
+  from final contigs.
+- **E076 (D060): T-rec for the taxonomy mode, kept** (above).
 
 **Configs.**
 - **`configs/default.yaml` (= `e073-val-pool.yaml`, D055):** v0 on `features: encoder` with
   `encoder_loss: ntxent`, `encoder_members: 2`, `ensemble: pool`, 400 epochs, augmentation;
   Leiden resolutions [1, 5, 10, 30, 50]; the pooled pass; `recruit: learned`. Needs
   `--split-depth` (README).
-- **`configs/taxonomy.yaml` (D049):** the default plus `taxonomy_split: genus` (a test keeps
-  them equal). Not yet scored on the encoder.
+- **`configs/taxonomy.yaml` (D049, D060):** the default plus `taxonomy_split: genus` and
+  `taxonomy_recruit: true` (a test keeps them equal otherwise). Needs a taxa file.
 - `configs/e072-promote.yaml` is D054's default (A0); `configs/e066.yaml` the pre-encoder one.
 
 **Results** (NC; reference-assisted apart):
 
-| Site | Old default (D046) | Taxonomy on old (D049) | SemiBin2 | D054 (A0) | **Default (D055)** |
+| Site | Old default (D046) | Taxonomy on old (D049) | SemiBin2 | **Default (D055)** | **Taxonomy mode (D060)** |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Real gut cohort, 8 samples (CheckM2) | 221 | 242 | 265 | 309 | **325** |
-| Oral, real assembly (purity guard) | 73 | 80 | 41 | 71 | **75** |
-| Marine, real assembly (holdout) | 90 | 89 | not run | 88 (E071) | not run |
-| Gold-standard suite | 742 | 751 | 431 | not run | not run (milestone) |
+| Real gut cohort, 8 samples (CheckM2) | 221 | 242 | 265 | **325** (323 with seed 8) | **334** (seed 8) |
+| Oral, real assembly (purity guard) | 73 | 80 | 41 | **75** (70 with seed 8) | **79** (seed 8) |
+| Marine, real assembly (holdout) | 90 | 89 | not run | not run | not run |
+| Gold-standard suite | 742 | 751 | 431 | not run (milestone) | not run (milestone) |
 
-**Speed** (16 vCPUs, markers cached): cohort encoder 65 + binner 58 minutes (A0 98 + 42);
-Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
+Seed 8 runs (E076): the default `20261224T204607Z-f07d36` and `20261225T015454Z-2bf3f5`; the
+mode `20261225T062408Z-09960c` and `20261225T055529Z-8767b8`. The genus split alone no longer
+adds cohort NC on the encoder (322), but raises MQ, Q and Oral real's purity.
+
+**Speed** (16 vCPUs, markers cached): cohort encoder 65 + binner 58 minutes; Oral real 30 + 26.
+T-rec adds 1.4 and 0.6 minutes. SemiBin2 took 171 minutes on the cohort.
 
 ## Tools and data
 
+- **E076 (`experiments/E076-recovery/`; `pixi run -e ml`):** `rec76.py` (recruiter ceilings),
+  `enc76.py` (encoder trainings with fragment views, `--seed`), `chim76.py` (T-rec's arms),
+  `prod76.py` (the product's recruiter on lib74 data), `score76.py`, `vm-e076.sh` (steps
+  `run`, `runf`, `pre`, gates; caches encoder trainings in `binner/runs/E076/cache/`). The
+  cohort card now lists its taxa file (Metabuli 1.2.0 + GTDB R226).
 - **E075 (`experiments/E075-lookalike-evidence/`; `pixi run -e ml`):** `graph75.py` (each
   sample's MEGAHIT k141 graph from its final contigs, into `scratch/e075/graph-SITE.npz`),
   `evid75.py` (evidence added to E074's supervised test; `oral ARM T` exports bins),
@@ -91,7 +86,7 @@ Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
   test cards have none yet.
 - **Downloads to the Mac:** use `gcloud storage cat URL > file` for files over about 50 MB;
   `gcloud storage cp` stalls on this connection (sliced downloads).
-- **Run log:** `results/runs.jsonl` (115 lines, 0.55 MB) plus closed parts
+- **Run log:** `results/runs.jsonl` (128 lines, 0.66 MB) plus closed parts
   `runs-2026-11.jsonl` and `runs-2026-12a.jsonl`; `binbench` reads them all. Close a new part
   before the active file passes 1 MB.
 
@@ -99,40 +94,45 @@ Oral real 30 + 26 (A0 121 + 21). SemiBin2 took 171 minutes on the cohort.
 
 - **VMs, both TERMINATED, no job disks:** `dl-binner-cpu` (us-central1-a) and `dl-binner-c3d`
   (us-central1-f; C3D Spot c3d-highmem-16, about $0.24/h). Two 30 GB boot disks remain.
-- **Spend:** E075 none (Mac only); E074 about $0.2; E073 about $3.3. **Standing:** the bucket (about
+- **Spend:** E076 about $2.7; E075 none (Mac only); E074 about $0.2; E073 about $3.3. **Standing:** the bucket (about
   $11/month) and the boot disks ($4.20/month).
 - **Credits until 2027-01-12.** About $10 reserved for the M3 milestone (last, D059; it starts
   by 2027-01-06 at the latest). The rest goes to recovery upgrades (recent ones cost $4–8).
 
 ## Next step
 
-E076, a recovery upgrade (plan.md target 20; D059). The candidate is chosen inside E076 by its
-evidence-limited ceiling, not in advance; the milestone (target 21) follows the upgrades.
+E077, the next recovery upgrade (plan.md target 21; D059), chosen by its evidence-limited
+ceiling; the milestone (target 22) follows by 2027-01-06. Leading candidate: per-bin
+reassembly from every sample's reads, the assembly stage no experiment has touched on real
+data (E066: most real-assembly loss is there; E076: the cohort's missing DNA is in short
+contigs). The reads are mirrored in `binner/reads/` (the cohort in `prjna820119/`).
 
-> Start M3's next experiment in the binner repo: E076, the next recovery upgrade (plan.md target
-> 20; D059). By sending this prompt the owner approves up to $8 of Spot VM time (C3D). Downloads
-> of public tools, databases, model weights and datasets need no OK. Read STATE.md, AGENTS.md,
-> docs/lessons.md (E067, E070–E075), D051–D059 in docs/decisions.md, and E073's and E075's notes
-> (E075's recheck included).
+> Start M3's next experiment in the binner repo: E077, the next recovery upgrade (plan.md
+> target 21; D059). By sending this prompt the owner approves up to $8 of Spot VM time (C3D).
+> Downloads of public tools, databases, model weights and datasets need no OK. Read STATE.md,
+> AGENTS.md, docs/lessons.md (E066, E067, E070–E076), D055–D060 in docs/decisions.md, and
+> E076's note.
 >
-> The default (D055) gives the real cohort 325 NC and Oral real 75. E074 and E075 closed the
-> near-miss routes: no evidence repairs the near-complete bins (Oral real's ceilings are 77–78),
-> so more NC must come from genomes we now recover poorly or not at all. Choose the upgrade by
-> what the evidence can reach, then build it.
+> The default (D055) gives the real cohort 323–325 NC and Oral real 70–75; the taxonomy mode
+> with T-rec (D060) 334 and 79. Recruiters for the default cannot be made strain-safe without
+> labels (E076), and cleaning has no evidence (E074, E075). The stage no experiment has
+> touched on real data is assembly: on CAMI's real assemblies most of the loss is there (E066),
+> and the cohort's missing DNA sits in short contigs (E076). Find out whether reassembly
+> recovers genomes, and build it if it does.
 >
-> 1. Shortlist candidates from our evidence and a research audit that looks beyond binners
->    (E073's diverse-encoder union, a learned recruiter for completion, label refinement for the
->    taxonomy mode, and anything new). For each, say where its genomes are lost now (assembly,
->    eligibility, representation, clustering, selection) and how many there are.
-> 2. Write experiments/E076-... with the bar a ceiling must clear before the checks run.
-> 3. Measure each candidate's evidence-limited ceiling on the Mac: a model fitted on truth on
->    Oral real (and the cohort by `checkm2-counts` where it applies), using only the evidence
->    the mechanism would see; check label oracles for leaks (E075's recheck). Report NC, MQ, Q
->    and purity. If no candidate clears the bar, stop and report.
+> 1. Shortlist candidates with a short research audit that looks beyond binners: per-bin
+>    reassembly from the bin's reads in every sample (MetaWRAP's reassemble_bins, targeted
+>    assemblers, read recruitment by the bin's contigs and their mates), and any stronger
+>    idea; also a light reference that labels short contigs well enough to bring T-rec into
+>    the default. Say where each one's genomes are lost now and how many.
+> 2. Write experiments/E077-... with the bar a ceiling must clear before the checks run.
+> 3. Measure ceilings cheaply first: reassembly on the near-miss bins (CheckM2 70–90%
+>    complete, < 5% contaminated) of two cohort samples in one self-stopping Spot job,
+>    scored by CheckM2 before and after, with Oral real's truth (contigs labelled by
+>    alignment, E066) as the purity check; the light reference by T-rec with its labels.
+>    If no candidate clears the bar, stop and report.
 > 4. Build the best candidate behind a config key, with a keep/change/drop rule written before
->    the runs: the held-out cohort gain with new seeds decides (E073's lesson), with Oral real's
->    purity guard. If the candidate targets a property our tiers lack, say so and weigh adding a
->    dataset (D059).
+>    the runs: the held-out cohort gain with new seeds decides, with Oral real's purity guard.
 > 5. Apply the rule, write the verdict, docs and STATE, commit, merge, push, and recommend the
 >    next upgrade or the milestone (it starts by 2027-01-06).
 >
