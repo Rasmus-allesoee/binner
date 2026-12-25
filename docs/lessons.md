@@ -1338,6 +1338,18 @@ do not prove an idea is bad in general.
   1-2.5 kb same-species share by 0.04-0.06 in all three probe samples and the probe's NC from
   127 to 132 (MQ +8, Q +3.7; Mac, one member), at no extra run time. A gain in clustering keeps
   strains apart where a recruiter mixes them.
+- **Reference labels make recruitment strain-safe enough; the VM confirmed it.** T-rec (the
+  taxonomy mode's own species labels, nearest bin, marker and sequence vetoes, and a
+  neighbourhood majority) gave the cohort +12 NC (334 against the mode's 322; held out +3) and
+  Oral real +4 at purity −0.004, in 1.4 minutes. The neighbourhood majority was the test that
+  removed the other-genome additions a label alone lets through.
+- **On the encoder the genus split no longer adds NC by itself** (cohort 322 against the
+  default's 323; +21 on the old default): the encoder already keeps genera apart. It still
+  raises MQ, Q and Oral real's purity, and it is what T-rec builds on.
+- **A test that allows zero events never tests the code after them.** The end-to-end test
+  accepted a run with no recruits, so the first VM job crashed in the statistics after the
+  stage (the pooled pass's length map lacked the recruits). Force the event in a test,
+  monkeypatching if needed, whenever a stage changes the binning.
 - **Check `git add -A` against large files before committing a scratch-heavy experiment
   folder,** and never `filter-branch` with untracked copies you need: the rewrite checks out
   the new tree and deletes the files it dropped.

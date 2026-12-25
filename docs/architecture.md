@@ -150,6 +150,20 @@ Two methods exist (`binner.pipeline`, chosen by the config's `method`):
   the bin. Species candidates (`taxonomy_candidates`) are off in the mode; when
   set, the pooled pass gives each piece the label that holds most of its
   labelled bp (`piece_labels`).
+- **The label recruiter** (`taxonomy_recruit`, D060, E076; on in the taxonomy
+  mode, `binner.taxrecruit`) runs last, after the split, and only adds. Each
+  unbinned contig of the encoder's pool goes to the nearest (bin, sample) piece
+  of its own sample (cosine to the length-weighted centroid of each member's
+  normalised block; pieces of at least 100 kb) if all five tests pass: it
+  carries the piece's bp-majority species; it holds no marker family the piece
+  already holds; its own-sample log depth lies within the 95th percentile of
+  the piece's own members' robust deviations; the piece holds at least half of
+  its binned 20 nearest same-sample neighbours; and it does not repeat the
+  piece's sequence (minimap2 asm20: blocks of 300 bp or more at identity 0.9 or
+  more covering at least 20% of it). It needs `features: encoder` or `file` and
+  `multisplit`, and minimap2 (in the default environment). The run writes
+  `taxonomy-recruits.tsv` (contig_id, bin_id), so the mode's bins without the
+  recruiter are those bins minus that file.
 - **Declared references:** files the binner may read that are not inputs, such
   as marker HMMs. They live in a refs folder: `binner run --refs`, or
   `$BINNER_REFS`, or for the harness `<data root>/refs`. Each is checked

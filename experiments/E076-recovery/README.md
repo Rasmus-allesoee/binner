@@ -1,6 +1,6 @@
 # E076 — The next recovery upgrade, chosen by its evidence-limited ceiling
 
-Status: running (2026-12-24) · Branch: `exp/E076-recovery`
+Status: done (2026-12-25): keep T-rec in the taxonomy mode (D060); fragment views modify · Branch: `exp/E076-recovery` (merged)
 Datasets: `prjna820119-megahit` (the real cohort; decides NC, CheckM2), `cami2-oral-megahit`
 (truth; purity guard, D051); marine real untouched (milestone)
 
@@ -152,7 +152,7 @@ The VM rule for the build comes after the gate, before its runs.
    gate, against the same Mac gate. Shown but not eligible for the decision, because its
    threshold was read off the Oral real diagnostic: kNN share >= 0.2 of all 20 neighbours.
 
-## Results (Mac only so far; no cloud cost)
+## Results on the Mac (no cloud cost)
 
 ### Iteration 1: ceilings (`rec76.py`; cohort `checkm2-counts`, Oral real truth)
 
@@ -348,3 +348,51 @@ length map holds only the contigs it joined, and a recruit it never touched had 
 (`KeyError`). The end-to-end test allowed zero recruits, so it never reached that line. Fixed
 in `d6337eb` with a test that forces such a recruit; relaunched unchanged otherwise, Oral real
 first, as job `20261225t055217z-e076-trec2`. The rule above is unchanged.
+
+### T-rec on the VM: keep (job `20261225t055217z-e076-trec2`, 2.5 VM-hours, about $0.6)
+
+Seed 8 throughout; the paired arm is the same run's bins without T-rec's additions, which are
+exactly the taxonomy mode's bins. The default's runs are the fragment job's reference arm.
+
+| Run | Run id | NC | Held out | MQ | Q | Purity | Assigned | Binner min |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cohort, the default | `20261224T204607Z-f07d36` | 323 | 196 | 534 | 413.57 | | 0.616 | 123.4 |
+| Cohort, taxonomy mode (paired arm) | `20261225T082213Z-d7d071` | 322 | 200 | 548 | 432.06 | | 0.594 | |
+| Cohort, taxonomy mode + T-rec | `20261225T062408Z-09960c` | **334** | **203** | **568** | **443.14** | | 0.621 | 60.1 * |
+| Oral real, the default | `20261225T015454Z-2bf3f5` | 70 | | 111 | 90.78 | 0.8452 | 0.624 | 55.7 |
+| Oral real, taxonomy mode (paired arm) | `20261225T062347Z-64f067` | 75 | | 114 | 95.26 | 0.8519 | 0.616 | |
+| Oral real, taxonomy mode + T-rec | `20261225T055529Z-8767b8` | **79** | | **117** | **97.12** | 0.8475 | 0.634 | 27.5 * |
+
+\* The encoder trainings were reused from the fragment job's cache, so these binner times
+leave training out; the T-rec stage took 1.4 minutes on the cohort (30,503 contigs, 72.9 Mbp
+added to 712 pieces; label 26 s, alignment 48 s) and 0.6 minutes on Oral real (10,100 contigs,
+24.2 Mbp).
+
+Cohort NC per sample (the default / taxonomy mode / + T-rec): D10 40/37/43, D20 44/45/47,
+D24 43/40/41, D25 53/56/55, D3 35/36/36, D30 46/48/50, D7 26/24/25, D9 36/36/37.
+
+**The rule, against the paired arm:**
+- *Recovery line:* cohort NC +12 (needs +6), held out +3 (needs +3; D25 −1, D30 +2, D7 +1,
+  D9 +1), Q +11.1 (+2.6%, not lower), MQ +20. **Met.**
+- *Purity guard:* Oral real purity −0.0044 (allowed −0.01), NC +4 (79 against 75). **Met.**
+- *Time:* the stage is 2.4% of the cached run's binner time and about 1% of a run that trains
+  its encoder (limit 10%). **Met.**
+
+**Verdict: keep.** `taxonomy_recruit: true` joins `configs/taxonomy.yaml` (D060); the default
+does not change, because T-rec needs the Metabuli + GTDB taxa file.
+
+**Reported, not part of the rule: the taxonomy mode on the encoder** (the first measure since
+D055). The genus split alone no longer gains NC on the cohort (322 against the default's 323;
+on the old default it gave +21), but it raises held out (+4), MQ (+14) and Q (+4.5%), and
+Oral real gains +5 NC at higher purity. With T-rec the mode is +11 NC on the cohort (held out
++7, MQ +34, Q +7.2%) and +9 on Oral real (purity 0.8475 against 0.8452). SemiBin2 has 265 on
+the cohort (E070).
+
+**What this does not show.** One seed pair per site; the held-out gain sits exactly on its line
+(+3), while the whole cohort's +12 is four times the seed spread. The VM gave more than the Mac
+(+12 against +7, on different seeds and bins). Not yet run: the gold-standard suite and marine
+real (the milestone runs the taxonomy mode there). The label oracle's room on the cohort was
++24 (`checkm2-counts`); T-rec takes about half by CheckM2.
+
+**E076's cost:** about $2.7 of the $8 approved, in three C3D Spot jobs (the fragment job
+$1.75, the failed T-rec job $0.35, the T-rec job about $0.6); everything else ran on the Mac.

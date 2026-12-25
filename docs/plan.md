@@ -503,15 +503,19 @@ first:**
     exactly), amino-acid usage, protein-hit identity and Metabuli labels raise the supervised
     separation of Oral real's leftover contamination from 0.746 to at most 0.804; graph
     completion and cleaning lose NC on Oral real and the cohort; selection has no room by truth.
-20. **The next recovery upgrade (E076, D059).** Chosen by evidence-limited ceilings measured on
-    the Mac before anything is built (a model fitted on truth, using only the evidence the
-    mechanism would see; label oracles checked for leaks). Candidates so far: a larger ensemble
-    of diverse encoders (E073's union: 141 probe genomes against 125), a learned recruiter for
-    completion, label refinement for the taxonomy mode, and new ideas from an audit beyond
-    binners. Further upgrades follow while time and credits allow.
-21. **The M3 milestone (last, D056, D059).** Once, on the default, starting by 2027-01-06 at
+20. **A recovery upgrade chosen by its ceiling (E076, D059, D060: keep for the taxonomy
+    mode).** Default-mode recruiters fail Oral real's strain guard without labels; with
+    Metabuli's own species labels, T-rec takes the taxonomy mode to 334 NC on the cohort
+    (default 323) and 79 on Oral real (70). Short-fragment views raise MQ and Q, not NC
+    (modify).
+21. **The next recovery upgrade (E077, D059).** Chosen the same way, by evidence-limited
+    ceilings before building. Leading candidate: per-bin reassembly from every sample's reads
+    (the assembly stage; real assemblies lose most there, E066; the cohort's missing DNA is in
+    short contigs, E076), probed on near-miss bins of two cohort samples first. Alternative: a
+    light reference that labels short contigs well enough to bring T-rec into the default.
+22. **The M3 milestone (last, D056, D059).** Once, on the default, starting by 2027-01-06 at
     the latest: the gold-standard suite on the encoder (each card's halves' depth mapped first;
-    742 is D046's reference, reported, D051), the taxonomy mode on the encoder (the cohort and
+    742 is D046's reference, reported, D051), the taxonomy mode with T-rec (the cohort and
     Oral real), marine real (holdout) and the sealed test sets from a clean commit, against
     E052's references. About $10 stays reserved for it.
 

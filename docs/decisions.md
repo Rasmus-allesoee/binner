@@ -4,6 +4,34 @@ Newest first. Record decisions that change direction, defaults or rules: the
 decision, why, the alternatives considered, and when to revisit. Numbering
 continues from dl_binner's D016, so every D-number is unique across both repos.
 
+## D060 — 2026-12-25: the taxonomy mode recruits with its own labels (T-rec); fragment views stay off (E076)
+
+**Decision.**
+- *Keep:* `taxonomy_recruit: true` joins `configs/taxonomy.yaml` (`binner.taxrecruit`, E076).
+  After the genus split, each unbinned contig of the encoder's pool joins the nearest bin of
+  its sample if it carries that bin's majority Metabuli species, repeats none of its marker
+  families, its own-sample depth or its sequence, and at least half of its binned neighbours
+  are in that bin. minimap2 joins the default environment for the sequence test.
+- *The default does not change:* T-rec needs the Metabuli + GTDB R226 taxa file (D049).
+- *Modify, not kept:* short-fragment views for the encoder (`encoder_fragments`, off): MQ and Q
+  rose in all six probe runs and on the cohort (+6, +0.5%), but NC +2 is within the seed spread.
+
+**Why.** E076's pre-registered VM rule, paired on seed 8 against the same run's bins without
+T-rec's additions: cohort 334 against 322 NC (held out 203 against 200, MQ +20, Q +2.6%),
+Oral real 79 against 75 at purity 0.8475 against 0.8519 (guard −0.01), the stage 1.4 minutes.
+Against the default the mode is now +11 NC on the cohort and +9 on Oral real. Every
+truth-free recruiter for the default failed Oral real's strain guard (bp precision 0.32–0.52),
+because labels from the run's own bins are species-level; reference species labels are what
+make recruitment safe enough.
+
+**Alternatives.** An embedding recruiter for the default (R-emb; ceiling +10 cohort, fails
+Oral real truth-free); a cross-sample homology recruiter (ceiling +5); more encoders in the
+pool (E073: +2 held out). Fragment views as the default: NC gain unproven.
+
+**Revisit** if the milestone's gold-standard suite or marine real shows the mode losing purity,
+or if a light reference (a much smaller database) can label contigs well enough to bring T-rec
+into the default.
+
 ## D059 — 2026-12-24: E076 is a recovery upgrade chosen by its evidence-limited ceiling; the milestone runs last (the owner)
 
 **Decision.**
