@@ -1,7 +1,7 @@
 id: prjna820119-megahit-n6
 title: Human gut (PRJNA820119), six new people of Han et al. 2025's Human gut II (D26, D5, D11, D19, D21, D23), per-sample MEGAHIT, no truth
 role: dev
-status: planned
+status: ready
 kind: real
 source:
   bioproject: PRJNA820119
@@ -30,5 +30,8 @@ notes: >
   --low_complexity_filter --detect_adapter_for_pe); no host-read removal; MEGAHIT 1.2.9 default
   settings per sample; every contig kept, ids <sample>C<n>. Depth: each sample's reads mapped once
   to the six assemblies (D039's sam route, strobealign -M 200) through binner depth sample with
-  --halves. No taxa file (the taxonomy mode would need Metabuli + GTDB R226 on it). Scored by
+  --halves. 1,231,775 contigs, 1,951,890,907 bp; contigs.fna.gz sha256
+  882118cbf4b6c49b4fd9d27093c1f26390cb7727b41fcdf8955e4537301dabbd (jobs
+  20261225t211304z-e077-newppl: fetch and MEGAHIT on n2d-standard-16, 64-75 minutes per
+  sample; mapping 3.3-4.9 minutes per sample). No taxa file (the taxonomy mode would need Metabuli + GTDB R226 on it). Scored by
   CheckM2 (binbench.checkm2) as prjna820119-megahit. Not comparable with truth-scored NC.
