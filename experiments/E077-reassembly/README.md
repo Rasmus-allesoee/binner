@@ -300,3 +300,39 @@ more than a few NC of the validated gain is dropped.
   written here before they start.
 - If the recovery lines hold but no round passes line 4, the stage ships as the option
   (`reassemble: own`, "modify"), with its time and gain reported.
+
+### Speed round 2's probe (written 2026-12-26 at 15:20 UTC, before it runs; the cohort and its pair were read, the new people and Oral real were not)
+
+*Why now.* The cohort passed lines 1–3's first part (NC 315 → 347) and failed line 4 by 3.4×
+(stage 413 min, rest 123 min). Round 1 alone cannot close that: the skip rule covers 23% of
+the pairs, and the NC gains come from every starting-quality band (none of the cohort's bands
+holds both few pairs and no gains), so no target filter is 3× faster. The pool (cdab331)
+removes the per-sample tails, but on C3D the stage is CPU-bound (CPU 67–95% busy, disk
+pressure about 8%), so a faster disk is not the lever. SPAdes spends about equal time in each
+of its four k-mer rounds (Oral real's logs: K21, K33, K55 each 700–1,050 s on 0.76 M pairs),
+so fewer rounds is the one lever large enough.
+
+*Probe (`kprobe77.py`, a C3D Spot job after Oral real's job).* The cohort run's bins before
+reassembly (seed 20) on the three dev samples D10, D20 and D24 (218 targets, 56 M pairs; not
+the five held-out samples), through the product's own stage code, so each target gets the
+product's reads; each target's reads go through every config, one thread each, on the job
+disk as in the product:
+
+| Config | k-mer rounds | Read cap |
+| --- | --- | --- |
+| A, the product | SPAdes' own (21, 33, 55, 77) | 100× |
+| B | 21, 77 | 100× |
+| D | 21, 77 | 50× |
+
+Each config gets the product's choice (our markers before and after) and its bins are scored by
+CheckM2 (`binbench eval`, labels `E077-kprobe-<X>-s20`). The probe's A must reproduce the
+product's choices (the script checks it).
+
+*Rule.* A config passes if, against the probe's A on these samples: NC ≥ A − 2, Q ≥ 99% of
+A's Q, and its summed SPAdes time ≤ 60% of A's. The fastest passing config, with round 1's skip
+rule, is projected onto the cohort (per-target seconds fitted on the probe, linear in pairs,
+scheduled largest-first on 16 workers, plus the cohort's measured mapping and marker times). If
+the projection is at most 1.1 × the rest of the run (135 min), that config goes to a round-2
+validation (the cohort, the new people and Oral real with seed 20 against the same pairs, lines
+1–3, and line 4 measured for real), which needs the owner's OK beyond the approved budget. If no
+config passes, or the projection misses, round 2 ends and the stage ships as the option.

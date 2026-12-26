@@ -18,7 +18,11 @@
 #                       reassemble config the reads table goes with it
 #   pre:LABEL:NEW       run LABEL's bins-assembled.tsv (the binning before reassembly), scored by
 #                       `binbench eval` as run NEW -> binner/runs/E077/runs/NEW/run.jsonl
-# E077_CACHE (default cache-val) names the stage cache's folder in binner/runs/E077/.
+#   skip:LABEL:NEW      LABEL's bins under speed round 1's skip rule (sim77.py), scored as NEW
+#   kprobe:LABEL:SAMPLES speed round 2's probe (kprobe77.py) on LABEL's bins before reassembly
+#                       for SAMPLES (comma-separated, cohort reads); configs from KPROBE_CONFIGS
+# E077_CACHE (default cache-val) names the stage cache's folder in binner/runs/E077/;
+# E077_CACHE_EXTRA, another job's cache folder restored as well (read only).
 set -uo pipefail
 BUDGET_MIN="${1:?usage: vm-e072.sh BUDGET_MIN STEP [STEP ...]}"; shift
 D="${BINNER_DATA:?}"; B="${BINNER_BUCKET:?}"; OUT="$B/binner/runs/E077"
@@ -57,6 +61,11 @@ CACHE_NAME="${E077_CACHE:-cache-val}"
 [[ "$CACHE_NAME" =~ ^cache[a-z0-9-]*$ ]] || { echo "FAIL: E077_CACHE must start with cache"; exit 2; }
 gcloud storage rsync -r -x '.*checkm2/work-.*|encoder-.*' "$B/binner/runs/E072/cache" "$CACHE_DIR" > /dev/null 2>&1
 gcloud storage rsync -r "$OUT/$CACHE_NAME" "$CACHE_DIR" > /dev/null 2>&1
+if [ -n "${E077_CACHE_EXTRA:-}" ]; then  # another job's cache too (its CheckM2 rows), read only
+  [[ "$E077_CACHE_EXTRA" =~ ^cache[a-z0-9-]*$ ]] || { echo "FAIL: E077_CACHE_EXTRA must start with cache"; exit 2; }
+  gcloud storage rsync -r -x 'encoder-.*' "$OUT/$E077_CACHE_EXTRA" "$CACHE_DIR" > /dev/null 2>&1
+  echo "[$(stamp)] also restored $E077_CACHE_EXTRA"
+fi
 echo "[$(stamp)] cache $CACHE_NAME"
 echo "[$(stamp)] cache restored: $(ls "$CACHE_DIR" | grep -c '^encoder-') encoder files, $(ls "$CACHE_DIR" | grep -c '^markers-') marker tables"
 ( while sleep 180; do sync_cache; done ) &
@@ -80,6 +89,7 @@ halves() {  # SITE: map every sample of the dataset's depth table, depth and hal
   sb="$PWD/.pixi/envs/prep/bin/strobealign"
   dataset contigs.fna.gz depth-sam.tsv.gz || return 1
   samples=$(gzip -dc "$D/$DS/depth-sam.tsv.gz" | head -1 | tr '\t' '\n' | tail -n +2 | grep -v '_asm_em$' | tr '\n' ' ')
+  [ -n "${E077_SAMPLES:-}" ] && samples="$E077_SAMPLES"  # kprobe: only the samples it needs
   echo "[$(stamp)] halves $DS: samples $samples"
   gzip -dc "$D/$DS/contigs.fna.gz" > "$W/ref.fa" || return 1
   t0=$(date +%s)
@@ -168,6 +178,7 @@ reads_step() {  # SITE: the dataset's samples' reads to $D/reads/$DS/ and a read
   mkdir -p "$dir"
   dataset depth-sam.tsv.gz || return 1
   samples=$(gzip -dc "$D/$DS/depth-sam.tsv.gz" | head -1 | tr '\t' '\n' | tail -n +2 | grep -v '_asm_em$' | tr '\n' ' ')
+  [ -n "${E077_SAMPLES:-}" ] && samples="$E077_SAMPLES"  # kprobe: only the samples it needs
   : > "$table.partial"
   for s in $samples; do
     if exists "$B/binner/reads/$site/${s}_1.fq.gz"; then
@@ -384,6 +395,40 @@ skip_eval() {  # LABEL NEW: LABEL's bins under speed round 1's skip rule (sim77.
   put_eval "$new"
 }
 
+kprobe_step() {  # LABEL SAMPLES: speed round 2's probe (kprobe77.py) on LABEL's bins before
+  # reassembly, for SAMPLES (comma-separated); each config's bins scored as E077-kprobe-<X>-s20
+  local label=$1 samples=$2 run_id dir f x new before rc
+  [ -s "$D/logs/$label.jsonl" ] || fetch_run "$label" || { echo "kprobe: no run $label"; return 1; }
+  dataset contigs.fna.gz || return 1
+  refs && need_checkm2 || return 1
+  run_id=$(run_id_of "$label"); dir="$RUNS/$run_id/binner"; mkdir -p "$dir"
+  [ -s "$dir/bins-assembled.tsv" ] || get "$OUT/runs/$label/$run_id/binner/bins-assembled.tsv" "$dir/" \
+    || { echo "kprobe: no bins-assembled.tsv for $label"; return 1; }
+  E077_SAMPLES="${samples//,/ }" reads_step prjna820119 || return 1
+  rm -rf "$W/kprobe" "$D/kprobe"
+  timeout "$(( $(left) - 45 ))m" pixi run python experiments/E077-reassembly/kprobe77.py \
+    --contigs "$D/$DS/contigs.fna.gz" --bins "$dir/bins-assembled.tsv" --reads "$D/reads/$DS.tsv" \
+    --samples "$samples" --separator C --seed 20 --threads "$T" --work "$W/kprobe" --out "$D/kprobe" \
+    --configs ${KPROBE_CONFIGS:-A=auto:100 B=21,77:100 D=21,77:50} > "$D/logs/kprobe.log" 2>&1
+  rc=$?
+  grep -vE '^[0-9]+ done:' "$D/logs/kprobe.log" | tail -n 12
+  [ -s "$D/kprobe/probe.json" ] || { echo "kprobe: no probe.json (exit $rc)"; return 1; }
+  put "$D/kprobe/probe.json" "$OUT/runs/E077-kprobe/probe.json"
+  put "$D/logs/kprobe.log" "$OUT/runs/E077-kprobe/kprobe.log"
+  rm -rf "$W/kprobe" "$D/reads/$DS"
+  for f in "$D"/kprobe/bins-*.tsv; do
+    x=$(basename "$f" .tsv); x=${x#bins-}; new="E077-kprobe-$x-s20"
+    before=$(wc -l < "$RES/runs.jsonl")
+    timeout "$(( $(left) - 5 ))m" pixi run binbench eval --dataset "$DS" --bins "$f" \
+      --extra-contigs "$D/kprobe/rebuilt-$x.fna" --label "$new" --threads "$T" > "$D/logs/eval-$new.log" 2>&1 \
+      || { tail -n 20 "$D/logs/eval-$new.log"; return 1; }
+    [ "$(wc -l < "$RES/runs.jsonl")" -gt "$before" ] || return 1
+    tail -n 1 "$RES/runs.jsonl" > "$D/logs/$new.jsonl"
+    put_eval "$new"
+  done
+  return $rc
+}
+
 run_metric() { "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["metrics"][sys.argv[2]])' "$D/logs/$1.jsonl" "$2"; }
 
 status=0
@@ -402,6 +447,7 @@ for step in "$@"; do
     run) run_v0 "$a" "$b" ;;
     pre) pre_eval "$a" "$b" ;;
     skip) skip_eval "$a" "$b" ;;
+    kprobe) kprobe_step "$a" "$b" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
