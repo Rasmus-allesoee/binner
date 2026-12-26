@@ -135,6 +135,18 @@ choice, the assembler) and change the approach before any other candidate.
    `binbench eval`. It enters the build only if it gives at least two thirds of RPs's cohort
    effect on the same bins at a fraction of the time; otherwise it is reported and dropped.
 
+4. **Rebuilt bins keep the original's uncovered short contigs, RPs+** (written 2026-12-26 after
+   Oral real's probe, before its run). Oral real's probe met two of the bar's three Oral lines
+   (truth NC 11 against 9, purity 0.9654 against 0.9637). The third, by the product's choice, was
+   a mean truth-completeness change of −0.0009 on the 13 changed bins: a loss, if a tiny one, so
+   the bar is not cleared. Diagnosis on S6: the originals hold 4–14% of their bp in 500–999 bp
+   contigs (recruited from 500 bp), and dropping them costs 3–8 points of true coverage. The
+   rebuilt contigs beat the originals' contigs of at least 1 kb in every changed bin. Change,
+   fixed here: a rebuilt version also keeps the original's contigs shorter than 1 kb that are
+   not covered by it (at least 50% of their length aligned at 95% identity or more, minimap2
+   `-x asm10`). RPs+ replaces RPs in the product's choice; the bar is the same, all lines, on the
+   same probe bins (cohort by CheckM2 on the VM, Oral real by truth).
+
 ## Results
 
 ### Iteration 1: the ceiling probe, cohort (job `20261225t214910z-e077-probe3`, CheckM2)

@@ -12,6 +12,7 @@
 #                    contigs (own pairs), read sets, SPAdes and MEGAHIT -> binner/runs/E077/SITE/S.tgz
 #   checkm2:SITE     CheckM2 on every version of the site's samples -> SITE/checkm2.tsv
 #   score:SITE       our markers and (Oral) truth per version -> SITE/scores.json
+#   cm2dir:NAME      CheckM2 on the FASTA files in binner/runs/E077/fa/NAME/ -> binner/runs/E077/fa/NAME.tsv
 #   newds:DS:S1,..   a new cohort card from E070's per-sample MEGAHIT assemblies (vm-e070.sh fetch
 #                    and asm): their concatenation, and each sample's reads mapped once (D039:
 #                    strobealign -M 200) through `binner depth sample --halves`
@@ -189,6 +190,19 @@ score() {  # SITE
   put "$SD/scores.json" "$OUT/$1/"
 }
 
+cm2dir() {  # NAME: CheckM2 on a bucket folder of bins
+  local name=$1
+  if exists "$OUT/fa/$name.tsv"; then echo "[$(stamp)] cm2dir $name: in the bucket"; return 0; fi
+  checkm2db || return 1
+  rm -rf "$W/cm2dir-$name"; mkdir -p "$W/cm2dir-$name/in"
+  gcloud storage cp "$OUT/fa/$name/*.fna" "$W/cm2dir-$name/in/" > /dev/null 2>&1 || return 1
+  pixi run --frozen -e checkm2 -- checkm2 predict --input "$W/cm2dir-$name/in" -x .fna \
+    --output-directory "$W/cm2dir-$name/out" --threads "$T" --database_path "$CHECKM2DB" \
+    --remove_intermediates --force > "$D/logs/cm2dir-$name.log" 2>&1 || { tail -n 20 "$D/logs/cm2dir-$name.log"; return 1; }
+  echo "[$(stamp)] cm2dir $name: $(ls "$W/cm2dir-$name/in" | wc -l) inputs, $(( $(wc -l < "$W/cm2dir-$name/out/quality_report.tsv") - 1 )) rows"
+  put "$W/cm2dir-$name/out/quality_report.tsv" "$OUT/fa/$name.tsv"
+}
+
 newds() {  # DS S1,S2,..
   local ds=$1 list=$2 dsb="$B/binner/datasets/$1" s r t0 src depth_files="" half_files="" bd
   if exists "$dsb/halves.tsv.gz"; then echo "[$(stamp)] newds $ds: in the bucket"; return 0; fi
@@ -251,6 +265,7 @@ for step in "$@"; do
     checkm2) checkm2 "$a" ;;
     score) score "$a" ;;
     newds) newds "$a" "$b" ;;
+    cm2dir) cm2dir "$a" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
