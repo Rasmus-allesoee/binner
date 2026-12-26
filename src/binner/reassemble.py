@@ -24,8 +24,8 @@ Method, per sample:
 4. Bins of at least `min_bin_bp` whose marker completeness is at least `min_completeness`
    and that hold at least 2,000 such pairs are rebuilt: their pairs, thinned at random
    (seeded) to at most `max_coverage` times the bin's length in read bases, go to SPAdes
-   `--only-assembler` (MetaWRAP's `--careful` read correction took over 12 minutes a bin);
-   contigs of at least 1 kb are kept.
+   `--only-assembler` (MetaWRAP's `--careful` read correction took over 12 minutes a bin),
+   one thread per job and as many jobs at once as threads; contigs of at least 1 kb are kept.
 5. Our markers score the original and the rebuilt bin; the rebuilt one replaces it if its
    DAS Tool score is higher, or equal with a higher N50.
 
@@ -176,7 +176,7 @@ def select_pairs(path: Path, max_nm: int, max_pairs: int, seed: int, out: Path) 
 def spades(reads: Path, work: Path, threads: int) -> list[str]:
     """SPAdes --only-assembler on interleaved pairs; contigs of at least 1 kb."""
     shutil.rmtree(work, ignore_errors=True)
-    command = ["spades.py", "--only-assembler", "-t", str(threads), "-m", "16",
+    command = ["spades.py", "--only-assembler", "-t", str(threads), "-m", "32",
                "--12", str(reads), "-o", str(work)]  # fmt: skip
     with open(str(work) + ".log", "w") as log:
         code = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT).returncode
@@ -288,7 +288,7 @@ def reassemble_bins(
     for u in targets:
         by_sample[u[1]].append(u)
     seconds_map = seconds_asm = 0.0
-    workers = max(1, threads // 2)
+    workers = max(1, threads)  # one thread per SPAdes job: small read sets scale poorly
     for si, sample in enumerate(sorted(by_sample)):
         sample_units = by_sample[sample]
         sample_work = work / f"s{si}"
@@ -311,7 +311,7 @@ def reassemble_bins(
                 jobs.append((u, chosen, sample_work / f"{k}.spades"))
         t0 = time.perf_counter()
         with ThreadPoolExecutor(workers) as pool:
-            futures = {pool.submit(assembler, r, w, 2): (u, r) for u, r, w in jobs}
+            futures = {pool.submit(assembler, r, w, 1): (u, r) for u, r, w in jobs}
             for future in as_completed(futures):
                 u, r = futures[future]
                 rebuilt[u] = future.result()

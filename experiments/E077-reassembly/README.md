@@ -178,7 +178,53 @@ all probed bins.
 contamination is not haplotig removal; the likely mechanism is genes rejoined across contig
 breaks (fragments that CheckM2 counts twice, or misses). RD is dropped; not scored further.
 
-## The final rule (to be written before the validation runs)
+## The build and the validation rule (written 2026-12-26, before any validation run)
 
-The final candidate must hold with new seeds on the held-out cohort samples and on new people
-from the cohort never used before, with Oral real's purity guard.
+**Build** (`exp/E077-reassembly`, commit 30a4cbd): `binner.reassemble` behind `reassemble: own`
+(off by default). After the finished binning, each bin's part in one sample whose marker
+completeness is at least 50% (`reassemble_min_completeness`) is rebuilt:
+1. The sample's reads are mapped by strobealign to its own contigs.
+2. Pairs with a mate on the bin at NM ≤ noise floor + 5 are thinned to at most 100x
+   (`reassemble_max_coverage`).
+3. SPAdes `--only-assembler` assembles them (one thread per job, as many jobs as threads),
+   keeping contigs of at least 1 kb.
+4. The rebuilt version replaces the original when our markers' DAS Tool score (then N50) is
+   higher.
+
+The probe's rules otherwise (RPs and the product's choice). Two changes from the probe, untested
+until this validation: the units are chosen by our markers, not CheckM2, and reads are capped at
+100x. `binbench` scores rebuilt contigs: CheckM2 reads them, and truth labels them against the
+gold-standard contigs (E066's rules) without changing genome sizes, completeness capped at 1.
+
+**Runs** (`vm-e077v.sh`, C3D Spot): `configs/e077-reasm-s20.yaml`, the default with seed 20
+(encoder members 20 and 21; no earlier run used them) and `reassemble: own`, on three datasets:
+- the cohort (`prjna820119-megahit`, eight samples);
+- the six new people (`prjna820119-megahit-n6`, never used before);
+- Oral real (`cami2-oral-megahit`, truth).
+
+Each run's `bins-assembled.tsv` (the same run before reassembly) is scored as its paired default.
+
+**Keep for recovery, into the default, if all of these hold:**
+1. *Cohort:* NC gain at least +10 over all eight samples, and at least +6 on the five held-out
+   samples (D25, D3, D30, D7, D9); MQ and Q not lower.
+2. *New people:* NC gain at least +6; MQ and Q not lower.
+3. *Oral real (truth):* bp-weighted purity at least the paired default's − 0.01, and NC at least
+   the paired default's − 2.
+4. *Speed:* on the cohort the stage takes at most as long as the rest of the run, so it at most
+   doubles it (10% margin).
+
+**Other outcomes:**
+- *Keep for quality:* NC not lower on the cohort (all and held-out) or on the new people, MQ +10
+  or Q +1% on both, and line 3.
+- *Modify:* lines 1–3 hold but line 4 fails. The stage stays an option (`reassemble: own`), with
+  its time reported.
+- *Drop or modify:* anything else, by what fails.
+
+The probe's timing (138 thread-seconds per 100k pairs with four-thread jobs) predicts 100–200
+minutes of assembly for the cohort's 566 units, against 123 minutes for the rest of the run.
+Line 4 may therefore fail; it stays as written, and a failure there makes speed the next
+iteration.
+
+The thresholds: the probe gave +14 on three samples (11%). The held-out samples hold 196 NC, so
+half that effect would be about +10. +6 is twice the seed spread (2–3), so luck alone should not
+reach it.
