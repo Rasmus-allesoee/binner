@@ -275,3 +275,28 @@ iteration.
 The thresholds: the probe gave +14 on three samples (11%). The held-out samples hold 196 NC, so
 half that effect would be about +10. +6 is twice the seed spread (2–3), so luck alone should not
 reach it.
+
+### Speed rounds (written 2026-12-26 at 11:00 UTC, before any validation result was read)
+
+The validation runs show the stage is slower than the probe predicted: on the cohort the
+reassembly took about seven hours on the per-sample pool (one largest bin of the last sample
+ran alone on one of 16 cores for over an hour), against about two hours for the rest. Line 4
+will almost surely fail as run. The speed work gets at most two rounds; any round that costs
+more than a few NC of the validated gain is dropped.
+
+- *Pool (result-identical, commit cdab331):* one largest-first pool over every sample's bins,
+  so the run has one tail instead of one per sample. The new people's run (relaunched as job
+  `20261226t103146z-e077-valnew3` after the first attempt, `…-valnew2`, could not finish before
+  its VM's hard stop) uses it and records each bin's SPAdes time (commit 2a5c8be).
+- *Round 1, skip rule:* a target whose "before" score by our markers is at least 96% complete
+  and at most 2% contaminated is not reassembled (on the probe: 105 of 566 units, none of the
+  18 new NC bins). Each unit's read selection has its own seed and SPAdes runs one job per
+  unit, so skipping a unit is exactly "it keeps its original contigs": `sim77.py` computes the
+  variant from a validation run and its pair (CheckM2 rows per bin; Oral by truth), with no new
+  run. Its time is the run's time less the skipped units' assembly (their recorded seconds, or
+  their share of pairs where not recorded).
+- *Round 2, only if round 1 still misses line 4:* a lower read cap or fewer SPAdes k-mer
+  rounds. These change every assembly, so a round-2 variant needs its own runs; it is
+  written here before they start.
+- If the recovery lines hold but no round passes line 4, the stage ships as the option
+  (`reassemble: own`, "modify"), with its time and gain reported.
