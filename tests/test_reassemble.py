@@ -117,6 +117,7 @@ def test_reassemble_bins_replaces_a_bin_only_when_markers_improve(
     assert {c for c, b in result.items() if b == "binB"} == set(gB)
     assert stats["bins"]["binA|S1"]["after"][0] == 100.0
     assert stats["bins"]["binA|S1"]["before"][0] == 75.0
+    assert stats["bins"]["binA|S1"]["seconds"] >= 0  # each assembled bin records its time
 
 
 def test_reassemble_bins_needs_reads_for_every_binned_sample(

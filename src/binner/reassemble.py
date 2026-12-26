@@ -357,11 +357,17 @@ def reassemble_bins(
     # One pool over every sample's bins, largest read set first: a single tail, not one per sample.
     jobs.sort(key=lambda job: -job[1].stat().st_size)
     t0 = time.perf_counter()
+
+    def timed(r: Path, w: Path) -> tuple[list[str], float]:
+        t = time.perf_counter()
+        return assembler(r, w, 1), time.perf_counter() - t
+
     with ThreadPoolExecutor(workers) as pool:
-        futures = {pool.submit(assembler, r, w, 1): (u, r) for u, r, w in jobs}
+        futures = {pool.submit(timed, r, w): (u, r) for u, r, w in jobs}
         for future in as_completed(futures):
             u, r = futures[future]
-            rebuilt[u] = future.result()
+            rebuilt[u], seconds = future.result()
+            stats["bins"][f"{u[0]}|{u[1]}"]["seconds"] = round(seconds, 1)  # per-bin cost
             r.unlink(missing_ok=True)
     seconds_asm += time.perf_counter() - t0
     for si in range(len(by_sample)):
