@@ -25,7 +25,8 @@ Method, per sample:
    and that hold at least 2,000 such pairs are rebuilt: their pairs, thinned at random
    (seeded) to at most `max_coverage` times the bin's length in read bases, go to SPAdes
    `--only-assembler` (MetaWRAP's `--careful` read correction took over 12 minutes a bin),
-   one thread per job and as many jobs at once as threads; contigs of at least 1 kb are kept.
+   one thread per job and as many jobs at once as threads, every sample's bins in one pool,
+   largest read set first; contigs of at least 1 kb are kept.
 5. The rebuilt version also keeps the original's contigs shorter than 1 kb that its contigs do
    not cover (under half their length aligned at 95% identity, minimap2): the rebuild drops
    what it cannot extend past 1 kb, which on noisy reads costs true coverage (E077 iteration 4).
@@ -325,15 +326,15 @@ def reassemble_bins(
         by_sample[u[1]].append(u)
     seconds_map = seconds_asm = 0.0
     workers = max(1, threads)  # one thread per SPAdes job: small read sets scale poorly
-    for si, sample in enumerate(sorted(by_sample)):
+    jobs = []
+    for si, sample in enumerate(sorted(by_sample)):  # map and thin each sample's reads first
         sample_units = by_sample[sample]
         sample_work = work / f"s{si}"
         unit_of = {c: u for u in sample_units for c in units[u]}
         t0 = time.perf_counter()
         files, pairs, floor = split_pairs(mapper(refs[sample], reads[sample], threads), unit_of,
                                           sample_work / "pairs")  # fmt: skip
-        seconds_map += time.perf_counter() - t0
-        jobs = []
+        assembled = 0
         for k, u in enumerate(sample_units):
             key = f"{u[0]}|{u[1]}"
             if pairs.get(u, 0) < MIN_PAIRS:
@@ -345,17 +346,26 @@ def reassemble_bins(
             stats["bins"][key] = {"pairs": n}
             if n >= MIN_PAIRS:
                 jobs.append((u, chosen, sample_work / f"{k}.spades"))
-        t0 = time.perf_counter()
-        with ThreadPoolExecutor(workers) as pool:
-            futures = {pool.submit(assembler, r, w, 1): (u, r) for u, r, w in jobs}
-            for future in as_completed(futures):
-                u, r = futures[future]
-                rebuilt[u] = future.result()
-                r.unlink(missing_ok=True)
-        seconds_asm += time.perf_counter() - t0
-        shutil.rmtree(sample_work, ignore_errors=True)
+                assembled += 1
+            else:
+                chosen.unlink(missing_ok=True)
+        shutil.rmtree(sample_work / "pairs", ignore_errors=True)
+        refs[sample].unlink(missing_ok=True)
+        seconds_map += time.perf_counter() - t0
         stats["samples"][sample] = {"noise_floor_nm": floor, "units": len(sample_units),
-                                    "assembled": len(jobs)}  # fmt: skip
+                                    "assembled": assembled}  # fmt: skip
+    # One pool over every sample's bins, largest read set first: a single tail, not one per sample.
+    jobs.sort(key=lambda job: -job[1].stat().st_size)
+    t0 = time.perf_counter()
+    with ThreadPoolExecutor(workers) as pool:
+        futures = {pool.submit(assembler, r, w, 1): (u, r) for u, r, w in jobs}
+        for future in as_completed(futures):
+            u, r = futures[future]
+            rebuilt[u] = future.result()
+            r.unlink(missing_ok=True)
+    seconds_asm += time.perf_counter() - t0
+    for si in range(len(by_sample)):
+        shutil.rmtree(work / f"s{si}", ignore_errors=True)
     for path in refs.values():
         path.unlink(missing_ok=True)
 
