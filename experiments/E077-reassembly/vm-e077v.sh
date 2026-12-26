@@ -335,7 +335,9 @@ pre_eval() {  # LABEL NEW: LABEL's bins-assembled.tsv (before reassembly), score
   if exists "$OUT/runs/$new/run.jsonl"; then
     get "$OUT/runs/$new/run.jsonl" "$D/logs/$new.jsonl" && echo "fetched $new"; return 0
   fi
-  [ -s "$D/logs/$label.jsonl" ] || { echo "pre: no run $label"; return 1; }
+  [ -s "$D/logs/$label.jsonl" ] || fetch_run "$label" || { echo "pre: no run $label"; return 1; }
+  dataset contigs.fna.gz || return 1
+  if exists "$DSB/truth.tsv"; then dataset truth.tsv || return 1; else need_checkm2 || return 1; fi
   run_id=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$D/logs/$label.jsonl")
   dir="$RUNS/$run_id/binner"
   if [ ! -s "$dir/bins-assembled.tsv" ]; then  # a fetched run: its folder from the bucket
@@ -347,8 +349,39 @@ pre_eval() {  # LABEL NEW: LABEL's bins-assembled.tsv (before reassembly), score
     --label "$new" --threads "$T" > "$D/logs/eval-$new.log" 2>&1 || { tail -n 20 "$D/logs/eval-$new.log"; return 1; }
   [ "$(wc -l < "$RES/runs.jsonl")" -gt "$before" ] || return 1
   tail -n 1 "$RES/runs.jsonl" > "$D/logs/$new.jsonl"
+  put_eval "$new"
+}
+
+put_eval() {  # NEW: an eval's run-log line and its per-bin rows (metrics.json) to the bucket
+  local new=$1 rid
+  rid=$(run_id_of "$new") || return 1
   put "$D/logs/$new.jsonl" "$OUT/runs/$new/run.jsonl" || return 1
+  if [ -s "$RUNS/$rid/metrics.json" ]; then put "$RUNS/$rid/metrics.json" "$OUT/runs/$new/metrics.json"; fi
   "$PY" -c 'import json,sys; r=json.load(open(sys.argv[1])); m=r["metrics"]; print(sys.argv[2], r["run_id"], "NC", m["nc"], "MQ", m["mq"], "Q", m["quality_sum"], "purity", m.get("bp_weighted_purity"))' "$D/logs/$new.jsonl" "$new"
+}
+
+skip_eval() {  # LABEL NEW: LABEL's bins under speed round 1's skip rule (sim77.py), scored as NEW
+  local label=$1 new=$2 run_id dir src f before
+  if exists "$OUT/runs/$new/run.jsonl"; then
+    get "$OUT/runs/$new/run.jsonl" "$D/logs/$new.jsonl" && echo "fetched $new"; return 0
+  fi
+  [ -s "$D/logs/$label.jsonl" ] || fetch_run "$label" || { echo "skip: no run $label"; return 1; }
+  dataset contigs.fna.gz || return 1
+  if exists "$DSB/truth.tsv"; then { dataset truth.tsv && gold; } || return 1
+  else need_checkm2 || return 1; fi
+  run_id=$(run_id_of "$label"); dir="$RUNS/$run_id/binner"; src="$OUT/runs/$label/$run_id/binner"
+  mkdir -p "$dir"
+  for f in bins.tsv bins-assembled.tsv reassemble.json reassembled.fna; do
+    [ -s "$dir/$f" ] || get "$src/$f" "$dir/$f" || { echo "skip: no $f for $label"; return 1; }
+  done
+  "$PY" experiments/E077-reassembly/sim77.py --write "$dir" "$dir/bins-skip.tsv" || return 1
+  before=$(wc -l < "$RES/runs.jsonl")
+  timeout "$(( $(left) - 5 ))m" pixi run binbench eval --dataset "$DS" --bins "$dir/bins-skip.tsv" \
+    --extra-contigs "$dir/reassembled.fna" --label "$new" --threads "$T" > "$D/logs/eval-$new.log" 2>&1 \
+    || { tail -n 20 "$D/logs/eval-$new.log"; return 1; }
+  [ "$(wc -l < "$RES/runs.jsonl")" -gt "$before" ] || return 1
+  tail -n 1 "$RES/runs.jsonl" > "$D/logs/$new.jsonl"
+  put_eval "$new"
 }
 
 run_metric() { "$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["metrics"][sys.argv[2]])' "$D/logs/$1.jsonl" "$2"; }
@@ -368,6 +401,7 @@ for step in "$@"; do
     checkm2db) checkm2db ;;
     run) run_v0 "$a" "$b" ;;
     pre) pre_eval "$a" "$b" ;;
+    skip) skip_eval "$a" "$b" ;;
     *) echo "unknown step $step"; false ;;
   esac
   rc=$?
