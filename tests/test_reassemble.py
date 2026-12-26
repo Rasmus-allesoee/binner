@@ -197,3 +197,37 @@ def test_real_tools_rebuild_a_bin_from_simulated_reads(multisplit_community, mul
     assert unit["pairs"] >= 2000 and unit["after"] is not None
     assert unit["after"][0] == 100.0  # every family of the panel found in the rebuilt contigs
     assert set(result) == (set(new) if unit["replaced"] else set(gA))
+
+
+@pytest.mark.skipif(shutil.which("minimap2") is None, reason="needs minimap2")
+def test_uncovered_keeps_short_contigs_the_rebuild_misses(tmp_path):
+    rng = random.Random(9)
+    genome = "".join(rng.choice("ACGT") for _ in range(6000))
+    other = "".join(rng.choice("ACGT") for _ in range(800))
+    short = {"inside": genome[2000:2800], "elsewhere": other}
+    assert ra.uncovered(short, [genome], tmp_path / "w") == ["elsewhere"]
+    assert ra.uncovered({}, [genome], tmp_path / "w") == []
+
+
+@pytest.mark.skipif(shutil.which("minimap2") is None, reason="needs minimap2")
+def test_a_replaced_bin_keeps_its_uncovered_short_contig(multisplit_community, multisplit_panel,
+                                                         tmp_path):  # fmt: skip
+    com = multisplit_community
+    genome_of = _truth(com)
+    rng = random.Random(4)
+    short = "".join(rng.choice("ACGT") for _ in range(700))
+    contigs = tmp_path / "contigs.fna"
+    contigs.write_text(Path(com["contigs"]).read_text() + f">S1C999\n{short}\n")
+    gA = [c for c in genome_of if c.startswith("S1C") and genome_of[c] == "gA"]
+    binning = {c: "binA" for c in gA[2:]} | {"S1C999": "binA"}
+    genome_of["S1C999"] = "gA"
+    mapper, assembler = _fakes(com, genome_of)
+    params = ra.ReassembleParams(min_completeness=50, max_coverage=1000, min_bin_bp=0)
+    result, new, stats = ra.reassemble_bins(
+        contigs, binning, {"S1": ("r.fq",)}, multisplit_panel, com["panel_path"],
+        tmp_path / "w", separator="C", params=params, threads=2, mapper=mapper,
+        assembler=assembler,
+    )  # fmt: skip
+    assert stats["bins"]["binA|S1"]["replaced"] and stats["bins"]["binA|S1"]["carried"] == 1
+    assert result["S1C999"] == "binA" and "S1C999" not in new
+    assert not set(gA) & set(result)

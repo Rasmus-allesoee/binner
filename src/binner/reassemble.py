@@ -26,11 +26,15 @@ Method, per sample:
    (seeded) to at most `max_coverage` times the bin's length in read bases, go to SPAdes
    `--only-assembler` (MetaWRAP's `--careful` read correction took over 12 minutes a bin),
    one thread per job and as many jobs at once as threads; contigs of at least 1 kb are kept.
-5. Our markers score the original and the rebuilt bin; the rebuilt one replaces it if its
+5. The rebuilt version also keeps the original's contigs shorter than 1 kb that its contigs do
+   not cover (under half their length aligned at 95% identity, minimap2): the rebuild drops
+   what it cannot extend past 1 kb, which on noisy reads costs true coverage (E077 iteration 4).
+6. Our markers score the original and the rebuilt bin; the rebuilt one replaces it if its
    DAS Tool score is higher, or equal with a higher N50.
 
 Outputs: the new binning (a rebuilt bin's contigs are `<sample><separator>R<k>.<n>`, or
-`R<k>.<n>` for one sample), the rebuilt contigs' sequences, and per-bin statistics.
+`R<k>.<n>` for one sample, plus the short contigs it kept), the rebuilt contigs' sequences, and
+per-bin statistics.
 """
 
 from __future__ import annotations
@@ -190,6 +194,38 @@ def spades(reads: Path, work: Path, threads: int) -> list[str]:
     return contigs
 
 
+def uncovered(short: Mapping[str, str], rebuilt: list[str], work: Path) -> list[str]:
+    """Short contigs the rebuilt ones do not cover: under half their length aligned at 95%.
+
+    minimap2 `-x asm10` aligns each short contig to the rebuilt contigs; blocks of at least
+    95% identity count, and a contig is covered when they span at least half its length.
+    """
+    if not short:
+        return []
+    work.mkdir(parents=True, exist_ok=True)
+    target, query = work / "rebuilt.fa", work / "short.fa"
+    target.write_text("".join(f">r{i}\n{s}\n" for i, s in enumerate(rebuilt)))
+    query.write_text("".join(f">{c}\n{s}\n" for c, s in short.items()))
+    result = subprocess.run(["minimap2", "-x", "asm10", "-t", "1", str(target), str(query)],
+                            capture_output=True, text=True, check=True)  # fmt: skip
+    shutil.rmtree(work, ignore_errors=True)
+    blocks: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for line in result.stdout.splitlines():
+        f = line.split("\t")
+        if int(f[10]) and int(f[9]) / int(f[10]) >= 0.95:
+            blocks[f[0]].append((int(f[2]), int(f[3])))
+    out = []
+    for c, seq in short.items():
+        total, end = 0, -1
+        for a, b in sorted(blocks.get(c, [])):
+            if b > end:
+                total += b - max(a, end)
+                end = b
+        if total < 0.5 * len(seq):
+            out.append(c)
+    return out
+
+
 def _n50(lengths: list[int]) -> int:
     acc, half = 0, sum(lengths) / 2
     for n in sorted(lengths, reverse=True):
@@ -325,13 +361,18 @@ def reassemble_bins(
 
     new_seqs: dict[str, str] = {}
     new_members: dict[tuple[str, str], list[str]] = {}
+    carried: dict[tuple[str, str], list[str]] = {}
     for k, u in enumerate(sorted(rebuilt)):
         prefix = f"{u[1]}{separator}R{k}" if separator is not None else f"R{k}"
         ids = [f"{prefix}.{i}" for i in range(len(rebuilt[u]))]
         new_members[u] = ids
         new_seqs.update(zip(ids, rebuilt[u], strict=True))
+        if rebuilt[u]:  # E077 iteration 4: the original's short contigs the rebuild misses
+            short = {c: seqs[c] for c in units[u] if len(seqs[c]) < MIN_CONTIG}
+            carried[u] = uncovered(short, rebuilt[u], work / f"carry{k}")
     t0 = time.perf_counter()
-    after = score({u: ids for u, ids in new_members.items() if ids}, new_seqs)
+    candidates = {u: ids + carried.get(u, []) for u, ids in new_members.items() if ids}
+    after = score(candidates, {**new_seqs, **seqs})
     seconds_markers += time.perf_counter() - t0
     result = dict(binning)
     kept: dict[str, str] = {}
@@ -346,10 +387,12 @@ def reassemble_bins(
         )  # fmt: skip
         if take:
             for c in units[u]:
-                del result[c]
+                if c not in carried.get(u, ()):
+                    del result[c]
             for c in ids:
                 result[c] = u[0]
                 kept[c] = new_seqs[c]
+            stats["bins"][f"{u[0]}|{u[1]}"]["carried"] = len(carried.get(u, ()))
     stats["replaced"] = sum(1 for v in stats["bins"].values() if v.get("replaced"))
     stats["seconds"] = {"markers": round(seconds_markers, 1), "map": round(seconds_map, 1),
                         "assemble": round(seconds_asm, 1),

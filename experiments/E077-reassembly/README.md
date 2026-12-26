@@ -183,6 +183,40 @@ all probed bins.
   every bin our markers rate at least 50% complete: 566 of the cohort's 760 bins, 1.56 Gbp,
   including 181 of its 182 near-miss bins.
 
+### Iteration 1, Oral real (same job, truth; S6 and S16, 20 near-miss bins and 12 controls)
+
+| Policy | Truth NC | CheckM2 NC | Purity | Changed | Mean truth-completeness change, changed bins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The originals | 9 | 7 | 0.9637 | 0 | |
+| **The product's choice, O or RPs** | **11** | 9 | 0.9654 | 13 | **−0.0009** |
+| Always RPs | 11 | 9 | 0.9658 | 14 | −0.0000 |
+| Always RP (MEGAHIT) | 7 | 9 | 0.9654 | 31 | −0.0604 |
+| Our markers among all versions | 10 | 10 | 0.9648 | 21 | −0.0039 |
+
+Truth NC and purity rise, and CheckM2 agrees in direction (7 → 9), so the cohort's CheckM2 gain
+is not inflation. The third Oral line asks that the changed bins not lose truth completeness on
+average. They lose 0.0009, so the bar is not cleared as written. On S6 the loss sits in the
+originals' 500–999 bp contigs, which the rebuilt versions drop (iteration 4). MEGAHIT
+reassembly loses 6 points of completeness on CAMI II's noisy reads. SPAdes without read
+correction loses none on average.
+
+### Iteration 4: RPs+, the original's uncovered short contigs kept (cohort CheckM2 job `20261226t012405z-e077-cm2plus`; Oral by truth on the Mac)
+
+`plus77.py`: of the short contigs' bp, 68% (cohort) and 70% (Oral) is not covered by RPs and is
+kept.
+
+| Product's choice | Cohort NC | MQ | Q | Oral truth NC | Oral purity | Oral mean completeness change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| The originals | 127 | 208 | 161.51 | 9 | 0.9637 | |
+| O or RPs | 141 | 208 | 166.26 | 11 | 0.9658 | −0.0000 (with the N50 tie-break) |
+| **O or RPs+** | **139** | 208 | 165.65 | **11** | 0.9653 | **+0.0090** |
+
+**RPs+ clears every line of the bar:** cohort +12 NC (bar +4), MQ equal, Q +2.6%; Oral real NC
+11 against 9, purity +0.0016, the changed bins gain truth completeness. The short contigs cost
+the cohort 2 NC against RPs (they carry contamination CheckM2 sees) and remove Oral real's
+completeness loss. The build carries them (`binner.reassemble.uncovered`). Per cohort sample:
++4, +4, +4 (D10, D20, D24).
+
 ### Iteration 3: the within-bin redundancy purge (RD), dropped
 
 `rd77.py` on all 760 cohort bins: 9 contigs (2.3 kb of 1.70 Gbp) are redundant by the rule, in
@@ -199,7 +233,8 @@ completeness is at least 50% (`reassemble_min_completeness`) is rebuilt:
 2. Pairs with a mate on the bin at NM ≤ noise floor + 5 are thinned to at most 100x
    (`reassemble_max_coverage`).
 3. SPAdes `--only-assembler` assembles them (one thread per job, as many jobs as threads),
-   keeping contigs of at least 1 kb.
+   keeping contigs of at least 1 kb, plus the original's uncovered contigs under 1 kb
+   (iteration 4).
 4. The rebuilt version replaces the original when our markers' DAS Tool score (then N50) is
    higher.
 
