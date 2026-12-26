@@ -138,8 +138,13 @@ def score(
     database: str | Path | None = None,
     runner: Runner | None = None,
     version: str | None = None,
+    extra_contigs: str | Path | None = None,
 ) -> dict:
-    """CheckM2 report of a binning (see the module docstring)."""
+    """CheckM2 report of a binning (see the module docstring).
+
+    `extra_contigs` is a FASTA of contigs the run made itself (E077's reassembled bins); its
+    SHA-256 joins the cache key, since such ids repeat across runs with other sequences.
+    """
     from binner.io import read_fasta  # the harness may use product I/O; never the reverse
 
     database = database_path(database)
@@ -156,11 +161,16 @@ def score(
     lengths: dict[str, int] = {}
     seqs: dict[str, str] = {}
     total_bp = 0
-    for name, seq in read_fasta(contigs_path):
-        total_bp += len(seq)
-        if name in binning:
-            lengths[name] = len(seq)
-            seqs[name] = seq
+    sources = [contigs_path] + ([Path(extra_contigs)] if extra_contigs else [])
+    for source in sources:
+        for name, seq in read_fasta(source):
+            if source == contigs_path:
+                total_bp += len(seq)
+            if name in binning:
+                if name in seqs:
+                    raise ValueError(f"contig {name} is in both {contigs_path} and {source}")
+                lengths[name] = len(seq)
+                seqs[name] = seq
     missing = [c for c in binning if c not in lengths]
     if missing:
         raise ValueError(
@@ -170,9 +180,10 @@ def score(
     sizes = {label: sum(lengths[c] for c in cs) for label, cs in members.items()}
     scored = sorted(label for label, bp in sizes.items() if bp >= min_bin_bp)
     keys = {label: bin_key(members[label]) for label in scored}
-    tag = hashlib.sha256(
-        json.dumps([contigs_path.name, version, db["sha256"]]).encode()
-    ).hexdigest()[:16]
+    key_parts = [contigs_path.name, version, db["sha256"]]
+    if extra_contigs:
+        key_parts.append(hashlib.sha256(Path(extra_contigs).read_bytes()).hexdigest())
+    tag = hashlib.sha256(json.dumps(key_parts).encode()).hexdigest()[:16]
     cache_file = Path(cache_dir) / "checkm2" / f"{tag}.tsv"
     cache = _read_cache(cache_file)
     todo = sorted({keys[label] for label in scored} - set(cache))

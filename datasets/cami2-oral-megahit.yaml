@@ -20,6 +20,8 @@ files:
   depth_sam: depth-sam.tsv.gz
   split_depth: split_depth
   halves: halves.tsv.gz  # E072: binner depth sample --halves, merged (the encoder's split depth)
+  gold_contigs: ../cami2-oral/contigs.fna.gz  # E077: labels a reassembled run's own contigs
+  gold_truth: ../cami2-oral/truth.tsv
 protocol:
   min_bin_bp: 200000
   min_contig_bp: 0

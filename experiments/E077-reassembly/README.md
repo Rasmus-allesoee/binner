@@ -122,9 +122,61 @@ choice, the assembler) and change the approach before any other candidate.
    settings) and adds RPs, SPAdes `--only-assembler` on RP's pairs of near-miss bins. RS is
    counted, not assembled. The bar is unchanged.
 
+3. **A within-bin redundancy purge, RD** (written 2026-12-26, after the cohort probe's CheckM2
+   scores showed reassembly's gain is mostly lower contamination at the same bin size, before any
+   RD run). Diploid genome assembly removes haplotigs, redundant copies of one region, with
+   alignment (Purge Haplotigs, purge_dups); MEGAHIT keeps strain variants of a region as
+   separate contigs, and a bin holding both duplicates its genes. Rule, fixed here: within each
+   per-sample bin, contigs in order of length (longest first); a contig is dropped if at least
+   80% of its length is covered by minimap2 (`-x asm10`) alignments of at least 95% identity to
+   longer contigs of the bin that are kept. Seconds per run, no reads. Measured on the Mac:
+   `checkm2-counts` (E074) on all eight cohort samples (contigs of at least 1 kb carry the
+   counts; both arms are scored alike), the held-out five apart, and Oral real by truth through
+   `binbench eval`. It enters the build only if it gives at least two thirds of RPs's cohort
+   effect on the same bins at a fraction of the time; otherwise it is reported and dropped.
+
 ## Results
 
-(pending)
+### Iteration 1: the ceiling probe, cohort (job `20261225t214910z-e077-probe3`, CheckM2)
+
+D10, D20 and D24 of the default's seed-8 run: 65 near-miss bins and 24 NC controls (`sum77.py`;
+non-probed bins keep the run's CheckM2). RPs exists for near-miss bins only; RP, RB and RBc for
+all probed bins.
+
+| Policy | NC | MQ | Q | Bins changed |
+| --- | ---: | ---: | ---: | ---: |
+| The originals (CheckM2 rerun on the same files) | 127 | 208 | 161.51 | 0 |
+| **The product's choice, O or RPs by our markers** | **141** | 208 | 166.26 | 54 |
+| Always RPs | 145 | 208 | 167.01 | 65 |
+| Always RP (MEGAHIT) | 138 | 207 | 165.92 | 89 |
+| Always RBc / RB (bait) | 137 / 132 | 204 / 196 | 160.82 / 154.24 | 59 |
+| Our markers among all versions | 143 | 205 | 164.89 | 68 |
+| CheckM2 oracle (inflated, not decisive) | 154 | 208 | 169.31 | 75 |
+
+- **The cohort line holds by a wide margin:** +14 NC against the bar's +4, MQ equal, Q +2.9%.
+  Per sample +4, +5 and +5. No NC control was lost by any own-read version.
+- **What changes:** on the 65 near-miss bins RPs lowers CheckM2 contamination from 5.36 to 3.82
+  on average (median −1.26) and raises completeness from 87.67 to 88.41, at the same size
+  (median bp ratio 0.993) with 1.4 times the contig N50. Gains come at every coverage, 7.5x to
+  130x. Most near-miss bins are low-coverage and fragmented (N50 2–10 kb).
+- **Not short-contig removal:** the versions keep contigs of at least 1 kb, while the originals
+  hold contigs from 500 bp. The originals without their short contigs (`checkm2-counts`) make 1
+  of the 65 near-miss bins NC (contamination 5.36 → 4.86); RPs makes 18.
+- **SPAdes beats MEGAHIT** on the same reads (+18 against +11 on the near-miss bins). Bait adds
+  contamination and loses MQ, even with the coverage filter: another person's bin recruits reads
+  of other genomes.
+- **Speed:** RPs took 40 s per bin (median, four threads; at most 26 minutes for a 5.6-million-
+  pair bin). Our markers cannot tell near-miss from NC bins (our completeness of CheckM2's
+  near-miss bins: median 76.6; of NC bins 95.3, with wide overlap), so a product would reassemble
+  every bin our markers rate at least 50% complete: 566 of the cohort's 760 bins, 1.56 Gbp,
+  including 181 of its 182 near-miss bins.
+
+### Iteration 3: the within-bin redundancy purge (RD), dropped
+
+`rd77.py` on all 760 cohort bins: 9 contigs (2.3 kb of 1.70 Gbp) are redundant by the rule, in
+8 bins, in 112 seconds. MEGAHIT does not leave redundant copies inside bins, so reassembly's lower
+contamination is not haplotig removal; the likely mechanism is genes rejoined across contig
+breaks (fragments that CheckM2 counts twice, or misses). RD is dropped; not scored further.
 
 ## The final rule (to be written before the validation runs)
 

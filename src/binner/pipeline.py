@@ -85,6 +85,7 @@ from __future__ import annotations
 import hashlib
 import json
 import resource
+import shutil
 import sys
 import time
 from dataclasses import dataclass, field, fields, replace
@@ -116,6 +117,8 @@ RECRUIT_KEYS = (
 )
 RECRUIT_MODES = ("off", "likelihood", "learned")
 POOLED_KEYS = ("pooled", "pooled_min_overlap", "pooled_single_min_bp", "pooled_tolerance")
+REASSEMBLE_KEYS = ("reassemble", "reassemble_min_completeness", "reassemble_max_coverage")
+REASSEMBLE_MODES = ("off", "own")  # E077: own = each bin rebuilt from its own sample's reads
 POOLED_MODES = ("off", "joint")
 FEATURE_MODES = ("v0", "file", "encoder")  # E071: v0's own, a file's; E072: binner.encoder
 ENCODER_KEYS = (
@@ -167,6 +170,7 @@ METHOD_KEYS = {
         "taxonomy_recruit",
         *RECRUIT_KEYS,
         *POOLED_KEYS,
+        *REASSEMBLE_KEYS,
     ),
 }
 METHODS = tuple(METHOD_KEYS)
@@ -189,6 +193,7 @@ ADDED_KEYS = {
         "taxonomy_recruit",
         *RECRUIT_KEYS,
         *POOLED_KEYS,
+        *REASSEMBLE_KEYS,
     ),
 }
 TUPLE_KEYS = ("leiden_percentiles", "leiden_bandwidths", "leiden_resolutions")
@@ -235,6 +240,9 @@ class Config:
     taxonomy_ranks: tuple[str, ...] = ("species",)  # E069: ranks that give candidates
     taxonomy_split: str = "off"  # E069: off | species | genus: split finished bins by label
     taxonomy_recruit: bool = False  # E076: T-rec, label recruitment after the split
+    reassemble: str = "off"  # E077: off | own (each bin rebuilt from its sample's reads; --reads)
+    reassemble_min_completeness: float = 50.0  # our markers' completeness of bins to rebuild
+    reassemble_max_coverage: float = 100.0  # a bin's pairs thinned to this many times its length
     recruit: str = "off"  # E062: off | likelihood | learned (E063; fusion, then recruitment)
     recruit_min_contig_length: int = 500
     recruit_alpha: float = 0.02  # leave-one-bin-out false-accept rate per length band
@@ -338,10 +346,23 @@ class Config:
             raise ValueError("pooled_tolerance must be in [0, 50]")
         if self.features not in FEATURE_MODES:
             raise ValueError(f"features must be one of {FEATURE_MODES}, not {self.features!r}")
+        if self.reassemble not in REASSEMBLE_MODES:
+            raise ValueError(f"reassemble must be one of {REASSEMBLE_MODES}")
+        self.reassemble_params()
         self.encoder_params()
         self.leiden_runs()  # LeidenRun, DasToolParams and RecruitParams validate their values
         self.dastool_params()
         self.recruit_params()
+
+    def reassemble_params(self):
+        from binner.reassemble import ReassembleParams
+
+        return ReassembleParams(
+            min_completeness=float(self.reassemble_min_completeness),
+            max_coverage=float(self.reassemble_max_coverage),
+            min_bin_bp=self.min_bin_bp,
+            seed=self.seed,
+        )
 
     def uses_taxonomy(self) -> bool:
         """Whether the config reads a taxa file (candidates, split or recruit; E055, E069, E076)."""
@@ -1188,16 +1209,48 @@ def run(
     taxonomy_path: str | Path | None = None,
     features_path: str | Path | None = None,
     split_depth_path: str | Path | None = None,
+    reads_path: str | Path | None = None,
 ) -> RunResult:
-    """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`."""
+    """Bin contigs and write `bins.tsv`, `run.json` and the method's extra files into `out_dir`.
+
+    With `reassemble: own` (E077) the finished bins are rebuilt from the reads in `reads_path`
+    (`binner.reassemble`): `bins.tsv` then names the rebuilt contigs, whose sequences are in
+    `reassembled.fna`; `bins-assembled.tsv` keeps the binning before, and `reassemble.json`
+    each bin's choice.
+    """
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    reassembling = config.method == "v0" and config.reassemble != "off"
+    if reassembling and reads_path is None:
+        raise ValueError("reassemble needs a reads table (--reads)")
+    if reads_path is not None and not reassembling:
+        raise ValueError("--reads needs a v0 config with reassemble on")
     result = bin_contigs(
         contigs_path, depth_path, config,
         refs_dir=refs_dir, cache_dir=cache_dir, threads=threads, separator=separator,
         taxonomy_path=taxonomy_path, features_path=features_path,
         split_depth_path=split_depth_path,
     )  # fmt: skip
+    if reassembling:
+        from binner.markers import PANELS, reference_path
+        from binner.reassemble import read_reads_table, reassemble_bins
+
+        write_bins(out / "bins-assembled.tsv", result.binning)
+        binning, new_seqs, rstats = reassemble_bins(
+            contigs_path, result.binning, read_reads_table(reads_path),
+            PANELS[config.markers], reference_path(PANELS[config.markers], refs_dir),
+            out / "reassemble-work", separator=separator, params=config.reassemble_params(),
+            threads=threads, cache_dir=cache_dir,
+        )  # fmt: skip
+        shutil.rmtree(out / "reassemble-work", ignore_errors=True)
+        with open(out / "reassembled.fna", "w") as fh:
+            for name, seq in new_seqs.items():
+                fh.write(f">{name}\n{seq}\n")
+        (out / "reassemble.json").write_text(json.dumps(rstats, indent=1) + "\n")
+        summary = {k: v for k, v in rstats.items() if k != "bins"}
+        stats = {**result.stats, "reassemble": summary}
+        stats.setdefault("seconds", {})["reassemble"] = rstats["seconds"]["total"]
+        result = replace(result, binning=binning, stats=stats)
     write_bins(out / "bins.tsv", result.binning)
     if config.method == "v0":
         _write_v0_artifacts(out, result.artifacts)
@@ -1220,6 +1273,9 @@ def run(
             "split_depth": None
             if split_depth_path is None
             else {"path": str(split_depth_path), "sha256": sha256_file(split_depth_path)},
+            "reads": None
+            if reads_path is None
+            else {"path": str(reads_path), "sha256": sha256_file(reads_path)},
         },
         "reference_assisted": taxonomy_path is not None,
         "stats": result.stats,

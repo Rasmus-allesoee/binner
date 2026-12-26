@@ -26,6 +26,10 @@ pytorch = { version = "2.13.*", build = "cpu_mkl*" }
 # E076: the taxonomy mode's label recruiter aligns candidate contigs to their bin
 # (binner.taxrecruit, test 5). About 0.3 MB.
 minimap2 = "2.*"
+# E077: per-bin reassembly (binner.reassemble) maps each sample's reads to its contigs with
+# strobealign and rebuilds bins with SPAdes. About 25 MB.
+spades = "4.*"
+strobealign = "0.20.*"
 
 [pypi-dependencies]
 binner = { path = ".", editable = true }

@@ -137,6 +137,8 @@ def evaluate(
             majority, majority_bp = None, 0
         purity = majority_bp / size if size else 0.0
         completeness = majority_bp / truth.genome_size[majority] if majority else 0.0
+        if truth.rebuilt:  # rebuilt contigs may hold more of a genome than its assembled bp
+            completeness = min(completeness, 1.0)
         per_bin.append(
             {
                 "bin": label,

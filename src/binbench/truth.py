@@ -20,6 +20,10 @@ protocols that score only contigs of at least, say, 2,000 bp.
 `Truth.by_sample` turns a multi-split truth (contig ids like "S6C123", genome ids
 shared across samples) into per-sample genomes ("S6|OTU_97.x"), each sized within
 its own sample, which is how multi-split binnings are scored.
+
+`Truth.with_rebuilt` adds contigs a run made itself (E077's reassembled bins, labelled by
+`binbench.relabel`): they are scored like the others, but genome sizes stay those of the
+dataset's own contigs, and a bin's completeness is capped at 1.
 """
 
 from __future__ import annotations
@@ -51,6 +55,7 @@ class Truth:
     contig_length: dict[str, int]
     genome_size: dict[str, int]
     genome_size_source: str  # "assembly" (sum of truth contigs) or a file path
+    rebuilt: frozenset[str] = frozenset()  # contigs a run made: not part of genome sizes
 
     @property
     def genomes(self) -> list[str]:
@@ -75,12 +80,15 @@ class Truth:
         if self.genome_size_source == "assembly":
             sizes: dict[str, int] = defaultdict(int)
             for contig, g in genome.items():
-                if g != UNKNOWN_GENOME:
+                if g != UNKNOWN_GENOME and contig not in self.rebuilt:
                     sizes[g] += kept[contig]
             sizes = dict(sizes)
+            # a rebuilt contig of a genome no kept dataset contig holds has no size: unknown
+            genome = {c: (g if g in sizes else UNKNOWN_GENOME) for c, g in genome.items()}
         else:
             sizes = {g: s for g, s in self.genome_size.items() if g in present}
-        return Truth(genome, kept, sizes, self.genome_size_source)
+        rebuilt = self.rebuilt & frozenset(kept)
+        return Truth(genome, kept, sizes, self.genome_size_source, rebuilt)
 
     def by_sample(self, separator: str) -> tuple[Truth, dict[str, tuple[str, str]]]:
         """Per-sample genomes for multi-split scoring.
@@ -106,12 +114,28 @@ class Truth:
         if self.genome_size_source == "assembly":
             sizes: dict[str, int] = defaultdict(int)
             for contig, key in genome.items():
-                if key != UNKNOWN_GENOME:
+                if key != UNKNOWN_GENOME and contig not in self.rebuilt:
                     sizes[key] += self.contig_length[contig]
             sizes = dict(sizes)
+            # a rebuilt contig of a genome the sample's own contigs never held has no size
+            for contig, key in list(genome.items()):
+                if key != UNKNOWN_GENOME and key not in sizes:
+                    genome[contig] = UNKNOWN_GENOME
         else:
             sizes = {key: self.genome_size[g] for key, (_, g) in origin.items()}
-        return Truth(genome, dict(self.contig_length), sizes, self.genome_size_source), origin
+        truth = Truth(genome, dict(self.contig_length), sizes, self.genome_size_source,
+                      self.rebuilt)  # fmt: skip
+        return truth, {k: v for k, v in origin.items() if k in sizes}
+
+    def with_rebuilt(self, genome: Mapping[str, str], length: Mapping[str, int]) -> Truth:
+        """This truth plus contigs a run made (labelled elsewhere); sizes do not change."""
+        clash = set(genome) & set(self.contig_genome)
+        if clash:
+            raise ValueError(f"rebuilt contig ids clash with the dataset's: {sorted(clash)[0]}")
+        merged = {**self.contig_genome, **{c: g or UNKNOWN_GENOME for c, g in genome.items()}}
+        lengths = {**self.contig_length, **{c: int(length[c]) for c in genome}}
+        return Truth(merged, lengths, dict(self.genome_size), self.genome_size_source,
+                     self.rebuilt | frozenset(genome))  # fmt: skip
 
 
 def _pick(

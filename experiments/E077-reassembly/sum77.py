@@ -88,11 +88,12 @@ def cohort(scores: dict, metrics: dict, targets_class: dict) -> dict:
         q = 0.0
         changed, gains = 0, defaultdict(int)
         for r in rows:
-            if r["bin"] in choice:
-                v = bins[r["bin"]][choice[r["bin"]]]
+            key = r["bin"].replace("|", "_")  # reasm77 names files and bins with "_"
+            if key in choice:
+                v = bins[key][choice[key]]
                 comp, cont = v["checkm2"]
-                changed += choice[r["bin"]] != "O"
-                was = nc_mq_q(*bins[r["bin"]]["O"]["checkm2"])[0]
+                changed += choice[key] != "O"
+                was = nc_mq_q(*bins[key]["O"]["checkm2"])[0]
                 now = nc_mq_q(comp, cont)[0]
                 gains[targets_class[r["bin"]]] += int(now) - int(was)
             else:

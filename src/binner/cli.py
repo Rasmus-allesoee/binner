@@ -52,6 +52,10 @@ def main(argv: list[str] | None = None) -> int:
         help="split depth table (binner depth merge --halves) for a v0 config with "
         "features: encoder",
     )
+    p_run.add_argument(
+        "--reads",
+        help="reads table (TSV: sample, reads_1[, reads_2]) for a v0 config with reassemble on",
+    )
 
     p_taxa = sub.add_parser("taxa", help="write a taxa file from a classifier's output")
     p_taxa.add_argument(
@@ -100,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
             args.contigs, args.depth, config, args.out,
             refs_dir=args.refs, cache_dir=args.cache, threads=args.threads,
             separator=args.separator, taxonomy_path=args.taxonomy, features_path=args.features,
-            split_depth_path=args.split_depth,
+            split_depth_path=args.split_depth, reads_path=args.reads,
         )  # fmt: skip
         json.dump(result.stats, sys.stdout, indent=1)
         sys.stdout.write("\n")

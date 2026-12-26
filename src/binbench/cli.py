@@ -53,8 +53,15 @@ def _dataset(registry: dict[str, Dataset], dataset_id: str) -> Dataset:
     return ds
 
 
-def _score(ds: Dataset, bins_path: Path, args) -> tuple[dict, dict | None]:
-    """Headline and secondary reports; command-line options override the card."""
+def _score(
+    ds: Dataset, bins_path: Path, args, extra_contigs: Path | None = None
+) -> tuple[dict, dict | None]:
+    """Headline and secondary reports; command-line options override the card.
+
+    `extra_contigs` holds contigs the run made itself (E077's reassembled bins): CheckM2 reads
+    their sequences, and truth labels them against the card's gold-standard contigs
+    (`gold_contigs`, `gold_truth`; `binbench.relabel`) without changing genome sizes.
+    """
     import os
 
     from binner.io import read_bins  # the harness may use product I/O; never the reverse
@@ -71,6 +78,7 @@ def _score(ds: Dataset, bins_path: Path, args) -> tuple[dict, dict | None]:
         report = checkm2.score(
             ds.path("contigs"),
             read_bins(bins_path),
+            extra_contigs=extra_contigs,
             min_bin_bp=setting("min_bin_bp", "min_bin_bp", 0),
             split_separator=setting("split_sep", "split_separator", None),
             cache_dir=cache_dir(),
@@ -80,6 +88,19 @@ def _score(ds: Dataset, bins_path: Path, args) -> tuple[dict, dict | None]:
 
     sizes = ds.path("genome_sizes") if "genome_sizes" in ds.files else None
     truth = load_truth(ds.path("truth"), genome_sizes=sizes)
+    if extra_contigs is not None:
+        from binbench.relabel import label_contigs
+
+        if "gold_contigs" not in ds.files or "gold_truth" not in ds.files:
+            raise SystemExit(f"{ds.id} has no gold_contigs and gold_truth to label rebuilt contigs")
+        separator = setting("split_sep", "split_separator", None)
+        if not separator:
+            raise SystemExit("labelling rebuilt contigs needs a multi-split dataset")
+        labels, lengths = label_contigs(
+            extra_contigs, ds.path("gold_contigs"), ds.path("gold_truth"), separator,
+            threads=getattr(args, "threads", None) or os.cpu_count() or 1,
+        )  # fmt: skip
+        truth = truth.with_rebuilt(labels, lengths)
 
     return evaluate_universes(
         read_bins(bins_path),
@@ -151,8 +172,10 @@ def cmd_eval(args) -> int:
     ds = _dataset(load_registry(), args.dataset)
     git = git_state()
     check_access(ds, args.milestone, git)
-    reports = _score(ds, Path(args.bins), args)
-    extra = {"bins": str(args.bins), "config": None}
+    extra_contigs = Path(args.extra_contigs) if args.extra_contigs else None
+    reports = _score(ds, Path(args.bins), args, extra_contigs)
+    extra = {"bins": str(args.bins), "config": None,
+             "extra_contigs": str(extra_contigs) if extra_contigs else None}  # fmt: skip
     if args.tool_meta:
         extra["tool"] = json.loads(Path(args.tool_meta).read_text())
     _finish(ds, reports, new_run_id(), git, args, extra)
@@ -162,7 +185,7 @@ def cmd_eval(args) -> int:
 def cmd_run(args) -> int:
     import os
 
-    from binner.pipeline import Config, run
+    from binner.pipeline import Config, run, sha256_file
 
     ds = _dataset(load_registry(), args.dataset)
     git = git_state()
@@ -217,8 +240,10 @@ def cmd_run(args) -> int:
         separator=separator, taxonomy_path=taxonomy,
         features_path=features["path"] if features else None,
         split_depth_path=split_depth["path"] if split_depth else None,
+        reads_path=args.reads,
     )  # fmt: skip
-    reports = _score(ds, out / "bins.tsv", args)
+    rebuilt = out / "reassembled.fna"
+    reports = _score(ds, out / "bins.tsv", args, rebuilt if rebuilt.exists() else None)
     extra = {
         "config": {"path": args.config, "digest": config.digest()},
         "reference_assisted": taxonomy is not None,
@@ -226,6 +251,7 @@ def cmd_run(args) -> int:
         "taxonomy_override": taxonomy_override,
         "features": features,
         "split_depth": split_depth,
+        "reads": {"path": args.reads, "sha256": sha256_file(args.reads)} if args.reads else None,
         "binner_stats": result.stats,
     }
     _finish(ds, reports, run_id, git, args, extra)
@@ -423,6 +449,8 @@ def main(argv: list[str] | None = None) -> int:
         "--tool-meta", help="baseline.json from `binbench baseline`, kept in the run record"
     )
     p_eval.add_argument("--threads", type=int, help="CheckM2 threads, for cards without truth")
+    p_eval.add_argument("--extra-contigs", help="contigs the binning made itself (a reassembled "
+                        "run's reassembled.fna), scored with the card's contigs")  # fmt: skip
     scoring_options(p_eval)
     p_eval.set_defaults(func=cmd_eval)
 
@@ -438,6 +466,8 @@ def main(argv: list[str] | None = None) -> int:
                        "features: file (logged with its sha256)")  # fmt: skip
     p_run.add_argument("--split-depth", help="a split depth table instead of the card's "
                        "(files: halves) for features: encoder (logged, sha256)")  # fmt: skip
+    p_run.add_argument("--reads", help="reads table (sample, reads_1[, reads_2]) for a v0 "
+                       "config with reassemble on (logged with its sha256)")  # fmt: skip
     scoring_options(p_run)
     p_run.set_defaults(func=cmd_run)
 

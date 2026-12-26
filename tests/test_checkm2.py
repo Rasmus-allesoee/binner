@@ -148,3 +148,26 @@ def test_semibin2_trains_one_sample_per_three_threads(tmp_path):
     assert "xargs -P 5 " in script and "bin_short" in script and '-t 3 --write' in script
     script = _semibin2_command(inp, tmp_path, tmp_path, 6, "cpu")[2]
     assert "xargs -P 2 " in script
+
+
+def test_rebuilt_contigs_are_read_and_keyed_by_their_sequences(cohort, tmp_path):
+    # E077: a reassembled run names contigs it made; ids like S1CR0.0 repeat across runs with
+    # other sequences, so the extra FASTA's checksum joins the cache key.
+    contigs, db = cohort
+    extra = tmp_path / "rebuilt.fna"
+    write_contigs(extra, {"S1CR0.0": 2000})
+    binning = {"S1CR0.0": "a", "S1C3": "b", "S1C4": "b"}
+    calls = []
+    kwargs = dict(min_bin_bp=0, split_separator="C", cache_dir=tmp_path / "cache", threads=1,
+                  database=db, runner=fake_runner(calls), version="x")  # fmt: skip
+    report = checkm2.score(contigs, binning, extra_contigs=extra, **kwargs)
+    assert {r["bin"]: r["bp"] for r in report["rows"]} == {"a|S1": 2000, "b|S1": 2000}
+    assert report["total_bp"] == 12000  # the dataset's own contigs only
+    checkm2.score(contigs, binning, extra_contigs=extra, **kwargs)
+    assert calls == [2]  # cached
+    write_contigs(extra, {"S1CR0.0": 3000})
+    checkm2.score(contigs, binning, extra_contigs=extra, **kwargs)
+    assert calls == [2, 2]  # new sequences, new key
+    with pytest.raises(ValueError, match="both"):
+        write_contigs(extra, {"S1C1": 1000})
+        checkm2.score(contigs, {"S1C1": "a"}, extra_contigs=extra, **kwargs)
